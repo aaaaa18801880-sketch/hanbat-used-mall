@@ -269,7 +269,7 @@ export function CategoryPictogramBar({
       aria-label="취급 품목 및 쇼룸 카테고리"
       className={
         embedded
-          ? "bg-white pt-10 pb-4 sm:pt-14 sm:pb-5"
+          ? "bg-white pt-10 pb-5 sm:pt-14 sm:pb-6"
           : "bg-white pt-10 pb-6 sm:pt-14 sm:pb-8"
       }
     >
@@ -463,14 +463,14 @@ export function CategoryPictogramBar({
                   onChange={(e) => onSearchQueryChange(e.target.value)}
                   placeholder="품목·브랜드·규격 검색 (예: 45박스, 벽걸이 에어컨, 삼성)"
                   aria-label="품목, 브랜드, 규격 빠른 검색"
-                  className="w-full h-10 rounded-full border border-[#DFD9CE] bg-[#F7F6F3] pl-10 pr-9 text-hb-sm text-[#141A23] placeholder:text-[#64748B] focus:border-[#141A23] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#141A23]/10 transition-[border-color,background-color,box-shadow]"
+                  className="w-full h-10 rounded-xl border border-[#DFD9CE] bg-[#F7F6F3] pl-10 pr-9 text-hb-sm text-[#141A23] placeholder:text-[#64748B] focus:border-[#141A23] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#141A23]/10 transition-[border-color,background-color,box-shadow]"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => onSearchQueryChange("")}
                     aria-label="검색어 지우기"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 grid h-6 w-6 place-items-center rounded-full text-[#64748B] hover:bg-[#E7E2D8] hover:text-[#141A23] cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 grid h-6 w-6 place-items-center rounded-lg text-[#64748B] hover:bg-[#E7E2D8] hover:text-[#141A23] cursor-pointer"
                   >
                     <Icon d={ICON.close} className="w-3.5 h-3.5" />
                   </button>
@@ -479,7 +479,7 @@ export function CategoryPictogramBar({
 
               <button
                 type="submit"
-                className="hb-btn-outline h-10 rounded-full px-4 text-hb-xs font-bold shrink-0 whitespace-nowrap cursor-pointer bg-white"
+                className="hb-btn-outline h-10 rounded-xl px-4 text-hb-xs font-bold shrink-0 whitespace-nowrap cursor-pointer bg-white"
               >
                 <span>
                   {trimmedSearch && typeof selectedCount === "number"
@@ -520,7 +520,7 @@ export function CategoryPictogramBar({
                         onSearchQueryChange(nextKeyword);
                       }
                     }}
-                    className={`min-h-[28px] rounded-full px-2.5 py-0.5 text-hb-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`min-h-[28px] rounded-lg px-2.5 py-0.5 text-hb-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       isActiveKeyword
                         ? "bg-[#141A23] text-white font-semibold"
                         : "bg-[#F5F4F0] text-[#475569] hover:bg-[#EAE6DD] hover:text-[#141A23]"
