@@ -19,6 +19,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - 매장명(한밭중고전자), 대표전화(`042-523-8179`), 휴대전화(`010-6631-8179`), 도로명 주소(`대전광역시 중구 대전천서로 691-62 1, 2층`), 보증 정책(에어컨 최대 8개월 / 주요가전 최대 4개월)은 하드코딩하지 말고 반드시 `lib/site.ts`의 `STORE` 상수를 참조하세요.
 
 ## 3. 디자인 토큰 및 가드레일
+- UI·컴포넌트 추가·수정 전 반드시 `DESIGN.md`(컬러·타이포·Tailwind v3.4·레이아웃 SSOT)를 기준 문서로 먼저 확인하세요.
 - 임의 픽셀 폰트 크기(`text-[..px]`) 사용 금지 (`text-hb-xs` ~ `text-hb-3xl` 사용).
 - JSX 화면 노출 텍스트 이모지 사용 금지 (`lib/ui.tsx`의 `Icon` SVG 사용).
 - 기존 검증 스크립트(`scripts/check-*.mjs`, `scripts/verify-*.mjs`) 임의 수정 금지.
