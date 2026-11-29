@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   buildKakaoSkillSearchResponse,
+  classifyKakaoUtterance,
   parseKakaoSearchQuery,
   resolveKakaoThumbnailUrl,
   searchKakaoCatalogProducts,
@@ -148,4 +149,72 @@ test("buildKakaoSkillSearchResponse formats valid Kakao v2.0 carousel with webLi
   });
   assert.equal(emptyRes.template.outputs.length, 1);
   assert.ok("basicCard" in emptyRes.template.outputs[0]);
+});
+
+test("phone numbers, chat acknowledgements, and buyback inquiries never return unrelated product carousels", () => {
+  for (const utterance of [
+    "01024605874 입니다",
+    "010-1234-5678로 연락주세요",
+    "01099998888입니다",
+    "042-523-8179",
+  ]) {
+    assert.equal(classifyKakaoUtterance(utterance), "phone_contact");
+    const res = buildKakaoSkillSearchResponse({
+      products: SAMPLE_KAKAO_PRODUCTS,
+      rawQuery: utterance,
+      siteOrigin: "https://hanbatmall.com",
+    });
+    assert.equal(
+      res.template.outputs.some((o) => "carousel" in o),
+      false,
+      `전화번호 발화 '${utterance}'에 실매물 캐러셀이 노출되면 안 됩니다.`
+    );
+    assert.equal(res.template.outputs.length, 1);
+    assert.ok("simpleText" in res.template.outputs[0]);
+    assert.doesNotMatch(res.template.outputs[0].simpleText.text, /실매물|상위/);
+  }
+
+  for (const chitchat of [
+    "네 감사합니다",
+    "내일 오전에 전화 부탁드립니다",
+    "방금 사진 보냈습니다",
+    "대전 중촌동입니다",
+  ]) {
+    const res = buildKakaoSkillSearchResponse({
+      products: SAMPLE_KAKAO_PRODUCTS,
+      rawQuery: chitchat,
+      siteOrigin: "https://hanbatmall.com",
+    });
+    assert.equal(
+      res.template.outputs.some((o) => "carousel" in o),
+      false,
+      `일상 회신 '${chitchat}'에 실매물 캐러셀이 노출되면 안 됩니다.`
+    );
+  }
+
+  assert.equal(
+    classifyKakaoUtterance("냉장고 팔고 싶은데 매입 되나요"),
+    "buyback_intent"
+  );
+  const buybackRes = buildKakaoSkillSearchResponse({
+    products: SAMPLE_KAKAO_PRODUCTS,
+    rawQuery: "냉장고 팔고 싶은데 매입 되나요",
+    siteOrigin: "https://hanbatmall.com",
+  });
+  assert.equal(
+    buybackRes.template.outputs.some((o) => "carousel" in o),
+    false
+  );
+  const cardOut = buybackRes.template.outputs[0];
+  assert.ok("basicCard" in cardOut);
+  assert.match(cardOut.basicCard.title, /매입/);
+
+  // 서술어("입니다")가 붙어도 정상적인 상품 검색어는 그대로 동작해야 함
+  const realSearchRes = buildKakaoSkillSearchResponse({
+    products: SAMPLE_KAKAO_PRODUCTS,
+    rawQuery: "벽걸이 에어컨 입니다",
+    siteOrigin: "https://hanbatmall.com",
+  });
+  assert.equal(realSearchRes.template.outputs.length, 2);
+  assert.ok("carousel" in realSearchRes.template.outputs[1]);
 });

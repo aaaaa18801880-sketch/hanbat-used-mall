@@ -167,13 +167,143 @@ const CONVERSATIONAL_FILLERS = new Set([
   "한밭중고전자",
   "매장",
   "검색",
+  "입니다",
+  "입니다요",
+  "이에요",
+  "예요",
+  "가요",
+  "인가요",
+  "합니다",
+  "해요",
+  "해줘요",
+  "됩니다",
+  "되나요",
+  "가능한가요",
+  "부탁드립니다",
+  "부탁드려요",
+  "부탁해요",
+  "연락주세요",
+  "연락부탁",
+  "감사합니다",
+  "감사해요",
+  "고맙습니다",
+  "안녕하세요",
+  "수고하세요",
+  "알겠습니다",
+  "네",
+  "예",
+  "넵",
+  "확인",
+  "확인부탁",
+  "보냈어요",
+  "보냈습니다",
+  "남깁니다",
+  "남겨요",
+  "전화로",
+  "연락처",
+  "전화번호",
+  "번호",
+  "전화",
+  "연락",
+  "상담",
+  "방문",
+  "배송",
+  "설치",
+  "직배송",
+  "가능",
+  "상태",
+  "작동",
+  "대전",
+  "세종",
+  "청주",
+  "충청",
+  "충청권",
+  "중촌동",
+  "유성",
+  "유성구",
+  "서구",
+  "중구",
+  "동구",
+  "대덕구",
+  "사진",
+  "모델",
+  "모델명",
+  "스티커",
+  "명판",
+  "세척",
+  "고압세척",
+  "보증",
+  "무상",
+  "내일",
+  "오늘",
+  "모레",
+  "어제",
+  "오전",
+  "오후",
+  "점심",
+  "저녁",
+  "방금",
+  "혹시",
+  "제가",
+  "우리",
+  "여기",
+  "거기",
+  "사장님",
+  "담당자",
+  "여보세요",
+  "죄송",
+  "죄송합니다",
+  "감사",
+  "수고",
+  "부탁",
 ]);
 
 const TRAILING_PHRASE_REGEX =
-  /(?:있습니까|있을까요|있나요|있어요|있는지|보여주세요|보여줘|알려주세요|알려줘|추천해주세요|추천해줘|추천|얼마예요|얼마에요|얼마인가요|가격|얼마|구해요|사고싶어요|필요해요)$/i;
+  /(?:있습니까|있을까요|있나요|있어요|있는지|보여주세요|보여줘|알려주세요|알려줘|추천해주세요|추천해줘|추천|얼마예요|얼마에요|얼마인가요|가격|얼마|구해요|사고싶어요|필요해요|입니다|이에요|예요|합니다|부탁드립니다|부탁드려요|보냈습니다|보냈어요|감사합니다|고맙습니다|알겠습니다)$/i;
 
 const TOKEN_SUFFIX_REGEX =
-  /(?:짜리|에서|으로|이나|이랑|하고|부터|까지|처럼|정도|이상|이하|가량|인가요|은|는|을|를|도|만|좀|요)$/;
+  /(?:짜리|에서|으로|이나|이랑|하고|부터|까지|처럼|정도|이상|이하|가량|인가요|입니다|은|는|을|를|도|만|좀|요)$/;
+
+const KOREA_PHONE_REGEX =
+  /(?:^|[^0-9])(01[016789]|02|0[3-6][1-5]|070|080)[-.\s]?\d{3,4}[-.\s]?\d{4}(?:$|[^0-9])/;
+
+const BUYBACK_UTTERANCE_REGEX =
+  /(?:매입|팔고|팔려|팔아|팔수|팔기|처분|폐업|수거|철거|정산|보상\s*판매|내\s*물건\s*팔)/i;
+
+const ACKNOWLEDGEMENT_UTTERANCE_REGEX =
+  /^(?:네+|예+|넵+|응+|어+|오케이|ok|okay|좋아요|알겠(?:습니다|어요|네요)?|확인(?:했습니다|했어요|부탁(?:드립니다|드려요)?)?|감사(?:합니다|해요|드려요)?|고맙(?:습니다|워요)?|수고(?:하세요|하십쇼|하셨습니다)?|안녕(?:하세요|하십니까)?|사진\s*(?:보냈|올렸|전송)(?:어요|습니다|해요)?|방금\s*(?:보냈|올렸)(?:어요|습니다)?|연락\s*(?:주세요|부탁|기다리)(?:[가-힣\s]*)?|내일\s*(?:연락|전화)(?:[가-힣\s]*)?|[!?.,~\s])*$/i;
+
+export type KakaoUtteranceIntent =
+  | "phone_contact"
+  | "buyback_intent"
+  | "chitchat_ack"
+  | "browse_featured"
+  | "product_search";
+
+export function classifyKakaoUtterance(
+  rawInput: string | null | undefined
+): KakaoUtteranceIntent {
+  const text = (rawInput || "").trim();
+  if (!text) return "browse_featured";
+
+  if (KOREA_PHONE_REGEX.test(text)) {
+    return "phone_contact";
+  }
+
+  if (ACKNOWLEDGEMENT_UTTERANCE_REGEX.test(text)) {
+    return "chitchat_ack";
+  }
+
+  if (BUYBACK_UTTERANCE_REGEX.test(text)) {
+    return "buyback_intent";
+  }
+
+  if (/^(?:전체|전체\s*매물|실매물|추천\s*매물|인기\s*매물|최신\s*매물|매물\s*보기)$/i.test(text)) {
+    return "browse_featured";
+  }
+
+  return "product_search";
+}
 
 function stripSingleTokenNoise(rawToken: string): string {
   let token = rawToken.trim();
@@ -194,6 +324,10 @@ function stripSingleTokenNoise(rawToken: string): string {
     if (stripped.length >= 2) {
       token = stripped;
     }
+  }
+
+  if (token.length < 2 && !/^\d+$/.test(token)) {
+    return "";
   }
 
   return CONVERSATIONAL_FILLERS.has(token) ? "" : token;
@@ -313,8 +447,9 @@ function scoreProductFallback(
   const primaryKeywords = parsed.keywordTokens.filter(
     (kw) => !GENERIC_MODIFIER_TOKENS.has(kw.toLowerCase())
   );
-  const effectiveKeywords =
-    primaryKeywords.length > 0 ? primaryKeywords : parsed.keywordTokens;
+  const effectiveKeywords = (
+    primaryKeywords.length > 0 ? primaryKeywords : parsed.keywordTokens
+  ).filter((kw) => kw.length >= 2);
 
   let primaryScore = 0;
   for (const kw of effectiveKeywords) {
@@ -325,6 +460,9 @@ function scoreProductFallback(
 
   // 핵심 품목 키워드 일치 없이 수식어/숫자만 맞는 경우(예: "업소용 튀김기" -> 냉장고 반환) 차단
   if (effectiveKeywords.length > 0 && primaryScore === 0) {
+    return 0;
+  }
+  if (effectiveKeywords.length === 0 && parsed.requestedWidthMm === null) {
     return 0;
   }
 
@@ -530,6 +668,76 @@ export function buildKakaoProductCard(
   };
 }
 
+export function buildKakaoSkillNonSearchResponse(
+  intent: Exclude<KakaoUtteranceIntent, "product_search" | "browse_featured">,
+  siteOrigin: string = STORE.url
+): KakaoSkillResponse {
+  const origin = siteOrigin.replace(/\/+$/, "");
+
+  if (intent === "phone_contact") {
+    return {
+      version: "2.0",
+      template: {
+        outputs: [
+          {
+            simpleText: {
+              text: "연락처 남겨주셔서 감사합니다. 확인 후 순차적으로 연락드리겠습니다. 추가 사진이나 문의 내용이 있으시면 편하게 이어서 남겨주세요.",
+            },
+          },
+        ],
+      },
+    };
+  }
+
+  if (intent === "buyback_intent") {
+    return {
+      version: "2.0",
+      template: {
+        outputs: [
+          {
+            basicCard: {
+              title: "가전·폐업 설비 직영 방문 매입 안내",
+              description:
+                "제품 정면·명판 스티커 사진을 이 채팅창에 보내주시면 확인 후 예상 시세와 일정을 안내해 드립니다.",
+              thumbnail: {
+                imageUrl: `${origin}/og-image.jpg`,
+                fixedRatio: true,
+              },
+              buttons: [
+                {
+                  action: "webLink",
+                  label: "30초 매입 견적 신청",
+                  webLinkUrl: `${origin}/purchase#purchase-form`,
+                },
+                {
+                  action: "phone",
+                  label: "매입 직통 전화",
+                  phoneNumber: STORE.mobile,
+                },
+              ],
+            },
+          },
+        ],
+        quickReplies: [...KAKAO_DEFAULT_QUICK_REPLIES],
+      },
+    };
+  }
+
+  return {
+    version: "2.0",
+    template: {
+      outputs: [
+        {
+          simpleText: {
+            text: `메시지 확인했습니다. 남겨주신 내용은 매장 확인 후 순차 답변드리겠습니다.\n실매물을 찾으실 때는 품목명이나 규격(예: 에어컨, 냉장고 1200)을 입력해 보세요.`,
+          },
+        },
+      ],
+      quickReplies: [...KAKAO_DEFAULT_QUICK_REPLIES],
+    },
+  };
+}
+
 export function buildKakaoSkillSearchResponse({
   products,
   rawQuery,
@@ -540,6 +748,17 @@ export function buildKakaoSkillSearchResponse({
   siteOrigin?: string;
 }): KakaoSkillResponse {
   const origin = siteOrigin.replace(/\/+$/, "");
+  const intent = classifyKakaoUtterance(rawQuery);
+  if (intent !== "product_search" && intent !== "browse_featured") {
+    return buildKakaoSkillNonSearchResponse(intent, origin);
+  }
+
+  const parsedCheck = parseKakaoSearchQuery(rawQuery);
+  // 상품 키워드가 전혀 남지 않은 알 수 없는 일상 대화는 185건 전체 캐러셀 대신 상담/검색 안내로 방어
+  if (intent === "product_search" && parsedCheck.tokens.length === 0) {
+    return buildKakaoSkillNonSearchResponse("chitchat_ack", origin);
+  }
+
   const result = searchKakaoCatalogProducts(products, rawQuery);
   const quickReplies = [...KAKAO_DEFAULT_QUICK_REPLIES];
 

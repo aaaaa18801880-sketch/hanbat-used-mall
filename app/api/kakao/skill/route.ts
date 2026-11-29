@@ -6,7 +6,9 @@ import { PRODUCT_STATUS, STORE } from "../../../../lib/site";
 import { checkRateLimit, getClientIp } from "../../../../lib/server-security";
 import {
   buildKakaoSkillErrorResponse,
+  buildKakaoSkillNonSearchResponse,
   buildKakaoSkillSearchResponse,
+  classifyKakaoUtterance,
   extractUtteranceFromKakaoPayload,
   type KakaoProductRecord,
   type KakaoSkillRequestPayload,
@@ -89,6 +91,13 @@ export async function POST(req: NextRequest) {
     }
 
     const rawQuery = extractUtteranceFromKakaoPayload(payload);
+    const intent = classifyKakaoUtterance(rawQuery);
+    if (intent !== "product_search" && intent !== "browse_featured") {
+      return NextResponse.json(
+        buildKakaoSkillNonSearchResponse(intent, siteOrigin),
+        { status: 200 }
+      );
+    }
 
     const { data, error } = await supabase
       .from("products")
