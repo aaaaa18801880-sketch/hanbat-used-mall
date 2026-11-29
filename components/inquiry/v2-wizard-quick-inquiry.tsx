@@ -488,22 +488,22 @@ export function V2InquirySectionWithWizard({
       <div
         role="status"
         aria-live="polite"
-        className="rounded-3xl bg-white p-6 sm:p-8 space-y-6"
+        className="rounded-2xl bg-white p-6 sm:p-8 space-y-6"
       >
         <div className="text-center space-y-3">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#F0FDFA] text-[#0F766E]">
-            <Icon d={ICON.check} className="w-7 h-7" />
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#F0FDFA] text-[#0F766E]">
+            <Icon d={ICON.check} className="w-6 h-6" />
           </div>
           <div className="space-y-1.5">
             <h3 className="text-hb-xl sm:text-hb-2xl font-bold tracking-[-0.025em] text-[#141A23] break-keep">
               {isSell
-                ? "매입 견적 신청이 완료되었어요"
-                : "견적 상담이 정상 접수되었어요"}
+                ? "매입 견적 신청이 접수되었습니다"
+                : "견적 상담이 정상 접수되었습니다"}
             </h3>
             <p className="mx-auto max-w-md text-hb-sm text-[#64748B] leading-relaxed break-keep">
               {isSell
-                ? "남겨주신 사진과 지역을 매장 담당자가 확인한 뒤 빠른 매입 견적과 방문 수거 일정을 안내해 드릴게요."
-                : "요청하신 품목의 작동 점검 상태와 배송 일정을 확인한 뒤 순차적으로 연락드릴게요."}
+                ? "남겨주신 사진과 지역을 매장 담당자가 확인한 뒤 매입 견적과 방문 수거 일정을 안내해 드립니다."
+                : "요청하신 품목의 작동 점검 상태와 배송 일정을 확인한 뒤 순차적으로 연락드립니다."}
             </p>
             <p className="mx-auto max-w-md text-hb-xs font-semibold text-[#0F766E] break-keep">
               영업시간(월~토 09:00~19:00) 기준 매장 담당자 확인 후 순차 연락드립니다
@@ -512,9 +512,9 @@ export function V2InquirySectionWithWizard({
         </div>
 
         {(submittedTitle || createdInquiryId) && (
-          <dl className="mx-auto max-w-md rounded-2xl bg-[#F6F5F1] px-5 py-4 divide-y divide-[#E8E6DF] text-hb-xs sm:text-hb-sm">
+          <dl className="mx-auto max-w-md border-y border-[#ECE7DC] divide-y divide-[#ECE7DC] text-hb-xs sm:text-hb-sm">
             {submittedTitle && (
-              <div className="flex items-start justify-between gap-4 py-2 first:pt-0">
+              <div className="flex items-start justify-between gap-4 py-2.5">
                 <dt className="font-medium text-[#64748B] shrink-0">접수 내용</dt>
                 <dd className="font-bold text-[#141A23] text-right break-keep">
                   {submittedTitle}
@@ -522,14 +522,14 @@ export function V2InquirySectionWithWizard({
               </div>
             )}
             {createdInquiryId && (
-              <div className="flex items-center justify-between gap-4 py-2">
+              <div className="flex items-center justify-between gap-4 py-2.5">
                 <dt className="font-medium text-[#64748B] shrink-0">접수 번호</dt>
                 <dd className="font-mono font-bold text-[#141A23] tabular-nums">
                   #{createdInquiryId.slice(0, 8)}
                 </dd>
               </div>
             )}
-            <div className="flex items-center justify-between gap-4 py-2 last:pb-0">
+            <div className="flex items-center justify-between gap-4 py-2.5">
               <dt className="font-medium text-[#64748B] shrink-0">보호 상태</dt>
               <dd className="font-semibold text-[#0F766E]">비밀글 자동 보호</dd>
             </div>
@@ -539,7 +539,7 @@ export function V2InquirySectionWithWizard({
         <div className="mx-auto max-w-md space-y-2.5">
           <Link
             href="/inquiry"
-            className="flex h-12 w-full items-center justify-center rounded-2xl bg-[#141A23] px-5 text-hb-sm font-bold text-white hover:bg-[#1E2736] active:scale-[0.985] transition-[background-color,transform] duration-150"
+            className="flex h-11 w-full items-center justify-center rounded-xl bg-[#141A23] px-5 text-hb-sm font-bold text-white hover:bg-[#1E2736] active:scale-[0.985] transition-[background-color,transform] duration-150"
           >
             문의 게시판에서 답변 확인하기
           </Link>
@@ -553,7 +553,7 @@ export function V2InquirySectionWithWizard({
                   location: "v2_inquiry_success",
                 })
               }
-              className="flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-[#FEE500] px-3 text-hb-xs sm:text-hb-sm font-bold text-[#191600] hover:bg-[#F2D900] transition-colors"
+              className="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-[#FEE500] px-3 text-hb-xs sm:text-hb-sm font-bold text-[#191600] hover:bg-[#F2D900] transition-colors"
             >
               <Icon d={ICON.chat} className="w-4 h-4 shrink-0" />
               <span>카톡 사진 추가</span>
@@ -565,7 +565,7 @@ export function V2InquirySectionWithWizard({
                   location: "v2_inquiry_success",
                 })
               }
-              className="flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-[#F6F5F1] px-3 text-hb-xs sm:text-hb-sm font-bold text-[#141A23] hover:bg-[#ECEAE3] transition-colors tabular-nums"
+              className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-[#D8D1C4] bg-white px-3 text-hb-xs sm:text-hb-sm font-bold text-[#141A23] hover:border-[#141A23] transition-colors tabular-nums"
             >
               <Icon d={ICON.phone} className="w-4 h-4 text-[#C84312] shrink-0" />
               <span>{STORE.tel}</span>
@@ -596,13 +596,13 @@ export function V2InquirySectionWithWizard({
         onSubmit={handleWizardSubmit}
         className={
           variant === "embedded"
-            ? "space-y-6"
-            : "rounded-3xl border border-[#EAE8E2] bg-white p-5 sm:p-7 space-y-6"
+            ? "space-y-5"
+            : "rounded-2xl border border-[#E6E1D6] bg-white p-5 sm:p-7 space-y-5"
         }
       >
-        {/* 토스·증권앱 스타일 상단 슬림 프로그레스 바 + 뒤로가기 */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between gap-2 min-h-[32px]">
+        {/* 상단 슬림 프로그레스 바 + 이전 단계 */}
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2 min-h-[28px]">
             {step > 1 ? (
               <button
                 type="button"
@@ -615,32 +615,24 @@ export function V2InquirySectionWithWizard({
                       : 1
                   )
                 }
-                className="inline-flex items-center gap-1.5 -ml-1.5 rounded-xl px-2 py-1 text-hb-xs sm:text-hb-sm font-semibold text-[#475569] hover:bg-[#F5F4F0] hover:text-[#141A23] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 -ml-1.5 rounded-lg px-2 py-1 text-hb-xs sm:text-hb-sm font-semibold text-[#475569] hover:bg-[#F5F2EB] hover:text-[#141A23] transition-colors cursor-pointer"
               >
                 <Icon d={ICON.left} className="w-4 h-4" />
                 <span>이전 단계</span>
               </button>
             ) : (
-              <span className="inline-flex items-center gap-1.5 text-hb-xs font-semibold text-[#C84312]">
-                <span>{isSell ? "30초 간편 매입 접수" : "30초 간편 견적 접수"}</span>
+              <span className="text-hb-xs font-semibold text-[#64748B]">
+                {step === 1
+                  ? isSell
+                    ? "1단계 · 품목·사진 선택"
+                    : "1단계 · 상담 품목 선택"
+                  : "간편 접수"}
               </span>
             )}
 
-            <div className="flex items-center gap-2 text-hb-xs font-semibold text-[#64748B] tabular-nums">
-              <span className="text-[#141A23] font-bold">
-                {displayStep} / {totalSteps}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span>
-                {step === 1
-                  ? isSell
-                    ? "품목·사진"
-                    : "유형·품목"
-                  : step === 2
-                  ? "사진 첨부"
-                  : "방문·연락처"}
-              </span>
-            </div>
+            <span className="font-mono text-hb-xs font-bold text-[#141A23] tabular-nums">
+              {displayStep} / {totalSteps}
+            </span>
           </div>
 
           <div
@@ -649,7 +641,7 @@ export function V2InquirySectionWithWizard({
             aria-valuenow={progressPercent}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="h-1.5 w-full overflow-hidden rounded-full bg-[#EFECE6]"
+            className="h-1 w-full overflow-hidden rounded-full bg-[#EFECE6]"
           >
             <div
               className="h-full w-full origin-left rounded-full bg-[#141A23] transition-transform duration-300 ease-out"
@@ -658,25 +650,20 @@ export function V2InquirySectionWithWizard({
           </div>
         </div>
 
-        {/* STEP 1: 대화형 질문 + 사진 먼저 올리기 + 토널 품목 타일 */}
+        {/* STEP 1: 품목 선택 + 사진 먼저 올리기 */}
         {step === 1 && (
-          <div className="space-y-6">
-            <div className="space-y-1.5">
-              <h3 className="text-hb-xl sm:text-hb-2xl font-bold tracking-[-0.025em] leading-[1.3] text-[#141A23] break-keep [text-wrap:balance]">
+          <div className="space-y-5">
+            <div className="space-y-1">
+              <h3 className="text-hb-lg sm:text-hb-xl font-bold tracking-[-0.025em] leading-[1.3] text-[#141A23] break-keep [text-wrap:balance]">
                 {isSell
-                  ? "어떤 가전을 정리하시나요?"
+                  ? "어떤 가전을 파시나요?"
                   : "어떤 가전 상담이 필요하신가요?"}
               </h3>
               <p className="text-hb-sm text-[#64748B] leading-relaxed break-keep">
                 {isSell
-                  ? "사진만 먼저 올려주셔도 되고, 아래에서 품목을 여러 개 골라도 돼요."
-                  : "상담 유형과 품목을 골라주시면 확인 후 안내해 드릴게요."}
+                  ? "사진만 올리셔도 되고, 아래 품목만 골라주셔도 바로 접수됩니다."
+                  : "상담 유형과 품목을 선택해 주시면 확인 후 안내해 드립니다."}
               </p>
-              {isSell && (
-                <p className="rounded-xl border border-[#E2DDD3] bg-[#FAF9F6] px-3.5 py-2 text-hb-xs font-semibold text-[#334155] break-keep">
-                  제조 10년 이내 정상 작동 가전 · 업소용 일괄 매입 · 당일 현금 정산 (고장·폐기물 제외)
-                </p>
-              )}
             </div>
 
             {!isSell && fixedType !== "내 물건 팔기" && basketItems.length > 0 && (
@@ -716,11 +703,11 @@ export function V2InquirySectionWithWizard({
             )}
 
             {!hideTypeSelector && !fixedType && (
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 <span className="block text-hb-xs font-bold text-[#64748B]">
                   상담 유형
                 </span>
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-2 gap-2">
                   {INQUIRY_TYPES.map((t) => {
                     const active = inquiryType === t;
                     return (
@@ -732,10 +719,10 @@ export function V2InquirySectionWithWizard({
                           setSelectedChips([]);
                           setStep1Hint(null);
                         }}
-                        className={`h-12 rounded-2xl px-4 text-hb-sm font-bold transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.985] cursor-pointer ${
+                        className={`h-11 rounded-xl border px-4 text-hb-sm font-bold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.985] cursor-pointer ${
                           active
-                            ? "bg-[#141A23] text-white"
-                            : "bg-[#F6F5F1] text-[#334155] hover:bg-[#ECEAE3]"
+                            ? "border-[#141A23] bg-[#141A23] text-white"
+                            : "border-[#E6E1D6] bg-white text-[#334155] hover:border-[#CFC8B9] hover:bg-[#FAF9F6]"
                         }`}
                       >
                         {t === "내 물건 팔기" ? "가전 팔기 (방문매입)" : t}
@@ -746,28 +733,26 @@ export function V2InquirySectionWithWizard({
               </div>
             )}
 
-            {/* 매입 모드 전용: 토스 스타일 전체 너비 사진 먼저 올리기 탭 존 */}
+            {/* 매입 모드 전용: 전체 너비 사진 첨부 영역 */}
             {isSell && (
               <div className="space-y-3">
                 {selectedFiles.length === 0 ? (
-                  <label className="group flex w-full cursor-pointer items-center justify-between gap-3.5 rounded-2xl bg-[#F6F5F1] p-4 sm:p-5 hover:bg-[#EFECE4] active:scale-[0.995] transition-[background-color,transform] duration-150">
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white text-[#C84312] shadow-2xs group-hover:scale-[1.03] transition-transform">
-                        <Icon d={ICON.camera} className="w-5 h-5" />
-                      </span>
+                  <label className="group flex w-full cursor-pointer items-center justify-between gap-3.5 rounded-xl border border-dashed border-[#D4CFC4] bg-[#FAF9F6] px-4 py-4 sm:px-5 hover:border-[#141A23] hover:bg-[#F5F2EB] transition-colors">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Icon
+                        d={ICON.camera}
+                        className="w-5 h-5 shrink-0 text-[#C84312]"
+                      />
                       <div className="min-w-0">
-                        <p className="text-hb-sm sm:text-hb-base font-bold text-[#141A23] leading-snug">
-                          사진부터 먼저 올리기
-                          <span className="ml-1.5 font-semibold text-hb-xs text-[#C84312]">
-                            가장 빨라요
-                          </span>
+                        <p className="text-hb-sm font-bold text-[#141A23] leading-snug">
+                          사진 올리기 (선택 · 최대 {MAX_PHOTOS}장)
                         </p>
                         <p className="mt-0.5 text-hb-xs text-[#64748B] leading-relaxed break-keep">
-                          정면·명판 스티커를 올리면 품목과 모델명을 자동으로 채워드려요
+                          정면과 모델명 스티커를 올리면 더 정확히 안내해 드립니다
                         </p>
                       </div>
                     </div>
-                    <span className="hidden sm:inline-flex shrink-0 items-center justify-center rounded-xl bg-white px-3.5 py-2 text-hb-xs font-bold text-[#141A23] shadow-2xs group-hover:bg-[#141A23] group-hover:text-white transition-colors">
+                    <span className="hidden sm:inline-flex shrink-0 items-center justify-center rounded-lg border border-[#D8D1C4] bg-white px-3 py-1.5 text-hb-xs font-semibold text-[#141A23] group-hover:border-[#141A23] transition-colors whitespace-nowrap">
                       사진 선택
                     </span>
                     <input
@@ -779,16 +764,16 @@ export function V2InquirySectionWithWizard({
                     />
                   </label>
                 ) : (
-                  <div className="rounded-2xl bg-[#F6F5F1] p-4 sm:p-5 space-y-3.5">
+                  <div className="rounded-xl border border-[#E6E1D6] bg-[#FAF9F6] p-4 space-y-3.5">
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-hb-sm font-bold text-[#141A23]">
-                        올린 사진
+                        첨부 사진
                         <span className="ml-1.5 font-mono text-hb-xs font-bold text-[#C84312] tabular-nums">
                           {selectedFiles.length} / {MAX_PHOTOS}장
                         </span>
                       </p>
                       <span className="text-hb-xs font-medium text-[#0F766E]">
-                        바로 연락처 단계로 넘어가요
+                        바로 연락처 단계로 진행 가능
                       </span>
                     </div>
 
@@ -796,7 +781,7 @@ export function V2InquirySectionWithWizard({
                       {filePreviews.map((src, i) => (
                         <div
                           key={src}
-                          className="relative aspect-square w-20 overflow-hidden rounded-2xl bg-white ring-1 ring-[#E5E3DC] shrink-0"
+                          className="relative aspect-square w-20 overflow-hidden rounded-xl bg-white border border-[#E6E1D6] shrink-0"
                         >
                           <SafeImg
                             src={src}
@@ -815,7 +800,7 @@ export function V2InquirySectionWithWizard({
                       ))}
 
                       {selectedFiles.length < MAX_PHOTOS && (
-                        <label className="flex aspect-square w-20 cursor-pointer flex-col items-center justify-center rounded-2xl bg-white text-hb-xs font-semibold text-[#475569] ring-1 ring-dashed ring-[#CFCBC0] hover:text-[#C84312] hover:ring-[#C84312] transition-colors shrink-0">
+                        <label className="flex aspect-square w-20 cursor-pointer flex-col items-center justify-center rounded-xl bg-white text-hb-xs font-semibold text-[#475569] border border-dashed border-[#CFC8B9] hover:text-[#C84312] hover:border-[#C84312] transition-colors shrink-0">
                           <Icon d={ICON.plus} className="w-4 h-4" />
                           <span className="mt-1">추가</span>
                           <input
@@ -833,10 +818,10 @@ export function V2InquirySectionWithWizard({
                       type="button"
                       onClick={handleAiPhotoAnalyze}
                       disabled={analyzingAi}
-                      className="flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#141A23] px-4 text-hb-xs sm:text-hb-sm font-bold text-white hover:bg-[#1E2736] active:scale-[0.985] transition-[background-color,transform] disabled:opacity-50 cursor-pointer"
+                      className="flex h-10 w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#141A23] px-4 text-hb-xs sm:text-hb-sm font-semibold text-white hover:bg-[#1E2736] active:scale-[0.985] transition-[background-color,transform] disabled:opacity-50 cursor-pointer whitespace-nowrap"
                     >
                       <Icon
-                        d={ICON.sparkles}
+                        d={ICON.camera}
                         className="w-4 h-4 shrink-0 text-[#FF8A50]"
                       />
                       <span>
@@ -847,23 +832,17 @@ export function V2InquirySectionWithWizard({
                     </button>
 
                     {aiResult && (
-                      <div className="rounded-xl bg-white p-3 text-hb-xs text-[#0F766E] flex items-start gap-2">
-                        <Icon
-                          d={ICON.check}
-                          className="w-4 h-4 text-[#0D9488] shrink-0 mt-0.5"
-                        />
-                        <div className="leading-relaxed">
-                          <strong className="font-bold text-[#141A23]">
-                            자동 입력 완료 ·
-                          </strong>{" "}
-                          {[
-                            aiResult.applianceCategory,
-                            aiResult.title,
-                            aiResult.modelNumber,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </div>
+                      <div className="border-t border-[#E6E1D6] pt-2.5 text-hb-xs text-[#0F766E] leading-relaxed">
+                        <strong className="font-bold text-[#141A23]">
+                          자동 입력 완료 ·
+                        </strong>{" "}
+                        {[
+                          aiResult.applianceCategory,
+                          aiResult.title,
+                          aiResult.modelNumber,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </div>
                     )}
                   </div>
@@ -871,13 +850,13 @@ export function V2InquirySectionWithWizard({
               </div>
             )}
 
-            {/* 품목 선택 타일 (2열 균형 그리드 · 마지막 '기타' 전체 폭) */}
+            {/* 품목 선택 타일 (2열 균형 그리드 · 플로팅 아이콘 원형 배지 제거) */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-hb-xs font-bold text-[#64748B]">
                   {isSell
-                    ? "또는 정리하실 품목 선택 (복수 선택)"
-                    : "상담 품목 선택 (복수 선택)"}
+                    ? "품목 선택 (여러 개 가능)"
+                    : "상담 품목 선택 (여러 개 가능)"}
                 </span>
                 {selectedCategories.length > 0 && (
                   <span className="font-mono text-hb-xs font-bold text-[#C84312] tabular-nums">
@@ -899,17 +878,17 @@ export function V2InquirySectionWithWizard({
                       type="button"
                       aria-pressed={active}
                       onClick={() => toggleCategory(cat)}
-                      className={`group flex items-center justify-between gap-3 rounded-2xl p-4 text-left transition-[background-color,box-shadow,transform] duration-150 active:scale-[0.985] cursor-pointer ${
+                      className={`group flex items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-left transition-[background-color,border-color,transform] duration-150 active:scale-[0.99] cursor-pointer ${
                         isLastOdd ? "sm:col-span-2" : ""
                       } ${
                         active
-                          ? "bg-[#FFF6F1] ring-2 ring-[#C84312]"
-                          : "bg-[#F6F5F1] hover:bg-[#EFECE4]"
+                          ? "border-[#C84312] bg-[#FFF8F4]"
+                          : "border-[#E6E1D6] bg-white hover:border-[#CFC8B9] hover:bg-[#FAF9F6]"
                       }`}
                     >
                       <div className="min-w-0">
                         <span
-                          className={`block text-hb-sm sm:text-hb-base font-bold leading-snug ${
+                          className={`block text-hb-sm font-bold leading-snug ${
                             active ? "text-[#C84312]" : "text-[#141A23]"
                           }`}
                         >
@@ -923,16 +902,13 @@ export function V2InquirySectionWithWizard({
                       </div>
                       <span
                         aria-hidden="true"
-                        className={`grid h-6 w-6 shrink-0 place-items-center rounded-full transition-colors ${
+                        className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border transition-colors ${
                           active
-                            ? "bg-[#C84312] text-white"
-                            : "bg-white text-[#94A3B8] group-hover:text-[#141A23]"
+                            ? "border-[#C84312] bg-[#C84312] text-white"
+                            : "border-[#D4CFC4] bg-white text-transparent group-hover:border-[#94A3B8]"
                         }`}
                       >
-                        <Icon
-                          d={active ? ICON.check : ICON.plus}
-                          className="w-3.5 h-3.5"
-                        />
+                        <Icon d={ICON.check} className="w-3 h-3" />
                       </span>
                     </button>
                   );
@@ -943,21 +919,21 @@ export function V2InquirySectionWithWizard({
             {step1Hint && (
               <p
                 role="alert"
-                className="rounded-xl bg-[#FFF4EE] px-3.5 py-2.5 text-hb-xs font-semibold text-[#C84312]"
+                className="rounded-xl border border-[#F5C6B3] bg-[#FFF6F1] px-3.5 py-2.5 text-hb-xs font-semibold text-[#C84312]"
               >
                 {step1Hint}
               </p>
             )}
 
-            {/* 하단 풀-위드 토스 스타일 메인 CTA */}
+            {/* 하단 메인 CTA */}
             <div className="pt-1">
               <button
                 type="button"
                 onClick={goToPhotoStep}
-                className={`flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl px-6 text-hb-base font-bold transition-[background-color,color,transform] duration-150 active:scale-[0.985] cursor-pointer ${
+                className={`flex h-12 w-full items-center justify-center gap-2 rounded-xl px-6 text-hb-sm sm:text-hb-base font-bold transition-[background-color,color,transform] duration-150 active:scale-[0.985] cursor-pointer ${
                   step1Cta.ready
                     ? "bg-[#141A23] text-white hover:bg-[#1E2736]"
-                    : "bg-[#ECEAE3] text-[#475569] hover:bg-[#E2DFD6]"
+                    : "bg-[#EFECE6] text-[#475569] hover:bg-[#E5E0D7]"
                 }`}
               >
                 <span>{step1Cta.label}</span>
@@ -967,31 +943,29 @@ export function V2InquirySectionWithWizard({
           </div>
         )}
 
-        {/* STEP 2: 사진 첨부 (선택) + 친절한 촬영 가이드 */}
+        {/* STEP 2: 사진 첨부 (선택) + 촬영 가이드 */}
         {step === 2 && (
-          <div className="space-y-6">
-            <div className="space-y-1.5">
-              <h3 className="text-hb-xl sm:text-hb-2xl font-bold tracking-[-0.025em] leading-[1.3] text-[#141A23] break-keep [text-wrap:balance]">
-                사진을 올려주시면 더 정확하게 봐드려요
+          <div className="space-y-5">
+            <div className="space-y-1">
+              <h3 className="text-hb-lg sm:text-hb-xl font-bold tracking-[-0.025em] leading-[1.3] text-[#141A23] break-keep [text-wrap:balance]">
+                사진을 올려주시면 더 정확하게 안내해 드립니다
               </h3>
               <p className="text-hb-sm text-[#64748B] leading-relaxed break-keep">
-                정면 1장, 모델명 스티커 1장이면 충분해요. 지금 없어도 바로 다음으로 넘어갈 수 있어요.
+                정면 1장, 모델명 스티커 1장이면 충분합니다. 사진 없이 바로 다음으로 넘어가실 수도 있습니다.
               </p>
             </div>
 
             {/* 사진 업로드 영역 */}
             <div className="space-y-3">
               {selectedFiles.length === 0 ? (
-                <label className="group flex flex-col items-center justify-center gap-2.5 rounded-2xl bg-[#F6F5F1] px-5 py-9 text-center cursor-pointer hover:bg-[#EFECE4] transition-colors">
-                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white text-[#C84312] shadow-2xs group-hover:scale-[1.04] transition-transform">
-                    <Icon d={ICON.camera} className="w-5 h-5" />
-                  </span>
+                <label className="group flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#D4CFC4] bg-[#FAF9F6] px-5 py-8 text-center cursor-pointer hover:border-[#141A23] hover:bg-[#F5F2EB] transition-colors">
+                  <Icon d={ICON.camera} className="w-6 h-6 text-[#C84312]" />
                   <div className="space-y-0.5">
-                    <p className="text-hb-sm sm:text-hb-base font-bold text-[#141A23]">
+                    <p className="text-hb-sm font-bold text-[#141A23]">
                       여기를 눌러 사진 선택하기
                     </p>
                     <p className="text-hb-xs text-[#64748B]">
-                      최대 {MAX_PHOTOS}장까지 한 번에 올릴 수 있어요
+                      최대 {MAX_PHOTOS}장까지 한 번에 올릴 수 있습니다
                     </p>
                   </div>
                   <input
@@ -1003,7 +977,7 @@ export function V2InquirySectionWithWizard({
                   />
                 </label>
               ) : (
-                <div className="rounded-2xl bg-[#F6F5F1] p-4 sm:p-5 space-y-3.5">
+                <div className="rounded-xl border border-[#E6E1D6] bg-[#FAF9F6] p-4 space-y-3.5">
                   <div className="flex items-center justify-between">
                     <span className="text-hb-sm font-bold text-[#141A23]">
                       첨부된 사진
@@ -1017,7 +991,7 @@ export function V2InquirySectionWithWizard({
                     {filePreviews.map((src, i) => (
                       <div
                         key={src}
-                        className="relative aspect-square w-20 sm:w-24 overflow-hidden rounded-2xl bg-white ring-1 ring-[#E5E3DC] shrink-0"
+                        className="relative aspect-square w-20 sm:w-24 overflow-hidden rounded-xl bg-white border border-[#E6E1D6] shrink-0"
                       >
                         <SafeImg
                           src={src}
@@ -1036,7 +1010,7 @@ export function V2InquirySectionWithWizard({
                     ))}
 
                     {selectedFiles.length < MAX_PHOTOS && (
-                      <label className="flex aspect-square w-20 sm:w-24 cursor-pointer flex-col items-center justify-center rounded-2xl bg-white text-hb-xs font-semibold text-[#475569] ring-1 ring-dashed ring-[#CFCBC0] hover:text-[#C84312] hover:ring-[#C84312] transition-colors shrink-0">
+                      <label className="flex aspect-square w-20 sm:w-24 cursor-pointer flex-col items-center justify-center rounded-xl bg-white text-hb-xs font-semibold text-[#475569] border border-dashed border-[#CFC8B9] hover:text-[#C84312] hover:border-[#C84312] transition-colors shrink-0">
                         <Icon d={ICON.plus} className="w-5 h-5" />
                         <span className="mt-1">추가</span>
                         <input
@@ -1054,10 +1028,10 @@ export function V2InquirySectionWithWizard({
                     type="button"
                     onClick={handleAiPhotoAnalyze}
                     disabled={analyzingAi}
-                    className="flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#141A23] px-4 text-hb-xs sm:text-hb-sm font-bold text-white hover:bg-[#1E2736] active:scale-[0.985] transition-[background-color,transform] disabled:opacity-50 cursor-pointer"
+                    className="flex h-10 w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#141A23] px-4 text-hb-xs sm:text-hb-sm font-semibold text-white hover:bg-[#1E2736] active:scale-[0.985] transition-[background-color,transform] disabled:opacity-50 cursor-pointer whitespace-nowrap"
                   >
                     <Icon
-                      d={ICON.sparkles}
+                      d={ICON.camera}
                       className="w-4 h-4 shrink-0 text-[#FF8A50]"
                     />
                     <span>
@@ -1068,31 +1042,25 @@ export function V2InquirySectionWithWizard({
                   </button>
 
                   {aiResult && (
-                    <div className="rounded-xl bg-white p-3 text-hb-xs text-[#0F766E] flex items-start gap-2">
-                      <Icon
-                        d={ICON.check}
-                        className="w-4 h-4 text-[#0D9488] shrink-0 mt-0.5"
-                      />
-                      <div className="leading-relaxed">
-                        <strong className="font-bold text-[#141A23]">
-                          자동 입력 완료 ·
-                        </strong>{" "}
-                        {[
-                          aiResult.applianceCategory,
-                          aiResult.title,
-                          aiResult.modelNumber,
-                          aiResult.summaryNote,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </div>
+                    <div className="border-t border-[#E6E1D6] pt-2.5 text-hb-xs text-[#0F766E] leading-relaxed">
+                      <strong className="font-bold text-[#141A23]">
+                        자동 입력 완료 ·
+                      </strong>{" "}
+                      {[
+                        aiResult.applianceCategory,
+                        aiResult.title,
+                        aiResult.modelNumber,
+                        aiResult.summaryNote,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </div>
                   )}
                 </div>
               )}
 
               {/* 접이식 촬영 도움말 (필요할 때만 펼침) */}
-              <div className="overflow-hidden rounded-2xl border border-[#EAE8E2] bg-white">
+              <div className="overflow-hidden rounded-xl border border-[#E6E1D6] bg-white">
                 <div className="flex items-center justify-between gap-2 px-4 py-3">
                   <button
                     type="button"
@@ -1113,18 +1081,18 @@ export function V2InquirySectionWithWizard({
                   <button
                     type="button"
                     onClick={() => setZoomGuide(true)}
-                    className="rounded-lg bg-[#F6F5F1] px-2.5 py-1.5 text-hb-xs font-bold text-[#141A23] hover:bg-[#ECEAE3] transition-colors shrink-0 cursor-pointer"
+                    className="text-hb-xs font-semibold text-[#C84312] hover:text-[#141A23] transition-colors shrink-0 cursor-pointer whitespace-nowrap"
                   >
                     예시 보기
                   </button>
                 </div>
 
                 {showGuide && (
-                  <div className="border-t border-[#EAE8E2]">
+                  <div className="border-t border-[#ECE7DC]">
                     <button
                       type="button"
                       onClick={() => setZoomGuide(true)}
-                      className="group relative block w-full overflow-hidden bg-[#FAFAF8] text-left focus:outline-none cursor-zoom-in border-b border-[#EAE8E2]"
+                      className="group relative block w-full overflow-hidden bg-[#FAF9F6] text-left focus:outline-none cursor-zoom-in border-b border-[#ECE7DC]"
                       aria-label="권장 촬영 예시 사진 원본 크게 보기"
                     >
                       <SafeImg
@@ -1133,7 +1101,7 @@ export function V2InquirySectionWithWizard({
                         className="w-full max-h-[180px] object-contain mx-auto transition-transform duration-200 group-hover:scale-[1.01]"
                       />
                     </button>
-                    <ol className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#EAE8E2] text-hb-xs">
+                    <ol className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#ECE7DC] text-hb-xs">
                       {guideInfo.steps.map((g) => (
                         <li
                           key={g.step}
@@ -1162,7 +1130,7 @@ export function V2InquirySectionWithWizard({
               <button
                 type="button"
                 onClick={() => setStep(3)}
-                className="flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#141A23] px-6 text-hb-base font-bold text-white hover:bg-[#1E2736] active:scale-[0.985] transition-[background-color,transform] duration-150 cursor-pointer"
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#141A23] px-6 text-hb-sm sm:text-hb-base font-bold text-white hover:bg-[#1E2736] active:scale-[0.985] transition-[background-color,transform] duration-150 cursor-pointer"
               >
                 <span>
                   {selectedFiles.length > 0
@@ -1177,20 +1145,20 @@ export function V2InquirySectionWithWizard({
 
         {/* STEP 3: 방문 지역 · 현장 조건 · 연락처 입력 (마지막 단계) */}
         {step === 3 && (
-          <div className="space-y-6">
-            <div className="space-y-1.5">
-              <h3 className="text-hb-xl sm:text-hb-2xl font-bold tracking-[-0.025em] leading-[1.3] text-[#141A23] break-keep [text-wrap:balance]">
+          <div className="space-y-5">
+            <div className="space-y-1">
+              <h3 className="text-hb-lg sm:text-hb-xl font-bold tracking-[-0.025em] leading-[1.3] text-[#141A23] break-keep [text-wrap:balance]">
                 {isSell
-                  ? "어디로 방문하면 될까요?"
+                  ? "방문 지역과 연락처를 알려주세요"
                   : "연락받으실 정보를 알려주세요"}
               </h3>
               <p className="text-hb-sm text-[#64748B] leading-relaxed break-keep">
-                남겨주신 정보는 견적 안내에만 쓰이며 비밀글로 안전하게 보호돼요.
+                입력하신 정보는 견적 안내에만 쓰이며 비밀글로 보호됩니다.
               </p>
             </div>
 
-            {/* 선택한 항목 요약 바 */}
-            <div className="rounded-2xl bg-[#F6F5F1] px-4 py-3 text-hb-xs sm:text-hb-sm text-[#334155] flex flex-wrap items-center justify-between gap-2">
+            {/* 선택한 항목 요약 바 (무박스 헤어라인) */}
+            <div className="border-y border-[#ECE7DC] py-3 text-hb-xs sm:text-hb-sm text-[#334155] flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0">
                 <span className="font-bold text-[#141A23]">
                   {selectedCategories.join(" · ") ||
@@ -1220,7 +1188,7 @@ export function V2InquirySectionWithWizard({
                 htmlFor={`${uid}-region`}
                 className="block text-hb-xs font-bold text-[#64748B]"
               >
-                {isSell ? "방문 수거 지역 (필수)" : "배송 · 설치 지역"}
+                {isSell ? "방문 지역 (필수)" : "배송 · 설치 지역"}
               </label>
               <div className="flex flex-wrap gap-1.5">
                 {WIZARD_QUICK_REGIONS.map((preset) => {
@@ -1235,10 +1203,10 @@ export function V2InquirySectionWithWizard({
                       onClick={() =>
                         setRegion((prev) => applyQuickRegion(prev, preset))
                       }
-                      className={`h-9 rounded-xl px-3 text-hb-xs font-bold transition-[background-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer ${
+                      className={`h-9 rounded-lg border px-3 text-hb-xs font-semibold transition-[background-color,border-color,color] duration-150 cursor-pointer whitespace-nowrap ${
                         selected
-                          ? "bg-[#141A23] text-white"
-                          : "bg-[#F6F5F1] text-[#334155] hover:bg-[#ECEAE3]"
+                          ? "border-[#141A23] bg-[#141A23] text-white"
+                          : "border-[#E6E1D6] bg-white text-[#334155] hover:border-[#CFC8B9] hover:bg-[#FAF9F6]"
                       }`}
                     >
                       {preset}
@@ -1251,17 +1219,17 @@ export function V2InquirySectionWithWizard({
                 type="text"
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
-                placeholder="동 이름까지 적어주시면 더 빨라요 (예: 대전 중구 중촌동)"
-                className="w-full h-12 rounded-2xl border border-transparent bg-[#F6F5F1] px-4 text-hb-base sm:text-hb-sm text-[#141A23] placeholder:text-[#64748B] transition-colors focus:border-[#141A23] focus:bg-white focus:outline-none"
+                placeholder="동 이름까지 적어주시면 더 빠릅니다 (예: 대전 중구 중촌동)"
+                className="w-full h-11 rounded-xl border border-[#DDD7CA] bg-white px-3.5 text-hb-base sm:text-hb-sm text-[#141A23] placeholder:text-[#94A3B8] transition-colors focus:border-[#141A23] focus:outline-none"
               />
             </div>
 
             {/* 2. 해당되는 현장 조건 (선택) */}
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               <span className="block text-hb-xs font-bold text-[#64748B]">
                 {isSell
-                  ? "해당하는 현장 조건 (선택)"
-                  : "해당하는 배송·설치 조건 (선택)"}
+                  ? "현장 상황 (선택)"
+                  : "배송 · 설치 조건 (선택)"}
               </span>
               <div className="flex flex-wrap gap-2">
                 {WIZARD_ENV_CHIPS[inquiryType].map((chip) => {
@@ -1272,16 +1240,18 @@ export function V2InquirySectionWithWizard({
                       type="button"
                       aria-pressed={active}
                       onClick={() => toggleChip(chip)}
-                      className={`h-10 inline-flex items-center gap-1.5 rounded-xl px-3.5 text-hb-xs sm:text-hb-sm font-semibold transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.97] cursor-pointer ${
+                      className={`h-9 inline-flex items-center gap-1.5 rounded-lg border px-3 text-hb-xs font-semibold transition-[background-color,border-color,color] duration-150 cursor-pointer whitespace-nowrap ${
                         active
-                          ? "bg-[#FFF6F1] text-[#C84312] ring-1 ring-[#C84312] font-bold"
-                          : "bg-[#F6F5F1] text-[#334155] hover:bg-[#ECEAE3]"
+                          ? "border-[#C84312] bg-[#FFF8F4] text-[#C84312]"
+                          : "border-[#E6E1D6] bg-white text-[#334155] hover:border-[#CFC8B9] hover:bg-[#FAF9F6]"
                       }`}
                     >
-                      <Icon
-                        d={active ? ICON.check : ICON.plus}
-                        className="w-3.5 h-3.5 shrink-0"
-                      />
+                      {active && (
+                        <Icon
+                          d={ICON.check}
+                          className="w-3.5 h-3.5 shrink-0"
+                        />
+                      )}
                       <span>{chip}</span>
                     </button>
                   );
@@ -1290,9 +1260,9 @@ export function V2InquirySectionWithWizard({
             </div>
 
             {/* 3. 신청자 성함 & 연락처 (필수) */}
-            <div className="space-y-3 pt-2 border-t border-[#EAE8E2]">
+            <div className="space-y-3 pt-4 border-t border-[#ECE7DC]">
               <span className="block text-hb-xs font-bold text-[#64748B]">
-                연락받으실 분 정보 (필수)
+                연락처 정보 (필수)
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
@@ -1311,7 +1281,7 @@ export function V2InquirySectionWithWizard({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="홍길동 / 한밭식당"
-                    className="w-full h-12 rounded-2xl border border-transparent bg-[#F6F5F1] px-4 text-hb-base sm:text-hb-sm text-[#141A23] placeholder:text-[#64748B] transition-colors focus:border-[#141A23] focus:bg-white focus:outline-none"
+                    className="w-full h-11 rounded-xl border border-[#DDD7CA] bg-white px-3.5 text-hb-base sm:text-hb-sm text-[#141A23] placeholder:text-[#94A3B8] transition-colors focus:border-[#141A23] focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -1323,9 +1293,8 @@ export function V2InquirySectionWithWizard({
                       연락처
                     </label>
                     {step3Readiness.phoneValid && (
-                      <span className="inline-flex items-center gap-1 text-hb-xs font-bold text-[#0F766E]">
-                        <Icon d={ICON.check} className="w-3 h-3" />
-                        <span>확인됨</span>
+                      <span className="text-hb-xs font-semibold text-[#0F766E]">
+                        확인됨
                       </span>
                     )}
                   </div>
@@ -1338,7 +1307,7 @@ export function V2InquirySectionWithWizard({
                     value={phone}
                     onChange={(e) => setPhone(formatPhone(e.target.value))}
                     placeholder="010-0000-0000"
-                    className="w-full h-12 rounded-2xl border border-transparent bg-[#F6F5F1] px-4 text-hb-base sm:text-hb-sm text-[#141A23] placeholder:text-[#64748B] transition-colors focus:border-[#141A23] focus:bg-white focus:outline-none tabular-nums"
+                    className="w-full h-11 rounded-xl border border-[#DDD7CA] bg-white px-3.5 text-hb-base sm:text-hb-sm text-[#141A23] placeholder:text-[#94A3B8] transition-colors focus:border-[#141A23] focus:outline-none tabular-nums"
                   />
                 </div>
               </div>
@@ -1358,7 +1327,7 @@ export function V2InquirySectionWithWizard({
                     value={memo}
                     onChange={(e) => setMemo(e.target.value)}
                     placeholder="희망 날짜, 모델명 등 편하게 적어주세요"
-                    className="w-full h-12 rounded-2xl border border-transparent bg-[#F6F5F1] px-4 text-hb-base sm:text-hb-sm text-[#141A23] placeholder:text-[#64748B] transition-colors focus:border-[#141A23] focus:bg-white focus:outline-none"
+                    className="w-full h-11 rounded-xl border border-[#DDD7CA] bg-white px-3.5 text-hb-base sm:text-hb-sm text-[#141A23] placeholder:text-[#94A3B8] transition-colors focus:border-[#141A23] focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -1367,12 +1336,12 @@ export function V2InquirySectionWithWizard({
                       htmlFor={`${uid}-password`}
                       className="block text-hb-xs font-semibold text-[#334155]"
                     >
-                      글 확인·수정 비밀번호 (4자 이상 필수)
+                      비밀번호 (4자 이상 · 내 글 확인용)
                     </label>
                     <button
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
-                      className="text-hb-xs font-bold text-[#64748B] hover:text-[#141A23] cursor-pointer"
+                      className="text-hb-xs font-semibold text-[#64748B] hover:text-[#141A23] cursor-pointer"
                     >
                       {showPassword ? "숨기기" : "표시"}
                     </button>
@@ -1387,25 +1356,25 @@ export function V2InquirySectionWithWizard({
                     maxLength={32}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="숫자·영문 4자리 이상 설정해 주세요"
-                    className="w-full h-12 rounded-2xl border border-transparent bg-[#F6F5F1] px-4 text-hb-base sm:text-hb-sm text-[#141A23] placeholder:text-[#64748B] transition-colors focus:border-[#141A23] focus:bg-white focus:outline-none"
+                    placeholder="숫자·영문 4자리 이상"
+                    className="w-full h-11 rounded-xl border border-[#DDD7CA] bg-white px-3.5 text-hb-base sm:text-hb-sm text-[#141A23] placeholder:text-[#94A3B8] transition-colors focus:border-[#141A23] focus:outline-none"
                   />
                 </div>
               </div>
             </div>
 
-            {/* 토스 스타일 전체 행 터치형 개인정보 동의 (링크와 체크박스 라벨 분리로 접근성 준수) */}
+            {/* 개인정보 동의 행 */}
             <div
-              className={`flex items-center justify-between gap-3 rounded-2xl p-4 transition-colors ${
+              className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3.5 transition-colors ${
                 agreed
-                  ? "bg-[#F0FDFA] ring-1 ring-[#0F766E]/40"
-                  : "bg-[#F6F5F1] hover:bg-[#EFECE4]"
+                  ? "border-[#0F766E]/40 bg-[#F0FDFA]"
+                  : "border-[#E6E1D6] bg-[#FAF9F6] hover:border-[#CFC8B9]"
               }`}
             >
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0 flex-1">
                 <label
                   htmlFor={`${uid}-agreed`}
-                  className="inline-flex items-center gap-3 cursor-pointer select-none min-w-0"
+                  className="inline-flex items-center gap-2.5 cursor-pointer select-none min-w-0"
                 >
                   <input
                     id={`${uid}-agreed`}
@@ -1416,28 +1385,28 @@ export function V2InquirySectionWithWizard({
                   />
                   <span
                     aria-hidden="true"
-                    className={`grid h-6 w-6 shrink-0 place-items-center rounded-full transition-colors ${
+                    className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border transition-colors ${
                       agreed
-                        ? "bg-[#0F766E] text-white"
-                        : "bg-white ring-1 ring-[#CFC7BA] text-transparent"
+                        ? "border-[#0F766E] bg-[#0F766E] text-white"
+                        : "border-[#CFC7BA] bg-white text-transparent"
                     }`}
                   >
                     <Icon d={ICON.check} className="w-3.5 h-3.5" />
                   </span>
                   <span className="text-hb-xs sm:text-hb-sm font-semibold text-[#141A23] break-keep">
-                    상담 안내를 위한 동의
+                    개인정보 수집·이용 동의
                   </span>
                 </label>
                 <Link
                   href="/privacy"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-hb-xs font-bold text-[#0F766E] underline underline-offset-2 hover:text-[#141A23] shrink-0"
+                  className="text-hb-xs font-semibold text-[#0F766E] underline underline-offset-2 hover:text-[#141A23] shrink-0"
                 >
-                  개인정보 수집·이용 안내
+                  내용 보기
                 </Link>
               </div>
-              <span className="text-hb-xs font-bold text-[#64748B] shrink-0">
+              <span className="text-hb-xs font-semibold text-[#64748B] shrink-0">
                 필수
               </span>
             </div>
@@ -1447,25 +1416,25 @@ export function V2InquirySectionWithWizard({
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#C84312] px-6 text-hb-base font-bold text-white hover:bg-[#AE380D] active:scale-[0.985] transition-[background-color,transform] duration-150 disabled:opacity-50 cursor-pointer"
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#C84312] px-6 text-hb-sm sm:text-hb-base font-bold text-white hover:bg-[#AE380D] active:scale-[0.985] transition-[background-color,transform] duration-150 disabled:opacity-50 cursor-pointer"
               >
                 <span>
                   {submitting
-                    ? "접수하는 중이에요..."
+                    ? "접수하는 중입니다..."
                     : isSell
-                    ? "매입 견적 무료 신청하기"
+                    ? "무료 매입 견적 신청하기"
                     : "견적 문의 완료하기"}
                 </span>
               </button>
 
               <p className="px-1 text-center text-hb-xs font-medium text-[#475569] break-keep">
-                영업시간(월~토 09:00~19:00) 기준 매장 담당자 확인 후 순차 연락드립니다
+                영업시간(월~토 09:00~19:00) 확인 후 순차 연락드립니다
               </p>
 
               <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-hb-xs text-[#64748B]">
                 <span>
                   {step3Readiness.missingHint ||
-                    "입력 완료! 버튼을 누르면 바로 접수돼요."}
+                    "입력 완료 · 버튼을 누르면 바로 접수됩니다."}
                 </span>
                 <a
                   href={smsHref(

@@ -1,0 +1,451 @@
+"use client";
+
+import React from "react";
+import {
+  STORE,
+  telHref,
+  maskName,
+  formatKstBoardDate,
+  getInquiryTypeLabel,
+  INQUIRY_ADMIN_STATUS_OPTIONS,
+} from "../../lib/site";
+import { type BoardInquiryItem } from "../../lib/inquiry-board";
+import { Icon, ICON, Modal, SafeImg } from "../../lib/ui";
+import {
+  INQUIRY_REPLY_TEMPLATES,
+  StructuredInquiryCard,
+} from "./structured-inquiry-card";
+
+export function InquiryPasswordModal({
+  open,
+  inputPw,
+  showPassword,
+  isVerifying,
+  onChangePw,
+  onToggleShowPassword,
+  onSubmit,
+  onClose,
+}: {
+  open: boolean;
+  inputPw: string;
+  showPassword: boolean;
+  isVerifying: boolean;
+  onChangePw: (value: string) => void;
+  onToggleShowPassword: (checked: boolean) => void;
+  onSubmit: (e: React.FormEvent) => void;
+  onClose: () => void;
+}) {
+  if (!open) return null;
+
+  return (
+    <Modal label="비밀글 확인" onClose={onClose} panelClassName="max-w-sm">
+      <div className="bg-white rounded-2xl shadow-xl border border-[#E6E1D6] p-6 sm:p-7 text-center w-full">
+        <h3 className="font-bold text-[#141A23] text-hb-lg">비밀글 확인</h3>
+        <p className="mt-1.5 text-hb-sm text-[#64748B] mb-5 break-keep">
+          작성 시 설정한 비밀번호를 입력해 주세요.
+        </p>
+        <form onSubmit={onSubmit} className="space-y-4">
+          <div>
+            <input
+              type={showPassword ? "text" : "password"}
+              value={inputPw}
+              onChange={(e) => onChangePw(e.target.value)}
+              placeholder="비밀번호 입력"
+              aria-label="조회용 비밀번호"
+              required
+              autoFocus
+              className="hb-input text-center tracking-widest"
+            />
+            <label className="mt-2.5 inline-flex items-center gap-1.5 text-hb-xs text-[#64748B] cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={showPassword}
+                onChange={(e) => onToggleShowPassword(e.target.checked)}
+                className="h-3.5 w-3.5 accent-[#141A23]"
+              />
+              <span>비밀번호 표시</span>
+            </label>
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="hb-btn-outline w-1/2 h-11 text-hb-sm"
+            >
+              취소
+            </button>
+            <button
+              type="submit"
+              disabled={isVerifying}
+              className="hb-btn-primary w-1/2 h-11 text-hb-sm"
+            >
+              {isVerifying ? "확인 중..." : "확인"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </Modal>
+  );
+}
+
+export function InquiryDetailModal({
+  item,
+  open,
+  isAdmin,
+  canManage,
+  enlargedImage,
+  replyContent,
+  isReplying,
+  onChangeReply,
+  onReplySubmit,
+  onStatusUpdate,
+  onOpenEdit,
+  onDelete,
+  onEnlargeImage,
+  onClose,
+}: {
+  item: BoardInquiryItem | null;
+  open: boolean;
+  isAdmin: boolean;
+  canManage: boolean;
+  enlargedImage: string | null;
+  replyContent: string;
+  isReplying: boolean;
+  onChangeReply: (value: string) => void;
+  onReplySubmit: () => void;
+  onStatusUpdate: (id: string, nextStatus: string) => void;
+  onOpenEdit: () => void;
+  onDelete: () => void;
+  onEnlargeImage: (url: string) => void;
+  onClose: () => void;
+}) {
+  if (!open || !item) return null;
+
+  const authorLabel =
+    isAdmin || item.is_notice ? item.name : item.masked_name || maskName(item.name);
+
+  return (
+    <Modal
+      label="문의 상세"
+      onClose={onClose}
+      panelClassName="max-w-2xl"
+      closeOnEsc={!enlargedImage}
+    >
+      <div className="bg-white rounded-2xl shadow-2xl border border-[#E6E1D6] max-h-[90vh] flex flex-col w-full overflow-hidden">
+        <div className="px-6 py-4 flex items-center justify-between gap-3 border-b border-[#ECE7DC] bg-white">
+          <div className="flex items-center gap-2 min-w-0 text-hb-xs font-semibold">
+            <span className="text-[#C84312] whitespace-nowrap">
+              {item.is_notice ? "공지사항" : getInquiryTypeLabel(item.inquiry_type)}
+            </span>
+            {!item.is_notice && (
+              <>
+                <span className="text-[#CBD2DC]" aria-hidden="true">
+                  ·
+                </span>
+                <span className="text-[#4E5968] whitespace-nowrap">
+                  {item.status || "접수"}
+                </span>
+              </>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="상세 닫기"
+            className="grid h-9 w-9 -mr-1.5 place-items-center rounded-lg text-[#64748B] hover:bg-[#FAF9F6] hover:text-[#141A23] transition-colors shrink-0"
+          >
+            <Icon d={ICON.close} className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="p-6 overflow-y-auto space-y-5 text-hb-base">
+          <div className="border-b border-[#ECE7DC] pb-4">
+            <h2 className="text-hb-lg sm:text-hb-xl font-bold text-[#141A23] break-keep leading-snug">
+              {item.category || "문의드립니다."}
+            </h2>
+            <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-hb-xs sm:text-hb-sm text-[#64748B]">
+              <span>
+                작성자 <strong className="font-semibold text-[#141A23]">{authorLabel}</strong>
+              </span>
+              <span className="text-[#CBD2DC]" aria-hidden="true">
+                ·
+              </span>
+              <span className="tabular-nums">
+                {formatKstBoardDate(item.created_at ?? undefined)}
+              </span>
+              {isAdmin && item.phone && (
+                <>
+                  <span className="text-[#CBD2DC]" aria-hidden="true">
+                    ·
+                  </span>
+                  <a
+                    href={telHref(item.phone)}
+                    className="font-mono font-bold text-[#141A23] underline tabular-nums"
+                  >
+                    {item.phone}
+                  </a>
+                </>
+              )}
+            </div>
+          </div>
+
+          <StructuredInquiryCard
+            description={item.description}
+            isAdmin={isAdmin}
+            conditionHeading={`접수 내용 (${getInquiryTypeLabel(item.inquiry_type)})`}
+            plainClassName="bg-[#FAF9F6] p-4 rounded-xl border border-[#ECE7DC] text-hb-sm sm:text-hb-base text-[#141A23] whitespace-pre-wrap leading-relaxed"
+          />
+
+          {item.images && item.images.length > 0 && (
+            <div className="grid grid-cols-3 gap-2.5">
+              {item.images.map((imgUrl, idx) => (
+                <button
+                  key={imgUrl + idx}
+                  type="button"
+                  onClick={() => onEnlargeImage(imgUrl)}
+                  className="aspect-square rounded-xl overflow-hidden border border-[#E6E1D6] bg-[#FAF9F6] hover:border-[#141A23] transition-colors"
+                >
+                  <SafeImg
+                    src={imgUrl}
+                    alt={`첨부사진 ${idx + 1}`}
+                    className="w-full h-full object-cover"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+
+          {item.admin_reply && (
+            <div className="bg-[#FDF8F4] rounded-xl p-5 border border-[#F0D5C6]">
+              <h3 className="font-bold text-[#141A23] text-hb-sm mb-2">
+                {STORE.name} 답변
+              </h3>
+              <p className="text-hb-sm text-[#334155] whitespace-pre-wrap leading-relaxed">
+                {item.admin_reply}
+              </p>
+            </div>
+          )}
+
+          {!item.is_notice && isAdmin && (
+            <div className="bg-[#FAF9F6] rounded-xl p-4 border border-[#E6E1D6] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label
+                  htmlFor="admin-status-select"
+                  className="text-hb-sm font-bold text-[#141A23]"
+                >
+                  진행 상태
+                </label>
+                <select
+                  id="admin-status-select"
+                  value={item.status || "접수"}
+                  onChange={(e) => onStatusUpdate(item.id, e.target.value)}
+                  className="rounded-lg border border-[#DDD7CA] bg-white px-3 py-1.5 text-hb-sm font-semibold text-[#141A23]"
+                >
+                  {INQUIRY_ADMIN_STATUS_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label} — {opt.desc}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                <span className="text-hb-xs font-semibold text-[#64748B] mr-1">
+                  빠른 답변:
+                </span>
+                {INQUIRY_REPLY_TEMPLATES.map((tpl) => (
+                  <button
+                    key={tpl.label}
+                    type="button"
+                    onClick={() => onChangeReply(tpl.text)}
+                    className="rounded-lg border border-[#E6E1D6] bg-white px-2.5 py-1 text-hb-xs font-semibold text-[#141A23] hover:border-[#141A23] transition-colors"
+                  >
+                    {tpl.label}
+                  </button>
+                ))}
+              </div>
+
+              <textarea
+                value={replyContent}
+                onChange={(e) => onChangeReply(e.target.value)}
+                rows={3}
+                placeholder="고객에게 남길 답변 내용을 입력해 주세요."
+                aria-label="관리자 답변 입력"
+                className="hb-input text-hb-sm"
+              />
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={onReplySubmit}
+                  disabled={isReplying}
+                  className="hb-btn-primary h-10 px-5 text-hb-sm"
+                >
+                  {isReplying ? "저장 중..." : "답변 저장"}
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="flex items-center justify-between pt-4 border-t border-[#ECE7DC]">
+            <div className="flex gap-2">
+              {canManage && (
+                <>
+                  <button
+                    type="button"
+                    onClick={onOpenEdit}
+                    className="hb-btn-outline h-10 px-4 text-hb-sm"
+                  >
+                    수정
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onDelete}
+                    className="rounded-xl border border-red-200 bg-red-50 px-4 h-10 text-hb-sm font-bold text-red-700 hover:bg-red-100 transition-colors"
+                  >
+                    삭제
+                  </button>
+                </>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="hb-btn-primary h-10 px-6 text-hb-sm"
+            >
+              닫기
+            </button>
+          </div>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+export function InquiryEditModal({
+  open,
+  title,
+  content,
+  updating,
+  onChangeTitle,
+  onChangeContent,
+  onSubmit,
+  onClose,
+}: {
+  open: boolean;
+  title: string;
+  content: string;
+  updating: boolean;
+  onChangeTitle: (value: string) => void;
+  onChangeContent: (value: string) => void;
+  onSubmit: (e: React.FormEvent) => void;
+  onClose: () => void;
+}) {
+  if (!open) return null;
+
+  return (
+    <Modal
+      label="게시글 수정"
+      onClose={onClose}
+      panelClassName="max-w-lg"
+      closeOnOverlayClick={false}
+      closeOnEsc={false}
+    >
+      <form
+        onSubmit={onSubmit}
+        className="bg-white rounded-2xl p-6 shadow-2xl border border-[#E6E1D6] space-y-4 w-full"
+      >
+        <h3 className="text-hb-lg font-bold text-[#141A23]">게시글 수정</h3>
+        <div>
+          <label htmlFor="edit-inquiry-title" className="hb-label">
+            제목
+          </label>
+          <input
+            id="edit-inquiry-title"
+            type="text"
+            value={title}
+            onChange={(e) => onChangeTitle(e.target.value)}
+            required
+            className="hb-input mt-1"
+          />
+        </div>
+        <div>
+          <label htmlFor="edit-inquiry-content" className="hb-label">
+            내용
+          </label>
+          <textarea
+            id="edit-inquiry-content"
+            rows={5}
+            value={content}
+            onChange={(e) => onChangeContent(e.target.value)}
+            required
+            className="hb-input mt-1"
+          />
+        </div>
+        <div className="flex justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="hb-btn-outline h-10 px-5 text-hb-sm"
+          >
+            취소
+          </button>
+          <button
+            type="submit"
+            disabled={updating}
+            className="hb-btn-primary h-10 px-6 text-hb-sm"
+          >
+            {updating ? "수정 중..." : "수정 완료"}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+export function InquiryImageLightbox({
+  imageUrl,
+  onClose,
+}: {
+  imageUrl: string | null;
+  onClose: () => void;
+}) {
+  return (
+    <Modal
+      open={Boolean(imageUrl)}
+      onClose={onClose}
+      variant="lightbox"
+      label="첨부 이미지 확대 보기"
+      panelClassName="max-w-5xl w-full rounded-none overflow-visible"
+    >
+      <div
+        onClick={onClose}
+        className="relative flex flex-col items-center justify-center p-2 sm:p-4 select-none"
+      >
+        <div className="mb-3 flex w-full justify-end">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="확대 이미지 닫기"
+            autoFocus
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          >
+            <Icon d={ICON.close} className="w-6 h-6" />
+          </button>
+        </div>
+        {imageUrl && (
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex items-center justify-center"
+          >
+            <SafeImg
+              src={imageUrl}
+              alt="확대 이미지"
+              eager
+              className="max-w-full max-h-[82vh] object-contain rounded"
+            />
+          </div>
+        )}
+      </div>
+    </Modal>
+  );
+}

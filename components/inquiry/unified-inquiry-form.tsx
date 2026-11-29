@@ -678,7 +678,7 @@ export function UnifiedInquiryForm({
       <div
         role="status"
         aria-live="polite"
-        className="rounded-md border border-[#E2E6EC] bg-[#F7F8FA] p-6 sm:p-8 text-center"
+        className="rounded-2xl border border-[#E6E1D6] bg-[#FAF9F6] p-6 sm:p-8 text-center"
       >
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#141A23] text-white">
           <Icon d={ICON.check} className="h-6 w-6 text-[#FF8A50]" />
@@ -693,7 +693,7 @@ export function UnifiedInquiryForm({
           <strong className="text-[#141A23]">문의게시판</strong>에서 진행 상태와 답변을 언제든 조회하실 수 있습니다.
         </p>
 
-        <div className="mt-5 rounded border border-[#E2E6EC] bg-white p-4 text-left text-hb-sm text-[#334155] max-w-md mx-auto space-y-1">
+        <div className="mt-5 rounded-xl border border-[#E6E1D6] bg-white p-4 text-left text-hb-sm text-[#334155] max-w-md mx-auto space-y-1">
           <p>
             • 접수 구분:{" "}
             <strong className="text-[#141A23]">{inquiryType}</strong>
@@ -735,12 +735,12 @@ export function UnifiedInquiryForm({
       className="space-y-6"
     >
       {isAdmin && allowNoticeToggle && (
-        <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#FADCD0] bg-[#FFF4EE] px-4 py-3.5">
+        <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#F3CCB8] bg-[#FFF4EE] px-4 py-3.5">
           <div>
-            <span className="block text-hb-base font-bold text-[#E8521A]">
+            <span className="block text-hb-base font-bold text-[#C84312]">
               최상단 고정 공지사항으로 등록
             </span>
-            <span className="mt-0.5 block text-hb-xs text-[#E8521A]">
+            <span className="mt-0.5 block text-hb-xs text-[#B83B0E]">
               체크 시 모든 방문자가 비밀번호 없이 열람할 수 있는 공지로 게시됩니다.
             </span>
           </div>
@@ -748,7 +748,7 @@ export function UnifiedInquiryForm({
             type="checkbox"
             checked={isNotice}
             onChange={(e) => setIsNotice(e.target.checked)}
-            className="h-5 w-5 accent-[#E8521A]"
+            className="h-5 w-5 accent-[#C84312]"
           />
         </label>
       )}
@@ -768,7 +768,7 @@ export function UnifiedInquiryForm({
                   inquiry_type: inquiryType,
                 })
               }
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8521A] bg-[#FFF4EE] px-3 py-1.5 text-hb-xs sm:text-hb-sm font-bold text-[#E8521A] hover:bg-[#E8521A] hover:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#C84312] bg-[#FFF4EE] px-3 py-1.5 text-hb-xs sm:text-hb-sm font-bold text-[#C84312] hover:bg-[#C84312] hover:text-white transition-colors"
               title={`직통 휴대폰(${STORE.mobile}) 문자로 사진 바로 보내기`}
             >
               <Icon d={ICON.chat} className="h-3.5 w-3.5" />
@@ -812,9 +812,9 @@ export function UnifiedInquiryForm({
                   className={`h-11 sm:h-12 rounded-xl px-3 text-hb-xs sm:text-hb-sm font-bold tracking-[-0.01em] transition-[color,background-color,border-color,box-shadow] duration-150 flex items-center justify-center text-center leading-tight cursor-pointer ${
                     active
                       ? t === "내 물건 팔기"
-                        ? "bg-[#E8521A] text-white shadow-xs"
+                        ? "bg-[#C84312] text-white shadow-xs"
                         : "bg-[#141A23] text-white shadow-xs"
-                      : "bg-[#F1F3F6] text-[#334155] hover:bg-[#E2E6EC] hover:text-[#141A23]"
+                      : "bg-[#F2EEE7] text-[#334155] hover:bg-[#E9E3D9] hover:text-[#141A23]"
                   }`}
                 >
                   {tabLabel}
@@ -824,9 +824,9 @@ export function UnifiedInquiryForm({
           </div>
         </div>
       ) : !isNotice && (isSell || fixedType === "내 물건 팔기") ? (
-        <div className="rounded-2xl border border-[#FADCD0] bg-[#FFF4EE] p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+        <div className="rounded-2xl border border-[#F3CCB8] bg-[#FFF4EE] p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E8521A] text-white">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#C84312] text-white">
               <Icon d={ICON.camera} className="w-4 h-4" />
             </span>
             <div className="text-hb-sm leading-snug">
@@ -846,7 +846,7 @@ export function UnifiedInquiryForm({
                 inquiry_type: inquiryType,
               })
             }
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E8521A] bg-white px-3 py-1.5 text-hb-xs font-bold text-[#E8521A] hover:bg-[#E8521A] hover:text-white transition-colors shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#C84312] bg-white px-3 py-1.5 text-hb-xs font-bold text-[#C84312] hover:bg-[#C84312] hover:text-white transition-colors shrink-0"
             title={`직통 휴대폰(${STORE.mobile}) 문자로 사진 바로 보내기`}
           >
             <Icon d={ICON.chat} className="h-3.5 w-3.5" />
@@ -857,10 +857,10 @@ export function UnifiedInquiryForm({
 
       {/* 관심 매물 견적함(묶음 문의) 자동 불러오기 배너 */}
       {!isNotice && basketItems.length > 0 && (
-        <div className="rounded-xl border-2 border-[#141A23] bg-[#F8FAFC] p-4">
+        <div className="rounded-xl border border-[#CFC7BA] bg-[#FAF9F6] p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#E8521A] text-hb-xs font-bold text-white">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#C84312] text-hb-xs font-bold text-white">
                 {basketItems.length}
               </span>
               <strong className="text-hb-base font-bold text-[#141A23]">
@@ -887,16 +887,16 @@ export function UnifiedInquiryForm({
               return (
                 <li
                   key={item.id}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E6EC] bg-white px-2.5 py-1 text-hb-sm"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6E1D6] bg-white px-2.5 py-1 text-hb-sm"
                 >
                   <span className="font-bold text-[#141A23]">
                     {item.title}
                   </span>
-                  <span className="text-[#E8521A] font-bold">
+                  <span className="text-[#C84312] font-bold">
                     ({formatProductPrice(item.price, item.category)})
                   </span>
                   {/* 수량 조절 버튼 */}
-                  <div className="inline-flex items-center rounded border border-[#CBD2DC] bg-[#F7F8FA] text-hb-xs font-bold">
+                  <div className="inline-flex items-center rounded-md border border-[#DFD9CE] bg-[#FAF9F6] text-hb-xs font-bold">
                     <button
                       type="button"
                       onClick={() => {
@@ -946,7 +946,7 @@ export function UnifiedInquiryForm({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
           <div>
             <label htmlFor="uf-name" className="hb-label">
-              성함 / 상호명 <span className="text-[#E8521A]">*</span>
+              성함 / 상호명 <span className="text-[#C84312]">*</span>
             </label>
             <input
               id="uf-name"
@@ -978,7 +978,7 @@ export function UnifiedInquiryForm({
 
           <div>
             <label htmlFor="uf-phone" className="hb-label">
-              연락처 <span className="text-[#E8521A]">*</span>
+              연락처 <span className="text-[#C84312]">*</span>
             </label>
             <input
               id="uf-phone"
@@ -1012,7 +1012,7 @@ export function UnifiedInquiryForm({
           <div>
             <div className="flex items-center justify-between">
               <label htmlFor="uf-pw" className="hb-label">
-                비밀번호 <span className="text-[#E8521A]">*</span>
+                비밀번호 <span className="text-[#C84312]">*</span>
               </label>
               <button
                 type="button"
@@ -1086,7 +1086,7 @@ export function UnifiedInquiryForm({
       )}
 
       {/* 4. 사진 첨부(최대 3장, 선택) 및 사진 판독 자동입력 */}
-      <div className="rounded-2xl border border-[#E2E6EC] bg-[#F7F8FA] p-4 sm:p-5 space-y-3.5">
+      <div className="rounded-2xl border border-[#E6E1D6] bg-[#FAF9F6] p-4 sm:p-5 space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#141A23] px-2.5 py-1 text-hb-xs font-bold text-white">
@@ -1096,10 +1096,10 @@ export function UnifiedInquiryForm({
               <button
                 type="button"
                 onClick={() => setShowPhotoGuide((v) => !v)}
-                className="text-hb-xs font-bold text-[#E8521A] hover:text-[#E8521A] underline underline-offset-2 inline-flex items-center gap-1"
+                className="text-hb-xs font-bold text-[#C84312] hover:text-[#A9360D] underline underline-offset-2 inline-flex items-center gap-1"
               >
                 <span>{showPhotoGuide ? "촬영 가이드 접기" : "권장 촬영 가이드 보기"}</span>
-                <span className="rounded bg-[#FFF4EE] border border-[#FADCD0] px-1.5 py-0.5 text-hb-xs font-bold text-[#E8521A]">
+                <span className="rounded-md bg-[#FFF4EE] border border-[#F3CCB8] px-1.5 py-0.5 text-hb-xs font-bold text-[#C84312]">
                   AI 가이드
                 </span>
               </button>
@@ -1113,8 +1113,8 @@ export function UnifiedInquiryForm({
               disabled={selectedFiles.length === 0 || isAnalyzingPhotos}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-hb-xs sm:text-hb-sm font-bold transition-[background-color,color,transform] active:scale-[0.96] ${
                 selectedFiles.length > 0
-                  ? "bg-[#E8521A] text-white hover:bg-[#E8521A]"
-                  : "bg-[#F1F3F6] text-[#94A3B8] cursor-not-allowed"
+                  ? "bg-[#C84312] text-white hover:bg-[#A9360D]"
+                  : "bg-[#EFECE5] text-[#7D8590] cursor-not-allowed"
               }`}
             >
               <span>
@@ -1133,7 +1133,7 @@ export function UnifiedInquiryForm({
           {filePreviews.map((preview, idx) => (
             <div
               key={preview}
-              className="relative h-16 w-16 overflow-hidden rounded-xl border border-[#E2E6EC] bg-white shrink-0"
+              className="relative h-16 w-16 overflow-hidden rounded-xl border border-[#E6E1D6] bg-white shrink-0"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -1156,8 +1156,8 @@ export function UnifiedInquiryForm({
           ))}
 
           {selectedFiles.length < MAX_PHOTOS && (
-            <label className="flex h-16 w-28 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[#CBD2DC] bg-white text-hb-xs font-bold text-[#141A23] hover:border-[#141A23] hover:bg-[#F1F3F6] transition-colors shrink-0">
-              <Icon d={ICON.camera} className="h-4 w-4 text-[#E8521A]" />
+            <label className="flex h-16 w-28 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[#CFC7BA] bg-white text-hb-xs font-bold text-[#141A23] hover:border-[#141A23] hover:bg-[#F7F5F0] transition-colors shrink-0">
+              <Icon d={ICON.camera} className="h-4 w-4 text-[#C84312]" />
               <span>+ 사진 추가</span>
               <input
                 type="file"
@@ -1178,18 +1178,18 @@ export function UnifiedInquiryForm({
 
         {/* 접이식 권장 촬영 가이드 */}
         {!isNotice && !isOther && showPhotoGuide && (
-          <div className="overflow-hidden rounded-xl border border-[#E2E6EC] bg-white shadow-2xs">
-            <div className="relative w-full overflow-hidden bg-[#F7F8FA] border-b border-[#E2E6EC]">
+          <div className="overflow-hidden rounded-xl border border-[#E6E1D6] bg-white shadow-2xs">
+            <div className="relative w-full overflow-hidden bg-[#FAF9F6] border-b border-[#E6E1D6]">
               <SafeImg
                 src={photoGuide.image}
                 alt={`${inquiryType} 권장 촬영 가이드`}
                 className="w-full max-h-[220px] object-contain block mx-auto"
               />
             </div>
-            <ol className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E2E6EC] bg-white text-hb-xs">
+            <ol className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E6E1D6] bg-white text-hb-xs">
               {photoGuide.steps.map((g) => (
                 <li key={g.step} className="flex items-start gap-2 p-3.5">
-                  <span className="shrink-0 rounded bg-[#141A23] px-1.5 py-0.5 text-hb-xs font-bold text-white tabular-nums">
+                  <span className="shrink-0 rounded-md bg-[#141A23] px-1.5 py-0.5 text-hb-xs font-bold text-white tabular-nums">
                     {g.step}
                   </span>
                   <div>
@@ -1316,7 +1316,7 @@ export function UnifiedInquiryForm({
                 {aiResult.extractedFacts.map((fact, idx) => (
                   <span
                     key={fact.label + idx}
-                    className="inline-flex items-center gap-1 rounded border border-[#E2E6EC] bg-[#F7F8FA] px-2.5 py-1 text-hb-xs"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#E6E1D6] bg-[#FAF9F6] px-2.5 py-1 text-hb-xs"
                   >
                     <strong className="text-[#141A23]">{fact.label}:</strong>
                     <span className="text-[#334155]">{fact.value}</span>
@@ -1327,7 +1327,7 @@ export function UnifiedInquiryForm({
 
             {aiResult.followUpQuestions.length > 0 && (
               <div className="space-y-1.5 pt-1">
-                <span className="block text-hb-xs font-bold text-[#E8521A]">
+                <span className="block text-hb-xs font-bold text-[#C84312]">
                   추가 확인 항목 (클릭 시 본문에 입력 줄 추가):
                 </span>
                 <div className="flex flex-wrap gap-1.5">
@@ -1336,7 +1336,7 @@ export function UnifiedInquiryForm({
                       key={idx}
                       type="button"
                       onClick={() => appendFollowUpQuestionLine(q)}
-                      className="rounded border border-[#FADCD0] bg-[#FFF4EE] px-2.5 py-1 text-left text-hb-xs font-bold text-[#E8521A] hover:bg-[#FADCD0]/60"
+                      className="rounded-lg border border-[#F3CCB8] bg-[#FFF4EE] px-2.5 py-1 text-left text-hb-xs font-bold text-[#C84312] hover:bg-[#F3CCB8]/50"
                     >
                       + {q}
                     </button>
@@ -1437,7 +1437,7 @@ export function UnifiedInquiryForm({
                         addBulkEquipmentRow(preset);
                       }
                     }}
-                    className="rounded-lg border border-[#E2E6EC] bg-white px-3 py-1.5 text-hb-sm font-bold text-[#141A23] hover:border-[#141A23]"
+                    className="rounded-lg border border-[#E6E1D6] bg-white px-3 py-1.5 text-hb-sm font-bold text-[#141A23] hover:border-[#141A23]"
                   >
                     + {preset}
                   </button>

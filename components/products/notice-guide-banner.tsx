@@ -30,13 +30,13 @@ export function CategoryNoticeGuideBanner({
     return (
       <>
         <div
-          className={`relative overflow-hidden rounded-[4px] border border-[#E6E5E0] bg-[#FAF9F7] px-3.5 py-3 sm:px-5 sm:py-4 transition-colors duration-200 ${className}`}
+          className={`relative overflow-hidden rounded-xl border border-[#E6E1D6] bg-[#FAF9F6] px-4 py-3.5 sm:px-5 sm:py-4 transition-colors duration-200 ${className}`}
         >
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-4">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5 text-hb-xs">
                 <span className="font-bold text-[#C84312]">{guide.kicker}</span>
-                <span aria-hidden="true" className="text-[#CBD2DC]">
+                <span aria-hidden="true" className="text-[#CFC7BA]">
                   ·
                 </span>
                 <span className="font-semibold text-[#526071]">
@@ -55,14 +55,14 @@ export function CategoryNoticeGuideBanner({
               <button
                 type="button"
                 onClick={() => setIsModalOpen(true)}
-                className="inline-flex items-center gap-1.5 h-8 sm:h-9 px-3 rounded-[4px] border border-[#D4D4CE] bg-white text-hb-xs font-bold text-[#141A23] hover:border-[#141A23] transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center gap-1.5 h-8 sm:h-9 px-3 rounded-lg border border-[#DCD6CA] bg-white text-hb-xs font-bold text-[#141A23] hover:border-[#141A23] transition-colors whitespace-nowrap cursor-pointer"
               >
                 <Icon d={ICON.search} className="w-3.5 h-3.5 text-[#C84312]" />
                 <span>안내문 보기</span>
               </button>
               <a
                 href={telHref(STORE.tel)}
-                className="inline-flex items-center gap-1.5 h-8 sm:h-9 px-3 rounded-[4px] bg-[#141A23] text-hb-xs font-bold text-white hover:bg-[#222933] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 h-8 sm:h-9 px-3 rounded-lg bg-[#141A23] text-hb-xs font-bold text-white hover:bg-[#222933] transition-colors whitespace-nowrap"
               >
                 <Icon d={ICON.phone} className="w-3.5 h-3.5 text-[#FF8A50]" />
                 <span>{guide.ctaLabel}</span>
@@ -87,13 +87,13 @@ export function CategoryNoticeGuideBanner({
     return (
       <>
         <div
-          className={`flex items-center justify-between gap-3 rounded-lg border border-[#E2E6EC] bg-[#F7F8FA] px-3.5 py-2.5 text-hb-xs ${className}`}
+          className={`flex items-center justify-between gap-3 rounded-xl border border-[#E6E1D6] bg-[#FAF9F6] px-3.5 py-2.5 text-hb-xs ${className}`}
         >
           <div className="flex items-center gap-2 min-w-0">
             <span className="font-bold text-[#C84312] shrink-0">
               {guide.kicker}
             </span>
-            <span aria-hidden="true" className="text-[#CBD2DC] shrink-0">
+            <span aria-hidden="true" className="text-[#CFC7BA] shrink-0">
               ·
             </span>
             <span className="font-medium text-[#141A23] truncate">
@@ -124,14 +124,14 @@ export function CategoryNoticeGuideBanner({
   return (
     <>
       <div
-        className={`rounded-2xl border border-[#E2E6EC] bg-white overflow-hidden ${className}`}
+        className={`rounded-2xl border border-[#E6E1D6] bg-white overflow-hidden ${className}`}
       >
-        <div className="flex items-center justify-between gap-2 px-5 py-3.5 border-b border-[#E2E6EC] bg-[#FAF9F6]">
+        <div className="flex items-center justify-between gap-2 px-5 py-3.5 border-b border-[#E6E1D6] bg-[#FAF9F6]">
           <div className="flex items-center gap-2 min-w-0 text-hb-xs">
             <span className="font-bold text-[#C84312] shrink-0">
               {guide.kicker}
             </span>
-            <span aria-hidden="true" className="text-[#CBD2DC] shrink-0">
+            <span aria-hidden="true" className="text-[#CFC7BA] shrink-0">
               ·
             </span>
             <span className="font-bold text-[#141A23] truncate">
@@ -152,10 +152,10 @@ export function CategoryNoticeGuideBanner({
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="group relative block w-full overflow-hidden rounded-xl border border-[#E2E6EC] bg-[#F7F8FA] cursor-pointer transition-[border-color] duration-200 hover:border-[#141A23]"
+            className="group relative block w-full overflow-hidden rounded-xl border border-[#E6E1D6] bg-[#F7F5F0] cursor-pointer transition-[border-color] duration-200 hover:border-[#141A23]"
           >
             <div
-              className={`relative ${guide.aspectClass} w-full overflow-hidden bg-[#F1F3F6]`}
+              className={`relative ${guide.aspectClass} w-full overflow-hidden bg-[#F7F5F0]`}
             >
               <SafeImg
                 src={guide.imageSrc}
@@ -166,7 +166,7 @@ export function CategoryNoticeGuideBanner({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E2E6EC] border-t border-[#E2E6EC] bg-[#FAF9F6] text-hb-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E6E1D6] border-t border-[#E6E1D6] bg-[#FAF9F6] text-hb-xs">
           {guide.highlights.map((item) => (
             <div key={item.title} className="p-3.5 sm:p-4">
               <span
@@ -215,8 +215,8 @@ export function NoticeGuideModal({
       panelClassName="max-w-3xl"
       closeOnOverlayClick={false}
     >
-      <div className="flex max-h-[92vh] w-full flex-col overflow-hidden rounded-2xl border border-[#E2E6EC] bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[#E2E6EC] bg-[#141A23] px-5 py-4 text-white">
+      <div className="flex max-h-[92vh] w-full flex-col overflow-hidden rounded-2xl border border-[#E6E1D6] bg-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-white/10 bg-[#141A23] px-5 py-4 text-white">
           <div className="min-w-0">
             <h3 className="text-hb-base font-bold truncate">
               {guide.modalTitle}
@@ -235,8 +235,8 @@ export function NoticeGuideModal({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto bg-[#F7F8FA] p-3 sm:p-4 flex items-center justify-center">
-          <div className="rounded-xl border border-[#E2E6EC] bg-white p-1.5 overflow-hidden max-w-full">
+        <div className="flex-1 overflow-y-auto bg-[#FAF9F6] p-3 sm:p-4 flex items-center justify-center">
+          <div className="rounded-xl border border-[#E6E1D6] bg-white p-1.5 overflow-hidden max-w-full">
             <SafeImg
               src={guide.imageSrc}
               alt={guide.imageAlt}
@@ -246,7 +246,7 @@ export function NoticeGuideModal({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E6EC] bg-white px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E6E1D6] bg-white px-5 py-3.5">
           <span className="text-hb-xs text-[#4E5968] hidden sm:inline">
             {guide.modalFooterNote}
           </span>

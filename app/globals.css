@@ -240,6 +240,21 @@ body {
     );
   }
 
+  .hb-jelly-blend-soft {
+    -webkit-mask-image: radial-gradient(
+      circle closest-side at 50% 52%,
+      #000 56%,
+      rgba(0, 0, 0, 0.42) 76%,
+      transparent 98%
+    );
+    mask-image: radial-gradient(
+      circle closest-side at 50% 52%,
+      #000 56%,
+      rgba(0, 0, 0, 0.42) 76%,
+      transparent 98%
+    );
+  }
+
   .hb-banner-theme[data-theme="glacial-blue"] {
     --banner-bg: #e6f6fc;
     --banner-bg-image: linear-gradient(90deg, #e6f6fc 0%, #e4f6fb 48%, #c7dae9 100%);
@@ -442,7 +457,7 @@ body {
     background-color: var(--banner-dot-active);
   }
 
-  /* 메인 배너 4개 테마와 직결되는 바로가기 섹션 연동 팔레트 */
+  /* 메인 배너 6개 테마와 직결되는 바로가기 섹션 연동 팔레트 */
   .hb-intent-theme[data-theme="glacial-blue"] {
     --intent-bg: #dff0f9;
     --intent-sheen: linear-gradient(
@@ -456,6 +471,8 @@ body {
     --intent-heading-accent: #0369a1;
     --intent-card-accent: #0369a1;
     --intent-card-accent-center: #0c4a6e;
+    --intent-card-center-bg: linear-gradient(180deg, #f4f9ff 0%, #e7f2ff 60%, #dfecff 100%);
+    --intent-card-center-border: rgba(12, 74, 110, 0.16);
     --intent-card-border: rgba(12, 74, 110, 0.1);
     --intent-card-shadow: 0 12px 30px rgba(12, 74, 110, 0.08);
     --intent-card-shadow-hover: 0 20px 38px rgba(12, 74, 110, 0.14);
@@ -479,7 +496,9 @@ body {
     --intent-heading: #1c1612;
     --intent-heading-accent: #9a5b13;
     --intent-card-accent: #9a5b13;
-    --intent-card-accent-center: #0e5a8a;
+    --intent-card-accent-center: #854d0e;
+    --intent-card-center-bg: linear-gradient(180deg, #fffdf9 0%, #fbf5e8 58%, #f6edda 100%);
+    --intent-card-center-border: rgba(124, 81, 26, 0.18);
     --intent-card-border: rgba(28, 22, 18, 0.09);
     --intent-card-shadow: 0 12px 30px rgba(28, 22, 18, 0.07);
     --intent-card-shadow-hover: 0 20px 38px rgba(28, 22, 18, 0.13);
@@ -503,7 +522,9 @@ body {
     --intent-heading: #ffffff;
     --intent-heading-accent: #fbbf24;
     --intent-card-accent: #c84312;
-    --intent-card-accent-center: #0e5a8a;
+    --intent-card-accent-center: #0f4c81;
+    --intent-card-center-bg: linear-gradient(180deg, #f6f9ff 0%, #ebf2ff 60%, #e3ecff 100%);
+    --intent-card-center-border: rgba(147, 197, 253, 0.32);
     --intent-card-border: rgba(255, 255, 255, 0.14);
     --intent-card-shadow: 0 16px 36px rgba(0, 0, 0, 0.34);
     --intent-card-shadow-hover: 0 22px 44px rgba(0, 0, 0, 0.48);
@@ -527,7 +548,9 @@ body {
     --intent-heading: #111c17;
     --intent-heading-accent: #1d6b4c;
     --intent-card-accent: #1d6b4c;
-    --intent-card-accent-center: #143628;
+    --intent-card-accent-center: #144d37;
+    --intent-card-center-bg: linear-gradient(180deg, #fafdfb 0%, #eff7f2 58%, #e6f2eb 100%);
+    --intent-card-center-border: rgba(20, 77, 55, 0.16);
     --intent-card-border: rgba(20, 54, 40, 0.1);
     --intent-card-shadow: 0 12px 30px rgba(20, 54, 40, 0.08);
     --intent-card-shadow-hover: 0 20px 38px rgba(20, 54, 40, 0.14);
@@ -551,7 +574,9 @@ body {
     --intent-heading: #ffffff;
     --intent-heading-accent: #f6b978;
     --intent-card-accent: #c84312;
-    --intent-card-accent-center: #0e5a8a;
+    --intent-card-accent-center: #9a541a;
+    --intent-card-center-bg: linear-gradient(180deg, #fffdf9 0%, #f8f2e7 60%, #f2e8d9 100%);
+    --intent-card-center-border: rgba(246, 185, 120, 0.32);
     --intent-card-border: rgba(255, 255, 255, 0.14);
     --intent-card-shadow: 0 16px 36px rgba(0, 0, 0, 0.34);
     --intent-card-shadow-hover: 0 22px 44px rgba(0, 0, 0, 0.48);
@@ -575,7 +600,9 @@ body {
     --intent-heading: #ffffff;
     --intent-heading-accent: #ff9e6d;
     --intent-card-accent: #c84312;
-    --intent-card-accent-center: #0e5a8a;
+    --intent-card-accent-center: #b83b0e;
+    --intent-card-center-bg: linear-gradient(180deg, #fffdfb 0%, #faf3eb 60%, #f5eadf 100%);
+    --intent-card-center-border: rgba(255, 158, 109, 0.3);
     --intent-card-border: rgba(255, 255, 255, 0.14);
     --intent-card-shadow: 0 16px 36px rgba(9, 17, 29, 0.32);
     --intent-card-shadow-hover: 0 22px 44px rgba(9, 17, 29, 0.45);
@@ -603,6 +630,11 @@ body {
   .hb-intent-card {
     border: 1px solid var(--intent-card-border);
     box-shadow: var(--intent-card-shadow);
+  }
+
+  .hb-intent-card-center {
+    background-image: var(--intent-card-center-bg);
+    border-color: var(--intent-card-center-border);
   }
 
   .hb-intent-card:hover {
@@ -1179,7 +1211,7 @@ dialog.hb-drawer:is([open]):where(:not([data-closing]))::backdrop {
   }
 
   .hb-spec-table tbody tr {
-    border-bottom: 1px solid #e2e6ec;
+    border-bottom: 1px solid #e6e1d6;
     padding: 0.75rem;
     background-color: #ffffff;
   }
@@ -1190,7 +1222,7 @@ dialog.hb-drawer:is([open]):where(:not([data-closing]))::backdrop {
 
   .hb-spec-table tbody th[scope="row"] {
     padding: 0 0 0.625rem 0;
-    border-bottom: 1px solid #f1f3f6;
+    border-bottom: 1px solid #f2eee7;
   }
 
   .hb-spec-table tbody td {

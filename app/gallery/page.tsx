@@ -701,7 +701,7 @@ function GalleryPageContent() {
                   }}
                   placeholder="브랜드, 제품명, 모델명 검색"
                   aria-label="브랜드, 제품명 또는 모델명 검색"
-                  className="w-full h-11 pl-10 pr-9 rounded-[4px] border border-[#D4D4CE] bg-[#FAF9F7] text-hb-base sm:text-hb-sm font-medium text-[#141A23] placeholder:text-[#7B8492] focus:border-[#141A23] focus:bg-white focus:outline-none transition-[border-color,background-color] duration-150"
+                  className="w-full h-11 pl-10 pr-9 rounded-xl border border-[#DFD9CE] bg-[#F7F6F3] text-hb-base sm:text-hb-sm font-medium text-[#141A23] placeholder:text-[#7B8492] focus:border-[#141A23] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#141A23]/10 transition-[border-color,background-color,box-shadow] duration-150"
                 />
                 {search.trim() !== "" && (
                   <button
@@ -723,10 +723,10 @@ function GalleryPageContent() {
                 onClick={() => setMobileFilterOpen(true)}
                 aria-expanded={mobileFilterOpen}
                 aria-haspopup="dialog"
-                className={`lg:hidden h-11 px-4 inline-flex items-center gap-1.5 rounded-[4px] border text-hb-xs font-bold shrink-0 transition-colors cursor-pointer ${
+                className={`lg:hidden h-11 px-4 inline-flex items-center gap-1.5 rounded-xl border text-hb-xs font-bold shrink-0 transition-colors cursor-pointer ${
                   activeFilterCount > 0
                     ? "border-[#141A23] bg-[#141A23] text-white"
-                    : "border-[#D4D4CE] bg-white text-[#141A23] hover:border-[#141A23]"
+                    : "border-[#DFD9CE] bg-white text-[#141A23] hover:border-[#141A23]"
                 }`}
               >
                 <span>{activeFilterCount > 0 ? `필터 (${activeFilterCount})` : "필터"}</span>
@@ -822,10 +822,10 @@ function GalleryPageContent() {
                     keyword: preset.keyword,
                   });
                 }}
-                className={`min-h-[32px] inline-flex items-center gap-1.5 rounded-[4px] px-2.5 text-hb-xs font-semibold transition-colors shrink-0 cursor-pointer ${
+                className={`min-h-[32px] inline-flex items-center gap-1.5 rounded-lg px-2.5 text-hb-xs font-semibold transition-colors shrink-0 cursor-pointer ${
                   active
                     ? "bg-[#141A23] text-white"
-                    : "bg-[#F5F5F2] text-[#334155] hover:bg-[#EAEAE5]"
+                    : "bg-[#F5F4F0] text-[#334155] hover:bg-[#EAE6DD]"
                 }`}
                 title={preset.desc}
               >
@@ -843,10 +843,10 @@ function GalleryPageContent() {
         </div>
 
         <div className="lg:grid lg:grid-cols-[224px_minmax(0,1fr)] xl:grid-cols-[248px_minmax(0,1fr)] lg:gap-10 xl:gap-14 items-start">
-          {/* 데스크톱 좌측 에디토리얼 필터 사이드바 (Kolon Mall / Bioderma 스타일) */}
+          {/* 데스크톱 좌측 에디토리얼 필터 사이드바 */}
           <aside
             aria-label="상품 필터 사이드바"
-            className="hidden lg:block sticky top-[110px] self-start space-y-5 pr-2"
+            className="hidden lg:block sticky top-[92px] self-start space-y-5 pr-2"
           >
             {/* 1. 품목 카테고리 */}
             <div>
@@ -874,7 +874,7 @@ function GalleryPageContent() {
                             prefix: `카테고리: ${cat}`,
                           });
                         }}
-                        className={`group flex w-full items-center justify-between py-1.5 text-left text-hb-sm transition-colors cursor-pointer rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141A23] ${
+                        className={`group flex w-full items-center justify-between py-1.5 text-left text-hb-sm transition-colors cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141A23] ${
                           active
                             ? "font-extrabold text-[#141A23]"
                             : "font-medium text-[#526071] hover:text-[#141A23]"
@@ -938,10 +938,10 @@ function GalleryPageContent() {
                           });
                         }}
                         title={preset.desc}
-                        className={`flex w-full items-center justify-between py-1.5 px-2 rounded-[4px] text-hb-sm transition-colors cursor-pointer ${
+                        className={`flex w-full items-center justify-between py-1.5 px-2.5 rounded-lg text-hb-sm transition-colors cursor-pointer ${
                           active
                             ? "bg-[#141A23] text-white font-bold"
-                            : "text-[#475569] hover:bg-[#F5F5F2] hover:text-[#141A23] font-medium"
+                            : "text-[#475569] hover:bg-[#F5F4F0] hover:text-[#141A23] font-medium"
                         }`}
                       >
                         <span className="truncate">{preset.label}</span>
@@ -1151,7 +1151,7 @@ function GalleryPageContent() {
                       setSearch("");
                       setVisibleLimit(PAGE_STEP);
                     }}
-                    className="inline-flex items-center gap-1 rounded-[4px] bg-[#F5F5F2] px-2 py-0.5 sm:px-2.5 sm:py-1 text-hb-xs font-semibold text-[#141A23] hover:bg-[#EAEAE5] cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-lg bg-[#F5F4F0] px-2.5 py-0.5 sm:py-1 text-hb-xs font-semibold text-[#141A23] hover:bg-[#EAE6DD] cursor-pointer"
                   >
                     <span className="max-w-[90px] truncate">&lsquo;{search.trim()}&rsquo;</span>
                     <Icon d={ICON.close} className="w-3 h-3 text-[#64748B]" />
@@ -1165,7 +1165,7 @@ function GalleryPageContent() {
                       setVoltageFilter("all");
                       setVisibleLimit(PAGE_STEP);
                     }}
-                    className="inline-flex items-center gap-1 rounded-[4px] bg-[#F5F5F2] px-2 py-0.5 sm:px-2.5 sm:py-1 text-hb-xs font-semibold text-[#141A23] hover:bg-[#EAEAE5] cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-lg bg-[#F5F4F0] px-2.5 py-0.5 sm:py-1 text-hb-xs font-semibold text-[#141A23] hover:bg-[#EAE6DD] cursor-pointer"
                   >
                     <span>
                       {VOLTAGE_FILTER_OPTIONS.find((v) => v.value === voltageFilter)?.label}
@@ -1202,7 +1202,7 @@ function GalleryPageContent() {
                     announceGalleryUpdate({ sort: nextSort });
                   }}
                   aria-label="정렬 기준"
-                  className="h-8 sm:h-9 pl-2 pr-6 sm:pl-2.5 sm:pr-7 rounded-[4px] border border-transparent hover:border-[#E6E5E0] bg-transparent text-hb-xs sm:text-hb-sm font-semibold text-[#141A23] focus:border-[#141A23] focus:outline-none cursor-pointer"
+                  className="h-8 sm:h-9 pl-2 pr-6 sm:pl-2.5 sm:pr-7 rounded-lg border border-transparent hover:border-[#E6E1D6] bg-transparent text-hb-xs sm:text-hb-sm font-semibold text-[#141A23] focus:border-[#141A23] focus:outline-none cursor-pointer"
                 >
                   <option value="latest">{SORT_OPTION_LABELS.latest}</option>
                   <option value="yearDesc">{SORT_OPTION_LABELS.yearDesc}</option>
@@ -1217,7 +1217,7 @@ function GalleryPageContent() {
                   )}
                 </select>
 
-                <span className="h-3.5 w-px bg-[#E6E5E0]" aria-hidden="true" />
+                <span className="h-3.5 w-px bg-[#E6E1D6]" aria-hidden="true" />
 
                 {/* 미니멀 카드 / 스펙 표 전환 버튼 */}
                 <div
@@ -1232,10 +1232,10 @@ function GalleryPageContent() {
                       setViewMode("card");
                       trackEvent("gallery_view_mode", { mode: "card" });
                     }}
-                    className={`inline-flex h-9 items-center gap-1.5 rounded-[4px] px-2.5 text-hb-xs font-bold transition-colors cursor-pointer ${
+                    className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-hb-xs font-bold transition-colors cursor-pointer ${
                       viewMode === "card"
                         ? "bg-[#141A23] text-white"
-                        : "text-[#64748B] hover:text-[#141A23] hover:bg-[#F5F5F2]"
+                        : "text-[#64748B] hover:text-[#141A23] hover:bg-[#F5F4F0]"
                     }`}
                   >
                     <Icon d={ICON.grid} className="w-3.5 h-3.5" />
@@ -1248,10 +1248,10 @@ function GalleryPageContent() {
                       setViewMode("table");
                       trackEvent("gallery_view_mode", { mode: "table" });
                     }}
-                    className={`inline-flex h-9 items-center gap-1.5 rounded-[4px] px-2.5 text-hb-xs font-bold transition-colors cursor-pointer ${
+                    className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-hb-xs font-bold transition-colors cursor-pointer ${
                       viewMode === "table"
                         ? "bg-[#141A23] text-white"
-                        : "text-[#64748B] hover:text-[#141A23] hover:bg-[#F5F5F2]"
+                        : "text-[#64748B] hover:text-[#141A23] hover:bg-[#F5F4F0]"
                     }`}
                   >
                     <Icon d={ICON.list} className="w-3.5 h-3.5" />
@@ -1266,10 +1266,10 @@ function GalleryPageContent() {
                       setIsSelectMode(!isSelectMode);
                       setSelectedIds(new Set());
                     }}
-                    className={`px-3 h-9 rounded-[4px] text-hb-xs font-bold border transition-colors flex items-center gap-1.5 cursor-pointer ${
+                    className={`px-3 h-9 rounded-lg text-hb-xs font-bold border transition-colors flex items-center gap-1.5 cursor-pointer ${
                       effectiveSelectMode
                         ? "bg-[#C84312] text-white border-[#C84312]"
-                        : "bg-white text-[#141A23] border-[#D4D4CE] hover:border-[#141A23]"
+                        : "bg-white text-[#141A23] border-[#DCD6CA] hover:border-[#141A23]"
                     }`}
                   >
                     <Icon d={ICON.check} className="w-3.5 h-3.5" />
@@ -1293,14 +1293,17 @@ function GalleryPageContent() {
             </p>
 
             {isLoading ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-x-4 sm:gap-x-6 gap-y-10 sm:gap-y-12">
+              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-5">
                 {Array.from({ length: 8 }).map((_, idx) => (
-                  <div key={`sk-${idx}`} className="animate-pulse">
-                    <div className="aspect-[4/5] rounded-[4px] bg-[#F6F6F3]" />
-                    <div className="pt-3.5 space-y-2">
-                      <div className="h-3 bg-[#F5F5F2] rounded w-1/3" />
-                      <div className="h-4 bg-[#F5F5F2] rounded w-11/12" />
-                      <div className="h-3.5 bg-[#F5F5F2] rounded w-2/3" />
+                  <div
+                    key={`sk-${idx}`}
+                    className="animate-pulse rounded-xl border border-[#E6E1D6] bg-white overflow-hidden"
+                  >
+                    <div className="aspect-square bg-[#F4F3F0]" />
+                    <div className="p-3.5 sm:p-4 space-y-2.5">
+                      <div className="h-3 bg-[#F1EFEA] rounded w-1/3" />
+                      <div className="h-4 bg-[#F1EFEA] rounded w-11/12" />
+                      <div className="h-3.5 bg-[#F1EFEA] rounded w-2/3" />
                     </div>
                   </div>
                 ))}
@@ -1389,7 +1392,7 @@ function GalleryPageContent() {
                     onQuickView={handleProductClick}
                   />
                 ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-x-4 sm:gap-x-6 gap-y-10 sm:gap-y-12">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-5">
                     {displayedProducts.map((product, idx) => (
                       <ProductCard
                         key={product.id}
@@ -1407,11 +1410,11 @@ function GalleryPageContent() {
                 )}
 
                 {filteredProducts.length > visibleLimit && (
-                  <div className="mt-14 text-center">
+                  <div className="mt-12 text-center">
                     <button
                       type="button"
                       onClick={() => setVisibleLimit((prev) => prev + PAGE_STEP)}
-                      className="inline-flex h-12 min-w-[240px] items-center justify-center gap-2 rounded-[4px] border border-[#141A23] bg-white px-8 text-hb-sm font-bold text-[#141A23] hover:bg-[#141A23] hover:text-white active:scale-[0.98] transition-colors cursor-pointer"
+                      className="inline-flex h-12 min-w-[240px] items-center justify-center gap-2 rounded-xl border border-[#141A23] bg-white px-8 text-hb-sm font-bold text-[#141A23] hover:bg-[#141A23] hover:text-white active:scale-[0.98] transition-colors cursor-pointer"
                     >
                       <span>
                         상품 더 보기 ({filteredProducts.length - visibleLimit}건 남음)
@@ -1424,7 +1427,7 @@ function GalleryPageContent() {
             )}
 
             {/* 하단 미등록 매장 재고 및 맞춤 사양 문의 배너 (건축적 헤어라인 스타일) */}
-            <div className="mt-16 pt-8 pb-4 border-t-2 border-[#141A23] flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div className="mt-14 pt-8 pb-4 border-t-2 border-[#141A23] flex flex-col md:flex-row md:items-center justify-between gap-5">
               <div>
                 <span className="text-hb-xs font-extrabold tracking-[0.04em] text-[#C84312]">
                   미등록 매장 재고 문의
@@ -1439,7 +1442,7 @@ function GalleryPageContent() {
               <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                 <a
                   href={telHref(STORE.tel)}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-[4px] bg-[#141A23] px-5 text-hb-sm font-bold text-white hover:bg-[#232D3F] transition-colors whitespace-nowrap"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#141A23] px-5 text-hb-sm font-bold text-white hover:bg-[#232D3F] transition-colors whitespace-nowrap"
                 >
                   <Icon d={ICON.phone} className="w-4 h-4 text-[#FF8A50]" />
                   <span>전화 재고 문의 ({STORE.tel})</span>
@@ -1448,7 +1451,7 @@ function GalleryPageContent() {
                   href={STORE.kakaoChat}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-[4px] bg-[#FEE500] px-5 text-hb-sm font-bold text-[#191600] hover:bg-[#F2D900] transition-colors whitespace-nowrap"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#FEE500] px-5 text-hb-sm font-bold text-[#191600] hover:bg-[#F2D900] transition-colors whitespace-nowrap"
                 >
                   <Icon d={ICON.chat} className="w-4 h-4" />
                   <span>카톡 실물사진 요청</span>

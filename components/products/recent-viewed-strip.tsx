@@ -78,17 +78,17 @@ export function RecentViewedStrip({
             return (
               <div
                 key={item.id}
-                className="group flex w-[235px] sm:w-[255px] shrink-0 items-center gap-2.5 rounded-[4px] border border-[#E6E5E0] bg-[#FAF9F7] p-2 hover:border-[#141A23]/40 transition-colors"
+                className="group flex w-[235px] sm:w-[255px] shrink-0 items-center gap-2.5 rounded-xl border border-[#E6E1D6] bg-[#FAF9F6] p-2 hover:border-[#CFC7BA] transition-colors"
               >
                 <Link
                   href={`/${item.id}`}
                   className="flex min-w-0 flex-1 items-center gap-2.5"
                 >
-                  <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-[3px] bg-[#F5F5F2]">
+                  <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-[#EAE5DC] bg-white p-1">
                     <SafeImg
                       src={item.imageUrl}
                       alt={item.title}
-                      className={`h-full w-full object-cover mix-blend-multiply ${
+                      className={`h-full w-full object-contain ${
                         sold ? "grayscale opacity-65" : ""
                       }`}
                     />
@@ -199,16 +199,16 @@ export function RecentViewedStrip({
               </button>
 
               <Link href={`/${item.id}`} className="flex flex-1 flex-col">
-                <div className="relative aspect-square w-full overflow-hidden bg-[#F4F3F0] border-b border-[#E2DDD3]">
+                <div className="relative aspect-square w-full overflow-hidden bg-white p-2 border-b border-[#EFECE6]">
                   <SafeImg
                     src={item.imageUrl}
                     alt={item.title}
-                    className={`h-full w-full object-cover ${
+                    className={`h-full w-full object-contain ${
                       sold ? "grayscale opacity-70" : ""
                     }`}
                   />
                   {sold && (
-                    <span className="absolute bottom-1.5 left-1.5 rounded bg-[#141A23]/85 px-1.5 py-0.5 text-hb-xs font-bold text-white">
+                    <span className="absolute bottom-1.5 left-1.5 rounded-md bg-[#141A23]/85 px-1.5 py-0.5 text-hb-xs font-bold text-white">
                       판매완료
                     </span>
                   )}
@@ -218,7 +218,7 @@ export function RecentViewedStrip({
                     <span className="block text-hb-xs font-semibold text-[#64748B] truncate">
                       {item.category}
                     </span>
-                    <p className="mt-0.5 line-clamp-1 text-hb-xs font-bold text-[#141A23] group-hover:text-[#E8521A]">
+                    <p className="mt-0.5 line-clamp-1 text-hb-xs font-bold text-[#141A23] group-hover:text-[#C84312]">
                       {item.title}
                     </p>
                   </div>

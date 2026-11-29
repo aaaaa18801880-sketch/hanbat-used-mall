@@ -79,7 +79,7 @@ export function HomeIntentRouter({
       ),
       descLine1: `에어컨 ${airconWarranty} 지원`,
       descLine2: `주요가전 ${majorWarranty} · 직영 배송`,
-      surfaceClass: "bg-gradient-to-b from-[#EDF2FF] via-[#DFE8FF] to-[#DCE5FF]",
+      surfaceClass: "hb-intent-card-center",
       imageSrc: "/images/intent/showroom-3d.webp",
       imageAlt: "고압세척과 무상 A/S 보증을 나타내는 3D 가전 쉴드 일러스트",
       onTrack: () =>
@@ -147,14 +147,24 @@ export function HomeIntentRouter({
                 </div>
 
                 <div className="mt-5 flex items-end justify-center">
-                  <div className="relative h-[168px] w-[168px] sm:h-[188px] sm:w-[188px] overflow-hidden hb-jelly-blend">
+                  <div
+                    className={`relative h-[168px] w-[168px] sm:h-[188px] sm:w-[188px] overflow-hidden ${
+                      card.id === "showroom"
+                        ? "hb-jelly-blend-soft"
+                        : "hb-jelly-blend"
+                    }`}
+                  >
                     <Image
                       src={card.imageSrc}
                       alt={card.imageAlt}
                       fill
                       sizes="(max-width: 768px) 168px, 188px"
                       quality={90}
-                      className="object-contain transition-transform duration-300 ease-out group-hover:-translate-y-1 group-hover:scale-[1.04]"
+                      className={`object-contain transition-transform duration-300 ease-out group-hover:-translate-y-1 ${
+                        card.id === "showroom"
+                          ? "scale-[1.06] group-hover:scale-[1.1]"
+                          : "group-hover:scale-[1.04]"
+                      }`}
                     />
                   </div>
                 </div>

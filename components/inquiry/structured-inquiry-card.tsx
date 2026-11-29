@@ -79,8 +79,8 @@ export function StructuredInquiryCard({
   return (
     <div className="space-y-3 mt-2">
       {(parsed.structuredLines.length > 0 || parsed.bulkItems.length > 0) && (
-        <div className="rounded-lg border border-[#E2E6EC] bg-[#F8F9FA] p-3.5 space-y-2.5">
-          <div className="text-hb-xs font-extrabold text-[#141A23]">
+        <div className="rounded-xl border border-[#ECE7DC] bg-[#FAF9F6] p-4 space-y-2.5">
+          <div className="text-hb-xs font-bold text-[#141A23]">
             {resolvedHeading}
           </div>
 
@@ -88,8 +88,8 @@ export function StructuredInquiryCard({
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-hb-xs">
               {parsed.structuredLines.map((row, idx) => (
                 <div key={row.label + idx} className="flex gap-2">
-                  <dt className="font-bold text-[#4B5260] shrink-0">
-                    {row.label}:
+                  <dt className="font-semibold text-[#64748B] shrink-0">
+                    {row.label}
                   </dt>
                   <dd className="font-semibold text-[#141A23]">{row.value}</dd>
                 </div>
@@ -98,17 +98,17 @@ export function StructuredInquiryCard({
           )}
 
           {parsed.bulkItems.length > 0 && (
-            <div className="pt-1.5 border-t border-[#E2E6EC]">
-              <span className="text-hb-xs font-bold text-[#E8521A] block mb-1">
-                요청 장비 및 희망 수량 목록
+            <div className="pt-2 border-t border-[#ECE7DC]">
+              <span className="text-hb-xs font-bold text-[#C84312] block mb-1.5">
+                요청 품목 및 수량
               </span>
               <ul className="space-y-1 text-hb-xs font-medium text-[#141A23]">
                 {parsed.bulkItems.map((item, idx) => (
                   <li
                     key={idx}
-                    className="bg-white px-2.5 py-1 rounded border border-[#E2E6EC]"
+                    className="bg-white px-2.5 py-1.5 rounded-lg border border-[#ECE7DC]"
                   >
-                    • {item}
+                    {item}
                   </li>
                 ))}
               </ul>
@@ -118,9 +118,9 @@ export function StructuredInquiryCard({
       )}
 
       {parsed.customerContent && (
-        <div className="rounded bg-[#F9FAFB] p-3.5 text-hb-sm text-[#1F2530] whitespace-pre-wrap leading-relaxed border border-[#E2E6EC]">
-          <span className="block text-hb-xs font-bold text-[#6B7280] mb-1">
-            고객 작성 본문
+        <div className="rounded-xl bg-[#FAF9F6] p-4 text-hb-sm text-[#141A23] whitespace-pre-wrap leading-relaxed border border-[#ECE7DC]">
+          <span className="block text-hb-xs font-semibold text-[#64748B] mb-1.5">
+            문의 내용
           </span>
           {parsed.customerContent}
         </div>
@@ -129,15 +129,15 @@ export function StructuredInquiryCard({
       {isAdmin &&
         (parsed.aiSummaryLines.length > 0 ||
           parsed.missingAndQuestions.length > 0) && (
-          <div className="rounded border border-amber-200 bg-amber-50/70 p-3 text-hb-xs text-amber-950 space-y-1">
-            <strong className="block text-amber-900">
-              AI 사진 판독 참고 요약
+          <div className="rounded-xl border border-[#F0D5C6] bg-[#FDF8F4] p-3.5 text-hb-xs text-[#334155] space-y-1">
+            <strong className="block text-[#141A23]">
+              사진 판독 참고 요약
             </strong>
             {parsed.aiSummaryLines.map((line, idx) => (
-              <p key={idx}>• {line}</p>
+              <p key={idx}>{line}</p>
             ))}
             {parsed.missingAndQuestions.map((question, idx) => (
-              <p key={idx} className="font-semibold text-[#E8521A]">
+              <p key={idx} className="font-semibold text-[#C84312]">
                 {question}
               </p>
             ))}
