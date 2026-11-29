@@ -91,42 +91,6 @@ export const HERO_BANNER_SLIDES: readonly HeroBannerSlide[] = [
     headerTone: "dark",
   },
   {
-    id: "cafe-showcase",
-    eyebrowBrands: ["카페 · 디저트 · 베이커리", "업소용 실매물"],
-    headlineTop: "카페 · 매장 오픈 필수 설비",
-    headlineBottom: "제빙기 · 음료 쇼케이스",
-    subtitle:
-      "유리 쇼케이스·테이블 냉장고·제빙기 작동 점검 후 대전·충청 직영 배송",
-    ctaLabel: "업소용 실매물 보기",
-    action: {
-      kind: "link",
-      href: "/gallery?category=%EC%97%85%EC%86%8C%EC%9A%A9%EA%B8%B0%EA%B8%B0",
-    },
-    imageSrc: "/images/banners/hero-cafe-v3.jpg",
-    imageAlt:
-      "세이지 미스트 스튜디오 포디움 위에 유리 음료 쇼케이스, 스텐 테이블 냉장고, 업소용 제빙기가 전시된 카페 창업 프로모션 배너",
-    theme: "sage-mist",
-    headerTone: "light",
-  },
-  {
-    id: "self-quote-bundle",
-    eyebrowBrands: ["가정용 · 업소용 일괄 견적", "PDF 견적서 즉시 저장"],
-    headlineTop: "원하는 실매물만 직접 담아",
-    headlineBottom: "온라인 셀프견적 · 상담",
-    subtitle:
-      "필요한 가전과 설비를 선택해 견적서를 PDF로 저장하고 카톡·문자로 바로 상담하세요",
-    ctaLabel: "셀프견적서 작성하기",
-    action: {
-      kind: "link",
-      href: "/quote",
-    },
-    imageSrc: "/images/banners/hero-bundle-v3.jpg",
-    imageAlt:
-      "차콜 브론즈 링 조명 아래 4도어 냉장고, 워시타워, 스탠드 에어컨이 함께 배치된 일괄 셀프견적 프로모션 배너",
-    theme: "charcoal-bronze",
-    headerTone: "dark",
-  },
-  {
     id: "direct-showroom",
     eyebrowBrands: [`SINCE ${STORE.since}`, `${OPERATING_YEARS}년 직영 매장`],
     headlineTop: "직접 눈으로 보고 고르는",

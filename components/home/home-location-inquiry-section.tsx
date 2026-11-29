@@ -1,7 +1,7 @@
 // 파일 경로: components/home/home-location-inquiry-section.tsx
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import toast from "react-hot-toast";
@@ -19,7 +19,6 @@ import {
   formatInquiryRelativeDate,
   getInquiryTypeTone,
   isInquiryAnswered,
-  summarizeInquiryActivity,
 } from "../../lib/inquiry-feed";
 import { SERVICE_DELIVERY_REGIONS } from "../../lib/home-showroom-filter";
 import { StoreDirectionsMap } from "../showroom/store-directions-map";
@@ -35,26 +34,18 @@ export type HomeInquiryRow = {
   created_at?: string | null;
 };
 
-const INITIAL_RECENT_COUNT = 5;
+const INITIAL_RECENT_COUNT = 9;
 
 export function HomeLocationInquirySection({
   recent,
-  totalInquiryCount,
   onOpenInquiry,
 }: {
   recent: HomeInquiryRow[];
-  totalInquiryCount: number | null;
+  totalInquiryCount?: number | null;
   onOpenInquiry: (type?: InquiryTypeValue, productTitle?: string) => void;
 }) {
-  const [mapMode, setMapMode] = useState<"exterior" | "schematic" | "google">(
-    "exterior"
-  );
+  const [mapMode, setMapMode] = useState<"exterior" | "schematic">("exterior");
   const [showAllRecent, setShowAllRecent] = useState(false);
-
-  const inquiryActivity = useMemo(
-    () => summarizeInquiryActivity(recent),
-    [recent]
-  );
 
   const handleCopyAddress = async () => {
     try {
@@ -93,13 +84,12 @@ export function HomeLocationInquirySection({
               <div
                 role="tablist"
                 aria-label="매장 안내 보기 방식"
-                className="grid w-full grid-cols-3 sm:inline-flex sm:w-auto items-center gap-0.5 rounded-xl border border-[#E2DDD3] bg-[#F1EFEA] p-0.5"
+                className="grid w-full grid-cols-2 sm:inline-flex sm:w-auto items-center gap-0.5 rounded-xl border border-[#E2DDD3] bg-[#F1EFEA] p-0.5"
               >
                 {(
                   [
                     { id: "exterior", label: "전시장 외관" },
                     { id: "schematic", label: "오시는 길 약도" },
-                    { id: "google", label: "위성 · 구글 지도" },
                   ] as const
                 ).map((tab) => {
                   const active = mapMode === tab.id;
@@ -180,19 +170,6 @@ export function HomeLocationInquirySection({
                       실물 확인 · 당일 배송
                     </strong>
                   </div>
-                </div>
-              </div>
-            ) : mapMode === "google" ? (
-              <div className="flex flex-col flex-1">
-                <div className="relative min-h-[320px] sm:min-h-[380px] flex-1 w-full bg-[#F1F3F6] overflow-hidden">
-                  <iframe
-                    title={`${STORE.name} 매장 위치 지도`}
-                    src="https://maps.google.com/maps?q=%EB%8C%80%EC%A0%84+%EC%A4%91%EA%B5%AC+%EC%A4%91%EC%B4%8C%EB%8F%99+144&t=&z=16&ie=UTF8&iwloc=&output=embed"
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    className="absolute inset-0 h-full w-full border-0"
-                    allowFullScreen
-                  />
                 </div>
               </div>
             ) : (
@@ -287,41 +264,6 @@ export function HomeLocationInquirySection({
                       <span>전체 게시판</span>
                       <Icon d={ICON.right} className="h-3.5 w-3.5" />
                     </Link>
-                  </div>
-
-                  {/* 실데이터 기반 3단 활동 요약 */}
-                  <div className="mt-2.5 grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-[#E2DDD3] bg-[#E2DDD3]">
-                    <div className="bg-white px-2.5 py-2 text-center">
-                      <span className="block text-hb-xs text-[#64748B]">
-                        누적 접수
-                      </span>
-                      <strong className="mt-0.5 block font-mono text-hb-sm font-extrabold text-[#141A23] tabular-nums">
-                        {typeof totalInquiryCount === "number" &&
-                        totalInquiryCount > 0
-                          ? `${totalInquiryCount.toLocaleString()}건`
-                          : `${recent.length}건`}
-                      </strong>
-                    </div>
-                    <div className="bg-white px-2.5 py-2 text-center">
-                      <span className="block text-hb-xs text-[#64748B]">
-                        최근 답변율
-                      </span>
-                      <strong className="mt-0.5 block font-mono text-hb-sm font-extrabold text-[#0F766E] tabular-nums">
-                        {inquiryActivity.totalShown > 0
-                          ? `${inquiryActivity.answeredRate}%`
-                          : "신속 응대"}
-                      </strong>
-                    </div>
-                    <div className="bg-white px-2.5 py-2 text-center">
-                      <span className="block text-hb-xs text-[#64748B]">
-                        매입 · 구매
-                      </span>
-                      <strong className="mt-0.5 block font-mono text-hb-xs sm:text-hb-sm font-extrabold text-[#C84312] tabular-nums">
-                        {inquiryActivity.totalShown > 0
-                          ? `${inquiryActivity.sellCount} · ${inquiryActivity.buyOrBulkCount}`
-                          : "상시 접수"}
-                      </strong>
-                    </div>
                   </div>
                 </div>
 
@@ -446,27 +388,14 @@ export function HomeLocationInquirySection({
                     비공개 비밀글 · 사진 첨부 가능
                   </span>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => onOpenInquiry("구매 문의")}
-                    className="hb-btn-accent min-h-[42px] h-10 px-3 text-hb-xs font-bold cursor-pointer active:scale-[0.96]"
-                  >
-                    <Icon d={ICON.pen} className="w-3.5 h-3.5" />
-                    <span>1:1 간편 견적 접수</span>
-                  </button>
-                  <Link
-                    href="/inquiry?write=1"
-                    className="hb-btn-outline min-h-[42px] h-10 px-3 text-hb-xs font-bold active:scale-[0.96]"
-                  >
-                    <span>
-                      {typeof totalInquiryCount === "number" &&
-                      totalInquiryCount > 0
-                        ? `문의글 작성 (${totalInquiryCount}건+)`
-                        : "상세 문의글 작성 →"}
-                    </span>
-                  </Link>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => onOpenInquiry("구매 문의")}
+                  className="hb-btn-accent w-full min-h-[42px] h-10 px-4 text-hb-xs sm:text-hb-sm font-bold cursor-pointer active:scale-[0.96]"
+                >
+                  <Icon d={ICON.pen} className="w-3.5 h-3.5" />
+                  <span>1:1 문의 남기기</span>
+                </button>
               </div>
             </div>
           </div>

@@ -13,14 +13,11 @@ import {
 } from "../../lib/home-showroom-filter";
 import {
   SHOWROOM_CATEGORIES,
-  SHOWROOM_GROUP_TABS,
   computeRailDragScroll,
-  filterShowroomCategoriesByGroup,
   getShowroomCategoryWarrantyLabel,
   matchesShowroomCategory,
   type PictogramKey,
   type ShowroomCategoryItem,
-  type ShowroomGroupFilter,
 } from "../../lib/showroom-categories";
 
 export {
@@ -52,7 +49,6 @@ export function CategoryPictogramBar({
 }) {
   const router = useRouter();
   const railRef = useRef<HTMLDivElement | null>(null);
-  const [groupFilter, setGroupFilter] = useState<ShowroomGroupFilter>("all");
   const [isDragging, setIsDragging] = useState(false);
 
   const suppressClickRef = useRef(false);
@@ -77,7 +73,7 @@ export function CategoryPictogramBar({
     [cancelMomentum]
   );
 
-  const visibleItems = filterShowroomCategoriesByGroup(groupFilter);
+  const visibleItems = SHOWROOM_CATEGORIES;
 
   const selectedItem =
     SHOWROOM_CATEGORIES.find((c) => c.key === selectedKey) ||
@@ -95,11 +91,6 @@ export function CategoryPictogramBar({
     baseHref: selectedItem.href || "/gallery",
     searchQuery: trimmedSearch,
     view: "card",
-  });
-  const tableViewHref = buildHomeGallerySearchHref({
-    baseHref: selectedItem.href || "/gallery",
-    searchQuery: trimmedSearch,
-    view: "table",
   });
 
   const handleSearchSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -247,20 +238,6 @@ export function CategoryPictogramBar({
     }
   };
 
-  const handleGroupTabClick = (nextGroup: ShowroomGroupFilter) => {
-    setGroupFilter(nextGroup);
-    if (railRef.current) {
-      railRef.current.scrollTo({ left: 0, behavior: "smooth" });
-    }
-    if (nextGroup !== "all" && onSelectCategory) {
-      const nextItems = filterShowroomCategoriesByGroup(nextGroup);
-      const stillVisible = nextItems.some((c) => c.key === selectedKey);
-      if (!stillVisible && nextItems[0]) {
-        onSelectCategory(nextItems[0]);
-      }
-    }
-  };
-
   const Wrapper = embedded ? "div" : "section";
 
   return (
@@ -298,7 +275,6 @@ export function CategoryPictogramBar({
                   <button
                     type="button"
                     onClick={() => {
-                      setGroupFilter("all");
                       onSelectCategory(SHOWROOM_CATEGORIES[0]);
                       onSearchQueryChange?.("");
                     }}
@@ -311,16 +287,6 @@ export function CategoryPictogramBar({
           </div>
 
           <div className="flex items-center gap-3 shrink-0 text-hb-xs sm:text-hb-sm">
-            <Link
-              href={tableViewHref}
-              className="inline-flex items-center gap-1 font-semibold text-[#526071] hover:text-[#141A23] transition-colors whitespace-nowrap"
-            >
-              <Icon d={ICON.list} className="w-3.5 h-3.5 text-[#C84312]" />
-              <span>스펙 일람표</span>
-            </Link>
-            <span className="text-[#CFC7BA]" aria-hidden="true">
-              ·
-            </span>
             <Link
               href={cardViewHref}
               className="inline-flex items-center gap-1 font-bold text-[#141A23] hover:text-[#C84312] transition-colors whitespace-nowrap"
@@ -339,9 +305,7 @@ export function CategoryPictogramBar({
             onClickCapture={handleRailClickCapture}
             onDragStart={(e) => e.preventDefault()}
             data-dragging={isDragging ? "true" : "false"}
-            className={`flex items-start gap-3 sm:gap-4 lg:gap-3 overflow-x-auto lg:overflow-visible [overscroll-behavior-x:contain] snap-x snap-mandatory scrollbar-none py-2 px-1 -mx-1 select-none ${
-              groupFilter === "all" ? "lg:justify-between" : "lg:justify-start"
-            } ${
+            className={`flex items-start gap-3 sm:gap-4 lg:gap-3 overflow-x-auto lg:overflow-visible [overscroll-behavior-x:contain] snap-x snap-mandatory scrollbar-none py-2 px-1 -mx-1 select-none lg:justify-between ${
               isDragging
                 ? "scroll-auto cursor-grabbing"
                 : "scroll-smooth cursor-pointer"
@@ -357,11 +321,7 @@ export function CategoryPictogramBar({
                   aria-pressed={isSelected}
                   data-active={isSelected ? "true" : "false"}
                   onClick={(e) => handleCategoryClick(item, e.currentTarget)}
-                  className={`group snap-start shrink-0 w-[96px] sm:w-[116px] ${
-                    groupFilter === "all"
-                      ? "lg:w-auto lg:flex-1 lg:max-w-[138px]"
-                      : "lg:w-[134px]"
-                  } flex flex-col items-center text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141A23] focus-visible:ring-offset-4 rounded-2xl py-1 [touch-action:manipulation] ${
+                  className={`group snap-start shrink-0 w-[96px] sm:w-[116px] lg:w-auto lg:flex-1 lg:max-w-[138px] flex flex-col items-center text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141A23] focus-visible:ring-offset-4 rounded-2xl py-1 [touch-action:manipulation] ${
                     isDragging ? "cursor-grabbing" : "cursor-pointer"
                   }`}
                 >
@@ -406,95 +366,64 @@ export function CategoryPictogramBar({
           </div>
         </div>
 
-        {/* 3. 가정용 · 업소용 구분 탭 + 슬림 검색바 통합 1줄 도크 */}
-        <div className="mt-6 pt-5 border-t border-[#ECE7DE] flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div
-            className="flex items-center gap-5 shrink-0 overflow-x-auto scrollbar-none"
-            role="tablist"
-            aria-label="품목 그룹 선택"
-          >
-            {SHOWROOM_GROUP_TABS.map((tab) => {
-              const active = groupFilter === tab.key;
-              const tabCount = filterShowroomCategoriesByGroup(tab.key).length;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => handleGroupTabClick(tab.key)}
-                  className={`relative pb-2 text-hb-sm font-bold transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141A23] rounded-t [touch-action:manipulation] ${
-                    active
-                      ? "text-[#141A23]"
-                      : "text-[#64748B] hover:text-[#141A23]"
-                  }`}
-                >
-                  <span>{tab.label}</span>
-                  <span className="ml-1.5 font-mono text-hb-xs font-semibold text-[#64748B] tabular-nums">
-                    {tabCount}
-                  </span>
-                  <span
-                    className={`absolute inset-x-0 bottom-0 h-[2px] bg-[#141A23] transition-opacity duration-150 ${
-                      active ? "opacity-100" : "opacity-0"
-                    }`}
-                    aria-hidden="true"
-                  />
-                </button>
-              );
-            })}
-          </div>
-
-          {onSearchQueryChange && (
-            <form
-              role="search"
-              aria-label="홈 쇼룸 매물 빠른 검색"
-              onSubmit={handleSearchSubmit}
-              className="flex flex-1 max-w-xl items-center gap-2"
-            >
-              <div className="relative flex-1 min-w-0">
-                <Icon
-                  d={ICON.search}
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B]"
-                />
-                <input
-                  id="home-showroom-search"
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => onSearchQueryChange(e.target.value)}
-                  placeholder="품목·브랜드·규격 검색 (예: 45박스, 벽걸이 에어컨, 삼성)"
-                  aria-label="품목, 브랜드, 규격 빠른 검색"
-                  className="w-full h-10 rounded-xl border border-[#DFD9CE] bg-white pl-10 pr-9 text-hb-sm text-[#141A23] placeholder:text-[#64748B] focus:border-[#141A23] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#141A23]/10 transition-[border-color,background-color,box-shadow]"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => onSearchQueryChange("")}
-                    aria-label="검색어 지우기"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 grid h-6 w-6 place-items-center rounded-lg text-[#64748B] hover:bg-[#E7E2D8] hover:text-[#141A23] cursor-pointer"
-                  >
-                    <Icon d={ICON.close} className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-
-              <button
-                type="submit"
-                className="hb-btn-outline h-10 rounded-xl px-4 text-hb-xs font-bold shrink-0 whitespace-nowrap cursor-pointer bg-white"
-              >
-                <span>
-                  {trimmedSearch && typeof selectedCount === "number"
-                    ? `${selectedCount}건 결과 →`
-                    : "전체 검색"}
-                </span>
-              </button>
-            </form>
-          )}
-        </div>
-
-        {/* 4. 인기 검색어 + 선택 품목 출고 기준 1줄 스트립 */}
+        {/* 3. 슬림 검색바 + 인기 검색어 1줄 도크 */}
         {onSearchQueryChange && (
-          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between text-hb-xs text-[#64748B]">
-            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5">
+          <div className="mt-5 pt-4 border-t border-[#ECE7DE] flex flex-col gap-3">
+            <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+              <form
+                role="search"
+                aria-label="홈 쇼룸 매물 빠른 검색"
+                onSubmit={handleSearchSubmit}
+                className="flex flex-1 max-w-xl items-center gap-2"
+              >
+                <div className="relative flex-1 min-w-0">
+                  <Icon
+                    d={ICON.search}
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B]"
+                  />
+                  <input
+                    id="home-showroom-search"
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => onSearchQueryChange(e.target.value)}
+                    placeholder="품목·브랜드·규격 검색 (예: 45박스, 벽걸이 에어컨, 삼성)"
+                    aria-label="품목, 브랜드, 규격 빠른 검색"
+                    className="w-full h-10 rounded-xl border border-[#DFD9CE] bg-white pl-10 pr-9 text-hb-sm text-[#141A23] placeholder:text-[#64748B] focus:border-[#141A23] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#141A23]/10 transition-[border-color,background-color,box-shadow]"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => onSearchQueryChange("")}
+                      aria-label="검색어 지우기"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 grid h-6 w-6 place-items-center rounded-lg text-[#64748B] hover:bg-[#E7E2D8] hover:text-[#141A23] cursor-pointer"
+                    >
+                      <Icon d={ICON.close} className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  className="hb-btn-outline h-10 rounded-xl px-4 text-hb-xs font-bold shrink-0 whitespace-nowrap cursor-pointer bg-white"
+                >
+                  <span>
+                    {trimmedSearch && typeof selectedCount === "number"
+                      ? `${selectedCount}건 결과 →`
+                      : "전체 검색"}
+                  </span>
+                </button>
+              </form>
+
+              <div className="flex items-center gap-2 shrink-0 text-hb-xs">
+                <span className="text-[#526071]">{selectedItem.specPoint}</span>
+                <span className="text-[#CFC7BA]" aria-hidden="true">
+                  ·
+                </span>
+                <span className="font-bold text-[#C84312]">{selectedWarranty}</span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5 text-hb-xs text-[#64748B]">
               <span className="font-semibold text-[#64748B] shrink-0 whitespace-nowrap pr-1">
                 인기
               </span>
@@ -514,7 +443,6 @@ export function CategoryPictogramBar({
                         location: "home_showroom_quick_keyword",
                       });
                       if (onQuickKeywordSelect) {
-                        setGroupFilter("all");
                         onQuickKeywordSelect(nextKeyword);
                       } else {
                         onSearchQueryChange(nextKeyword);
@@ -531,16 +459,9 @@ export function CategoryPictogramBar({
                 );
               })}
             </div>
-
-            <div className="flex items-center gap-2 shrink-0 text-hb-xs">
-              <span className="text-[#526071]">{selectedItem.specPoint}</span>
-              <span className="text-[#CFC7BA]" aria-hidden="true">
-                ·
-              </span>
-              <span className="font-bold text-[#C84312]">{selectedWarranty}</span>
-            </div>
           </div>
         )}
+
       </div>
     </Wrapper>
   );

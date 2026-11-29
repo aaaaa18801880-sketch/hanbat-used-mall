@@ -266,96 +266,51 @@ export function FeaturedProductsSection({
           </div>
         )}
 
-        {/* 간결한 쇼룸 현황 · 셀프견적 연동 툴바 */}
-        {!loading && !error && (
+        {/* 셀프견적함에 매물을 담았을 때만 노출되는 간결한 연동 툴바 */}
+        {!loading && !error && basketItems.length > 0 && (
           <div
-            className={`${embedded ? "" : "mt-4"} flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between ${
-              basketItems.length > 0
-                ? "rounded-xl border border-[#DFD8CA] bg-white px-4 py-2.5 shadow-2xs"
-                : "py-0.5"
-            }`}
+            className={`${embedded ? "" : "mt-4"} flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between rounded-xl border border-[#DFD8CA] bg-white px-4 py-2.5 shadow-2xs`}
           >
             <div className="flex items-center gap-2 min-w-0">
-              {basketItems.length > 0 ? (
-                <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#141A23] text-[#FF8A50] shrink-0">
-                  <Icon d={ICON.columns} className="w-3.5 h-3.5" />
-                </span>
-              ) : (
-                <Icon
-                  d={ICON.columns}
-                  className="w-4 h-4 text-[#C84312] shrink-0"
-                />
-              )}
+              <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#141A23] text-[#FF8A50] shrink-0">
+                <Icon d={ICON.columns} className="w-3.5 h-3.5" />
+              </span>
               <div className="min-w-0">
-                {basketItems.length > 0 ? (
-                  <p className="text-hb-xs sm:text-hb-sm font-bold text-[#141A23] truncate">
-                    셀프견적함에{" "}
-                    <span className="font-mono text-[#C84312] tabular-nums">
-                      {basketItems.length}종
-                    </span>
-                    이 담겼습니다
-                  </p>
-                ) : (
-                  <p className="text-hb-xs sm:text-hb-sm text-[#526071] break-keep">
-                    <strong className="font-semibold text-[#141A23]">
-                      견적 담기
-                    </strong>
-                    로 매물을 모아 셀프견적·PDF 저장까지 바로 진행할 수 있습니다.
-                  </p>
-                )}
+                <p className="text-hb-xs sm:text-hb-sm font-bold text-[#141A23] truncate">
+                  셀프견적함에{" "}
+                  <span className="font-mono text-[#C84312] tabular-nums">
+                    {basketItems.length}종
+                  </span>
+                  이 담겼습니다
+                </p>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
-              {basketItems.length > 0 ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      trackEvent("compare_products", {
-                        count: basketItems.length,
-                        location: "home_featured_bar",
-                      });
-                      setCompareOpen(true);
-                    }}
-                    className="hb-btn-outline min-h-[36px] h-9 rounded-lg px-3 text-hb-xs font-bold whitespace-nowrap cursor-pointer bg-white"
-                  >
-                    <Icon d={ICON.columns} className="w-3.5 h-3.5 text-[#C84312]" />
-                    <span>
-                      스펙 비교 ({Math.min(basketItems.length, 3)})
-                    </span>
-                  </button>
-                  <Link
-                    href="/quote"
-                    className="hb-btn-accent min-h-[36px] h-9 rounded-lg px-3.5 text-hb-xs font-bold whitespace-nowrap"
-                  >
-                    <Icon d={ICON.fileText} className="w-3.5 h-3.5" />
-                    <span>셀프견적으로 이동</span>
-                    <Icon d={ICON.right} className="w-3.5 h-3.5" />
-                  </Link>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    trackEvent("begin_buy_inquiry", {
-                      category: selectedCategory?.label || "전체",
-                      location: "home_featured_bar",
-                    });
-                    triggerQuickInquiry({
-                      type: "구매 문의",
-                      productTitle:
-                        selectedCategory && selectedCategory.key !== "all"
-                          ? `${selectedCategory.label} 맞춤 추천 문의`
-                          : undefined,
-                    });
-                  }}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#DCD6CA] bg-white px-3.5 text-hb-xs font-bold text-[#141A23] hover:border-[#141A23] hover:bg-[#141A23] hover:text-white transition-colors whitespace-nowrap cursor-pointer shadow-2xs"
-                >
-                  <Icon d={ICON.chat} className="w-3.5 h-3.5 text-[#C84312]" />
-                  <span>조건별 맞춤 매물 추천받기</span>
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => {
+                  trackEvent("compare_products", {
+                    count: basketItems.length,
+                    location: "home_featured_bar",
+                  });
+                  setCompareOpen(true);
+                }}
+                className="hb-btn-outline min-h-[36px] h-9 rounded-lg px-3 text-hb-xs font-bold whitespace-nowrap cursor-pointer bg-white"
+              >
+                <Icon d={ICON.columns} className="w-3.5 h-3.5 text-[#C84312]" />
+                <span>
+                  스펙 비교 ({Math.min(basketItems.length, 3)})
+                </span>
+              </button>
+              <Link
+                href="/quote"
+                className="hb-btn-accent min-h-[36px] h-9 rounded-lg px-3.5 text-hb-xs font-bold whitespace-nowrap"
+              >
+                <Icon d={ICON.fileText} className="w-3.5 h-3.5" />
+                <span>셀프견적으로 이동</span>
+                <Icon d={ICON.right} className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
         )}

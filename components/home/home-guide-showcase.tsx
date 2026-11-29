@@ -4,7 +4,6 @@
 import React from "react";
 import Link from "next/link";
 import { Icon, ICON } from "../../lib/icons";
-import { INFO_GUIDE_CATEGORY_LIST } from "../../lib/guides/types";
 import { trackEvent } from "../../lib/site";
 
 export interface HomeGuidePreviewItem {
@@ -18,8 +17,6 @@ export interface HomeGuidePreviewItem {
   heroImageAlt?: string;
   hasTool?: boolean;
 }
-
-const QUICK_CATEGORIES = INFO_GUIDE_CATEGORY_LIST.filter((c) => c !== "전체");
 
 export function HomeGuideShowcase({
   guides,
@@ -66,22 +63,8 @@ export function HomeGuideShowcase({
           </Link>
         </div>
 
-        {/* 5대 주제 빠른 탐색 가로 레일 */}
-        <div className="mt-4 flex items-center gap-1.5 overflow-x-auto scrollbar-none sm:flex-wrap pb-0.5">
-          {QUICK_CATEGORIES.map((category) => (
-            <Link
-              key={category}
-              href={`/guide?category=${encodeURIComponent(category)}`}
-              className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-xl border border-[#E2DDD3] bg-white px-3 py-1.5 text-hb-xs font-bold text-[#334155] hover:border-[#141A23] hover:bg-[#141A23] hover:text-white transition-colors whitespace-nowrap"
-            >
-              <span>{category}</span>
-              <Icon d={ICON.right} className="h-3 w-3 opacity-70" />
-            </Link>
-          ))}
-        </div>
-
         {/* 3열 텍스트 우선 컴팩트 요약 카드 */}
-        <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-3">
           {compactGuides.map((article) => (
             <Link
               key={article.slug}

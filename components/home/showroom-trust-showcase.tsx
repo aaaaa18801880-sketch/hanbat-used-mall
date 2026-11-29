@@ -13,7 +13,6 @@ import {
   getCategoryWarrantyInfo,
   telHref,
   trackEvent,
-  triggerQuickInquiry,
 } from "../../lib/site";
 import { Icon, ICON } from "../../lib/icons";
 
@@ -127,22 +126,6 @@ export function ShowroomTrustShowcase({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              trackEvent("begin_buy_inquiry", {
-                step: "process_overview",
-                location: "home_showroom_trust_showcase",
-              });
-              triggerQuickInquiry({
-                type: "구매 문의",
-                productTitle: "[점검·보증 문의] 출고·A/S 기준 확인",
-              });
-            }}
-            className="hb-btn-outline min-h-[38px] h-9 px-3.5 text-hb-xs sm:text-hb-sm font-bold whitespace-nowrap cursor-pointer"
-          >
-            <span>보증·재고 상담</span>
-          </button>
           <Link
             href="/gallery"
             onClick={() =>

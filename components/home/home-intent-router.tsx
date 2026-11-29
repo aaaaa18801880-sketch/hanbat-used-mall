@@ -11,7 +11,6 @@ import {
   getCategoryWarrantyInfo,
   telHref,
   trackEvent,
-  triggerQuickInquiry,
 } from "../../lib/site";
 
 interface IntentShowcaseCard {
@@ -192,27 +191,6 @@ export function HomeIntentRouter({
           </a>
 
           <span className="hb-intent-meta-dot" aria-hidden="true">
-            ·
-          </span>
-
-          <button
-            type="button"
-            onClick={() => {
-              trackEvent("begin_buyback_inquiry", {
-                action: "quick_sell_modal",
-                location: "home_intent_router",
-              });
-              triggerQuickInquiry({ type: "내 물건 팔기" });
-            }}
-            className="hb-intent-meta-link inline-flex min-h-[36px] items-center gap-1.5 font-semibold hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
-          >
-            <span>30초 간편 견적 남기기</span>
-          </button>
-
-          <span
-            className="hidden sm:inline hb-intent-meta-dot"
-            aria-hidden="true"
-          >
             ·
           </span>
 
