@@ -68,7 +68,7 @@ export function HomeLocationInquirySection({
   return (
     <section
       id="inquiry-section"
-      className="hb-section-deferred border-b border-[#E2DDD3] bg-white py-10 sm:py-14"
+      className="hb-section-deferred border-b border-[#E2DDD3] bg-[#FAF9F6] py-10 sm:py-14"
       aria-labelledby="cta-title"
     >
       <div className="hb-container">

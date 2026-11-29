@@ -207,8 +207,8 @@ export function FeaturedProductsSection({
       aria-labelledby={embedded ? "category-heading" : "featured-heading"}
       className={
         embedded
-          ? "border-t border-[#EAE5DC] bg-[#F7F5F0] pt-6 pb-12 sm:pt-7 sm:pb-16"
-          : "border-b border-[#E2DDD3] bg-[#F7F5F0] pt-8 pb-12 sm:pt-11 sm:pb-16"
+          ? "border-t border-[#E2DDD3] bg-[#FAF9F6] pt-6 pb-12 sm:pt-7 sm:pb-16"
+          : "border-b border-[#E2DDD3] bg-[#FAF9F6] pt-8 pb-12 sm:pt-11 sm:pb-16"
       }
     >
       <div className="hb-container">

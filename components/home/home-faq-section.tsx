@@ -134,7 +134,7 @@ export function HomeFaqSection({
   return (
     <section
       id="faq-section"
-      className="hb-section-deferred border-b border-hb-border bg-hb-surface-muted py-10 sm:py-14"
+      className="hb-section-deferred border-b border-[#E2DDD3] bg-[#FAF9F6] py-10 sm:py-14"
       aria-labelledby="faq-title"
     >
       <div className="hb-container">

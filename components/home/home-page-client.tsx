@@ -524,7 +524,7 @@ export default function Home({
   }, [lightbox, moveLightbox]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#141A23]">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#141A23]">
 
       {/* [S0] 상단 공통 헤더 (홈 최상단 슬라이더 연동 투명 오버레이 -> 스크롤 즉시 원색 고정) */}
       <SiteHeader overlayHero heroTone={heroHeaderTone}>
@@ -561,7 +561,7 @@ export default function Home({
             ════════════════════════════════════════════════════════════ */}
         <section
           aria-labelledby="category-heading"
-          className="border-b border-hb-border bg-white"
+          className="border-b border-[#E2DDD3] bg-[#FAF9F6]"
         >
           <CategoryPictogramBar
             embedded
@@ -604,7 +604,7 @@ export default function Home({
             ════════════════════════════════════════════════════════════ */}
         <section
           id="reviews-section"
-          className="hb-section-deferred border-b border-hb-border bg-white py-10 sm:py-14"
+          className="hb-section-deferred border-b border-[#E2DDD3] bg-[#FAF9F6] py-10 sm:py-14"
           aria-labelledby="review-title"
         >
           <div className="hb-container">
@@ -683,7 +683,7 @@ export default function Home({
                       setReviewFilter
                     )
                   }
-                  className="inline-flex rounded-xl border border-[#E2DDD3] bg-white p-1"
+                  className="inline-flex items-center gap-0.5 rounded-xl border border-[#E2DDD3] bg-[#F1EFEA] p-0.5"
                 >
                   <button
                     type="button"
@@ -691,10 +691,10 @@ export default function Home({
                     tabIndex={reviewFilter === "all" ? 0 : -1}
                     aria-selected={reviewFilter === "all"}
                     onClick={() => setReviewFilter("all")}
-                    className={`hb-tab-indicator hb-trim rounded-lg px-3.5 py-2 text-hb-xs font-bold active:scale-[0.96] transition-[background-color,color,transform] duration-150 ${
+                    className={`hb-trim rounded-lg px-3.5 py-1.5 text-hb-xs font-bold active:scale-[0.96] transition-[background-color,color,transform] duration-150 cursor-pointer ${
                       reviewFilter === "all"
                         ? "bg-[#141A23] text-white shadow-2xs"
-                        : "text-[#334155] hover:text-[#141A23]"
+                        : "text-[#475569] hover:text-[#141A23]"
                     }`}
                   >
                     전체 현장 ({reviews.length})
@@ -705,10 +705,10 @@ export default function Home({
                     tabIndex={reviewFilter === "home" ? 0 : -1}
                     aria-selected={reviewFilter === "home"}
                     onClick={() => setReviewFilter("home")}
-                    className={`hb-tab-indicator hb-trim rounded-lg px-3.5 py-2 text-hb-xs font-bold active:scale-[0.96] transition-[background-color,color,transform] duration-150 ${
+                    className={`hb-trim rounded-lg px-3.5 py-1.5 text-hb-xs font-bold active:scale-[0.96] transition-[background-color,color,transform] duration-150 cursor-pointer ${
                       reviewFilter === "home"
                         ? "bg-[#141A23] text-white shadow-2xs"
-                        : "text-[#334155] hover:text-[#141A23]"
+                        : "text-[#475569] hover:text-[#141A23]"
                     }`}
                   >
                     가정용 (냉장고·세탁기·에어컨)
@@ -719,10 +719,10 @@ export default function Home({
                     tabIndex={reviewFilter === "commercial" ? 0 : -1}
                     aria-selected={reviewFilter === "commercial"}
                     onClick={() => setReviewFilter("commercial")}
-                    className={`hb-tab-indicator hb-trim rounded-lg px-3.5 py-2 text-hb-xs font-bold active:scale-[0.96] transition-[background-color,color,transform] duration-150 ${
+                    className={`hb-trim rounded-lg px-3.5 py-1.5 text-hb-xs font-bold active:scale-[0.96] transition-[background-color,color,transform] duration-150 cursor-pointer ${
                       reviewFilter === "commercial"
                         ? "bg-[#141A23] text-white shadow-2xs"
-                        : "text-[#334155] hover:text-[#141A23]"
+                        : "text-[#475569] hover:text-[#141A23]"
                     }`}
                   >
                     상가·식당 (업소용·냉난방)

@@ -269,8 +269,8 @@ export function CategoryPictogramBar({
       aria-label="취급 품목 및 쇼룸 카테고리"
       className={
         embedded
-          ? "bg-white pt-10 pb-5 sm:pt-14 sm:pb-6"
-          : "bg-white pt-10 pb-6 sm:pt-14 sm:pb-8"
+          ? "bg-[#FAF9F6] pt-10 pb-5 sm:pt-14 sm:pb-6"
+          : "bg-[#FAF9F6] pt-10 pb-6 sm:pt-14 sm:pb-8"
       }
     >
       <div className="hb-container">
@@ -369,7 +369,7 @@ export function CategoryPictogramBar({
                   <span
                     className={`relative grid h-[84px] w-[84px] sm:h-[104px] sm:w-[104px] lg:h-[118px] lg:w-[118px] xl:h-[124px] xl:w-[124px] rounded-full overflow-hidden bg-[#F5F4F0] transition-[transform,box-shadow] duration-200 ${
                       isSelected
-                        ? "ring-2 ring-[#C84312] ring-offset-2 shadow-sm scale-[1.03]"
+                        ? "ring-2 ring-[#C84312] ring-offset-2 ring-offset-[#FAF9F6] shadow-sm scale-[1.03]"
                         : "ring-1 ring-[#E6E1D6] group-hover:ring-[#CFC7BA] group-hover:-translate-y-0.5"
                     }`}
                   >
@@ -463,7 +463,7 @@ export function CategoryPictogramBar({
                   onChange={(e) => onSearchQueryChange(e.target.value)}
                   placeholder="품목·브랜드·규격 검색 (예: 45박스, 벽걸이 에어컨, 삼성)"
                   aria-label="품목, 브랜드, 규격 빠른 검색"
-                  className="w-full h-10 rounded-xl border border-[#DFD9CE] bg-[#F7F6F3] pl-10 pr-9 text-hb-sm text-[#141A23] placeholder:text-[#64748B] focus:border-[#141A23] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#141A23]/10 transition-[border-color,background-color,box-shadow]"
+                  className="w-full h-10 rounded-xl border border-[#DFD9CE] bg-white pl-10 pr-9 text-hb-sm text-[#141A23] placeholder:text-[#64748B] focus:border-[#141A23] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#141A23]/10 transition-[border-color,background-color,box-shadow]"
                 />
                 {searchQuery && (
                   <button
@@ -523,7 +523,7 @@ export function CategoryPictogramBar({
                     className={`min-h-[28px] rounded-lg px-2.5 py-0.5 text-hb-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       isActiveKeyword
                         ? "bg-[#141A23] text-white font-semibold"
-                        : "bg-[#F5F4F0] text-[#475569] hover:bg-[#EAE6DD] hover:text-[#141A23]"
+                        : "border border-[#E2DDD3] bg-white text-[#475569] hover:border-[#CFC7BA] hover:bg-[#F1EFEA] hover:text-[#141A23]"
                     }`}
                   >
                     {keyword}

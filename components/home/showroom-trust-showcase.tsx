@@ -169,7 +169,7 @@ export function ShowroomTrustShowcase({
     <section
       id="refurbish-process-section"
       aria-labelledby="refurbish-process-heading"
-      className="border-y border-hb-border hb-theme-band py-12 sm:py-16"
+      className="border-b border-[#E2DDD3] bg-[#FAF9F6] py-12 sm:py-16"
     >
       <div className="hb-container">
         <div className="max-w-2xl mb-6 sm:mb-8">
