@@ -15,6 +15,7 @@ import {
   isProductSold,
   MAX_QUOTE_BASKET_ITEMS,
   normalizeProductCategory,
+  restoreQuoteBasket,
   splitImages,
   STORE,
   toggleQuoteBasketItem,
@@ -25,7 +26,13 @@ import {
   resolveCardWarrantyCategory,
   splitWarrantyHighlight,
 } from "../../lib/product-card-meta";
-import { Icon, ICON, SafeImg, useQuoteBasket } from "../../lib/ui";
+import {
+  Icon,
+  ICON,
+  SafeImg,
+  showUndoToast,
+  useQuoteBasket,
+} from "../../lib/ui";
 
 export interface ProductItem {
   id: string;
@@ -132,10 +139,19 @@ export function ProductCard({
 }) {
   const images = splitImages(product.image_url);
   const primaryImage = images[0];
+  const secondaryImage = images.length > 1 ? images[1] : null;
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [secondaryFailedSrc, setSecondaryFailedSrc] = useState<string | null>(
+    null
+  );
   const canUseNextImage =
     canUseNextImageUrl(primaryImage) && failedSrc !== primaryImage;
+  const canUseSecondaryNextImage =
+    Boolean(secondaryImage) &&
+    canUseNextImageUrl(secondaryImage) &&
+    secondaryFailedSrc !== secondaryImage;
   const sold = isProductSold(product.status);
+  const showHoverSecondary = Boolean(secondaryImage) && !sold && !isSelectMode;
   const categoryLabel = normalizeProductCategory(product.category);
   const modelName =
     product.model_name !== undefined
@@ -166,11 +182,13 @@ export function ProductCard({
     getCategoryWarrantyInfo(warrantyCategory).compactLabel
   );
 
-  const inBasket = useQuoteBasket().some((x) => x.id === product.id);
+  const basketItems = useQuoteBasket();
+  const inBasket = basketItems.some((x) => x.id === product.id);
 
   const handleToggleBasket = (e: React.MouseEvent) => {
     e.stopPropagation();
     e.preventDefault();
+    const previousSnapshot = [...basketItems];
     const resolvedWidthMm =
       product.width_mm !== undefined
         ? product.width_mm
@@ -202,7 +220,11 @@ export function ProductCard({
       });
       toast.success("셀프견적함에 담았습니다.");
     } else {
-      toast("견적함에서 취소했습니다.");
+      showUndoToast(
+        "견적함에서 취소했습니다.",
+        () => restoreQuoteBasket(previousSnapshot),
+        { restoredMessage: "견적함에 다시 담았습니다." }
+      );
     }
   };
 
@@ -242,6 +264,34 @@ export function ProductCard({
                 sold ? "grayscale opacity-55" : ""
               }`}
             />
+          )}
+
+          {showHoverSecondary && secondaryImage && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none hidden lg:block absolute inset-0 bg-white opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100"
+            >
+              {canUseSecondaryNextImage ? (
+                <Image
+                  key={secondaryImage}
+                  src={secondaryImage}
+                  alt=""
+                  fill
+                  sizes="(max-width: 1280px) 33vw, 310px"
+                  loading="lazy"
+                  quality={75}
+                  referrerPolicy="no-referrer"
+                  onError={() => setSecondaryFailedSrc(secondaryImage)}
+                  className="object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                />
+              ) : (
+                <SafeImg
+                  src={secondaryImage}
+                  alt=""
+                  className="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                />
+              )}
+            </div>
           )}
         </div>
 

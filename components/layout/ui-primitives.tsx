@@ -58,6 +58,49 @@ export async function copyQuoteAndOpenKakao(
   );
 }
 
+export function showUndoToast(
+  message: string,
+  onUndo: () => void,
+  options?: {
+    undoLabel?: string;
+    restoredMessage?: string;
+    duration?: number;
+  }
+): string {
+  const undoLabel = options?.undoLabel ?? "되돌리기";
+  const restoredMessage =
+    options?.restoredMessage ?? "견적함 항목을 되돌렸습니다.";
+  const duration = options?.duration ?? 5000;
+
+  toast.dismiss();
+
+  return toast(
+    (t) => (
+      <div
+        data-hb-undo-toast="true"
+        className="flex items-center gap-3 text-hb-xs sm:text-hb-sm text-[#141A23]"
+      >
+        <span className="font-medium leading-snug break-keep">{message}</span>
+        <button
+          type="button"
+          onClick={() => {
+            toast.dismiss(t.id);
+            onUndo();
+            toast.success(restoredMessage);
+          }}
+          className="shrink-0 rounded-md border border-[#C84312]/30 bg-[#FFF4EE] px-2.5 py-1 text-hb-xs font-bold text-[#C84312] hover:bg-[#C84312] hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141A23]"
+        >
+          {undoLabel}
+        </button>
+      </div>
+    ),
+    {
+      duration,
+      style: { maxWidth: "460px" },
+    }
+  );
+}
+
 /* ════════════════════════════════════════════════════════════
    1. 브랜드 로고 시스템
    ════════════════════════════════════════════════════════════ */

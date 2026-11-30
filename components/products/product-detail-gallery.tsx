@@ -1,7 +1,7 @@
 // 파일 경로: components/products/product-detail-gallery.tsx
 "use client";
 
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useCallback, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import toast from "react-hot-toast";
@@ -11,6 +11,7 @@ import {
   Modal,
   SafeImg,
   copyTextAndOpenKakao,
+  showUndoToast,
   useQuoteBasket,
 } from "../../lib/ui";
 import { ShowroomVisitModal } from "../showroom/showroom-visit-modal";
@@ -23,6 +24,7 @@ import {
   generatePromoPostText,
   isProductSold,
   MAX_QUOTE_BASKET_ITEMS,
+  restoreQuoteBasket,
   smsHref,
   STORE,
   telHref,
@@ -31,6 +33,10 @@ import {
   triggerQuickInquiry,
   type QuoteBasketItem,
 } from "../../lib/site";
+import {
+  resolveSwipeDirection,
+  wrapGalleryIndex,
+} from "../../lib/gallery-gesture";
 
 export function ProductDetailGallery({
   id,
@@ -55,7 +61,10 @@ export function ProductDetailGallery({
   const displayImages = images.length > 0 ? images : [""];
   const [idx, setIdx] = useState(0);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
+  const [lightboxZoomed, setLightboxZoomed] = useState(false);
   const [failedUrls, setFailedUrls] = useState<Record<string, true>>({});
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const suppressClickRef = useRef(false);
   const sold = isProductSold(status);
   const markFailedUrl = useCallback((url: string) => {
     setFailedUrls((prev) => (prev[url] ? prev : { ...prev, [url]: true }));
@@ -115,12 +124,65 @@ export function ProductDetailGallery({
       } catch {}
   }, [id, title, category, price, status, conditionGrade, modelName, images]);
 
+  const selectIndex = useCallback(
+    (nextIndex: number) => {
+      setIdx(wrapGalleryIndex(nextIndex, 0, displayImages.length));
+      setLightboxZoomed(false);
+    },
+    [displayImages.length]
+  );
+
   const go = useCallback(
     (d: number) => {
       if (displayImages.length < 2) return;
-      setIdx((i) => (i + d + displayImages.length) % displayImages.length);
+      setIdx((i) => wrapGalleryIndex(i, d, displayImages.length));
+      setLightboxZoomed(false);
     },
     [displayImages.length]
+  );
+
+  const openLightbox = useCallback(() => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
+    }
+    setLightboxZoomed(false);
+    setIsZoomOpen(true);
+  }, []);
+
+  const closeLightbox = useCallback(() => {
+    setLightboxZoomed(false);
+    setIsZoomOpen(false);
+  }, []);
+
+  const handleTouchStart = useCallback(
+    (e: React.TouchEvent) => {
+      if (displayImages.length < 2 || e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+    },
+    [displayImages.length]
+  );
+
+  const handleTouchEnd = useCallback(
+    (e: React.TouchEvent, disabled = false) => {
+      const start = touchStartRef.current;
+      touchStartRef.current = null;
+      if (disabled || !start || e.changedTouches.length === 0) return;
+      const touch = e.changedTouches[0];
+      const dir = resolveSwipeDirection(
+        touch.clientX - start.x,
+        touch.clientY - start.y
+      );
+      if (dir !== 0) {
+        suppressClickRef.current = true;
+        go(dir);
+        window.setTimeout(() => {
+          suppressClickRef.current = false;
+        }, 250);
+      }
+    },
+    [go]
   );
 
   useEffect(() => {
@@ -138,16 +200,22 @@ export function ProductDetailGallery({
       }
       if (e.key === "ArrowLeft") go(-1);
       if (e.key === "ArrowRight") go(1);
+      if (isZoomOpen && e.key === "Home") selectIndex(0);
+      if (isZoomOpen && e.key === "End") selectIndex(displayImages.length - 1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [displayImages.length, go]);
+  }, [displayImages.length, go, isZoomOpen, selectIndex]);
 
   return (
     <>
       <div className="flex flex-col rounded-2xl overflow-hidden border border-[#E5E3DC] bg-white">
-        {/* 메인 프리뷰 영역: 스튜디오 뷰 */}
-        <div className="relative w-full aspect-[4/3] sm:aspect-[16/11] hb-studio-backdrop flex items-center justify-center p-2 sm:p-4 overflow-hidden group select-none">
+        {/* 메인 프리뷰 영역: 스튜디오 뷰 (모바일 좌우 스와이프 지원) */}
+        <div
+          onTouchStart={handleTouchStart}
+          onTouchEnd={(e) => handleTouchEnd(e, false)}
+          className="relative w-full aspect-[4/3] sm:aspect-[16/11] hb-studio-backdrop flex items-center justify-center p-2 sm:p-4 overflow-hidden group select-none touch-pan-y"
+        >
           <div
             className="absolute inset-0 bg-gradient-to-b from-white/40 via-transparent to-black/[0.04] pointer-events-none select-none"
             aria-hidden="true"
@@ -186,7 +254,7 @@ export function ProductDetailGallery({
           {displayImages[idx] && (
             <button
               type="button"
-              onClick={() => setIsZoomOpen(true)}
+              onClick={openLightbox}
               aria-label="상품 사진 크게 보기"
               aria-haspopup="dialog"
               title="클릭하여 원본 비율 전체화면으로 확대"
@@ -261,9 +329,10 @@ export function ProductDetailGallery({
               <button
                 key={img + i}
                 type="button"
-                onClick={() => setIdx(i)}
+                onClick={() => selectIndex(i)}
                 aria-label={`${i + 1}번 사진 선택`}
-                className={`relative w-16 h-16 shrink-0 rounded-xl overflow-hidden bg-[#EFECE4] border transition-[border-color,box-shadow,transform] ${
+                aria-current={i === idx ? "true" : undefined}
+                className={`relative w-16 h-16 shrink-0 rounded-xl overflow-hidden bg-[#EFECE4] border transition-[border-color,box-shadow,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141A23] ${
                   i === idx
                     ? "border-[#C84312] ring-2 ring-[#C84312]/35"
                     : "border-[#E2DDD3] opacity-65 hover:opacity-100"
@@ -296,49 +365,78 @@ export function ProductDetailGallery({
         )}
       </div>
 
-      {/* 전체화면 확대 라이트박스 (Top-Layer Dialog) */}
+      {/* 전체화면 확대 라이트박스 (Top-Layer Dialog + 스와이프·확대·썸네일 점프) */}
       <Modal
         open={isZoomOpen}
-        onClose={() => setIsZoomOpen(false)}
+        onClose={closeLightbox}
         variant="lightbox"
         label="상품 사진 전체화면 확대"
         panelClassName="max-w-5xl w-full rounded-none overflow-visible"
       >
         <div
-          onClick={() => setIsZoomOpen(false)}
+          onClick={closeLightbox}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={(e) => handleTouchEnd(e, lightboxZoomed)}
           className="relative flex flex-col items-center justify-center p-2 sm:p-4 select-none"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="mb-3 flex w-full items-center justify-between text-white"
+            className="mb-3 flex w-full items-center justify-between gap-2 text-white"
           >
             <span className="text-hb-sm font-semibold bg-white/15 px-3.5 py-1 rounded-full tabular-nums">
               {idx + 1} / {displayImages.length}
             </span>
-            <button
-              type="button"
-              onClick={() => setIsZoomOpen(false)}
-              aria-label="확대 창 닫기"
-              autoFocus
-              className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 flex items-center justify-center text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-            >
-              <Icon d={ICON.close} className="w-6 h-6" />
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setLightboxZoomed((z) => !z)}
+                aria-pressed={lightboxZoomed}
+                aria-label={lightboxZoomed ? "사진 원본 크기로 보기" : "사진 2배 확대 보기"}
+                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white/15 px-3.5 text-hb-xs font-bold text-white hover:bg-white/30 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <Icon d={ICON.search} className="w-4 h-4" />
+                <span>{lightboxZoomed ? "원본 크기" : "크게 확대"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={closeLightbox}
+                aria-label="확대 창 닫기"
+                autoFocus
+                className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 flex items-center justify-center text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <Icon d={ICON.close} className="w-6 h-6" />
+              </button>
+            </div>
           </div>
 
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative max-w-full max-h-[80vh] flex items-center justify-center"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (suppressClickRef.current) {
+                suppressClickRef.current = false;
+                return;
+              }
+              setLightboxZoomed((z) => !z);
+            }}
+            className={`relative max-w-full max-h-[72vh] flex items-center justify-center rounded ${
+              lightboxZoomed
+                ? "overflow-auto cursor-zoom-out"
+                : "overflow-hidden cursor-zoom-in"
+            }`}
           >
             <SafeImg
               src={displayImages[idx]}
-              alt={title}
+              alt={`${title} - 확대 사진 ${idx + 1}`}
               eager
-              className="max-w-full max-h-[80vh] w-auto h-auto object-contain rounded"
+              className={`rounded transition-transform duration-200 ${
+                lightboxZoomed
+                  ? "max-w-none w-[165vw] sm:w-[1300px] h-auto object-contain"
+                  : "max-w-full max-h-[72vh] w-auto h-auto object-contain"
+              }`}
             />
           </div>
 
-          {displayImages.length > 1 && (
+          {displayImages.length > 1 && !lightboxZoomed && (
             <>
               <button
                 type="button"
@@ -347,7 +445,7 @@ export function ProductDetailGallery({
                   go(-1);
                 }}
                 aria-label="이전 사진"
-                className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/20 hover:bg-white/35 text-white flex items-center justify-center z-20"
+                className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/20 hover:bg-white/35 text-white flex items-center justify-center z-20 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <Icon d={ICON.left} className="w-6 h-6" />
               </button>
@@ -358,11 +456,40 @@ export function ProductDetailGallery({
                   go(1);
                 }}
                 aria-label="다음 사진"
-                className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/20 hover:bg-white/35 text-white flex items-center justify-center z-20"
+                className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/20 hover:bg-white/35 text-white flex items-center justify-center z-20 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <Icon d={ICON.right} className="w-6 h-6" />
               </button>
             </>
+          )}
+
+          {displayImages.length > 1 && (
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="mt-3 flex max-w-full items-center gap-2 overflow-x-auto rounded-xl bg-black/40 p-2 backdrop-blur-sm"
+              aria-label="확대 보기 썸네일 이동"
+            >
+              {displayImages.map((img, i) => (
+                <button
+                  key={`lb-${img}-${i}`}
+                  type="button"
+                  onClick={() => selectIndex(i)}
+                  aria-label={`${i + 1}번 사진 보기`}
+                  aria-current={i === idx ? "true" : undefined}
+                  className={`relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border transition-[border-color,opacity,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                    i === idx
+                      ? "border-[#FF8A50] ring-2 ring-[#FF8A50]/60 opacity-100"
+                      : "border-white/25 opacity-60 hover:opacity-100"
+                  }`}
+                >
+                  <SafeImg
+                    src={img}
+                    alt=""
+                    className="h-full w-full object-cover"
+                  />
+                </button>
+              ))}
+            </div>
           )}
         </div>
       </Modal>
@@ -378,10 +505,29 @@ export function CopyProductLinkButton({
 }: {
   productTitle: string;
 }) {
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
   const handleCopy = async () => {
     try {
       const shareUrl = window.location.href;
       await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+      timerRef.current = window.setTimeout(() => {
+        setCopied(false);
+        timerRef.current = null;
+      }, 2000);
       toast.success("상품 페이지 주소가 복사되었습니다.");
     } catch {
       toast.error("주소 복사에 실패했습니다.");
@@ -392,11 +538,19 @@ export function CopyProductLinkButton({
     <button
       type="button"
       onClick={handleCopy}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2DDD3] bg-white px-3 py-1.5 text-hb-xs font-bold text-[#334155] hover:border-[#141A23] hover:text-[#141A23] transition-[border-color,color,transform] active:scale-[0.96] shadow-2xs"
+      aria-live="polite"
+      className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-hb-xs font-bold transition-[border-color,background-color,color,transform] active:scale-[0.96] shadow-2xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141A23] ${
+        copied
+          ? "border-[#0F766E]/40 bg-[#F0FDFA] text-[#0F766E]"
+          : "border-[#E2DDD3] bg-white text-[#334155] hover:border-[#141A23] hover:text-[#141A23]"
+      }`}
       title={`${productTitle} 링크 복사`}
     >
-      <Icon d={ICON.copy} className="w-3.5 h-3.5 text-[#C84312]" />
-      <span>상품 링크 복사</span>
+      <Icon
+        d={copied ? ICON.check : ICON.copy}
+        className={`w-3.5 h-3.5 ${copied ? "text-[#0F766E]" : "text-[#C84312]"}`}
+      />
+      <span>{copied ? "링크 복사됨" : "상품 링크 복사"}</span>
     </button>
   );
 }
@@ -410,9 +564,11 @@ export function QuoteBasketButton({
   className?: string;
   compact?: boolean;
 }) {
-  const inBasket = useQuoteBasket().some((x) => x.id === item.id);
+  const basketItems = useQuoteBasket();
+  const inBasket = basketItems.some((x) => x.id === item.id);
 
   const handleToggle = () => {
+    const previousSnapshot = [...basketItems];
     const res = toggleQuoteBasketItem(item);
     if (res.limitReached) {
       toast.error(
@@ -427,7 +583,11 @@ export function QuoteBasketButton({
       });
       toast.success("관심 매물 견적함에 담았습니다.");
     } else {
-      toast("견적함에서 제외했습니다.");
+      showUndoToast(
+        "견적함에서 제외했습니다.",
+        () => restoreQuoteBasket(previousSnapshot),
+        { restoredMessage: "견적함에 다시 담았습니다." }
+      );
     }
   };
 

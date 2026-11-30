@@ -53,6 +53,13 @@ export const SORT_OPTION_LABELS: Record<SortOption, string> = {
   priceDesc: "높은 가격순",
 };
 
+export const STATUS_FILTER_LABELS: Record<StatusFilter, string> = {
+  all: "전체 상태",
+  selling: "판매중만",
+  reserved: "예약중",
+  sold: "판매완료",
+};
+
 export const PRICE_RANGE_OPTIONS: ReadonlyArray<{
   value: PriceRangeOption;
   label: string;
@@ -65,6 +72,80 @@ export const PRICE_RANGE_OPTIONS: ReadonlyArray<{
   { value: "70to150", label: "70만 ~ 150만원", min: 700000, max: 1500000 },
   { value: "over150", label: "150만원 이상", min: 1500000 },
 ] as const;
+
+export type ActiveGalleryFilterChipKey =
+  | "category"
+  | "search"
+  | "status"
+  | "voltage"
+  | "price";
+
+export interface ActiveGalleryFilterChip {
+  key: ActiveGalleryFilterChipKey;
+  label: string;
+  ariaLabel: string;
+}
+
+export function buildActiveGalleryFilterChips(state: {
+  activeCategory: string;
+  search: string;
+  statusFilter: StatusFilter;
+  voltageFilter: VoltageFilter;
+  priceRange: PriceRangeOption;
+  hasPricedProducts: boolean;
+}): ActiveGalleryFilterChip[] {
+  const chips: ActiveGalleryFilterChip[] = [];
+
+  if (state.activeCategory && state.activeCategory !== "전체") {
+    chips.push({
+      key: "category",
+      label: state.activeCategory,
+      ariaLabel: `카테고리 필터 '${state.activeCategory}' 해제`,
+    });
+  }
+
+  const trimmedSearch = state.search.trim();
+  if (trimmedSearch !== "") {
+    chips.push({
+      key: "search",
+      label: `'${trimmedSearch}'`,
+      ariaLabel: `검색어 '${trimmedSearch}' 해제`,
+    });
+  }
+
+  if (state.statusFilter !== "all") {
+    const label = STATUS_FILTER_LABELS[state.statusFilter];
+    chips.push({
+      key: "status",
+      label,
+      ariaLabel: `판매 상태 필터 '${label}' 해제`,
+    });
+  }
+
+  if (state.voltageFilter !== "all") {
+    const label =
+      VOLTAGE_FILTER_OPTIONS.find((v) => v.value === state.voltageFilter)
+        ?.label ?? state.voltageFilter;
+    chips.push({
+      key: "voltage",
+      label,
+      ariaLabel: `전원 규격 필터 '${label}' 해제`,
+    });
+  }
+
+  if (state.hasPricedProducts && state.priceRange !== "all") {
+    const label =
+      PRICE_RANGE_OPTIONS.find((p) => p.value === state.priceRange)?.label ??
+      state.priceRange;
+    chips.push({
+      key: "price",
+      label,
+      ariaLabel: `가격대 필터 '${label}' 해제`,
+    });
+  }
+
+  return chips;
+}
 
 export const SITUATION_PRESETS = [
   {

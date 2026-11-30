@@ -175,7 +175,11 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <Toaster position="top-center" toastOptions={{ duration: 3000 }} />
+        <Toaster
+          position="top-center"
+          containerStyle={{ top: 82 }}
+          toastOptions={{ duration: 3000 }}
+        />
         {children}
         <Script
           strategy="afterInteractive"

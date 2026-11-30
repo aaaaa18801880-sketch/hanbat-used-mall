@@ -884,6 +884,46 @@ export function clearQuoteBasket(): void {
   saveQuoteBasket([]);
 }
 
+export function mergeRestoredQuoteBasket(
+  current: QuoteBasketItem[],
+  snapshot: QuoteBasketItem[],
+  maxItems: number = MAX_QUOTE_BASKET_ITEMS
+): QuoteBasketItem[] {
+  const seen = new Set<string>();
+  const merged: QuoteBasketItem[] = [];
+
+  const pushNormalized = (item: QuoteBasketItem) => {
+    if (!item?.id || seen.has(item.id) || merged.length >= maxItems) return;
+    seen.add(item.id);
+    merged.push({
+      ...item,
+      quantity:
+        typeof item.quantity === "number" &&
+        Number.isFinite(item.quantity) &&
+        item.quantity >= 1
+          ? Math.min(99, Math.floor(item.quantity))
+          : 1,
+    });
+  };
+
+  for (const item of snapshot) {
+    pushNormalized(item);
+  }
+  for (const item of current) {
+    pushNormalized(item);
+  }
+
+  return merged;
+}
+
+export function restoreQuoteBasket(
+  snapshot: QuoteBasketItem[]
+): QuoteBasketItem[] {
+  const next = mergeRestoredQuoteBasket(getQuoteBasket(), snapshot);
+  saveQuoteBasket(next);
+  return next;
+}
+
 export function formatQuoteBasketSummary(items: QuoteBasketItem[]): {
   autoTitle: string;
   autoDescription: string;

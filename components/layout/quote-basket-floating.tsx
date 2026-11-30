@@ -1,10 +1,9 @@
 "use client";
 
-import React, { useRef, useState, useSyncExternalStore } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import toast from "react-hot-toast";
 import { ICON, Icon } from "../../lib/icons";
 import {
   STORE,
@@ -14,6 +13,7 @@ import {
   removeQuoteBasketItem,
   updateQuoteBasketItemQuantity,
   clearQuoteBasket,
+  restoreQuoteBasket,
   formatProductPrice,
   isProductSold,
 } from "../../lib/site";
@@ -21,6 +21,7 @@ import {
   SafeImg,
   useQuoteBasket,
   copyQuoteAndOpenKakao,
+  showUndoToast,
 } from "./ui-primitives";
 
 const ProductCompareModal = dynamic(
@@ -48,6 +49,32 @@ export function QuoteBasketFloatingBar() {
   const [expanded, setExpanded] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
   const [quoteDocOpen, setQuoteDocOpen] = useState(false);
+  const asideRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!expanded || compareOpen || quoteDocOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setExpanded(false);
+      }
+    };
+
+    const handlePointerDown = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      if (asideRef.current?.contains(target)) return;
+      if (target.closest("[data-hb-undo-toast]")) return;
+      setExpanded(false);
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, [expanded, compareOpen, quoteDocOpen]);
 
   if (items.length === 0 || pathname === "/quote") return null;
 
@@ -56,9 +83,31 @@ export function QuoteBasketFloatingBar() {
     0
   );
 
+  const handleClearBasketWithUndo = () => {
+    const snapshot = [...items];
+    clearQuoteBasket();
+    setExpanded(false);
+    showUndoToast(
+      `담은 제품 ${snapshot.length}종을 모두 취소했습니다.`,
+      () => restoreQuoteBasket(snapshot),
+      { restoredMessage: `견적함 ${snapshot.length}종을 되돌렸습니다.` }
+    );
+  };
+
+  const handleRemoveItemWithUndo = (id: string, title: string) => {
+    const snapshot = [...items];
+    removeQuoteBasketItem(id);
+    showUndoToast(
+      "견적함에서 취소했습니다.",
+      () => restoreQuoteBasket(snapshot),
+      { restoredMessage: `'${title}' 항목을 되돌렸습니다.` }
+    );
+  };
+
   return (
     <>
       <aside
+        ref={asideRef}
         aria-label="셀프견적함 빠른 이동 및 취소"
         className={`fixed bottom-[calc(74px+env(safe-area-inset-bottom))] lg:bottom-6 left-2.5 right-2.5 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-40 hb-glass-dark text-white shadow-floating transition-[max-width,background-color,box-shadow] duration-200 ${
           expanded
@@ -78,11 +127,7 @@ export function QuoteBasketFloatingBar() {
               <div className="flex items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => {
-                    clearQuoteBasket();
-                    setExpanded(false);
-                    toast("담은 제품을 모두 취소했습니다.");
-                  }}
+                  onClick={handleClearBasketWithUndo}
                   className="text-hb-xs font-semibold text-white/75 hover:text-[#FF8A50] underline underline-offset-4 cursor-pointer"
                 >
                   전체 취소
@@ -160,10 +205,9 @@ export function QuoteBasketFloatingBar() {
                     {/* 직관적인 개별 취소 버튼 */}
                     <button
                       type="button"
-                      onClick={() => {
-                        removeQuoteBasketItem(item.id);
-                        toast("견적함에서 취소했습니다.");
-                      }}
+                      onClick={() =>
+                        handleRemoveItemWithUndo(item.id, item.title)
+                      }
                       aria-label={`${item.title} 견적 담기 취소`}
                       className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md border border-white/15 bg-white/10 px-2.5 text-hb-xs font-semibold text-white/90 hover:border-red-400 hover:bg-red-600 hover:text-white transition-colors cursor-pointer"
                     >
@@ -310,10 +354,9 @@ export function QuoteBasketFloatingBar() {
                     <span className="truncate">{item.title}</span>
                     <button
                       type="button"
-                      onClick={() => {
-                        removeQuoteBasketItem(item.id);
-                        toast("견적함에서 취소했습니다.");
-                      }}
+                      onClick={() =>
+                        handleRemoveItemWithUndo(item.id, item.title)
+                      }
                       aria-label={`${item.title} 즉시 취소`}
                       title="이 제품 담기 취소"
                       className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-white/15 text-white hover:bg-red-500 transition-colors cursor-pointer"
@@ -338,11 +381,7 @@ export function QuoteBasketFloatingBar() {
           <div className="hidden sm:flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => {
-                clearQuoteBasket();
-                setExpanded(false);
-                toast("담은 제품을 모두 취소했습니다.");
-              }}
+              onClick={handleClearBasketWithUndo}
               className="inline-flex h-8 items-center rounded-full border border-white/20 px-3 text-hb-xs font-semibold text-white/80 hover:border-white/40 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap cursor-pointer"
             >
               전체 취소

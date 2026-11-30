@@ -39,6 +39,7 @@ import {
   addRecentViewedProduct,
 } from "../../lib/site";
 import {
+  buildActiveGalleryFilterChips,
   buildGalleryQueryUrl,
   CATEGORIES_WITH_ALL,
   computeCategoryCounts,
@@ -52,6 +53,7 @@ import {
   SITUATION_PRESETS,
   SORT_OPTION_LABELS,
   VOLTAGE_FILTER_OPTIONS,
+  type ActiveGalleryFilterChipKey,
   type GalleryViewMode,
   type PriceRangeOption,
   type SortOption,
@@ -142,6 +144,7 @@ function GalleryPageContent() {
   );
   const [search, setSearch] = useState(() => initialParsed.search ?? "");
   const lastTrackedSearchRef = useRef("");
+  const catalogTopRef = useRef<HTMLDivElement | null>(null);
 
   const commitSearchTracking = useCallback(
     (rawQuery: string, category: string) => {
@@ -351,6 +354,43 @@ function GalleryPageContent() {
     (hasPricedProducts && priceRange !== "all" ? 1 : 0) +
     (effectiveSort !== "latest" ? 1 : 0);
 
+  const activeFilterChips = useMemo(
+    () =>
+      buildActiveGalleryFilterChips({
+        activeCategory,
+        search,
+        statusFilter,
+        voltageFilter,
+        priceRange,
+        hasPricedProducts,
+      }),
+    [
+      activeCategory,
+      search,
+      statusFilter,
+      voltageFilter,
+      priceRange,
+      hasPricedProducts,
+    ]
+  );
+
+  const scrollCatalogToTop = useCallback(() => {
+    if (typeof window === "undefined") return;
+    const anchor = catalogTopRef.current;
+    if (!anchor) return;
+    const rect = anchor.getBoundingClientRect();
+    if (rect.top < 88) {
+      const reducedMotion = window.matchMedia?.(
+        "(prefers-reduced-motion: reduce)"
+      )?.matches;
+      const top = Math.max(0, window.scrollY + rect.top - 96);
+      window.scrollTo({
+        top,
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
+    }
+  }, []);
+
   const announceGalleryUpdate = (override: {
     activeCategory?: string;
     statusFilter?: StatusFilter;
@@ -359,6 +399,7 @@ function GalleryPageContent() {
     search?: string;
     sort?: SortOption;
     prefix?: string;
+    scrollToTop?: boolean;
   }) => {
     const nextSort = override.sort ?? effectiveSort;
     const count = filterAndSortGalleryProducts(products, {
@@ -371,6 +412,49 @@ function GalleryPageContent() {
     }).length;
     const prefix = override.prefix ?? `정렬 기준: ${SORT_OPTION_LABELS[nextSort]}`;
     setSortStatusMessage(`${prefix}, ${count}건 표시됨`);
+    if (override.scrollToTop !== false) {
+      scrollCatalogToTop();
+    }
+  };
+
+  const removeActiveFilterChip = (key: ActiveGalleryFilterChipKey) => {
+    setVisibleLimit(PAGE_STEP);
+    if (key === "category") {
+      setActiveCategory("전체");
+      announceGalleryUpdate({
+        activeCategory: "전체",
+        prefix: "카테고리 필터 해제",
+        scrollToTop: false,
+      });
+    } else if (key === "search") {
+      setSearch("");
+      announceGalleryUpdate({
+        search: "",
+        prefix: "검색어 필터 해제",
+        scrollToTop: false,
+      });
+    } else if (key === "status") {
+      setStatusFilter("all");
+      announceGalleryUpdate({
+        statusFilter: "all",
+        prefix: "판매 상태 필터 해제",
+        scrollToTop: false,
+      });
+    } else if (key === "voltage") {
+      setVoltageFilter("all");
+      announceGalleryUpdate({
+        voltageFilter: "all",
+        prefix: "전원 규격 필터 해제",
+        scrollToTop: false,
+      });
+    } else if (key === "price") {
+      setPriceRange("all");
+      announceGalleryUpdate({
+        effectivePriceRange: "all",
+        prefix: "가격대 필터 해제",
+        scrollToTop: false,
+      });
+    }
   };
 
   const resetFilters = () => {
@@ -697,6 +781,10 @@ function GalleryPageContent() {
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       commitSearchTracking(search, activeCategory);
+                    } else if (e.key === "Escape" && search.trim() !== "") {
+                      e.preventDefault();
+                      setSearch("");
+                      setVisibleLimit(PAGE_STEP);
                     }
                   }}
                   placeholder="브랜드, 제품명, 모델명 검색"
@@ -1125,11 +1213,11 @@ function GalleryPageContent() {
           </aside>
 
           {/* 우측 메인 카탈로그 영역 */}
-          <div className="min-w-0">
-            {/* 단일 미니멀 툴바 (총 수량 + 활성 필터 태그 + 정렬 + 카드/스펙표 전환) */}
+          <div ref={catalogTopRef} className="min-w-0">
+            {/* 단일 미니멀 툴바 (총 수량 + 통합 활성 필터 칩 + 정렬 + 카드/스펙표 전환) */}
             <div className="flex items-center justify-between gap-2 sm:gap-3 pb-3 sm:pb-4 mb-4 sm:mb-7 border-b border-[#E6E5E0]">
-              <div className="flex flex-wrap items-center gap-2 min-w-0">
-                <p className="text-hb-xs sm:text-hb-sm text-[#475569] whitespace-nowrap">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
+                <p className="text-hb-xs sm:text-hb-sm text-[#475569] whitespace-nowrap mr-0.5">
                   {isLoading ? (
                     "상품 목록을 불러오는 중..."
                   ) : (
@@ -1144,46 +1232,24 @@ function GalleryPageContent() {
                   )}
                 </p>
 
-                {search.trim() !== "" && (
+                {activeFilterChips.map((chip) => (
                   <button
+                    key={chip.key}
                     type="button"
-                    onClick={() => {
-                      setSearch("");
-                      setVisibleLimit(PAGE_STEP);
-                    }}
-                    className="inline-flex items-center gap-1 rounded-lg bg-[#F5F4F0] px-2.5 py-0.5 sm:py-1 text-hb-xs font-semibold text-[#141A23] hover:bg-[#EAE6DD] cursor-pointer"
+                    onClick={() => removeActiveFilterChip(chip.key)}
+                    aria-label={chip.ariaLabel}
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#E2DDD3] bg-[#F5F4F0] px-2.5 py-0.5 sm:py-1 text-hb-xs font-semibold text-[#141A23] hover:border-[#141A23] hover:bg-[#EAE6DD] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141A23]"
                   >
-                    <span className="max-w-[90px] truncate">&lsquo;{search.trim()}&rsquo;</span>
-                    <Icon d={ICON.close} className="w-3 h-3 text-[#64748B]" />
+                    <span className="max-w-[110px] truncate">{chip.label}</span>
+                    <Icon d={ICON.close} className="w-3 h-3 text-[#64748B] shrink-0" />
                   </button>
-                )}
+                ))}
 
-                {voltageFilter !== "all" && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setVoltageFilter("all");
-                      setVisibleLimit(PAGE_STEP);
-                    }}
-                    className="inline-flex items-center gap-1 rounded-lg bg-[#F5F4F0] px-2.5 py-0.5 sm:py-1 text-hb-xs font-semibold text-[#141A23] hover:bg-[#EAE6DD] cursor-pointer"
-                  >
-                    <span>
-                      {VOLTAGE_FILTER_OPTIONS.find((v) => v.value === voltageFilter)?.label}
-                    </span>
-                    <Icon d={ICON.close} className="w-3 h-3 text-[#64748B]" />
-                  </button>
-                )}
-
-                {(activeCategory !== "전체" ||
-                  search.trim() !== "" ||
-                  statusFilter !== "all" ||
-                  voltageFilter !== "all" ||
-                  (hasPricedProducts && priceRange !== "all") ||
-                  sort !== "latest") && (
+                {(activeFilterChips.length > 0 || sort !== "latest") && (
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="text-hb-xs font-semibold text-[#64748B] hover:text-[#141A23] underline underline-offset-4 cursor-pointer whitespace-nowrap"
+                    className="text-hb-xs font-semibold text-[#64748B] hover:text-[#141A23] underline underline-offset-4 cursor-pointer whitespace-nowrap px-1"
                   >
                     초기화
                   </button>
