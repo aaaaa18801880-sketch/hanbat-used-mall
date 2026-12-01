@@ -639,7 +639,7 @@ export default async function ProductDetailPage({
                 {categoryLabel} 전체 보기 →
               </Link>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-5">
+            <div className="hb-product-grid grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-5 sm:gap-y-10">
               {relatedProducts.map((rel) => (
                 <ProductCard key={rel.id} product={rel} />
               ))}

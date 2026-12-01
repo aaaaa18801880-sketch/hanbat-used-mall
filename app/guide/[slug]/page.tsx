@@ -821,7 +821,7 @@ export default async function GuideDetailPage({
               </div>
 
               {recommendedProducts.length > 0 ? (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5">
+                <div className="hb-product-grid grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-5 sm:gap-y-10">
                   {recommendedProducts.map((product) => (
                     <ProductCard key={product.id} product={product} />
                   ))}

@@ -1458,7 +1458,7 @@ function GalleryPageContent() {
                     onQuickView={handleProductClick}
                   />
                 ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-5">
+                  <div className="hb-product-grid grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-5 sm:gap-y-10">
                     {displayedProducts.map((product, idx) => (
                       <ProductCard
                         key={product.id}
