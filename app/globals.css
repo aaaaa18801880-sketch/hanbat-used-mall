@@ -181,9 +181,9 @@ body {
   }
 
   .hb-banner-h1 {
-    font-size: clamp(1.85rem, 2.55vw + 0.85rem, 3.35rem);
-    line-height: 1.2;
-    letter-spacing: -0.035em;
+    font-size: clamp(1.95rem, 2.7vw + 0.9rem, 3.55rem);
+    line-height: 1.16;
+    letter-spacing: -0.038em;
     font-weight: 800;
     word-break: keep-all;
   }
@@ -256,60 +256,69 @@ body {
   }
 
   .hb-banner-theme[data-theme="glacial-blue"] {
-    --banner-bg: #e6f6fc;
-    --banner-bg-image: linear-gradient(90deg, #e6f6fc 0%, #e4f6fb 48%, #c7dae9 100%);
-    --banner-eyebrow: #0c4a6e;
-    --banner-h1-top: #0f172a;
-    --banner-h1-bottom: #0369a1;
-    --banner-sub: #334155;
-    --banner-cta-bg: #0c4a6e;
-    --banner-cta-hover: #083344;
+    --banner-bg: #e7f4fb;
+    --banner-bg-image:
+      radial-gradient(ellipse 68% 75% at 14% 20%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 64%),
+      radial-gradient(ellipse 56% 68% at 24% 88%, rgba(21, 94, 239, 0.14) 0%, rgba(56, 189, 248, 0.08) 44%, transparent 74%),
+      radial-gradient(ellipse 48% 58% at 78% 18%, rgba(14, 116, 144, 0.1) 0%, transparent 70%),
+      linear-gradient(108deg, #eff8fd 0%, #dff0fa 46%, #c1daec 100%);
+    --banner-h1-top: #0b192c;
+    --banner-h1-bottom: #0d5bd9;
+    --banner-cta-bg: #0b2948;
+    --banner-cta-hover: #0d47a1;
     --banner-cta-fg: #ffffff;
-    --banner-dot-active: #0f172a;
-    --banner-dot-idle: rgba(15, 23, 42, 0.28);
-    --banner-dot-hover: rgba(15, 23, 42, 0.55);
+    --banner-cta-ring: rgba(11, 41, 72, 0.18);
+    --banner-dot-active: #0d5bd9;
+    --banner-dot-idle: rgba(15, 23, 42, 0.24);
+    --banner-dot-hover: rgba(15, 23, 42, 0.5);
   }
 
   .hb-banner-theme[data-theme="champagne-gold"] {
-    --banner-bg: #f8f4e8;
-    --banner-bg-image: linear-gradient(90deg, #f8f4e8 0%, #f6f0e1 58%, #dfd2bc 100%);
-    --banner-eyebrow: #7c511a;
+    --banner-bg: #f8f4ea;
+    --banner-bg-image:
+      radial-gradient(ellipse 65% 70% at 12% 22%, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0) 64%),
+      radial-gradient(ellipse 52% 62% at 24% 86%, rgba(180, 118, 36, 0.12) 0%, transparent 72%),
+      linear-gradient(108deg, #fbf8f1 0%, #f4ecdc 52%, #dfd1ba 100%);
     --banner-h1-top: #1c1612;
-    --banner-h1-bottom: #9a5b13;
-    --banner-sub: #57493b;
+    --banner-h1-bottom: #a15c12;
     --banner-cta-bg: #1c1612;
     --banner-cta-hover: #332920;
     --banner-cta-fg: #ffffff;
-    --banner-dot-active: #1c1612;
-    --banner-dot-idle: rgba(28, 22, 18, 0.26);
-    --banner-dot-hover: rgba(28, 22, 18, 0.52);
+    --banner-cta-ring: rgba(28, 22, 18, 0.16);
+    --banner-dot-active: #a15c12;
+    --banner-dot-idle: rgba(28, 22, 18, 0.24);
+    --banner-dot-hover: rgba(28, 22, 18, 0.5);
   }
 
   .hb-banner-theme[data-theme="midnight-navy"] {
-    --banner-bg: #020612;
-    --banner-bg-image: linear-gradient(90deg, #01030a 0%, #03091a 55%, #07142b 100%);
-    --banner-eyebrow: #93c5fd;
+    --banner-bg: #030b1f;
+    --banner-bg-image:
+      radial-gradient(ellipse 62% 72% at 18% 78%, rgba(21, 94, 239, 0.34) 0%, rgba(14, 165, 233, 0.1) 46%, transparent 74%),
+      radial-gradient(ellipse 44% 52% at 52% 18%, rgba(56, 189, 248, 0.14) 0%, transparent 70%),
+      linear-gradient(108deg, #020714 0%, #061430 48%, #0a224d 100%);
     --banner-h1-top: #ffffff;
-    --banner-h1-bottom: #fbbf24;
-    --banner-sub: #cbd5e1;
+    --banner-h1-bottom: #7dd3fc;
     --banner-cta-bg: #ea580c;
     --banner-cta-hover: #c2410c;
     --banner-cta-fg: #ffffff;
-    --banner-dot-active: #ffffff;
-    --banner-dot-idle: rgba(255, 255, 255, 0.36);
-    --banner-dot-hover: rgba(255, 255, 255, 0.65);
+    --banner-cta-ring: rgba(255, 255, 255, 0.22);
+    --banner-dot-active: #7dd3fc;
+    --banner-dot-idle: rgba(255, 255, 255, 0.32);
+    --banner-dot-hover: rgba(255, 255, 255, 0.62);
   }
 
   .hb-banner-theme[data-theme="sage-mist"] {
     --banner-bg: #e7f0ea;
-    --banner-bg-image: linear-gradient(90deg, #eaf2ec 0%, #e4eee7 52%, #d2e0d6 100%);
-    --banner-eyebrow: #1f5c43;
+    --banner-bg-image:
+      radial-gradient(ellipse 66% 74% at 14% 22%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 64%),
+      radial-gradient(ellipse 54% 66% at 26% 86%, rgba(29, 107, 76, 0.12) 0%, transparent 72%),
+      linear-gradient(108deg, #eff6f1 0%, #e1ece4 48%, #c9ddd0 100%);
     --banner-h1-top: #111c17;
     --banner-h1-bottom: #1d6b4c;
-    --banner-sub: #3b4f45;
     --banner-cta-bg: #143628;
     --banner-cta-hover: #0e261c;
     --banner-cta-fg: #ffffff;
+    --banner-cta-ring: rgba(20, 54, 40, 0.16);
     --banner-dot-active: #143628;
     --banner-dot-idle: rgba(20, 54, 40, 0.24);
     --banner-dot-hover: rgba(20, 54, 40, 0.5);
@@ -317,29 +326,32 @@ body {
 
   .hb-banner-theme[data-theme="charcoal-bronze"] {
     --banner-bg: #0e141c;
-    --banner-bg-image: linear-gradient(90deg, #0b1017 0%, #101722 52%, #192230 100%);
-    --banner-eyebrow: #f3c68f;
+    --banner-bg-image:
+      radial-gradient(ellipse 60% 72% at 18% 80%, rgba(217, 138, 60, 0.22) 0%, rgba(246, 185, 120, 0.06) 46%, transparent 74%),
+      radial-gradient(ellipse 46% 54% at 54% 18%, rgba(246, 185, 120, 0.1) 0%, transparent 70%),
+      linear-gradient(108deg, #090d14 0%, #101722 50%, #1a2433 100%);
     --banner-h1-top: #ffffff;
     --banner-h1-bottom: #f6b978;
-    --banner-sub: #d2dae6;
     --banner-cta-bg: #ffffff;
     --banner-cta-hover: #f3efe9;
     --banner-cta-fg: #11161f;
+    --banner-cta-ring: rgba(255, 255, 255, 0.2);
     --banner-dot-active: #ffffff;
     --banner-dot-idle: rgba(255, 255, 255, 0.3);
     --banner-dot-hover: rgba(255, 255, 255, 0.6);
   }
 
   .hb-banner-theme[data-theme="store-photo"] {
-    --banner-bg: #111b2c;
-    --banner-bg-image: linear-gradient(90deg, #0f1826 0%, #162338 60%, #1d2f4a 100%);
-    --banner-eyebrow: #fde68a;
+    --banner-bg: #0e192a;
+    --banner-bg-image:
+      radial-gradient(ellipse 58% 66% at 18% 82%, rgba(200, 67, 18, 0.2) 0%, transparent 70%),
+      linear-gradient(108deg, #0c1624 0%, #142238 56%, #1c314e 100%);
     --banner-h1-top: #ffffff;
-    --banner-h1-bottom: #ff9e6d;
-    --banner-sub: rgba(255, 255, 255, 0.86);
+    --banner-h1-bottom: #ffaa7d;
     --banner-cta-bg: #ffffff;
     --banner-cta-hover: #f3f4f6;
-    --banner-cta-fg: #141a23;
+    --banner-cta-fg: #132238;
+    --banner-cta-ring: rgba(255, 255, 255, 0.24);
     --banner-dot-active: #ffffff;
     --banner-dot-idle: rgba(255, 255, 255, 0.36);
     --banner-dot-hover: rgba(255, 255, 255, 0.65);
@@ -419,10 +431,6 @@ body {
     }
   }
 
-  .hb-banner-eyebrow {
-    color: var(--banner-eyebrow);
-  }
-
   .hb-banner-h1-top {
     color: var(--banner-h1-top);
   }
@@ -431,14 +439,12 @@ body {
     color: var(--banner-h1-bottom);
   }
 
-  .hb-banner-sub {
-    color: var(--banner-sub);
-  }
-
   .hb-banner-cta {
     background-color: var(--banner-cta-bg);
     color: var(--banner-cta-fg);
-    box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.28);
+    box-shadow:
+      0 1px 0 0 var(--banner-cta-ring),
+      0 10px 24px -10px rgba(11, 25, 44, 0.34);
   }
 
   .hb-banner-cta:hover {
@@ -913,9 +919,12 @@ body {
 }
 
 /* Native Top-Layer Dialog & Drawer Animations */
-dialog.hb-dialog {
+:where(dialog.hb-dialog) {
   max-width: none;
   max-height: none;
+}
+
+dialog.hb-dialog {
   color: inherit;
   opacity: 0;
   transition-property: opacity, transform, display, overlay;
@@ -974,9 +983,12 @@ dialog.hb-dialog[data-variant="lightbox"]:is([open]):where(:not([data-closing]))
   }
 }
 
-dialog.hb-drawer {
+:where(dialog.hb-drawer) {
   max-width: none;
   max-height: none;
+}
+
+dialog.hb-drawer {
   margin: 0;
   opacity: 0;
   transition-property: opacity, transform, display, overlay;

@@ -1,7 +1,7 @@
 // 파일 경로: lib/hero-banners.ts
-// 메인 페이지 기획전 히어로 배너 슬라이더 순수 데이터 및 내비게이션 헬퍼 (SSOT 연동)
+// 메인 페이지 기획전 히어로 배너 슬라이더 순수 데이터 및 내비게이션·스와이프 헬퍼 (SSOT 연동)
 
-import { STORE, getCategoryWarrantyInfo } from "./site";
+import { STORE } from "./site";
 
 export type HeroBannerAction =
   | { kind: "link"; href: string }
@@ -19,10 +19,10 @@ export type HeroHeaderTone = "light" | "dark";
 
 export interface HeroBannerSlide {
   id: string;
-  eyebrowBrands: readonly string[];
+  /** 하단 글래스 스텝 바용 짧은 단계 라벨 */
+  stepLabel: string;
   headlineTop: string;
   headlineBottom: string;
-  subtitle: string;
   ctaLabel: string;
   action: HeroBannerAction;
   imageSrc: string;
@@ -33,17 +33,12 @@ export interface HeroBannerSlide {
   headerTone: HeroHeaderTone;
 }
 
-const AIRCON_WARRANTY = getCategoryWarrantyInfo("에어컨/냉난방기");
-const MAJOR_WARRANTY = getCategoryWarrantyInfo("냉장고");
-const OPERATING_YEARS = new Date().getFullYear() - STORE.since;
-
 export const HERO_BANNER_SLIDES: readonly HeroBannerSlide[] = [
   {
     id: "aircon-special",
-    eyebrowBrands: ["SAMSUNG", "LG", "CARRIER", "WINIA"],
-    headlineTop: "고압세척 · 작동 점검 완료",
+    stepLabel: "에어컨",
+    headlineTop: "냉방부터 보증까지 확실하게",
     headlineBottom: "중고 에어컨 · 냉난방기",
-    subtitle: `벽걸이·스탠드·천장형까지 ${AIRCON_WARRANTY.compactLabel}으로 안심 설치`,
     ctaLabel: "중고 에어컨 실매물 보기",
     action: {
       kind: "link",
@@ -57,10 +52,9 @@ export const HERO_BANNER_SLIDES: readonly HeroBannerSlide[] = [
   },
   {
     id: "home-appliances",
-    eyebrowBrands: ["삼성전자", "LG전자", "위니아", "대유"],
+    stepLabel: "가정용 가전",
     headlineTop: "이사 · 입주 준비 끝!",
     headlineBottom: "우리 집 중고 가전 모음",
-    subtitle: `중고 냉장고·세탁기·건조기 배송 전 작동 점검 · ${MAJOR_WARRANTY.compactLabel}`,
     ctaLabel: "중고 가정용 가전 모음",
     action: {
       kind: "link",
@@ -74,11 +68,9 @@ export const HERO_BANNER_SLIDES: readonly HeroBannerSlide[] = [
   },
   {
     id: "commercial-buyback",
-    eyebrowBrands: ["대전 · 세종 · 충청권 직영 방문", "당일 현금 정산"],
-    headlineTop: "식당·카페 창업부터 폐업까지",
+    stepLabel: "업소용 · 매입",
+    headlineTop: "식당 · 카페 창업부터 폐업까지",
     headlineBottom: "업소용 설비 · 방문 매입",
-    subtitle:
-      "중고 45박스 냉장고·쇼케이스·제빙기 실매물 판매 및 사진 1장 즉시 매입 견적",
     ctaLabel: "방문 매입 · 창업 견적 신청",
     action: {
       kind: "link",
@@ -91,11 +83,42 @@ export const HERO_BANNER_SLIDES: readonly HeroBannerSlide[] = [
     headerTone: "dark",
   },
   {
+    id: "cafe-showcase",
+    stepLabel: "쇼케이스 · 제빙기",
+    headlineTop: "카페 · 호프집 필수 설비",
+    headlineBottom: "쇼케이스 · 제빙기 모음",
+    ctaLabel: "업소용 설비 실매물 보기",
+    action: {
+      kind: "link",
+      href: "/gallery?category=%EC%97%85%EC%86%8C%EC%9A%A9%EA%B8%B0%EA%B8%B0",
+    },
+    imageSrc: "/images/banners/hero-cafe-v3.jpg",
+    imageAlt:
+      "세이지 미스트 스튜디오 포디움 위에 유리 음료 쇼케이스, 테이블 냉장고, 제빙기가 배치된 카페·업소용 설비 배너",
+    theme: "sage-mist",
+    headerTone: "light",
+  },
+  {
+    id: "bundle-package",
+    stepLabel: "풀세트 견적",
+    headlineTop: "원룸 · 신혼 · 입주 한 번에",
+    headlineBottom: "가전 풀세트 셀프 견적",
+    ctaLabel: "셀프 견적 계산해 보기",
+    action: {
+      kind: "link",
+      href: "/quote",
+    },
+    imageSrc: "/images/banners/hero-bundle-v3.jpg",
+    imageAlt:
+      "차콜 브론즈 링 조명 아래 4도어 냉장고, 워시타워, 스탠드 에어컨이 함께 배치된 가전 풀세트 프로모션 배너",
+    theme: "charcoal-bronze",
+    headerTone: "dark",
+  },
+  {
     id: "direct-showroom",
-    eyebrowBrands: [`SINCE ${STORE.since}`, `${OPERATING_YEARS}년 직영 매장`],
+    stepLabel: "중촌동 매장",
     headlineTop: "직접 눈으로 보고 고르는",
     headlineBottom: `${STORE.name} 중촌동 쇼룸`,
-    subtitle: `${STORE.roadAddress} · 매장 앞 8대 전용 주차 · 당일 직영 배송`,
     ctaLabel: "오시는 길 · 주차 안내",
     action: {
       kind: "visitModal",
@@ -107,6 +130,10 @@ export const HERO_BANNER_SLIDES: readonly HeroBannerSlide[] = [
   },
 ] as const;
 
+export const HERO_DRAG_THRESHOLD_PX = 56;
+export const HERO_FLICK_MIN_DISTANCE_PX = 24;
+export const HERO_FLICK_VELOCITY_PX_PER_MS = 0.35;
+
 export function getWrappedBannerIndex(
   currentIndex: number,
   delta: number,
@@ -115,4 +142,45 @@ export function getWrappedBannerIndex(
   if (total <= 0) return 0;
   const normalized = ((currentIndex + delta) % total + total) % total;
   return normalized;
+}
+
+/**
+ * 포인터 드래그 거리(px)와 소요 시간(ms)을 바탕으로 슬라이드 전환 방향을 판별한다.
+ * - 왼쪽으로 끌기(dragOffsetX < 0) -> 다음 슬라이드(+1)
+ * - 오른쪽으로 끌기(dragOffsetX > 0) -> 이전 슬라이드(-1)
+ * - 임계치 미만 -> 원위치(0)
+ */
+export function resolveBannerSwipeDelta(
+  dragOffsetX: number,
+  elapsedMs: number
+): -1 | 0 | 1 {
+  const distance = Math.abs(dragOffsetX);
+  if (distance >= HERO_DRAG_THRESHOLD_PX) {
+    return dragOffsetX < 0 ? 1 : -1;
+  }
+  if (
+    distance >= HERO_FLICK_MIN_DISTANCE_PX &&
+    elapsedMs > 0 &&
+    distance / elapsedMs >= HERO_FLICK_VELOCITY_PX_PER_MS
+  ) {
+    return dragOffsetX < 0 ? 1 : -1;
+  }
+  return 0;
+}
+
+/**
+ * 드래그 중 과도한 이동을 완화하는 부드러운 러버밴드 클램프.
+ */
+export function clampBannerDragOffset(
+  rawOffsetX: number,
+  maxDragPx = 180
+): number {
+  if (maxDragPx <= 0) return 0;
+  const sign = rawOffsetX < 0 ? -1 : 1;
+  const abs = Math.abs(rawOffsetX);
+  const softLimit = maxDragPx * 0.65;
+  if (abs <= softLimit) return rawOffsetX;
+  const excess = abs - softLimit;
+  const damped = softLimit + excess * 0.35;
+  return sign * Math.min(damped, maxDragPx);
 }

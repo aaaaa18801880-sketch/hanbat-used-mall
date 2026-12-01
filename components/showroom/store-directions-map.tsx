@@ -233,15 +233,22 @@ function AlleyPhotoLightboxModal({
 
 export function StoreDirectionsMap({
   compact = false,
+  variant,
   onOpenGoogleMap,
 }: {
   compact?: boolean;
+  variant?: "default" | "compact" | "modal";
   onOpenGoogleMap?: () => void;
 }) {
+  const resolvedVariant = variant ?? (compact ? "compact" : "default");
+  const isCompact = resolvedVariant === "compact";
+  const isModal = resolvedVariant === "modal";
+
   const [activeRoute, setActiveRoute] = useState<DirectionRouteId>("all");
   const [highlightedStep, setHighlightedStep] = useState<number | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedPhotoIdx, setSelectedPhotoIdx] = useState<number | null>(null);
+  const [copiedDirections, setCopiedDirections] = useState(false);
   const svgRef = useRef<SVGSVGElement | null>(null);
 
   const currentRoute = getStoreDirectionRoute(activeRoute);
@@ -249,6 +256,8 @@ export function StoreDirectionsMap({
   const handleCopyDirections = async () => {
     try {
       await navigator.clipboard.writeText(buildStoreDirectionsShareText());
+      setCopiedDirections(true);
+      window.setTimeout(() => setCopiedDirections(false), 2000);
       toast.success(
         "오시는 길 안내 문구(주소·진입 팁·지도 링크)가 복사되었습니다."
       );
@@ -278,7 +287,7 @@ export function StoreDirectionsMap({
                   onClick={() => setActiveRoute(route.id)}
                   className={`min-h-[36px] sm:min-h-0 rounded-lg px-2 sm:px-2.5 py-1.5 text-hb-xs font-bold whitespace-nowrap transition-colors duration-150 cursor-pointer text-center ${
                     selected
-                      ? "bg-[#141A23] text-white"
+                      ? "bg-[#132238] text-white"
                       : "text-[#475569] hover:text-[#141A23]"
                   }`}
                 >
@@ -324,7 +333,7 @@ export function StoreDirectionsMap({
         </div>
 
         {/* 일체형 정밀 약도 + 하단 딥 네이비 주소바 */}
-        <div className={compact ? "p-3" : "p-3.5 sm:p-4 pb-0"}>
+        <div className={isCompact ? "p-3" : "p-3.5 sm:p-4 pb-0"}>
           <div className="overflow-hidden rounded-xl border border-[#D4D1C7] bg-[#F3F1EC]">
             <div
               className="relative cursor-pointer"
@@ -336,12 +345,12 @@ export function StoreDirectionsMap({
                 onSelectStep={(idx) => setSelectedPhotoIdx(idx)}
                 svgRef={svgRef}
                 className={`w-full block ${
-                  compact ? "max-h-[250px] object-contain" : "h-auto"
+                  isCompact ? "max-h-[250px] object-contain" : "h-auto"
                 }`}
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5 bg-[#141A23] px-3.5 sm:px-4 py-2.5 text-white">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5 bg-[#132238] px-3.5 sm:px-4 py-2.5 text-white">
               <p className="text-hb-xs sm:text-hb-sm font-bold tracking-tight break-keep">
                 {STORE.roadAddress}
               </p>
@@ -351,7 +360,7 @@ export function StoreDirectionsMap({
             </div>
           </div>
 
-          {!compact && (
+          {!isCompact && (
             <AlleyPhotoGuideStrip
               highlightedStep={highlightedStep}
               onHoverStep={setHighlightedStep}
@@ -360,8 +369,50 @@ export function StoreDirectionsMap({
           )}
         </div>
 
-        {/* 에디토리얼 2단 핵심 안내 */}
-        {!compact ? (
+        {/* 에디토리얼 방면별 진입 안내 */}
+        {isModal ? (
+          <div className="mt-4 border-t border-[#ECEBE6] bg-[#FAF9F6] px-4 py-4 sm:px-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <span className="text-hb-sm font-extrabold text-[#131C2B]">
+                  방면별 진입 순서
+                </span>
+                <span className="text-hb-xs font-semibold text-[#B83B0E]">
+                  · {currentRoute.originLabel}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleCopyDirections}
+                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-hb-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
+                  copiedDirections
+                    ? "border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]"
+                    : "border-[#E4DED4] bg-white text-[#334155] hover:border-[#132238] hover:text-[#131C2B]"
+                }`}
+              >
+                <Icon
+                  d={copiedDirections ? ICON.check : ICON.copy}
+                  className="w-3.5 h-3.5"
+                />
+                <span>{copiedDirections ? "안내 복사됨" : "길안내 복사"}</span>
+              </button>
+            </div>
+
+            <ol className="space-y-2">
+              {currentRoute.steps.map((step, idx) => (
+                <li
+                  key={step}
+                  className="flex items-start gap-2.5 rounded-xl border border-[#ECE7DD] bg-white px-3 py-2 text-hb-xs sm:text-hb-sm text-[#334155] leading-relaxed break-keep"
+                >
+                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md bg-[#FFF4EE] font-mono text-hb-xs font-extrabold text-[#C84312] tabular-nums">
+                    {idx + 1}
+                  </span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ) : !isCompact ? (
           <div className="mt-4 border-t border-[#ECEBE6] px-4 sm:px-5 py-4 bg-white space-y-3.5">
             <div className="space-y-1">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -378,8 +429,11 @@ export function StoreDirectionsMap({
                   onClick={handleCopyDirections}
                   className="inline-flex items-center gap-1 text-hb-xs font-bold text-[#475569] hover:text-[#141A23] underline underline-offset-4 whitespace-nowrap cursor-pointer"
                 >
-                  <Icon d={ICON.copy} className="w-3.5 h-3.5 text-[#141A23]" />
-                  <span>약도 안내 복사</span>
+                  <Icon
+                    d={copiedDirections ? ICON.check : ICON.copy}
+                    className="w-3.5 h-3.5 text-[#141A23]"
+                  />
+                  <span>{copiedDirections ? "복사됨" : "약도 안내 복사"}</span>
                 </button>
               </div>
               <p className="text-hb-xs sm:text-hb-sm text-[#334155] leading-relaxed break-keep">

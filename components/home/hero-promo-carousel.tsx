@@ -1,22 +1,36 @@
 // 파일 경로: components/home/hero-promo-carousel.tsx
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
   HERO_BANNER_SLIDES,
+  clampBannerDragOffset,
   getWrappedBannerIndex,
+  resolveBannerSwipeDelta,
   type HeroBannerSlide,
 } from "../../lib/hero-banners";
 import { Icon, ICON } from "../../lib/icons";
 import { trackEvent } from "../../lib/site";
 
 const AUTOPLAY_INTERVAL_MS = 5500;
+const DRAG_ACTIVATION_PX = 8;
 
 interface SlideScrims {
   mobileBackdropStyle: React.CSSProperties;
   desktopScrimStyle: React.CSSProperties;
+}
+
+function getCtaBadgeClass(theme: HeroBannerSlide["theme"]): string {
+  switch (theme) {
+    case "charcoal-bronze":
+      return "bg-[#11161F]/10 text-[#11161F]";
+    case "store-photo":
+      return "bg-[#132238]/10 text-[#132238]";
+    default:
+      return "bg-white/20 text-white";
+  }
 }
 
 function getSlideScrims(theme: HeroBannerSlide["theme"]): SlideScrims {
@@ -25,55 +39,55 @@ function getSlideScrims(theme: HeroBannerSlide["theme"]): SlideScrims {
       return {
         mobileBackdropStyle: {
           background:
-            "linear-gradient(180deg, rgba(230,246,252,0.96) 0%, rgba(230,246,252,0.84) 52%, rgba(230,246,252,0.12) 100%)",
+            "linear-gradient(180deg, rgba(239,248,253,0.94) 0%, rgba(226,242,251,0.8) 54%, rgba(203,228,244,0.16) 100%)",
         },
         desktopScrimStyle: {
           background:
-            "linear-gradient(90deg, rgba(230,246,252,0.92) 0%, rgba(230,246,252,0.78) 38%, rgba(230,246,252,0) 56%)",
+            "radial-gradient(ellipse 68% 92% at 14% 50%, rgba(240,248,254,0.92) 0%, rgba(226,242,251,0.74) 44%, rgba(226,242,251,0) 76%)",
         },
       };
     case "champagne-gold":
       return {
         mobileBackdropStyle: {
           background:
-            "linear-gradient(180deg, rgba(248,244,232,0.96) 0%, rgba(248,244,232,0.84) 52%, rgba(248,244,232,0.12) 100%)",
+            "linear-gradient(180deg, rgba(251,248,241,0.94) 0%, rgba(244,236,220,0.82) 54%, rgba(244,236,220,0.16) 100%)",
         },
         desktopScrimStyle: {
           background:
-            "linear-gradient(90deg, rgba(248,244,232,0.92) 0%, rgba(248,244,232,0.78) 38%, rgba(248,244,232,0) 56%)",
+            "radial-gradient(ellipse 68% 92% at 14% 50%, rgba(251,248,241,0.92) 0%, rgba(245,238,224,0.76) 44%, rgba(245,238,224,0) 76%)",
         },
       };
     case "midnight-navy":
       return {
         mobileBackdropStyle: {
           background:
-            "linear-gradient(180deg, rgba(1,3,10,0.94) 0%, rgba(1,3,10,0.78) 54%, rgba(1,3,10,0.14) 100%)",
+            "linear-gradient(180deg, rgba(3,10,26,0.92) 0%, rgba(6,20,48,0.76) 56%, rgba(6,20,48,0.18) 100%)",
         },
         desktopScrimStyle: {
           background:
-            "linear-gradient(90deg, rgba(1,3,10,0.92) 0%, rgba(1,3,10,0.72) 38%, rgba(1,3,10,0) 56%)",
+            "radial-gradient(ellipse 70% 94% at 16% 52%, rgba(4,12,32,0.92) 0%, rgba(8,26,64,0.72) 44%, rgba(8,26,64,0) 76%)",
         },
       };
     case "sage-mist":
       return {
         mobileBackdropStyle: {
           background:
-            "linear-gradient(180deg, rgba(234,242,236,0.96) 0%, rgba(234,242,236,0.84) 52%, rgba(234,242,236,0.12) 100%)",
+            "linear-gradient(180deg, rgba(239,246,241,0.94) 0%, rgba(225,236,228,0.82) 54%, rgba(225,236,228,0.16) 100%)",
         },
         desktopScrimStyle: {
           background:
-            "linear-gradient(90deg, rgba(234,242,236,0.92) 0%, rgba(234,242,236,0.78) 38%, rgba(234,242,236,0) 56%)",
+            "radial-gradient(ellipse 68% 92% at 14% 50%, rgba(239,246,241,0.92) 0%, rgba(225,236,228,0.76) 44%, rgba(225,236,228,0) 76%)",
         },
       };
     case "charcoal-bronze":
       return {
         mobileBackdropStyle: {
           background:
-            "linear-gradient(180deg, rgba(11,16,23,0.94) 0%, rgba(11,16,23,0.78) 54%, rgba(11,16,23,0.14) 100%)",
+            "linear-gradient(180deg, rgba(9,13,20,0.92) 0%, rgba(16,23,34,0.76) 54%, rgba(16,23,34,0.18) 100%)",
         },
         desktopScrimStyle: {
           background:
-            "linear-gradient(90deg, rgba(11,16,23,0.92) 0%, rgba(11,16,23,0.72) 38%, rgba(11,16,23,0) 56%)",
+            "radial-gradient(ellipse 70% 92% at 16% 52%, rgba(9,13,20,0.92) 0%, rgba(16,23,34,0.72) 44%, rgba(16,23,34,0) 76%)",
         },
       };
     case "store-photo":
@@ -81,14 +95,21 @@ function getSlideScrims(theme: HeroBannerSlide["theme"]): SlideScrims {
       return {
         mobileBackdropStyle: {
           background:
-            "linear-gradient(180deg, rgba(15,24,38,0.92) 0%, rgba(15,24,38,0.74) 54%, rgba(15,24,38,0.26) 100%)",
+            "linear-gradient(180deg, rgba(10,19,32,0.92) 0%, rgba(12,22,36,0.78) 56%, rgba(12,22,36,0.28) 100%)",
         },
         desktopScrimStyle: {
           background:
-            "linear-gradient(90deg, rgba(15,24,38,0.94) 0%, rgba(15,24,38,0.78) 42%, rgba(15,24,38,0) 62%)",
+            "linear-gradient(100deg, rgba(10,19,32,0.94) 0%, rgba(14,26,44,0.82) 42%, rgba(14,26,44,0.24) 68%, rgba(14,26,44,0) 100%)",
         },
       };
   }
+}
+
+function isInteractiveDragTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+  return Boolean(
+    target.closest('a, button, input, textarea, select, [role="tab"]')
+  );
 }
 
 export function HeroPromoCarousel({
@@ -104,12 +125,32 @@ export function HeroPromoCarousel({
   const [uncontrolledIndex, setUncontrolledIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragOffsetX, setDragOffsetX] = useState(0);
   const [liveStatus, setLiveStatus] = useState("");
+
+  const dragStateRef = useRef<{
+    pointerId: number | null;
+    startX: number;
+    startY: number;
+    startTime: number;
+    hasCaptured: boolean;
+    lockedAxis: "x" | "y" | null;
+  }>({
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    startTime: 0,
+    hasCaptured: false,
+    lockedAxis: null,
+  });
+  const suppressClickRef = useRef(false);
 
   const total = HERO_BANNER_SLIDES.length;
   const activeIndex = controlledIndex ?? uncontrolledIndex;
-  const activeSlide = HERO_BANNER_SLIDES[activeIndex];
+  const activeSlide = HERO_BANNER_SLIDES[activeIndex] ?? HERO_BANNER_SLIDES[0];
   const scrims = getSlideScrims(activeSlide.theme);
+  const ctaBadgeClass = getCtaBadgeClass(activeSlide.theme);
 
   const commitIndex = useCallback(
     (nextIndex: number) => {
@@ -143,8 +184,16 @@ export function HeroPromoCarousel({
     [activeIndex, selectSlide, total]
   );
 
+  const handleScrollDown = () => {
+    if (typeof document === "undefined") return;
+    const nextSection = document.getElementById("buyback-summary-section");
+    if (nextSection) {
+      nextSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
   useEffect(() => {
-    if (isPaused || isHovered) return;
+    if (isPaused || isHovered || isDragging) return;
     if (
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -155,7 +204,7 @@ export function HeroPromoCarousel({
       commitIndex(getWrappedBannerIndex(activeIndex, 1, total));
     }, AUTOPLAY_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [activeIndex, commitIndex, isPaused, isHovered, total]);
+  }, [activeIndex, commitIndex, isPaused, isHovered, isDragging, total]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
     const tag = (e.target as HTMLElement | null)?.tagName;
@@ -169,13 +218,114 @@ export function HeroPromoCarousel({
     }
   };
 
+  const resetDrag = (el: HTMLDivElement | null, pointerId: number | null) => {
+    if (
+      el &&
+      pointerId !== null &&
+      dragStateRef.current.hasCaptured &&
+      el.hasPointerCapture(pointerId)
+    ) {
+      el.releasePointerCapture(pointerId);
+    }
+    dragStateRef.current = {
+      pointerId: null,
+      startX: 0,
+      startY: 0,
+      startTime: 0,
+      hasCaptured: false,
+      lockedAxis: null,
+    };
+    setIsDragging(false);
+    setDragOffsetX(0);
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (isInteractiveDragTarget(e.target)) return;
+
+    suppressClickRef.current = false;
+    dragStateRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      startTime: performance.now(),
+      hasCaptured: false,
+      lockedAxis: null,
+    };
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const state = dragStateRef.current;
+    if (state.pointerId !== e.pointerId) return;
+
+    const dx = e.clientX - state.startX;
+    const dy = e.clientY - state.startY;
+
+    if (state.lockedAxis === null) {
+      if (Math.abs(dx) < DRAG_ACTIVATION_PX && Math.abs(dy) < DRAG_ACTIVATION_PX) {
+        return;
+      }
+      if (Math.abs(dy) > Math.abs(dx)) {
+        state.lockedAxis = "y";
+        return;
+      }
+      state.lockedAxis = "x";
+      suppressClickRef.current = true;
+      setIsDragging(true);
+      if (!state.hasCaptured) {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        state.hasCaptured = true;
+      }
+    }
+
+    if (state.lockedAxis === "x") {
+      setDragOffsetX(clampBannerDragOffset(dx));
+    }
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const state = dragStateRef.current;
+    if (state.pointerId !== e.pointerId) return;
+
+    const rawDx = e.clientX - state.startX;
+    const elapsedMs = Math.max(1, performance.now() - state.startTime);
+    const shouldResolve = state.lockedAxis === "x";
+
+    resetDrag(e.currentTarget, e.pointerId);
+
+    if (shouldResolve) {
+      const delta = resolveBannerSwipeDelta(rawDx, elapsedMs);
+      if (delta !== 0) {
+        goStep(delta);
+      }
+    }
+  };
+
+  const handlePointerCancel = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragStateRef.current.pointerId !== e.pointerId) return;
+    resetDrag(e.currentTarget, e.pointerId);
+  };
+
+  const handleClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!suppressClickRef.current) return;
+    suppressClickRef.current = false;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const dragProgress = Math.min(1, Math.abs(dragOffsetX) / 180);
+  const peekNeighborIndex =
+    isDragging && Math.abs(dragOffsetX) > 10
+      ? getWrappedBannerIndex(activeIndex, dragOffsetX < 0 ? 1 : -1, total)
+      : null;
+
   return (
     <section
       id="hero-section"
       aria-labelledby="hero-title"
       className="w-full"
     >
-      {/* 100vw 풀스크린 히어로 배너 캐러셀 (투명 오버레이 상단 헤더와 일체형 컬러 연동) */}
+      {/* 100vw 풀스크린 히어로 배너 캐러셀 (드래그 스와이프 + 투명 오버레이 상단 헤더 컬러 연동) */}
       <div
         role="region"
         aria-roledescription="carousel"
@@ -183,11 +333,18 @@ export function HeroPromoCarousel({
         tabIndex={0}
         data-theme={activeSlide.theme}
         onKeyDown={handleKeyDown}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
+        onClickCapture={handleClickCapture}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         onFocus={() => setIsHovered(true)}
         onBlur={() => setIsHovered(false)}
-        className="hb-banner-theme group relative w-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#141A23] transition-colors duration-300"
+        className={`hb-banner-theme group relative w-full overflow-hidden select-none [touch-action:pan-y] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#141A23] transition-colors duration-500 ${
+          isDragging ? "cursor-grabbing" : "cursor-grab"
+        }`}
       >
         <div className="hb-hero-stage relative w-full flex flex-col justify-center">
           {/* 배경 비주얼 레이어: 100vw 풀블리드 배경 위에 대형 16:9 스튜디오 비주얼을 우측 배치 */}
@@ -195,6 +352,18 @@ export function HeroPromoCarousel({
             <div className="relative h-full w-full max-w-[1800px]">
               {HERO_BANNER_SLIDES.map((slide, idx) => {
                 const isCurrent = idx === activeIndex;
+                const isPeeking = idx === peekNeighborIndex;
+                const slideTransform = isCurrent
+                  ? `translate3d(${dragOffsetX * 0.55}px, 0, 0)`
+                  : isPeeking
+                    ? `translate3d(${(dragOffsetX < 0 ? 72 : -72) + dragOffsetX * 0.4}px, 0, 0)`
+                    : "translate3d(0, 0, 0)";
+                const slideOpacity = isCurrent
+                  ? Math.max(0.65, 1 - dragProgress * 0.35)
+                  : isPeeking
+                    ? Math.min(0.45, dragProgress * 0.5)
+                    : 0;
+
                 return (
                   <div
                     key={slide.id}
@@ -202,8 +371,14 @@ export function HeroPromoCarousel({
                     aria-roledescription="slide"
                     aria-label={`${total}개 중 ${idx + 1}번째: ${slide.headlineBottom}`}
                     aria-hidden={!isCurrent}
-                    className={`pointer-events-none absolute inset-0 flex justify-end transition-opacity duration-500 ease-out ${
-                      isCurrent ? "opacity-100" : "opacity-0"
+                    style={{
+                      transform: slideTransform,
+                      opacity: slideOpacity,
+                    }}
+                    className={`pointer-events-none absolute inset-0 flex justify-end ${
+                      isDragging
+                        ? "transition-none"
+                        : "transition-[opacity,transform] duration-500 ease-out"
                     }`}
                   >
                     <div className="hb-hero-media-frame">
@@ -215,6 +390,7 @@ export function HeroPromoCarousel({
                         priority={idx === 0}
                         loading="eager"
                         quality={95}
+                        draggable={false}
                         referrerPolicy="no-referrer"
                         className={
                           slide.theme === "store-photo"
@@ -235,31 +411,42 @@ export function HeroPromoCarousel({
             style={scrims.mobileBackdropStyle}
             aria-hidden="true"
           />
-          {/* 태블릿·데스크톱 좌측 텍스트 보호 그라데이션 (100vw 전체 연속 블렌딩) */}
+          {/* 태블릿·데스크톱 좌측 공기감 있는 라디얼 보호 그라데이션 */}
           <div
             className="pointer-events-none hidden sm:block absolute inset-0"
             style={scrims.desktopScrimStyle}
             aria-hidden="true"
           />
 
-          {/* 중앙 컨테이너 정렬 콘텐츠 레이어 (상단 오버레이 헤더 여백 확보) */}
-          <div className="hb-container relative z-10 pt-24 pb-24 sm:pt-28 sm:pb-28 lg:pt-32 lg:pb-28">
-            <div className="max-w-full sm:max-w-[58%] lg:max-w-[56%]">
-              {/* 메인 헤드라인만 굵고 크게 강조 (접근성·SEO H1 유지) */}
+          {/* 중앙 컨테이너 정렬 콘텐츠 레이어 (불필요한 장식 문구 없이 핵심 2줄 카피 + CTA 집중) */}
+          <div className="hb-container relative z-10 pt-24 pb-28 sm:pt-28 sm:pb-32 lg:pt-32 lg:pb-32">
+            <div
+              style={{
+                transform: `translate3d(${dragOffsetX * 0.32}px, 0, 0)`,
+                opacity: Math.max(0.7, 1 - dragProgress * 0.3),
+              }}
+              className={`max-w-full sm:max-w-[60%] lg:max-w-[54%] ${
+                isDragging
+                  ? "transition-none"
+                  : "transition-[opacity,transform] duration-300 ease-out"
+              }`}
+            >
+              {/* 1. 강약 대비 2줄 메인 헤드라인 (접근성·SEO H1 유지) */}
               <h1 id="hero-title" className="hb-banner-h1">
-                <span className="hb-banner-h1-top block md:whitespace-nowrap">
+                <span className="hb-banner-h1-top block font-bold opacity-90 md:whitespace-nowrap">
                   {activeSlide.headlineTop}
                 </span>
-                <span className="hb-banner-h1-bottom block mt-2.5 sm:mt-3 md:whitespace-nowrap">
+                <span className="hb-banner-h1-bottom block mt-2 sm:mt-2.5 font-extrabold md:whitespace-nowrap">
                   {activeSlide.headlineBottom}
                 </span>
               </h1>
 
-              {/* 단일 핵심 CTA 캡슐 버튼 */}
-              <div className="mt-9 sm:mt-11 flex items-center gap-3">
+              {/* 2. 원형 화살표 배지가 결합된 정갈한 캡슐형 CTA */}
+              <div className="mt-7 sm:mt-9 flex items-center gap-3">
                 {activeSlide.action.kind === "link" ? (
                   <Link
                     href={activeSlide.action.href}
+                    draggable={false}
                     onClick={() =>
                       trackEvent(
                         activeSlide.id === "commercial-buyback"
@@ -271,10 +458,14 @@ export function HeroPromoCarousel({
                         }
                       )
                     }
-                    className="hb-banner-cta inline-flex min-h-[48px] sm:min-h-[52px] items-center gap-2.5 rounded-full px-7 py-3 text-hb-sm sm:text-hb-base font-bold transition-[background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#141A23] [touch-action:manipulation]"
+                    className="hb-banner-cta group/cta inline-flex min-h-[48px] sm:min-h-[52px] items-center gap-3 rounded-full pl-6 pr-2.5 py-2 text-hb-sm sm:text-hb-base font-bold transition-[background-color,transform,box-shadow] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#141A23] [touch-action:manipulation]"
                   >
                     <span>{activeSlide.ctaLabel}</span>
-                    <Icon d={ICON.arrow} className="w-4 h-4 shrink-0" />
+                    <span
+                      className={`grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-full transition-transform duration-200 group-hover/cta:translate-x-0.5 ${ctaBadgeClass}`}
+                    >
+                      <Icon d={ICON.arrow} className="w-4 h-4 shrink-0" />
+                    </span>
                   </Link>
                 ) : (
                   <button
@@ -285,10 +476,14 @@ export function HeroPromoCarousel({
                       });
                       onOpenVisitModal();
                     }}
-                    className="hb-banner-cta inline-flex min-h-[48px] sm:min-h-[52px] items-center gap-2.5 rounded-full px-7 py-3 text-hb-sm sm:text-hb-base font-bold transition-[background-color,transform] duration-150 active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#141A23] [touch-action:manipulation]"
+                    className="hb-banner-cta group/cta inline-flex min-h-[48px] sm:min-h-[52px] items-center gap-3 rounded-full pl-6 pr-2.5 py-2 text-hb-sm sm:text-hb-base font-bold transition-[background-color,transform,box-shadow] duration-200 active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#141A23] [touch-action:manipulation]"
                   >
                     <span>{activeSlide.ctaLabel}</span>
-                    <Icon d={ICON.arrow} className="w-4 h-4 shrink-0" />
+                    <span
+                      className={`grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-full transition-transform duration-200 group-hover/cta:translate-x-0.5 ${ctaBadgeClass}`}
+                    >
+                      <Icon d={ICON.arrow} className="w-4 h-4 shrink-0" />
+                    </span>
                   </button>
                 )}
               </div>
@@ -313,12 +508,12 @@ export function HeroPromoCarousel({
             <Icon d={ICON.right} className="w-5 h-5" />
           </button>
 
-          {/* 하단 컨트롤 바 (와이드 세그먼트 라인 인디케이터 + 미니멀 컨트롤 캡슐) */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-5 sm:bottom-8 z-20">
-            <div className="hb-container flex items-center justify-between gap-4 sm:gap-6">
-              {/* 좌측~중앙 와이드 세그먼트 페이지네이션 바 (6개 슬라이드 직관 선택) */}
+          {/* 하단 컨트롤 바 (간결한 세그먼트 인디케이터 + 미니멀 재생·스크롤 컨트롤) */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-5 sm:bottom-7 z-20">
+            <div className="hb-container flex items-center justify-between gap-3 sm:gap-5">
+              {/* 간결한 6분할 세그먼트 라인 인디케이터 */}
               <div
-                className="pointer-events-auto flex flex-1 max-w-[480px] items-center gap-1.5 sm:gap-2"
+                className="pointer-events-auto flex flex-1 max-w-[220px] sm:max-w-[280px] items-center gap-1.5"
                 role="tablist"
                 aria-label="배너 슬라이드 선택"
               >
@@ -330,7 +525,7 @@ export function HeroPromoCarousel({
                       type="button"
                       role="tab"
                       aria-selected={isCurrent}
-                      aria-label={`${idx + 1}번 배너: ${slide.headlineBottom}`}
+                      aria-label={`${idx + 1}번 배너: ${slide.stepLabel} - ${slide.headlineBottom}`}
                       onClick={() => selectSlide(idx, true)}
                       className="flex-1 inline-flex min-h-[28px] items-center justify-center py-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-sm [touch-action:manipulation]"
                     >
@@ -345,7 +540,7 @@ export function HeroPromoCarousel({
                 })}
               </div>
 
-              {/* 우측 하단 미니멀 컨트롤 캡슐 (카운터 + 일시정지 + 이전/다음) */}
+              {/* 우측 하단 미니멀 컨트롤 캡슐 (카운터 + 일시정지 + 이전/다음 + 하단 이동) */}
               <div className="pointer-events-auto inline-flex items-center gap-1.5 shrink-0">
                 <div className="inline-flex h-9 items-center gap-2 rounded-full bg-[#141A23]/75 px-3.5 text-hb-xs font-bold text-white backdrop-blur-md tabular-nums">
                   <span>
@@ -381,6 +576,16 @@ export function HeroPromoCarousel({
                     <Icon d={ICON.right} className="w-3.5 h-3.5" />
                   </button>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={handleScrollDown}
+                  aria-label="아래 주요 서비스 섹션으로 이동"
+                  title="아래 섹션으로 이동"
+                  className="hidden lg:grid h-9 w-9 place-items-center rounded-full bg-[#141A23]/75 text-white/90 hover:text-white hover:bg-[#141A23]/90 backdrop-blur-md transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
+                >
+                  <Icon d={ICON.down} className="w-3.5 h-3.5" />
+                </button>
               </div>
             </div>
           </div>

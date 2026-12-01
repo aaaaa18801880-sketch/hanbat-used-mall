@@ -2,13 +2,20 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   HERO_BANNER_SLIDES,
+  HERO_DRAG_THRESHOLD_PX,
+  clampBannerDragOffset,
   getWrappedBannerIndex,
+  resolveBannerSwipeDelta,
 } from "../lib/hero-banners";
 
-test("기획전 히어로 배너는 4개 핵심 슬라이드로 구성되며 필수 필드와 헤더 톤이 채워져 있다", () => {
-  assert.equal(HERO_BANNER_SLIDES.length, 4);
+test("기획전 히어로 배너는 6개 핵심 슬라이드로 구성되며 필수 필드와 헤더 톤이 채워져 있다", () => {
+  assert.equal(HERO_BANNER_SLIDES.length, 6);
+  const ids = new Set<string>();
   for (const slide of HERO_BANNER_SLIDES) {
     assert.ok(slide.id.length > 0);
+    assert.ok(!ids.has(slide.id), `중복 슬라이드 ID: ${slide.id}`);
+    ids.add(slide.id);
+    assert.ok(slide.stepLabel.length > 0);
     assert.ok(slide.headlineTop.length > 0);
     assert.ok(slide.headlineBottom.length > 0);
     assert.ok(slide.ctaLabel.length > 0);
@@ -17,10 +24,28 @@ test("기획전 히어로 배너는 4개 핵심 슬라이드로 구성되며 필
   }
 });
 
-test("getWrappedBannerIndex는 앞/뒤 순환 이동을 정확히 계산한다", () => {
-  assert.equal(getWrappedBannerIndex(0, 1, 4), 1);
-  assert.equal(getWrappedBannerIndex(3, 1, 4), 0);
-  assert.equal(getWrappedBannerIndex(0, -1, 4), 3);
-  assert.equal(getWrappedBannerIndex(2, -2, 4), 0);
+test("getWrappedBannerIndex는 6개 슬라이드의 앞/뒤 순환 이동을 정확히 계산한다", () => {
+  assert.equal(getWrappedBannerIndex(0, 1, 6), 1);
+  assert.equal(getWrappedBannerIndex(5, 1, 6), 0);
+  assert.equal(getWrappedBannerIndex(0, -1, 6), 5);
+  assert.equal(getWrappedBannerIndex(2, -3, 6), 5);
   assert.equal(getWrappedBannerIndex(0, 1, 0), 0);
+});
+
+test("resolveBannerSwipeDelta는 드래그 거리 및 빠른 플릭 속도에 따라 슬라이드 방향을 판별한다", () => {
+  assert.equal(resolveBannerSwipeDelta(-HERO_DRAG_THRESHOLD_PX, 300), 1);
+  assert.equal(resolveBannerSwipeDelta(HERO_DRAG_THRESHOLD_PX, 300), -1);
+  assert.equal(resolveBannerSwipeDelta(-20, 300), 0);
+  assert.equal(resolveBannerSwipeDelta(32, 400), 0);
+  assert.equal(resolveBannerSwipeDelta(-32, 60), 1);
+  assert.equal(resolveBannerSwipeDelta(32, 60), -1);
+});
+
+test("clampBannerDragOffset은 부드러운 저항감과 최대 이동 한계를 유지한다", () => {
+  assert.equal(clampBannerDragOffset(40, 180), 40);
+  assert.equal(clampBannerDragOffset(-40, 180), -40);
+  assert.equal(clampBannerDragOffset(600, 180), 180);
+  assert.equal(clampBannerDragOffset(-600, 180), -180);
+  const damped = clampBannerDragOffset(160, 180);
+  assert.ok(damped > 117 && damped < 160);
 });
