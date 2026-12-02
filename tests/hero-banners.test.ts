@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -20,6 +22,11 @@ test("기획전 히어로 배너는 6개 핵심 슬라이드로 구성되며 필
     assert.ok(slide.headlineBottom.length > 0);
     assert.ok(slide.ctaLabel.length > 0);
     assert.ok(slide.imageSrc.startsWith("/"));
+    const assetPath = path.join(process.cwd(), "public", slide.imageSrc);
+    assert.ok(
+      fs.existsSync(assetPath) && fs.statSync(assetPath).size > 0,
+      `히어로 배너 이미지 파일 누락 또는 빈 파일: ${slide.imageSrc}`
+    );
     assert.ok(slide.headerTone === "light" || slide.headerTone === "dark");
   }
 });

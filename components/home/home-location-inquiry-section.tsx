@@ -120,7 +120,7 @@ export function HomeLocationInquirySection({
               <div className="flex flex-col flex-1 bg-white">
                 <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#141A23]">
                   <Image
-                    src="/images/store-exterior-front.jpg"
+                    src="/images/store-exterior-front.webp"
                     alt={`${STORE.name} ${STORE.roadAddress} 1·2층 직영 전시장 및 전용 주차장 외관 전경`}
                     fill
                     sizes="(max-width: 1024px) 100vw, 760px"
