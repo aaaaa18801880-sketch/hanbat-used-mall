@@ -128,6 +128,9 @@ export function HeroPromoCarousel({
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffsetX, setDragOffsetX] = useState(0);
   const [liveStatus, setLiveStatus] = useState("");
+  const [readyForBgSlides, setReadyForBgSlides] = useState(false);
+  const [retryCountById, setRetryCountById] = useState<Record<string, number>>({});
+  const retryTimersRef = useRef<Record<string, number>>({});
 
   const dragStateRef = useRef<{
     pointerId: number | null;
@@ -205,6 +208,38 @@ export function HeroPromoCarousel({
     }, AUTOPLAY_INTERVAL_MS);
     return () => window.clearInterval(timer);
   }, [activeIndex, commitIndex, isPaused, isHovered, isDragging, total]);
+
+  useEffect(() => {
+    if (readyForBgSlides) return;
+    const fallbackTimer = window.setTimeout(() => {
+      setReadyForBgSlides(true);
+    }, 1000);
+    return () => window.clearTimeout(fallbackTimer);
+  }, [readyForBgSlides]);
+
+  useEffect(() => {
+    const timers = retryTimersRef.current;
+    return () => {
+      Object.values(timers).forEach((timerId) => window.clearTimeout(timerId));
+    };
+  }, []);
+
+  const handleSlideImageError = useCallback((slideId: string) => {
+    setRetryCountById((prev) => {
+      const current = prev[slideId] ?? 0;
+      if (current >= 2) return prev;
+      if (retryTimersRef.current[slideId]) {
+        window.clearTimeout(retryTimersRef.current[slideId]);
+      }
+      retryTimersRef.current[slideId] = window.setTimeout(() => {
+        setRetryCountById((latest) => ({
+          ...latest,
+          [slideId]: (latest[slideId] ?? 0) + 1,
+        }));
+      }, 1200 * (current + 1));
+      return prev;
+    });
+  }, []);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
     const tag = (e.target as HTMLElement | null)?.tagName;
@@ -353,6 +388,9 @@ export function HeroPromoCarousel({
               {HERO_BANNER_SLIDES.map((slide, idx) => {
                 const isCurrent = idx === activeIndex;
                 const isPeeking = idx === peekNeighborIndex;
+                const shouldMountImage =
+                  idx === 0 || isCurrent || isPeeking || readyForBgSlides;
+                const retryCount = retryCountById[slide.id] ?? 0;
                 const slideTransform = isCurrent
                   ? `translate3d(${dragOffsetX * 0.55}px, 0, 0)`
                   : isPeeking
@@ -382,22 +420,30 @@ export function HeroPromoCarousel({
                     }`}
                   >
                     <div className="hb-hero-media-frame">
-                      <Image
-                        src={slide.imageSrc}
-                        alt={slide.imageAlt}
-                        fill
-                        sizes="100vw"
-                        priority={idx === 0}
-                        loading="eager"
-                        quality={95}
-                        draggable={false}
-                        referrerPolicy="no-referrer"
-                        className={
-                          slide.theme === "store-photo"
-                            ? "object-cover object-center"
-                            : "object-cover object-right"
-                        }
-                      />
+                      {shouldMountImage ? (
+                        <Image
+                          key={`${slide.id}-${retryCount}`}
+                          src={slide.imageSrc}
+                          alt={slide.imageAlt}
+                          fill
+                          sizes="(max-width: 639px) 100vw, (max-width: 1023px) 1120px, (max-width: 1279px) 1320px, (max-width: 1535px) 1520px, 1680px"
+                          priority={idx === 0}
+                          quality={90}
+                          draggable={false}
+                          referrerPolicy="no-referrer"
+                          onLoad={
+                            idx === 0
+                              ? () => setReadyForBgSlides(true)
+                              : undefined
+                          }
+                          onError={() => handleSlideImageError(slide.id)}
+                          className={
+                            slide.theme === "store-photo"
+                              ? "object-cover object-center"
+                              : "object-cover object-right"
+                          }
+                        />
+                      ) : null}
                     </div>
                   </div>
                 );
