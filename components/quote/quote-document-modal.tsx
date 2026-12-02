@@ -3,7 +3,7 @@
 
 import React, { useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
-import { Modal } from "../layout/ui-primitives";
+import { HanbatBrandLogo, Modal } from "../layout/ui-primitives";
 import { Icon, ICON } from "../../lib/icons";
 import {
   STORE,
@@ -284,11 +284,11 @@ export function QuoteDocumentModal({
               >
                 {/* 1. 견적서 상단 헤더 */}
                 <div className="flex flex-col gap-3 border-b-2 border-[#141A23] pb-4 sm:flex-row sm:items-end sm:justify-between">
-                  <div>
-                    <p className="text-hb-lg sm:text-hb-xl font-extrabold tracking-tight text-[#141A23]">
-                      {STORE.legalName}
-                    </p>
-                    <p className="mt-0.5 text-hb-xs text-[#64748B]">
+                  <div className="min-w-0">
+                    <div className="inline-flex items-center">
+                      <HanbatBrandLogo />
+                    </div>
+                    <p className="mt-1.5 text-hb-xs text-[#64748B]">
                       SINCE {STORE.since} · 대전 직영 중고 가전·업소용 주방기기 전문
                     </p>
                   </div>

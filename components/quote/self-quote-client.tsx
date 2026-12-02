@@ -31,6 +31,12 @@ import {
   formatQuoteListProductTitle,
   isEligibleForSelfQuoteList,
 } from "../../lib/product-card-meta";
+import {
+  ALL_SUBCATEGORY_ID,
+  classifyProductSubcategory,
+  computeCategorySubcategoryTabs,
+  getSubcategoryLabel,
+} from "../../lib/product-subcategories";
 import { SafeImg, useQuoteBasket } from "../layout/ui-primitives";
 
 const QuoteDocumentModal = dynamic(
@@ -80,6 +86,8 @@ export function SelfQuoteClient({
 }) {
   const basketItems = useQuoteBasket();
   const [selectedCategory, setSelectedCategory] = useState<string>("전체");
+  const [selectedSubcategory, setSelectedSubcategory] =
+    useState<string>(ALL_SUBCATEGORY_ID);
   const [searchQuery, setSearchQuery] = useState("");
   const [docOpen, setDocOpen] = useState(false);
 
@@ -120,25 +128,55 @@ export function SelfQuoteClient({
     ];
   }, [eligibleProducts]);
 
+  const subcategoryTabs = useMemo(
+    () => computeCategorySubcategoryTabs(eligibleProducts, selectedCategory),
+    [eligibleProducts, selectedCategory]
+  );
+
+  const activeCategoryLabel =
+    selectedCategory === "전체"
+      ? "전체"
+      : (CATEGORY_SHORT_LABELS[selectedCategory] ?? selectedCategory);
+
+  const activeSubcategoryLabel = useMemo(
+    () => getSubcategoryLabel(selectedCategory, selectedSubcategory),
+    [selectedCategory, selectedSubcategory]
+  );
+
+  const handleSelectCategory = (nextCategory: string) => {
+    setSelectedCategory(nextCategory);
+    setSelectedSubcategory(ALL_SUBCATEGORY_ID);
+  };
+
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return eligibleProducts.filter((product) => {
-      if (selectedCategory !== "전체") {
-        if (normalizeProductCategory(product.category) !== selectedCategory) {
-          return false;
-        }
+      const normalizedCat = normalizeProductCategory(product.category);
+      if (selectedCategory !== "전체" && normalizedCat !== selectedCategory) {
+        return false;
       }
+
+      const sub = classifyProductSubcategory(product);
+      if (
+        selectedCategory !== "전체" &&
+        selectedSubcategory !== ALL_SUBCATEGORY_ID &&
+        sub.id !== selectedSubcategory
+      ) {
+        return false;
+      }
+
       if (!q) return true;
       const haystack = [
         product.title,
         product.model_name || "",
-        normalizeProductCategory(product.category),
+        normalizedCat,
+        sub.label,
       ]
         .join(" ")
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [eligibleProducts, selectedCategory, searchQuery]);
+  }, [eligibleProducts, selectedCategory, selectedSubcategory, searchQuery]);
 
   const summary = useMemo(
     () => buildQuoteDocumentSummary(basketItems),
@@ -264,8 +302,8 @@ export function SelfQuoteClient({
                       type="button"
                       role="tab"
                       aria-selected={active}
-                      onClick={() => setSelectedCategory(tab.key)}
-                      className={`relative min-h-[58px] sm:min-h-[64px] px-2.5 py-3 border-r border-b text-center transition-colors cursor-pointer flex flex-col items-center justify-center gap-0.5 ${
+                      onClick={() => handleSelectCategory(tab.key)}
+                      className={`relative min-h-[58px] sm:min-h-[64px] px-2.5 py-3 border-r border-b text-center transition-colors cursor-pointer flex flex-col items-center justify-center gap-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#141A23] ${
                         active
                           ? "z-10 bg-white text-[#141A23] font-bold border-[#141A23] shadow-[inset_0_0_0_1px_#141A23]"
                           : "bg-[#F7F7F7] text-[#666666] font-medium border-[#E2E2E2] hover:bg-[#EFEFEF] hover:text-[#141A23]"
@@ -285,6 +323,43 @@ export function SelfQuoteClient({
                   );
                 })}
               </div>
+
+              {/* 2단 소분류 필터 바 (특정 품목 선택 시 자동 노출) */}
+              {subcategoryTabs.length > 0 && (
+                <div
+                  role="group"
+                  aria-label={`${activeCategoryLabel} 소분류 필터`}
+                  className="border-x border-b border-[#E2E2E2] bg-[#F8F6F2] px-3 py-2.5 sm:px-3.5"
+                >
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {subcategoryTabs.map((sub) => {
+                      const active = selectedSubcategory === sub.id;
+                      return (
+                        <button
+                          key={sub.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setSelectedSubcategory(sub.id)}
+                          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-md border px-3 py-1.5 text-hb-xs sm:text-hb-sm leading-none whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141A23] [touch-action:manipulation] ${
+                            active
+                              ? "border-[#141A23] bg-[#141A23] text-white font-semibold"
+                              : "border-[#E4DED4] bg-white text-[#4B5563] font-medium hover:border-[#141A23]/40 hover:text-[#141A23]"
+                          }`}
+                        >
+                          <span>{sub.label}</span>
+                          <span
+                            className={`text-hb-xs tabular-nums ${
+                              active ? "text-white/80" : "text-[#8A8A8A]"
+                            }`}
+                          >
+                            {sub.count}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               {/* 미니멀 검색 입력줄 */}
               <div className="relative border-b border-[#E5E5E5] mt-2">
@@ -319,17 +394,38 @@ export function SelfQuoteClient({
                     <p className="text-hb-base font-semibold text-[#141A23]">
                       조건에 맞는 제품이 없습니다.
                     </p>
-                    {(searchQuery || selectedCategory !== "전체") && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSearchQuery("");
-                          setSelectedCategory("전체");
-                        }}
-                        className="mt-3 text-hb-sm font-semibold text-[#C84312] hover:underline cursor-pointer"
-                      >
-                        전체 목록 보기
-                      </button>
+                    {(searchQuery ||
+                      selectedCategory !== "전체" ||
+                      selectedSubcategory !== ALL_SUBCATEGORY_ID) && (
+                      <div className="mt-3 flex flex-wrap items-center justify-center gap-4">
+                        {selectedCategory !== "전체" &&
+                          selectedSubcategory !== ALL_SUBCATEGORY_ID && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedSubcategory(ALL_SUBCATEGORY_ID);
+                                setSearchQuery("");
+                              }}
+                              className="text-hb-sm font-semibold text-[#141A23] hover:underline cursor-pointer"
+                            >
+                              {activeCategoryLabel} 전체 보기
+                              {activeSubcategoryLabel
+                                ? ` (${activeSubcategoryLabel} 해제)`
+                                : ""}
+                            </button>
+                          )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSearchQuery("");
+                            setSelectedCategory("전체");
+                            setSelectedSubcategory(ALL_SUBCATEGORY_ID);
+                          }}
+                          className="text-hb-sm font-semibold text-[#C84312] hover:underline cursor-pointer"
+                        >
+                          전체 목록 보기
+                        </button>
+                      </div>
                     )}
                   </div>
                 ) : (

@@ -1251,6 +1251,8 @@ dialog.hb-drawer:is([open]):where(:not([data-closing]))::backdrop {
     border: 0 !important;
     box-shadow: none !important;
     overflow: visible !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }
 

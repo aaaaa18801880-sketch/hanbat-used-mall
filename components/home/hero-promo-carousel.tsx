@@ -128,9 +128,10 @@ export function HeroPromoCarousel({
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffsetX, setDragOffsetX] = useState(0);
   const [liveStatus, setLiveStatus] = useState("");
-  const [readyForBgSlides, setReadyForBgSlides] = useState(false);
-  const [retryCountById, setRetryCountById] = useState<Record<string, number>>({});
-  const retryTimersRef = useRef<Record<string, number>>({});
+  const [readyForNeighbors, setReadyForNeighbors] = useState(false);
+  const [directFallbackById, setDirectFallbackById] = useState<
+    Record<string, boolean>
+  >({});
 
   const dragStateRef = useRef<{
     pointerId: number | null;
@@ -210,35 +211,17 @@ export function HeroPromoCarousel({
   }, [activeIndex, commitIndex, isPaused, isHovered, isDragging, total]);
 
   useEffect(() => {
-    if (readyForBgSlides) return;
+    if (readyForNeighbors) return;
     const fallbackTimer = window.setTimeout(() => {
-      setReadyForBgSlides(true);
-    }, 1000);
+      setReadyForNeighbors(true);
+    }, 1200);
     return () => window.clearTimeout(fallbackTimer);
-  }, [readyForBgSlides]);
-
-  useEffect(() => {
-    const timers = retryTimersRef.current;
-    return () => {
-      Object.values(timers).forEach((timerId) => window.clearTimeout(timerId));
-    };
-  }, []);
+  }, [readyForNeighbors]);
 
   const handleSlideImageError = useCallback((slideId: string) => {
-    setRetryCountById((prev) => {
-      const current = prev[slideId] ?? 0;
-      if (current >= 2) return prev;
-      if (retryTimersRef.current[slideId]) {
-        window.clearTimeout(retryTimersRef.current[slideId]);
-      }
-      retryTimersRef.current[slideId] = window.setTimeout(() => {
-        setRetryCountById((latest) => ({
-          ...latest,
-          [slideId]: (latest[slideId] ?? 0) + 1,
-        }));
-      }, 1200 * (current + 1));
-      return prev;
-    });
+    setDirectFallbackById((prev) =>
+      prev[slideId] ? prev : { ...prev, [slideId]: true }
+    );
   }, []);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
@@ -388,9 +371,16 @@ export function HeroPromoCarousel({
               {HERO_BANNER_SLIDES.map((slide, idx) => {
                 const isCurrent = idx === activeIndex;
                 const isPeeking = idx === peekNeighborIndex;
+                const prevIdx = getWrappedBannerIndex(activeIndex, -1, total);
+                const nextIdx = getWrappedBannerIndex(activeIndex, 1, total);
+                const isNeighbor = idx === prevIdx || idx === nextIdx;
                 const shouldMountImage =
-                  idx === 0 || isCurrent || isPeeking || readyForBgSlides;
-                const retryCount = retryCountById[slide.id] ?? 0;
+                  isCurrent || isPeeking || (readyForNeighbors && isNeighbor);
+                const useDirectFallback = Boolean(directFallbackById[slide.id]);
+                const imgObjectClass =
+                  slide.theme === "store-photo"
+                    ? "object-cover object-center"
+                    : "object-cover object-right";
                 const slideTransform = isCurrent
                   ? `translate3d(${dragOffsetX * 0.55}px, 0, 0)`
                   : isPeeking
@@ -421,28 +411,39 @@ export function HeroPromoCarousel({
                   >
                     <div className="hb-hero-media-frame">
                       {shouldMountImage ? (
-                        <Image
-                          key={`${slide.id}-${retryCount}`}
-                          src={slide.imageSrc}
-                          alt={slide.imageAlt}
-                          fill
-                          sizes="(max-width: 639px) 100vw, (max-width: 1023px) 1120px, (max-width: 1279px) 1320px, (max-width: 1535px) 1520px, 1680px"
-                          priority={idx === 0}
-                          quality={90}
-                          draggable={false}
-                          referrerPolicy="no-referrer"
-                          onLoad={
-                            idx === 0
-                              ? () => setReadyForBgSlides(true)
-                              : undefined
-                          }
-                          onError={() => handleSlideImageError(slide.id)}
-                          className={
-                            slide.theme === "store-photo"
-                              ? "object-cover object-center"
-                              : "object-cover object-right"
-                          }
-                        />
+                        useDirectFallback ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={slide.imageSrc}
+                            alt={slide.imageAlt}
+                            draggable={false}
+                            referrerPolicy="no-referrer"
+                            onLoad={
+                              idx === 0
+                                ? () => setReadyForNeighbors(true)
+                                : undefined
+                            }
+                            className={`absolute inset-0 h-full w-full ${imgObjectClass}`}
+                          />
+                        ) : (
+                          <Image
+                            src={slide.imageSrc}
+                            alt={slide.imageAlt}
+                            fill
+                            sizes="(max-width: 639px) 100vw, (max-width: 1023px) 1120px, (max-width: 1279px) 1320px, (max-width: 1535px) 1520px, 1680px"
+                            priority={idx === 0}
+                            quality={85}
+                            draggable={false}
+                            referrerPolicy="no-referrer"
+                            onLoad={
+                              idx === 0
+                                ? () => setReadyForNeighbors(true)
+                                : undefined
+                            }
+                            onError={() => handleSlideImageError(slide.id)}
+                            className={imgObjectClass}
+                          />
+                        )
                       ) : null}
                     </div>
                   </div>
