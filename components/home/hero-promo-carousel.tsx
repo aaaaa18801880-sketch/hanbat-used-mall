@@ -432,7 +432,7 @@ export function HeroPromoCarousel({
                             fill
                             sizes="(max-width: 639px) 100vw, (max-width: 1023px) 1120px, (max-width: 1279px) 1320px, (max-width: 1535px) 1520px, 1680px"
                             priority={idx === 0}
-                            quality={85}
+                            quality={95}
                             draggable={false}
                             referrerPolicy="no-referrer"
                             onLoad={
