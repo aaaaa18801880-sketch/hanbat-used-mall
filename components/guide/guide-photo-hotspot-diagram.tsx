@@ -195,7 +195,7 @@ function PhotoHotspotDiagram({
               </ul>
 
               <p
-                className={`mt-2.5 rounded-md border border-[#E2E6EC] bg-white px-2.5 py-1.5 text-center text-hb-xs font-bold ${style.accentText}`}
+                className={`mt-2.5 rounded-md border border-[#E2DDD3] bg-white px-2.5 py-1.5 text-center text-hb-xs font-bold ${style.accentText}`}
               >
                 {spot.verdict}
               </p>

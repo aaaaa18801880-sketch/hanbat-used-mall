@@ -230,8 +230,8 @@ export function ProductDetailGallery({
                 alt={`${title} - 사진 ${idx + 1}`}
                 fill
                 sizes="(max-width: 1024px) 100vw, 58vw"
-                priority={idx === 0}
-                loading={idx === 0 ? "eager" : undefined}
+                loading={idx === 0 ? "eager" : "lazy"}
+                fetchPriority={idx === 0 ? "high" : undefined}
                 quality={85}
                 onError={() => markFailedUrl(displayImages[idx])}
                 className={`object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-[1.02] ${

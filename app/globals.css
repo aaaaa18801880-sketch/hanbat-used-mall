@@ -38,6 +38,9 @@
 
   /* 5. Warm Editorial Stone Surfaces (MUJI·Apple식 갤러리 바탕) */
   --hb-surface: #ffffff;
+  --hb-canvas: #faf9f6;
+  --hb-ink: #141a23;
+  --hb-border-warm: #e2ddd3;
   --hb-stone-canvas: #f8f6f2;
   --hb-stone-surface: #f2eee7;
   --hb-stone-hover: #e9e3d9;

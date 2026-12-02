@@ -85,9 +85,9 @@ export function ProductCompareModal({
       panelClassName="max-w-4xl"
       closeOnOverlayClick={false}
     >
-      <div className="flex max-h-[90vh] w-full flex-col overflow-hidden rounded-3xl border border-[#E2E6EC] bg-white shadow-floating">
+      <div className="flex max-h-[90vh] w-full flex-col overflow-hidden rounded-3xl border border-[#E2DDD3] bg-white shadow-floating">
         {/* 상단 헤더 */}
-        <div className="flex items-center justify-between border-b border-[#E2E6EC] bg-[#141A23] px-5 py-4 text-white">
+        <div className="flex items-center justify-between border-b border-[#E2DDD3] bg-[#141A23] px-5 py-4 text-white">
           <div>
             <span className="inline-flex items-center gap-1.5 text-hb-xs font-bold text-[#FF8A50]">
               <Icon d={ICON.columns} className="w-3.5 h-3.5" />
@@ -110,7 +110,7 @@ export function ProductCompareModal({
         {/* 비교 테이블 본문 */}
         <div className="flex-1 overflow-x-auto overflow-y-auto p-4 sm:p-6">
           {items.length > 3 && (
-            <div className="mb-3 rounded-xl border border-[#E2E6EC] bg-[#F7F8FA] px-3.5 py-2 text-hb-xs text-[#475569]">
+            <div className="mb-3 rounded-xl border border-[#E2DDD3] bg-[#F7F8FA] px-3.5 py-2 text-hb-xs text-[#475569]">
               견적함에 담긴 전체{" "}
               <strong className="font-bold text-[#141A23] tabular-nums">
                 {items.length}종
@@ -171,7 +171,7 @@ export function ProductCompareModal({
 
               <table className="w-full min-w-[540px] border-collapse text-left text-hb-sm">
                 <thead>
-                  <tr className="border-b border-[#E2E6EC]">
+                  <tr className="border-b border-[#E2DDD3]">
                     <th className="w-[110px] sm:w-[130px] bg-[#F7F8FA] p-3 font-bold text-[#475569] align-middle">
                       비교 항목
                     </th>
@@ -180,10 +180,10 @@ export function ProductCompareModal({
                       return (
                         <th
                           key={item.id}
-                          className="w-1/3 p-3 align-top border-l border-[#E2E6EC]"
+                          className="w-1/3 p-3 align-top border-l border-[#E2DDD3]"
                         >
                           <div className="flex flex-col gap-2">
-                            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-[#E2E6EC] bg-[#F1F3F6]">
+                            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-[#E2DDD3] bg-[#F1F3F6]">
                               <SafeImg
                                 src={item.imageUrl}
                                 alt={item.title}
@@ -224,7 +224,7 @@ export function ProductCompareModal({
                     })}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E6EC]">
+                <tbody className="divide-y divide-[#E2DDD3]">
                   {/* 1. 판매 가격 */}
                   <tr>
                     <th className="bg-[#F7F8FA] p-3 font-bold text-[#141A23]">
@@ -235,7 +235,7 @@ export function ProductCompareModal({
                       return (
                         <td
                           key={item.id}
-                          className="p-3 font-bold text-hb-base text-[#C84312] border-l border-[#E2E6EC] tabular-nums"
+                          className="p-3 font-bold text-hb-base text-[#C84312] border-l border-[#E2DDD3] tabular-nums"
                         >
                           {sold
                             ? "판매완료 (유사재고 문의)"
@@ -255,7 +255,7 @@ export function ProductCompareModal({
                       return (
                         <td
                           key={item.id}
-                          className="p-3 border-l border-[#E2E6EC]"
+                          className="p-3 border-l border-[#E2DDD3]"
                         >
                           <div className="inline-flex items-center rounded border border-[#CBD2DC] bg-white">
                             <button
@@ -293,11 +293,11 @@ export function ProductCompareModal({
                       품목 / 상태
                     </th>
                     {compareItems.map((item) => (
-                      <td key={item.id} className="p-3 border-l border-[#E2E6EC]">
+                      <td key={item.id} className="p-3 border-l border-[#E2DDD3]">
                         <span className="font-semibold text-[#141A23]">
                           {normalizeProductCategory(item.category)}
                         </span>
-                        <span className="ml-1.5 inline-block rounded bg-[#F7F8FA] border border-[#E2E6EC] px-1.5 py-0.5 text-hb-xs font-bold text-[#334155]">
+                        <span className="ml-1.5 inline-block rounded bg-[#F7F8FA] border border-[#E2DDD3] px-1.5 py-0.5 text-hb-xs font-bold text-[#334155]">
                           {normalizeProductStatus(item.status)}
                         </span>
                       </td>
@@ -316,7 +316,7 @@ export function ProductCompareModal({
                       return (
                         <td
                           key={item.id}
-                          className="p-3 font-mono text-hb-xs border-l border-[#E2E6EC]"
+                          className="p-3 font-mono text-hb-xs border-l border-[#E2DDD3]"
                         >
                           {model ? (
                             <span className="font-bold text-[#141A23]">
@@ -338,7 +338,7 @@ export function ProductCompareModal({
                       상태 등급
                     </th>
                     {compareItems.map((item) => (
-                      <td key={item.id} className="p-3 border-l border-[#E2E6EC]">
+                      <td key={item.id} className="p-3 border-l border-[#E2DDD3]">
                         {item.conditionGrade ? (
                           <span className="inline-block rounded bg-[#FFF4EE] border border-[#FADCD0] px-2 py-0.5 text-hb-xs font-bold text-[#C84312]">
                             {item.conditionGrade}
@@ -370,14 +370,14 @@ export function ProductCompareModal({
                       return (
                         <td
                           key={item.id}
-                          className="p-3 border-l border-[#E2E6EC]"
+                          className="p-3 border-l border-[#E2DDD3]"
                         >
                           {tags.length > 0 ? (
                             <div className="flex flex-wrap gap-1">
                               {tags.map((t) => (
                                 <span
                                   key={t}
-                                  className="rounded bg-[#F7F8FA] border border-[#E2E6EC] px-2 py-0.5 text-hb-xs font-semibold text-[#141A23]"
+                                  className="rounded bg-[#F7F8FA] border border-[#E2DDD3] px-2 py-0.5 text-hb-xs font-semibold text-[#141A23]"
                                 >
                                   {t}
                                 </span>
@@ -404,7 +404,7 @@ export function ProductCompareModal({
                         return (
                           <td
                             key={item.id + label}
-                            className="p-3 border-l border-[#E2E6EC] text-[#141A23]"
+                            className="p-3 border-l border-[#E2DDD3] text-[#141A23]"
                           >
                             {val || (
                               <span className="text-[#526071]">
@@ -425,7 +425,7 @@ export function ProductCompareModal({
                     {compareItems.map((item) => (
                       <td
                         key={item.id}
-                        className="p-3 border-l border-[#E2E6EC] text-hb-xs text-[#334155]"
+                        className="p-3 border-l border-[#E2DDD3] text-hb-xs text-[#334155]"
                       >
                         <span className="block font-semibold text-[#141A23]">
                           {getWarrantyText(item.category)}
@@ -443,7 +443,7 @@ export function ProductCompareModal({
         </div>
 
         {/* 하단 액션 바 */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E6EC] bg-[#F7F8FA] px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2DDD3] bg-[#F7F8FA] px-5 py-3.5">
           <p className="text-hb-xs text-[#64748B]">
             ※ 표기된 사양 외에 설치 공간·전원·배관 호환 여부는 묶음 문의로 남겨주시면 정확히 안내해 드립니다.
           </p>
@@ -462,7 +462,7 @@ export function ProductCompareModal({
                   count: compareItems.length,
                 });
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E6EC] bg-white px-3.5 h-10 text-hb-sm font-bold text-[#141A23] hover:bg-[#F7F8FA] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2DDD3] bg-white px-3.5 h-10 text-hb-sm font-bold text-[#141A23] hover:bg-[#F7F8FA] transition-colors"
             >
               <Icon d={ICON.phone} className="w-4 h-4 text-[#E8521A]" />
               <span>문자 묶음 문의</span>

@@ -1,15 +1,27 @@
 // scripts/run-all-verifications.mjs
-// 한밭중고전자 8대 게이트 통합 검증 러너
+// 한밭중고전자 통합 검증 게이트 러너
+import fs from "node:fs";
+import path from "node:path";
 import { spawnSync } from "child_process";
 
 const rootDir = process.cwd();
 const nodeExe = process.execPath;
+const unitTestFiles = fs
+  .readdirSync(path.join(rootDir, "tests"))
+  .filter((name) => name.endsWith(".test.ts"))
+  .sort()
+  .map((name) => path.join("tests", name));
 
 const tasks = [
   {
     name: "1. check-design-tokens",
     cmd: nodeExe,
     args: ["scripts/check-design-tokens.mjs"],
+  },
+  {
+    name: "1-2. unit-tests (tests/*.test.ts)",
+    cmd: nodeExe,
+    args: ["--import", "./tests/register-ts.mjs", "--test", ...unitTestFiles],
   },
   {
     name: "2. verify-predeploy",

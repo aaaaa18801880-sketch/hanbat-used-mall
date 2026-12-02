@@ -903,10 +903,10 @@ export function RefrigeratorCompartmentDiagram({
   return (
     <section
       aria-label="도어별 구조 및 칸별 역할 안내"
-      className={`rounded-2xl border border-[#E2E6EC] bg-white p-5 sm:p-7 shadow-2xs ${className}`.trim()}
+      className={`rounded-2xl border border-[#E2DDD3] bg-white p-5 sm:p-7 shadow-2xs ${className}`.trim()}
     >
       {/* 1. 상단 섹션 안내 헤더 */}
-      <div className="flex flex-wrap items-end justify-between gap-2 pb-4 border-b border-[#E2E6EC]">
+      <div className="flex flex-wrap items-end justify-between gap-2 pb-4 border-b border-[#E2DDD3]">
         <div>
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-hb-xs font-bold text-[#E8521A]">
@@ -1383,7 +1383,7 @@ export function RefrigeratorCompartmentDiagram({
       </div>
 
       {/* 3. 하단 선택 구역 요약 원장 (중첩 박스 없이 우측 구매 박스와 동일한 깔끔한 가로선 구조) */}
-      <dl className="mt-4 divide-y divide-[#E2E6EC] border-t border-[#E2E6EC] text-hb-xs sm:text-hb-sm">
+      <dl className="mt-4 divide-y divide-[#E2DDD3] border-t border-[#E2DDD3] text-hb-xs sm:text-hb-sm">
         <div className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <dt className="font-semibold text-[#64748B] shrink-0 flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-[#E8521A]" />

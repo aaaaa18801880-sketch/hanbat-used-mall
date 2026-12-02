@@ -21,8 +21,8 @@ export function InquiryPhotoGuideModal({
 
   return (
     <Modal label={title} onClose={onClose} panelClassName="max-w-3xl w-full">
-      <div className="overflow-hidden rounded-xl border border-[#E2E6EC] bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[#E2E6EC] px-5 py-3.5 bg-[#141A23] text-white">
+      <div className="overflow-hidden rounded-xl border border-[#E2DDD3] bg-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[#E2DDD3] px-5 py-3.5 bg-[#141A23] text-white">
           <div className="flex items-center gap-2">
             <Icon d={ICON.camera} className="w-4 h-4 text-[#E8521A]" />
             <h3 className="text-hb-sm font-bold text-white">{title}</h3>
@@ -40,7 +40,7 @@ export function InquiryPhotoGuideModal({
           <SafeImg
             src={imageSrc}
             alt={`${title} 원본`}
-            className="max-h-[65vh] w-auto object-contain rounded-lg border border-[#E2E6EC] bg-white shadow-xs"
+            className="max-h-[65vh] w-auto object-contain rounded-lg border border-[#E2DDD3] bg-white shadow-xs"
           />
           <p className="text-hb-xs text-[#64748B] text-center max-w-lg leading-relaxed">
             {tip}

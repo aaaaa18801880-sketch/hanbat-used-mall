@@ -19,6 +19,7 @@ export interface GuideThumbnailImageProps {
   className?: string;
   baseQuality?: 80 | 85;
   priority?: boolean;
+  fetchPriority?: "high" | "low" | "auto";
   loading?: "eager" | "lazy";
   fill?: boolean;
   width?: number;
@@ -37,6 +38,7 @@ export function GuideThumbnailImage({
   className,
   baseQuality = 85,
   priority = false,
+  fetchPriority,
   loading,
   fill = false,
   width,
@@ -77,12 +79,15 @@ export function GuideThumbnailImage({
     [advanceRetry, currentStep],
   );
 
+  const resolvedFetchPriority = fetchPriority ?? (priority ? "high" : undefined);
+  const resolvedLoading = loading ?? (priority ? "eager" : undefined);
+
   const sharedProps = {
     src,
     sizes,
     quality: attempt.quality,
-    priority,
-    loading,
+    ...(resolvedFetchPriority ? { fetchPriority: resolvedFetchPriority } : {}),
+    ...(resolvedLoading ? { loading: resolvedLoading } : {}),
     referrerPolicy: "no-referrer" as const,
     className,
     onError: advanceRetry,

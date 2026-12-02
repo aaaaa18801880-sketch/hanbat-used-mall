@@ -252,8 +252,7 @@ export function ProductCard({
             alt={product.title}
             fill
             sizes="(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 310px"
-            priority={eager}
-            loading={eager ? "eager" : undefined}
+            loading={eager ? "eager" : "lazy"}
             quality={80}
             referrerPolicy="no-referrer"
             onError={() => setFailedSrc(primaryImage)}

@@ -90,7 +90,7 @@ function ToolCard({
       aria-label={title}
       className="my-6 rounded-2xl border border-[#DCE2EA] bg-[#F8FAFC] p-4 sm:p-6 shadow-2xs"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#E2E6EC]">
+      <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#E2DDD3]">
         <div className="flex items-start gap-3">
           <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#141A23] text-white">
             <Icon d={iconPath} className="w-4 h-4" />
@@ -241,7 +241,7 @@ function AirconSizingTool() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-7 space-y-4">
           {/* 평수 슬라이더 */}
-          <div className="rounded-xl border border-[#E2E6EC] bg-white p-3.5">
+          <div className="rounded-xl border border-[#E2DDD3] bg-white p-3.5">
             <div className="flex items-center justify-between gap-2 mb-2">
               <label htmlFor="aircon-pyeong-range" className="text-hb-xs font-bold text-[#141A23]">
                 실내 전용 면적 (평수)
@@ -269,7 +269,7 @@ function AirconSizingTool() {
                   className={`rounded-md px-2 py-1 text-hb-xs font-semibold border transition-colors ${
                     pyeong === v
                       ? "bg-[#141A23] text-white border-[#141A23]"
-                      : "bg-[#F8FAFC] text-[#475569] border-[#E2E6EC] hover:border-[#94A3B8]"
+                      : "bg-[#F8FAFC] text-[#475569] border-[#E2DDD3] hover:border-[#94A3B8]"
                   }`}
                 >
                   {v}평
@@ -279,7 +279,7 @@ function AirconSizingTool() {
           </div>
 
           {/* 업종 / 열원 */}
-          <div className="rounded-xl border border-[#E2E6EC] bg-white p-3.5">
+          <div className="rounded-xl border border-[#E2DDD3] bg-white p-3.5">
             <p className="text-hb-xs font-bold text-[#141A23] mb-2">공간 용도 및 기기 발열 조건</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {SPACE_LOAD_TYPES.map((item) => {
@@ -292,7 +292,7 @@ function AirconSizingTool() {
                     className={`rounded-lg border p-2.5 text-left transition-colors ${
                       active
                         ? "border-[#E8521A] bg-[#FFF4EE]"
-                        : "border-[#E2E6EC] bg-[#F8FAFC] hover:border-[#94A3B8]"
+                        : "border-[#E2DDD3] bg-[#F8FAFC] hover:border-[#94A3B8]"
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -320,7 +320,7 @@ function AirconSizingTool() {
                   className={`rounded-xl border px-3 py-2.5 text-left transition-colors ${
                     active
                       ? "border-[#141A23] bg-[#141A23] text-white"
-                      : "border-[#E2E6EC] bg-white text-[#475569] hover:border-[#94A3B8]"
+                      : "border-[#E2DDD3] bg-white text-[#475569] hover:border-[#94A3B8]"
                   }`}
                 >
                   <p className="text-hb-xs font-bold">{item.label}</p>
@@ -344,7 +344,7 @@ function AirconSizingTool() {
                   className={`rounded-xl border px-3 py-2.5 text-left transition-colors ${
                     active
                       ? "border-[#0F766E] bg-[#ECFDF5] text-[#065F46]"
-                      : "border-[#E2E6EC] bg-white text-[#475569] hover:border-[#94A3B8]"
+                      : "border-[#E2DDD3] bg-white text-[#475569] hover:border-[#94A3B8]"
                   }`}
                 >
                   <p className="text-hb-xs font-bold">{item.label}</p>
@@ -383,7 +383,7 @@ function AirconSizingTool() {
 
             {/* 시각 부하 게이지 바 */}
             <div className="mt-3">
-              <div className="h-2.5 w-full rounded-full bg-[#E2E6EC] overflow-hidden">
+              <div className="h-2.5 w-full rounded-full bg-[#E2DDD3] overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${
                     result.isThreePhase ? "bg-[#DC2626]" : "bg-[#0F766E]"
@@ -398,7 +398,7 @@ function AirconSizingTool() {
               </div>
             </div>
 
-            <dl className="mt-4 space-y-2.5 border-t border-[#E2E6EC] pt-3 text-hb-xs">
+            <dl className="mt-4 space-y-2.5 border-t border-[#E2DDD3] pt-3 text-hb-xs">
               <div className="flex justify-between gap-2">
                 <dt className="text-[#64748B] shrink-0">추천 기종</dt>
                 <dd className="font-bold text-[#141A23] text-right">{result.modelSpec}</dd>
@@ -414,7 +414,7 @@ function AirconSizingTool() {
             </dl>
           </div>
 
-          <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E6EC] p-3 text-hb-xs text-[#334155] leading-relaxed">
+          <div className="rounded-lg bg-[#F8FAFC] border border-[#E2DDD3] p-3 text-hb-xs text-[#334155] leading-relaxed">
             <p className="font-bold text-[#141A23]">현장 배치 가이드</p>
             <p className="mt-1">{result.splitAdvice}</p>
           </div>
@@ -519,7 +519,7 @@ function PowerContractTool() {
                 className={`w-full flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors ${
                   checked
                     ? "border-[#141A23] bg-white shadow-2xs"
-                    : "border-[#E2E6EC] bg-[#F1F5F9]/60 text-[#64748B]"
+                    : "border-[#E2DDD3] bg-[#F1F5F9]/60 text-[#64748B]"
                 }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -536,14 +536,14 @@ function PowerContractTool() {
                     {item.label}
                   </span>
                 </div>
-                <span className="shrink-0 rounded-md bg-[#F8FAFC] border border-[#E2E6EC] px-2 py-0.5 text-hb-xs font-bold text-[#141A23]">
+                <span className="shrink-0 rounded-md bg-[#F8FAFC] border border-[#E2DDD3] px-2 py-0.5 text-hb-xs font-bold text-[#141A23]">
                   {item.kw.toFixed(1)} kW
                 </span>
               </button>
             );
           })}
 
-          <div className="pt-2 rounded-xl border border-[#E2E6EC] bg-white p-3.5">
+          <div className="pt-2 rounded-xl border border-[#E2DDD3] bg-white p-3.5">
             <div className="flex items-center justify-between text-hb-xs">
               <label htmlFor="simultaneous-rate" className="font-bold text-[#141A23]">
                 동시 가동률 적용 (피크 시간대 기준)
@@ -573,7 +573,7 @@ function PowerContractTool() {
 
             {/* 계약전력 기준 막대 */}
             <div className="mt-4 space-y-1.5">
-              <div className="relative h-3.5 w-full rounded-full bg-[#E2E6EC] overflow-hidden">
+              <div className="relative h-3.5 w-full rounded-full bg-[#E2DDD3] overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${
                     summary.statusTone === "danger"
@@ -594,7 +594,7 @@ function PowerContractTool() {
               </div>
             </div>
 
-            <div className="mt-4 rounded-lg border border-[#E2E6EC] bg-[#F8FAFC] p-3 space-y-1.5">
+            <div className="mt-4 rounded-lg border border-[#E2DDD3] bg-[#F8FAFC] p-3 space-y-1.5">
               <p className="text-hb-xs font-bold text-[#64748B]">권장 계약전력 구간</p>
               <p className="text-hb-sm font-extrabold text-[#141A23]">{summary.tier}</p>
             </div>
@@ -699,7 +699,7 @@ function ClearanceEntryTool() {
                   className={`rounded-xl border p-2.5 text-left transition-colors ${
                     active
                       ? "border-[#E8521A] bg-[#FFF4EE]"
-                      : "border-[#E2E6EC] bg-white hover:border-[#94A3B8]"
+                      : "border-[#E2DDD3] bg-white hover:border-[#94A3B8]"
                   }`}
                 >
                   <p className={`text-hb-xs font-bold ${active ? "text-[#C84312]" : "text-[#141A23]"}`}>
@@ -713,7 +713,7 @@ function ClearanceEntryTool() {
             })}
           </div>
 
-          <div className="rounded-xl border border-[#E2E6EC] bg-white p-3.5">
+          <div className="rounded-xl border border-[#E2DDD3] bg-white p-3.5">
             <div className="flex items-center justify-between text-hb-xs mb-2">
               <label htmlFor="door-width-range" className="font-bold text-[#141A23]">
                 현관문 · 엘리베이터 · 주방 문 최소 유효폭
@@ -744,7 +744,7 @@ function ClearanceEntryTool() {
                   className={`rounded-md border px-2 py-1 text-hb-xs font-semibold ${
                     doorWidthMm === b.v
                       ? "bg-[#141A23] text-white border-[#141A23]"
-                      : "bg-[#F8FAFC] text-[#475569] border-[#E2E6EC]"
+                      : "bg-[#F8FAFC] text-[#475569] border-[#E2DDD3]"
                   }`}
                 >
                   {b.label}
@@ -766,7 +766,7 @@ function ClearanceEntryTool() {
                 className={`rounded-lg border px-3 py-1.5 text-hb-xs font-semibold ${
                   floorType === f.id
                     ? "border-[#141A23] bg-[#141A23] text-white"
-                    : "border-[#E2E6EC] bg-white text-[#475569]"
+                    : "border-[#E2DDD3] bg-white text-[#475569]"
                 }`}
               >
                 {f.label}
@@ -795,7 +795,7 @@ function ClearanceEntryTool() {
                 <span>기기 최소 통과폭: {judgment.minPassSide}mm</span>
                 <span>문폭: {doorWidthMm}mm</span>
               </div>
-              <div className="h-4 w-full rounded-md bg-[#E2E6EC] overflow-hidden p-0.5">
+              <div className="h-4 w-full rounded-md bg-[#E2DDD3] overflow-hidden p-0.5">
                 <div
                   className={`h-full rounded-sm transition-all duration-300 ${
                     judgment.tone === "danger"
@@ -818,7 +818,7 @@ function ClearanceEntryTool() {
             </div>
           </div>
 
-          <div className="rounded-lg border border-[#E2E6EC] bg-[#F8FAFC] p-3 text-hb-xs text-[#334155] leading-relaxed space-y-1">
+          <div className="rounded-lg border border-[#E2DDD3] bg-[#F8FAFC] p-3 text-hb-xs text-[#334155] leading-relaxed space-y-1">
             <p className="font-bold text-[#141A23]">반입 및 운반 주의사항</p>
             <p>{judgment.detail}</p>
             {selected.tallNoLay && (
@@ -924,7 +924,7 @@ function EnergyPaybackTool() {
         <div className="lg:col-span-7 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {/* 모델 A */}
-            <div className="rounded-xl border border-[#E2E6EC] bg-white p-3.5 space-y-2.5">
+            <div className="rounded-xl border border-[#E2DDD3] bg-white p-3.5 space-y-2.5">
               <p className="text-hb-xs font-bold text-[#141A23]">비교 모델 A (신품·고효율 기준)</p>
               <label className="block text-hb-xs text-[#64748B]">
                 구매 가격: <strong className="text-[#141A23]">{priceHighMan}만원</strong>
@@ -953,7 +953,7 @@ function EnergyPaybackTool() {
             </div>
 
             {/* 모델 B */}
-            <div className="rounded-xl border border-[#E2E6EC] bg-white p-3.5 space-y-2.5">
+            <div className="rounded-xl border border-[#E2DDD3] bg-white p-3.5 space-y-2.5">
               <p className="text-hb-xs font-bold text-[#E8521A]">비교 모델 B (3~4등급 · 중고 알뜰)</p>
               <label className="block text-hb-xs text-[#64748B]">
                 구매 가격: <strong className="text-[#141A23]">{priceAltMan}만원</strong>
@@ -982,7 +982,7 @@ function EnergyPaybackTool() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#E2E6EC] bg-white px-3.5 py-2.5">
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#E2DDD3] bg-white px-3.5 py-2.5">
             <span className="text-hb-xs font-bold text-[#141A23] mr-1">적용 단가:</span>
             {[
               { label: "상가 일반용 160원", v: 160 },
@@ -996,7 +996,7 @@ function EnergyPaybackTool() {
                 className={`rounded-md border px-2.5 py-1 text-hb-xs font-semibold ${
                   wonPerKwh === t.v
                     ? "bg-[#141A23] text-white border-[#141A23]"
-                    : "bg-[#F8FAFC] text-[#475569] border-[#E2E6EC]"
+                    : "bg-[#F8FAFC] text-[#475569] border-[#E2DDD3]"
                 }`}
               >
                 {t.label}
@@ -1018,7 +1018,7 @@ function EnergyPaybackTool() {
                   <span>모델 A ({kwhHigh}kWh)</span>
                   <span>월 {Math.round(kwhHigh * wonPerKwh).toLocaleString()}원</span>
                 </div>
-                <div className="mt-1 h-2.5 w-full rounded-full bg-[#E2E6EC] overflow-hidden">
+                <div className="mt-1 h-2.5 w-full rounded-full bg-[#E2DDD3] overflow-hidden">
                   <div className="h-full bg-[#0F766E] rounded-full" style={{ width: `${calc.highPct}%` }} />
                 </div>
               </div>
@@ -1027,13 +1027,13 @@ function EnergyPaybackTool() {
                   <span>모델 B ({kwhAlt}kWh)</span>
                   <span>월 {Math.round(kwhAlt * wonPerKwh).toLocaleString()}원</span>
                 </div>
-                <div className="mt-1 h-2.5 w-full rounded-full bg-[#E2E6EC] overflow-hidden">
+                <div className="mt-1 h-2.5 w-full rounded-full bg-[#E2DDD3] overflow-hidden">
                   <div className="h-full bg-[#E8521A] rounded-full" style={{ width: `${calc.altPct}%` }} />
                 </div>
               </div>
             </div>
 
-            <dl className="mt-4 space-y-1.5 border-t border-[#E2E6EC] pt-3 text-hb-xs">
+            <dl className="mt-4 space-y-1.5 border-t border-[#E2DDD3] pt-3 text-hb-xs">
               <div className="flex justify-between">
                 <dt className="text-[#64748B]">초기 구매가 차이</dt>
                 <dd className="font-bold text-[#141A23]">{(calc.priceDiffWon / 10000).toLocaleString()}만원</dd>
@@ -1049,7 +1049,7 @@ function EnergyPaybackTool() {
             </dl>
           </div>
 
-          <div className="rounded-lg border border-[#E2E6EC] bg-[#F8FAFC] p-3 text-hb-xs text-[#334155] leading-relaxed">
+          <div className="rounded-lg border border-[#E2DDD3] bg-[#F8FAFC] p-3 text-hb-xs text-[#334155] leading-relaxed">
             <p>{calc.detail}</p>
             <p className="mt-1 text-[#64748B]">
               {STORE.name}에서는 연식·소비전력 kWh 대비 가격 효율이 높은 모델 위주로 맞춤 추천해 드립니다.

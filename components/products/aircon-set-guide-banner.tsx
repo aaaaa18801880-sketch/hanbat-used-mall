@@ -20,7 +20,7 @@ export function AirconSetGuideBanner({
     return (
       <>
         <div
-          className={`relative overflow-hidden rounded-xl border border-[#E2E6EC] bg-white p-4 sm:p-5 shadow-2xs transition-[border-color,box-shadow] duration-200 ${className}`}
+          className={`relative overflow-hidden rounded-xl border border-[#E2DDD3] bg-white p-4 sm:p-5 shadow-2xs transition-[border-color,box-shadow] duration-200 ${className}`}
         >
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-start gap-3.5 min-w-0">
@@ -78,7 +78,7 @@ export function AirconSetGuideBanner({
     return (
       <>
         <div
-          className={`flex items-center justify-between gap-3 rounded-lg border border-[#E2E6EC] bg-[#F7F8FA] px-3.5 py-2.5 text-hb-xs ${className}`}
+          className={`flex items-center justify-between gap-3 rounded-lg border border-[#E2DDD3] bg-[#F7F8FA] px-3.5 py-2.5 text-hb-xs ${className}`}
         >
           <div className="flex items-center gap-2 min-w-0">
             <span className="rounded bg-[#141A23] px-1.5 py-0.5 text-hb-xs font-bold text-white shrink-0">
@@ -108,9 +108,9 @@ export function AirconSetGuideBanner({
   return (
     <>
       <div
-        className={`rounded-2xl border border-[#E2E6EC] bg-white overflow-hidden shadow-2xs ${className}`}
+        className={`rounded-2xl border border-[#E2DDD3] bg-white overflow-hidden shadow-2xs ${className}`}
       >
-        <div className="flex items-center justify-between gap-2 px-5 py-3.5 border-b border-[#E2E6EC] bg-[#F7F8FA]">
+        <div className="flex items-center justify-between gap-2 px-5 py-3.5 border-b border-[#E2DDD3] bg-[#F7F8FA]">
           <div className="flex items-center gap-2">
             <span className="rounded-md bg-[#FFF4EE] border border-[#FADCD0] px-2 py-0.5 text-hb-xs font-bold text-[#E8521A]">
               구매 전 확인
@@ -134,7 +134,7 @@ export function AirconSetGuideBanner({
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="group relative block w-full overflow-hidden rounded-xl border border-[#E2E6EC] bg-[#F7F8FA] cursor-pointer transition-[border-color] duration-200 hover:border-[#141A23]"
+            className="group relative block w-full overflow-hidden rounded-xl border border-[#E2DDD3] bg-[#F7F8FA] cursor-pointer transition-[border-color] duration-200 hover:border-[#141A23]"
           >
             <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#F1F3F6]">
               <SafeImg
@@ -147,7 +147,7 @@ export function AirconSetGuideBanner({
         </div>
 
         {/* 3대 핵심 요약 (No Card-in-Card: divide-y / divide-x 평탄화) */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E2E6EC] border-t border-[#E2E6EC] bg-[#F7F8FA] text-hb-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E2DDD3] border-t border-[#E2DDD3] bg-[#F7F8FA] text-hb-xs">
           <div className="p-3.5 sm:p-4">
             <span className="font-bold text-[#141A23] block mb-0.5 tabular-nums">
               1:1 세트 구성
@@ -200,9 +200,9 @@ export function AirconGuideModal({
       panelClassName="max-w-3xl"
       closeOnOverlayClick={false}
     >
-      <div className="flex max-h-[92vh] w-full flex-col overflow-hidden rounded-2xl border border-[#E2E6EC] bg-white shadow-2xl">
+      <div className="flex max-h-[92vh] w-full flex-col overflow-hidden rounded-2xl border border-[#E2DDD3] bg-white shadow-2xl">
         {/* 모달 헤더 */}
-        <div className="flex items-center justify-between border-b border-[#E2E6EC] bg-[#141A23] px-5 py-4 text-white">
+        <div className="flex items-center justify-between border-b border-[#E2DDD3] bg-[#141A23] px-5 py-4 text-white">
           <div className="flex items-center gap-2.5">
             <div className="grid h-7 w-7 place-items-center rounded bg-[#E8521A] text-white">
               <Icon d={ICON.check} className="w-4 h-4" />
@@ -228,7 +228,7 @@ export function AirconGuideModal({
 
         {/* 본문: 고해상도 안내문 이미지 */}
         <div className="flex-1 overflow-y-auto bg-[#F7F8FA] p-3 sm:p-5">
-          <div className="rounded-xl border border-[#E2E6EC] bg-white p-2 shadow-2xs overflow-hidden">
+          <div className="rounded-xl border border-[#E2DDD3] bg-white p-2 shadow-2xs overflow-hidden">
             <SafeImg
               src="/images/aircon-set-guide.jpg"
               alt="에어컨/냉난방기는 보통 셋트로 구성되어 있습니다. 실외기만 별도 구매 불가 안내"
@@ -239,7 +239,7 @@ export function AirconGuideModal({
         </div>
 
         {/* 모달 하단 액션 버튼 */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E6EC] bg-white px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2DDD3] bg-white px-5 py-3.5">
           <span className="text-hb-xs text-[#4E5968] hidden sm:inline">
             설치 환경별 배관·전원 견적은 고객센터에서 상세히 상담해 드립니다.
           </span>

@@ -301,7 +301,7 @@ export function GuideEngagementPanel({
   return (
     <section
       aria-label="가이드 유용성 평가"
-      className="border-t border-b border-[#E2E6EC] py-5"
+      className="border-t border-b border-[#E2DDD3] py-5"
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">

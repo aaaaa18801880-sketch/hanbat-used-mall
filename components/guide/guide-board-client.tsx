@@ -44,8 +44,7 @@ function GuideCard({
             src={article.thumbnailSrc}
             alt={article.thumbnailAlt}
             fill
-            priority={eager}
-            loading={eager ? "eager" : undefined}
+            loading={eager ? "eager" : "lazy"}
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"
             baseQuality={85}
             className="object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"

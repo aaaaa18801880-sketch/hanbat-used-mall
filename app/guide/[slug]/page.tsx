@@ -333,7 +333,7 @@ export default async function GuideDetailPage({
                 height={720}
                 sizes="(max-width: 1024px) 100vw, 760px"
                 baseQuality={85}
-                priority
+                fetchPriority="high"
                 loading="eager"
                 className="w-full aspect-video object-cover block"
               />
