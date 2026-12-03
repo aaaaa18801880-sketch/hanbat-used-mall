@@ -321,7 +321,7 @@ export function QuoteDocumentModal({
                               onChange={(e) => setRecipientName(e.target.value)}
                               placeholder="회사명 또는 성함을 입력해 주세요"
                               aria-label="수신처"
-                              className="w-full bg-transparent py-0.5 text-hb-xs sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted focus:outline-none print:placeholder:text-transparent"
+                              className="w-full rounded px-1.5 -mx-1.5 bg-transparent py-0.5 text-hb-xs sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted focus:outline-none focus-visible:bg-hb-canvas/60 focus-visible:ring-2 focus-visible:ring-hb-ink/30 print:placeholder:text-transparent print:ring-0"
                             />
                           )}
                         </td>
@@ -345,7 +345,7 @@ export function QuoteDocumentModal({
                               onChange={(e) => setContactName(e.target.value)}
                               placeholder="담당자명 / 연락처 입력"
                               aria-label="담당자"
-                              className="w-full bg-transparent py-0.5 text-hb-xs sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted focus:outline-none print:placeholder:text-transparent"
+                              className="w-full rounded px-1.5 -mx-1.5 bg-transparent py-0.5 text-hb-xs sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted focus:outline-none focus-visible:bg-hb-canvas/60 focus-visible:ring-2 focus-visible:ring-hb-ink/30 print:placeholder:text-transparent print:ring-0"
                             />
                           )}
                         </td>
@@ -390,7 +390,7 @@ export function QuoteDocumentModal({
                               value={deliveryNote}
                               onChange={(e) => setDeliveryNote(e.target.value)}
                               aria-label="배송 및 설치 조건"
-                              className="w-full bg-transparent py-0.5 text-hb-xs sm:text-hb-sm text-hb-ink focus:outline-none"
+                              className="w-full rounded px-1.5 -mx-1.5 bg-transparent py-0.5 text-hb-xs sm:text-hb-sm text-hb-ink focus:outline-none focus-visible:bg-hb-canvas/60 focus-visible:ring-2 focus-visible:ring-hb-ink/30 print:ring-0"
                             />
                           )}
                         </td>
@@ -476,7 +476,7 @@ export function QuoteDocumentModal({
                           onChange={(e) => setCustomQuoteName(e.target.value)}
                           placeholder={summary.defaultQuoteName}
                           aria-label="견적명"
-                          className="w-full bg-transparent text-hb-xs sm:text-hb-sm font-semibold text-hb-ink placeholder:text-hb-text-secondary focus:outline-none"
+                          className="w-full rounded px-1.5 -mx-1.5 bg-transparent py-0.5 text-hb-xs sm:text-hb-sm font-semibold text-hb-ink placeholder:text-hb-text-secondary focus:outline-none focus-visible:bg-hb-canvas/60 focus-visible:ring-2 focus-visible:ring-hb-ink/30 print:ring-0"
                         />
                       )}
                     </div>

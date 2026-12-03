@@ -79,7 +79,11 @@ export function DirectionsVectorSvg({
               }
             : undefined
         }
-        className={interactive ? "cursor-pointer outline-none" : undefined}
+        className={
+          interactive
+            ? "cursor-pointer focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-hb-orange focus-visible:outline-offset-2"
+            : undefined
+        }
       >
         <circle
           cx={cx}
@@ -1050,7 +1054,11 @@ export function DirectionsVectorSvg({
                 }
               : undefined
           }
-          className={interactive ? "cursor-pointer outline-none" : undefined}
+          className={
+            interactive
+              ? "cursor-pointer focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-hb-orange focus-visible:outline-offset-2"
+              : undefined
+          }
         >
           <path
             d="M 306 278 C 294 278, 286 286, 286 298 C 286 312, 306 330, 306 330 C 306 330, 326 312, 326 298 C 326 286, 318 278, 306 278 Z"

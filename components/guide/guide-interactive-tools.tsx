@@ -385,7 +385,7 @@ function AirconSizingTool() {
             <div className="mt-3">
               <div className="h-2.5 w-full rounded-full bg-[#E2DDD3] overflow-hidden">
                 <div
-                  className={`h-full rounded-full transition-all duration-300 ${
+                  className={`h-full rounded-full transition-[width,background-color] duration-300 ${
                     result.isThreePhase ? "bg-[#DC2626]" : "bg-[#0F766E]"
                   }`}
                   style={{ width: `${meterPercent}%` }}
@@ -575,7 +575,7 @@ function PowerContractTool() {
             <div className="mt-4 space-y-1.5">
               <div className="relative h-3.5 w-full rounded-full bg-[#E2DDD3] overflow-hidden">
                 <div
-                  className={`h-full rounded-full transition-all duration-300 ${
+                  className={`h-full rounded-full transition-[width,background-color] duration-300 ${
                     summary.statusTone === "danger"
                       ? "bg-[#DC2626]"
                       : summary.statusTone === "warn"
@@ -797,7 +797,7 @@ function ClearanceEntryTool() {
               </div>
               <div className="h-4 w-full rounded-md bg-[#E2DDD3] overflow-hidden p-0.5">
                 <div
-                  className={`h-full rounded-sm transition-all duration-300 ${
+                  className={`h-full rounded-sm transition-[width,background-color] duration-300 ${
                     judgment.tone === "danger"
                       ? "bg-[#DC2626]"
                       : judgment.tone === "warn"

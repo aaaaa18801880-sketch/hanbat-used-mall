@@ -824,7 +824,7 @@ export function InteractiveChecklistAndCta({
           <button
             type="button"
             onClick={handleOpenQuickInquiry}
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-hb-border bg-hb-canvas hover:border-hb-ink hover:bg-hb-ink text-hb-ink hover:text-white h-10 px-2.5 text-hb-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+            className="flex items-center justify-center gap-1.5 rounded-xl border border-hb-border bg-hb-canvas hover:border-hb-ink hover:bg-hb-ink text-hb-ink hover:text-white h-10 px-2.5 text-hb-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2"
           >
             <Icon d={ICON.pen} className="h-3.5 w-3.5 text-hb-info shrink-0" />
             <span className="truncate">{sold ? "유사매물 문의" : "온라인 견적"}</span>
@@ -832,14 +832,14 @@ export function InteractiveChecklistAndCta({
 
           <a
             href={smsHref(STORE.mobile, smsBody)}
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-hb-border bg-hb-canvas hover:border-hb-ink hover:bg-hb-ink text-hb-ink hover:text-white h-10 px-2.5 text-hb-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+            className="flex items-center justify-center gap-1.5 rounded-xl border border-hb-border bg-hb-canvas hover:border-hb-ink hover:bg-hb-ink text-hb-ink hover:text-white h-10 px-2.5 text-hb-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2"
           >
             <Icon d={ICON.chat} className="h-3.5 w-3.5 text-hb-brand-text shrink-0" />
             <span className="truncate">문자 문의</span>
           </a>
 
           <QuoteBasketButton
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-hb-border bg-hb-canvas hover:border-hb-ink hover:bg-hb-ink text-hb-ink hover:text-white h-10 px-2.5 text-hb-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+            className="flex items-center justify-center gap-1.5 rounded-xl border border-hb-border bg-hb-canvas hover:border-hb-ink hover:bg-hb-ink text-hb-ink hover:text-white h-10 px-2.5 text-hb-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2"
             compact
             item={{
               id: String(product.id),
@@ -858,7 +858,7 @@ export function InteractiveChecklistAndCta({
           {sold && (
             <Link
               href={galleryCategoryHref}
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-hb-orange/40 bg-hb-orange-soft hover:bg-hb-orange text-hb-brand-text hover:text-white h-10 px-2.5 text-hb-xs font-bold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-hb-orange/40 bg-hb-orange-soft hover:bg-hb-orange text-hb-brand-text hover:text-white h-10 px-2.5 text-hb-xs font-bold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2"
             >
               <Icon d={ICON.grid} className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">유사 매물 찾기</span>

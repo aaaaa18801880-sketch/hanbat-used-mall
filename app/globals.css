@@ -8,8 +8,11 @@
 
   /* 1. Deep Showroom Navy (LG·다이슨·쇼룸 신뢰 톤) */
   --hb-navy: #132238;
+  --hb-navy-rgb: 19 34 56;
   --hb-navy-hover: #1d3352;
+  --hb-navy-hover-rgb: 29 51 82;
   --hb-navy-subtle: #edf2f7;
+  --hb-navy-subtle-rgb: 237 242 247;
 
   /* 2. Adaptive Accent Tokens (Signature Brick Orange — 백마켓·당근식 집중 포인트) */
   --hb-accent: #c84312;
@@ -20,32 +23,74 @@
 
   /* 3. Brand Highlight */
   --hb-orange: #c84312;
+  --hb-orange-rgb: 200 67 18;
   --hb-brand-text: #b83b0e;
+  --hb-brand-text-rgb: 184 59 14;
   --hb-orange-hover: #a9360d;
+  --hb-orange-hover-rgb: 169 54 13;
   --hb-orange-subtle: #fff4ee;
+  --hb-orange-subtle-rgb: 255 244 238;
+  --hb-orange-soft: #fff4ee;
+  --hb-orange-soft-rgb: 255 244 238;
+  --hb-orange-border: #f3ccb8;
+  --hb-orange-border-rgb: 243 204 184;
+  --hb-orange-light: #ffb085;
+  --hb-orange-light-rgb: 255 176 133;
   --hb-orange-oklch: oklch(57.2% 0.184 36);
 
   /* 4. Semantic Accents */
   --hb-teal: #0d9488;
+  --hb-teal-rgb: 13 148 136;
   --hb-teal-text: #0f766e;
   --hb-teal-subtle: #f0fdfa;
+  --hb-teal-subtle-rgb: 240 253 250;
   --hb-teal-border: #ccfbf1;
 
+  --hb-trust: #0f766e;
+  --hb-trust-rgb: 15 118 110;
+  --hb-trust-soft: #f0fdfa;
+  --hb-trust-soft-rgb: 240 253 250;
+
   --hb-cyan: #0284c7;
+  --hb-cyan-rgb: 2 132 199;
   --hb-cyan-text: #0369a1;
   --hb-cyan-subtle: #f0f9ff;
+  --hb-cyan-subtle-rgb: 240 249 255;
   --hb-cyan-border: #bae6fd;
+
+  --hb-info: #0369a1;
+  --hb-info-rgb: 3 105 161;
+  --hb-warning: #b45309;
+  --hb-warning-rgb: 180 83 9;
+
+  --hb-kakao: #fee500;
+  --hb-kakao-rgb: 254 229 0;
+  --hb-kakao-hover: #f2d900;
+  --hb-kakao-hover-rgb: 242 217 0;
+  --hb-kakao-text: #191600;
+  --hb-kakao-text-rgb: 25 22 0;
 
   /* 5. Warm Editorial Stone Surfaces (MUJI·Apple식 갤러리 바탕) */
   --hb-surface: #ffffff;
+  --hb-surface-rgb: 255 255 255;
   --hb-canvas: #faf9f6;
+  --hb-canvas-rgb: 250 249 246;
   --hb-ink: #141a23;
+  --hb-ink-rgb: 20 26 35;
+  --hb-ink-soft: #242d3b;
+  --hb-ink-soft-rgb: 36 45 59;
   --hb-border-warm: #e2ddd3;
+  --hb-border-warm-rgb: 226 221 211;
   --hb-stone-canvas: #f8f6f2;
+  --hb-stone-canvas-rgb: 248 246 242;
   --hb-stone-surface: #f2eee7;
+  --hb-stone-surface-rgb: 242 238 231;
   --hb-stone-hover: #e9e3d9;
+  --hb-stone-hover-rgb: 233 227 217;
   --hb-stone-border: #e4ded4;
+  --hb-stone-border-rgb: 228 222 212;
   --hb-stone-border-strong: #cfc7ba;
+  --hb-stone-border-strong-rgb: 207 199 186;
 
   /* 6. Section Surfaces (Hero, Warm Band, Deep Navy Buyback Contrast Band) */
   --hb-hero-bg: #fbf9f5;
@@ -61,14 +106,22 @@
 
   /* 호환 별칭 (단일 토큰 참조) */
   --hb-bg-subtle: var(--hb-stone-canvas);
+  --hb-bg-subtle-rgb: var(--hb-stone-canvas-rgb);
   --hb-bg-warm: var(--hb-stone-surface);
+  --hb-bg-warm-rgb: var(--hb-stone-surface-rgb);
   --hb-bg-muted: var(--hb-stone-hover);
+  --hb-bg-muted-rgb: var(--hb-stone-hover-rgb);
   --hb-border: var(--hb-stone-border);
+  --hb-border-rgb: var(--hb-stone-border-rgb);
   --hb-border-strong: var(--hb-stone-border-strong);
+  --hb-border-strong-rgb: var(--hb-stone-border-strong-rgb);
 
   --hb-text-primary: #131c2b;
+  --hb-text-primary-rgb: 19 28 43;
   --hb-text-secondary: #334155;
+  --hb-text-secondary-rgb: 51 65 85;
   --hb-text-muted: #4b5563;
+  --hb-text-muted-rgb: 75 85 99;
   --hb-text-subtle: #64748b;
 
   --hb-surface-muted: var(--hb-stone-canvas);

@@ -30,7 +30,7 @@ export function SiteFooter({
             <div className="lg:col-span-5 space-y-3.5">
               <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
                 <HanbatBrandLogo dark size="compact" />
-                <span className="text-hb-xs font-semibold text-[#FF8A50] tabular-nums">
+                <span className="text-hb-xs font-semibold text-hb-orange-light tabular-nums">
                   · {STORE.since}년 개업 직영 매장
                 </span>
               </div>
@@ -47,7 +47,7 @@ export function SiteFooter({
                         location: "site_footer",
                       })
                     }
-                    className="rounded text-hb-xl font-bold text-white hover:text-[#FF8A50] transition-colors tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+                    className="rounded text-hb-xl font-bold text-white hover:text-hb-orange-light transition-colors tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                   >
                     {STORE.tel}
                   </a>
@@ -74,9 +74,9 @@ export function SiteFooter({
                   onClick={() =>
                     trackEvent("click_tel_consult", { location: "site_footer" })
                   }
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-white/10 hover:bg-white/15 px-3.5 py-1.5 text-hb-xs font-semibold text-white transition-colors tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation]"
+                  className="inline-flex min-h-[40px] sm:min-h-[36px] items-center gap-1.5 rounded-lg bg-white/10 hover:bg-white/15 px-3.5 py-1.5 text-hb-xs font-semibold text-white transition-colors tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation]"
                 >
-                  <Icon d={ICON.phone} className="w-3.5 h-3.5 text-[#FF8A50]" />
+                  <Icon d={ICON.phone} className="w-3.5 h-3.5 text-hb-orange-light" />
                   전화 연결
                 </a>
                 <a
@@ -88,7 +88,7 @@ export function SiteFooter({
                       location: "site_footer",
                     })
                   }
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#FEE500] hover:bg-[#F2D900] px-3.5 py-1.5 text-hb-xs font-semibold text-[#191600] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation]"
+                  className="inline-flex min-h-[40px] sm:min-h-[36px] items-center gap-1.5 rounded-lg bg-hb-kakao hover:bg-hb-kakao-hover px-3.5 py-1.5 text-hb-xs font-semibold text-hb-kakao-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation]"
                 >
                   <Icon d={ICON.chat} className="w-3.5 h-3.5" />
                   카톡 상담
@@ -105,11 +105,11 @@ export function SiteFooter({
                 <p className="font-bold text-white text-hb-sm">
                   취급 품목 안내
                 </p>
-                <ul className="mt-3.5 space-y-2.5 text-white/70">
+                <ul className="mt-3 space-y-1 sm:space-y-1.5 text-white/75">
                   <li>
                     <Link
                       href="/gallery?category=에어컨/냉난방기"
-                      className="inline-flex min-h-6 items-center hover:text-white transition-colors"
+                      className="inline-flex min-h-[36px] sm:min-h-[30px] items-center rounded py-1 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation]"
                     >
                       에어컨 · 냉난방기
                     </Link>
@@ -117,7 +117,7 @@ export function SiteFooter({
                   <li>
                     <Link
                       href="/gallery?category=냉장고"
-                      className="inline-flex min-h-6 items-center hover:text-white transition-colors"
+                      className="inline-flex min-h-[36px] sm:min-h-[30px] items-center rounded py-1 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation]"
                     >
                       냉장고 · 김치냉장고
                     </Link>
@@ -125,7 +125,7 @@ export function SiteFooter({
                   <li>
                     <Link
                       href="/gallery?category=세탁기/건조기"
-                      className="inline-flex min-h-6 items-center hover:text-white transition-colors"
+                      className="inline-flex min-h-[36px] sm:min-h-[30px] items-center rounded py-1 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation]"
                     >
                       세탁기 · 건조기
                     </Link>
@@ -133,7 +133,7 @@ export function SiteFooter({
                   <li>
                     <Link
                       href="/gallery?category=업소용기기"
-                      className="inline-flex min-h-6 items-center hover:text-white transition-colors"
+                      className="inline-flex min-h-[36px] sm:min-h-[30px] items-center rounded py-1 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation]"
                     >
                       업소용 냉장 · 주방기기
                     </Link>
@@ -141,7 +141,7 @@ export function SiteFooter({
                   <li>
                     <Link
                       href="/gallery?category=기타"
-                      className="inline-flex min-h-6 items-center hover:text-white transition-colors"
+                      className="inline-flex min-h-[36px] sm:min-h-[30px] items-center rounded py-1 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation]"
                     >
                       주방 · 생활 소형가전
                     </Link>
@@ -153,11 +153,11 @@ export function SiteFooter({
                 <p className="font-bold text-white text-hb-sm">
                   고객 지원 · 매입
                 </p>
-                <ul className="mt-3.5 space-y-2.5 text-white/70">
+                <ul className="mt-3 space-y-1 sm:space-y-1.5 text-white/75">
                   <li>
                     <Link
                       href="/gallery"
-                      className="inline-flex min-h-6 items-center hover:text-white transition-colors"
+                      className="inline-flex min-h-[36px] sm:min-h-[30px] items-center rounded py-1 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation]"
                     >
                       판매 제품 갤러리
                     </Link>
@@ -165,7 +165,7 @@ export function SiteFooter({
                   <li>
                     <Link
                       href="/purchase"
-                      className="inline-flex min-h-6 items-center hover:text-white transition-colors"
+                      className="inline-flex min-h-[36px] sm:min-h-[30px] items-center rounded py-1 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation]"
                     >
                       중고가전 방문 매입 신청
                     </Link>
@@ -173,7 +173,7 @@ export function SiteFooter({
                   <li>
                     <Link
                       href="/#reviews-section"
-                      className="inline-flex min-h-6 items-center hover:text-white transition-colors"
+                      className="inline-flex min-h-[36px] sm:min-h-[30px] items-center rounded py-1 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation]"
                     >
                       배송 · 설치 현장 사례
                     </Link>
@@ -181,7 +181,7 @@ export function SiteFooter({
                   <li>
                     <Link
                       href="/inquiry"
-                      className="inline-flex min-h-6 items-center hover:text-white transition-colors"
+                      className="inline-flex min-h-[36px] sm:min-h-[30px] items-center rounded py-1 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation]"
                     >
                       견적 문의 · 매입 게시판
                     </Link>
@@ -189,7 +189,7 @@ export function SiteFooter({
                   <li>
                     <Link
                       href="/guide"
-                      className="inline-flex min-h-6 items-center hover:text-white transition-colors"
+                      className="inline-flex min-h-[36px] sm:min-h-[30px] items-center rounded py-1 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation]"
                     >
                       가전 · 전기 정보 게시판
                     </Link>
@@ -197,7 +197,7 @@ export function SiteFooter({
                   <li>
                     <Link
                       href="/privacy"
-                      className="inline-flex min-h-6 items-center hover:text-white transition-colors"
+                      className="inline-flex min-h-[36px] sm:min-h-[30px] items-center rounded py-1 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation]"
                     >
                       개인정보처리방침
                     </Link>
@@ -209,13 +209,13 @@ export function SiteFooter({
                 <p className="font-bold text-white text-hb-sm">
                   오프라인 매장 안내
                 </p>
-                <ul className="mt-3.5 space-y-2 text-white/70 text-hb-sm leading-relaxed">
+                <ul className="mt-3.5 space-y-2 text-white/75 text-hb-sm leading-relaxed">
                   <li className="text-white font-semibold">{STORE.roadAddress}</li>
                   <li className="text-white/85">지번: {STORE.jibunAddress}</li>
                   <li>({STORE.addressNote})</li>
                   <li>영업시간: {STORE.hours}</li>
                   <li>휴무안내: {STORE.closed}</li>
-                  <li className="pt-1 text-[#FF8A50] font-semibold">
+                  <li className="pt-1 text-hb-orange-light font-semibold">
                     매장 앞 전용 주차 · 실물 확인 가능
                   </li>
                 </ul>

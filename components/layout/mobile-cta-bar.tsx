@@ -91,7 +91,7 @@ export function MobileCtaBar({
                 }
               )
             }
-            className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl bg-[#FEE500] px-2 text-hb-xs font-bold text-[#191600] active:scale-[0.96] active:bg-[#F2D900] transition-[background-color,transform] duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
+            className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl bg-hb-kakao px-2 text-hb-xs font-bold text-hb-kakao-text active:scale-[0.96] active:bg-hb-kakao-hover transition-[background-color,transform] duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
           >
             <Icon d={ICON.chat} className="h-3.5 w-3.5 shrink-0" />
             <span>카톡</span>
@@ -105,7 +105,7 @@ export function MobileCtaBar({
             }
             className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-hb-border-warm bg-white px-2 text-hb-xs font-bold text-hb-ink active:scale-[0.96] active:bg-hb-warm transition-[border-color,background-color,transform] duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
           >
-            <Icon d={ICON.chat} className="h-3.5 w-3.5 text-[#0F766E] shrink-0" />
+            <Icon d={ICON.chat} className="h-3.5 w-3.5 text-hb-trust shrink-0" />
             <span>문자</span>
           </a>
           <button
@@ -165,7 +165,7 @@ export function MobileCtaBar({
           onClick={() =>
             trackEvent("click_kakao_consult", { location: "mobile_cta_bar" })
           }
-          className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#FEE500] text-hb-xs font-bold text-[#191600] transition-[transform,background-color] duration-150 active:scale-[0.96] active:bg-[#F2D900] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
+          className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-hb-kakao text-hb-xs font-bold text-hb-kakao-text transition-[transform,background-color] duration-150 active:scale-[0.96] active:bg-hb-kakao-hover whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
         >
           <Icon d={ICON.chat} className="w-3.5 h-3.5 shrink-0" />
           <span>{kakaoLabel}</span>
@@ -189,7 +189,7 @@ export function MobileCtaBar({
               <Icon
                 d={ICON.arrow}
                 className={`w-3.5 h-3.5 shrink-0 ${
-                  accentPrimary ? "text-white" : "text-[#FF8A50]"
+                  accentPrimary ? "text-white" : "text-hb-orange-light"
                 }`}
               />
               <span>{resolvedPrimaryLabel}</span>
@@ -208,7 +208,7 @@ export function MobileCtaBar({
               <Icon
                 d={ICON.arrow}
                 className={`w-3.5 h-3.5 shrink-0 ${
-                  accentPrimary ? "text-white" : "text-[#FF8A50]"
+                  accentPrimary ? "text-white" : "text-hb-orange-light"
                 }`}
               />
               <span>{resolvedPrimaryLabel}</span>
@@ -239,7 +239,7 @@ export function MobileCtaBar({
             <Icon
               d={ICON.pen}
               className={`w-3.5 h-3.5 shrink-0 ${
-                accentPrimary ? "text-white" : "text-[#FF8A50]"
+                accentPrimary ? "text-white" : "text-hb-orange-light"
               }`}
             />
             <span>{resolvedPrimaryLabel}</span>

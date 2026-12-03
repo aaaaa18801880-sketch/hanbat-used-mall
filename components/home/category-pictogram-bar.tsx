@@ -388,16 +388,16 @@ export function CategoryPictogramBar({
                     onChange={(e) => onSearchQueryChange(e.target.value)}
                     placeholder="품목·브랜드·규격 검색 (예: 45박스, 벽걸이 에어컨, 삼성)"
                     aria-label="품목, 브랜드, 규격 빠른 검색"
-                    className="w-full h-10 rounded-xl border border-hb-border-strong bg-white pl-10 pr-9 text-hb-sm text-hb-ink placeholder:text-hb-text-muted focus:border-hb-navy focus:bg-white focus:outline-none focus:ring-2 focus:ring-black/10 transition-[border-color,background-color,box-shadow]"
+                    className="w-full h-10 rounded-xl border border-hb-border-strong bg-white pl-10 pr-10 text-hb-sm text-hb-ink placeholder:text-hb-text-muted focus:border-hb-navy focus:bg-white focus:outline-none focus:ring-2 focus:ring-hb-ink/20 transition-[border-color,background-color,box-shadow]"
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => onSearchQueryChange("")}
                       aria-label="검색어 지우기"
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 grid h-6 w-6 place-items-center rounded-lg text-hb-text-muted hover:bg-hb-warm hover:text-hb-ink cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
+                      className="absolute right-0 top-1/2 -translate-y-1/2 grid h-10 w-10 place-items-center rounded-xl text-hb-text-muted hover:text-hb-ink cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
                     >
-                      <Icon d={ICON.close} className="w-3.5 h-3.5" />
+                      <Icon d={ICON.close} className="w-4 h-4" />
                     </button>
                   )}
                 </div>

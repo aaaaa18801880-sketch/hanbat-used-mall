@@ -124,7 +124,7 @@ function PhotoHotspotDiagram({
                   width: spot.boxWidth,
                   height: spot.boxHeight,
                 }}
-                className={`pointer-events-none absolute rounded-lg border-2 transition-all duration-200 ${
+                className={`pointer-events-none absolute rounded-lg border-2 transition-[border-color,background-color,opacity,box-shadow] duration-200 ${
                   isActive
                     ? `${style.accentBorder} bg-white/15 shadow-lg opacity-100`
                     : isDimmed
@@ -166,7 +166,7 @@ function PhotoHotspotDiagram({
               onMouseEnter={() => setHoveredId(spot.id)}
               onMouseLeave={() => setHoveredId(null)}
               aria-pressed={lockedId === spot.id}
-              className={`group rounded-xl border p-3 text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8521A] ${
+              className={`group rounded-xl border p-3 text-left transition-[border-color,background-color,box-shadow] duration-150 cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-orange ${
                 style.cardBg
               } ${
                 isActive

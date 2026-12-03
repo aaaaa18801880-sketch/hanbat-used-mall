@@ -792,9 +792,11 @@ export function V2InquirySectionWithWizard({
                             type="button"
                             onClick={() => handleRemoveFile(i)}
                             aria-label={`사진 ${i + 1} 제거`}
-                            className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-hb-ink/80 text-white hover:bg-hb-orange transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
+                            className="group/del absolute right-0 top-0 grid h-9 w-9 place-items-center cursor-pointer focus-visible:outline-none [touch-action:manipulation]"
                           >
-                            <Icon d={ICON.close} className="w-3.5 h-3.5" />
+                            <span className="grid h-6 w-6 place-items-center rounded-full bg-hb-ink/80 text-white group-hover/del:bg-hb-orange group-focus-visible/del:ring-2 group-focus-visible/del:ring-white transition-colors">
+                              <Icon d={ICON.close} className="w-3.5 h-3.5" />
+                            </span>
                           </button>
                         </div>
                       ))}
@@ -1002,9 +1004,11 @@ export function V2InquirySectionWithWizard({
                           type="button"
                           onClick={() => handleRemoveFile(i)}
                           aria-label={`사진 ${i + 1} 제거`}
-                          className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-hb-ink/80 text-white hover:bg-hb-orange transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
+                          className="group/del absolute right-0 top-0 grid h-9 w-9 place-items-center cursor-pointer focus-visible:outline-none [touch-action:manipulation]"
                         >
-                          <Icon d={ICON.close} className="w-3.5 h-3.5" />
+                          <span className="grid h-6 w-6 place-items-center rounded-full bg-hb-ink/80 text-white group-hover/del:bg-hb-orange group-focus-visible/del:ring-2 group-focus-visible/del:ring-white transition-colors">
+                            <Icon d={ICON.close} className="w-3.5 h-3.5" />
+                          </span>
                         </button>
                       </div>
                     ))}
@@ -1381,11 +1385,11 @@ export function V2InquirySectionWithWizard({
                     type="checkbox"
                     checked={agreed}
                     onChange={(e) => setAgreed(e.target.checked)}
-                    className="sr-only"
+                    className="peer sr-only"
                   />
                   <span
                     aria-hidden="true"
-                    className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border transition-colors ${
+                    className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-hb-ink peer-focus-visible:ring-offset-2 ${
                       agreed
                         ? "border-hb-trust bg-hb-trust text-white"
                         : "border-hb-border-strong bg-white text-transparent"

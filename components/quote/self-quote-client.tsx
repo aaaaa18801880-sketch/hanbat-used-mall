@@ -366,7 +366,7 @@ export function SelfQuoteClient({
 
               {/* 미니멀 검색 입력줄 + 제품 리스트 컨테이너 */}
               <div className="border-x border-b border-hb-border rounded-b-xl bg-white shadow-2xs overflow-hidden">
-                <div className="relative border-b border-hb-border-warm px-3 sm:px-4">
+                <div className="relative border-b border-hb-border-warm px-3 sm:px-4 transition-colors focus-within:bg-hb-canvas/50 focus-within:ring-2 focus-within:ring-inset focus-within:ring-hb-ink/25">
                   <Icon
                     d={ICON.search}
                     className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-hb-text-muted"
@@ -377,14 +377,14 @@ export function SelfQuoteClient({
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="제품명 검색 (예: 45박스, 벽걸이, 삼성)"
                     aria-label="셀프견적 매물 검색"
-                    className="w-full h-12 bg-transparent pl-7 pr-8 text-hb-sm text-hb-ink placeholder:text-hb-text-muted focus:outline-none"
+                    className="w-full h-12 bg-transparent pl-7 pr-10 text-hb-sm text-hb-ink placeholder:text-hb-text-muted focus:outline-none"
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
                       aria-label="검색어 지우기"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 grid h-7 w-7 place-items-center rounded-md text-hb-text-muted hover:text-hb-ink cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 grid h-10 w-10 place-items-center rounded-lg text-hb-text-muted hover:bg-hb-warm hover:text-hb-ink transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                     >
                       <Icon d={ICON.close} className="w-4 h-4" />
                     </button>
@@ -573,7 +573,7 @@ export function SelfQuoteClient({
                                 type="button"
                                 onClick={() => removeQuoteBasketItem(item.id)}
                                 aria-label={`${item.title} 삭제`}
-                                className="grid h-7 w-7 shrink-0 place-items-center rounded-md text-hb-text-muted hover:bg-hb-warm hover:text-hb-ink transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                                className="-mr-1.5 -mt-1.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg text-hb-text-muted hover:bg-hb-warm hover:text-hb-ink transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                               >
                                 <Icon d={ICON.close} className="w-4 h-4" />
                               </button>

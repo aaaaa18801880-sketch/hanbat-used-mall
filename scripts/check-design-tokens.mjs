@@ -2,8 +2,19 @@
 // 실행: node scripts/check-design-tokens.mjs
 import fs from "node:fs";
 import path from "node:path";
+import { createRequire } from "node:module";
 
+const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
+const tailwindConfig = require(path.join(ROOT, "tailwind.config.js"));
+const HB_COLORS = tailwindConfig?.theme?.extend?.colors?.hb ?? {};
+const VALID_HB_COLORS = new Set(Object.keys(HB_COLORS));
+const VALID_HB_FONT_SIZES = new Set(
+  Object.keys(tailwindConfig?.theme?.extend?.fontSize ?? {})
+    .filter((k) => k.startsWith("hb-"))
+    .map((k) => k.slice(3))
+);
+
 const SCOPED = [
   "app/page.tsx",
   "components/home/home-page-client.tsx",
@@ -61,7 +72,18 @@ const errors = [];
 const report = (file, line, msg) =>
   errors.push(`${path.relative(ROOT, file)}:${line}  ${msg}`);
 
-// 1) 전역: Tailwind v3에서 무효인 클래스
+// 0) tailwind.config.js hb-* 컬러의 <alpha-value> 지원 여부 검증
+for (const [token, value] of Object.entries(HB_COLORS)) {
+  if (typeof value !== "string" || !value.includes("<alpha-value>")) {
+    report(
+      path.join(ROOT, "tailwind.config.js"),
+      1,
+      `hb-${token} 컬러에 <alpha-value> 누락 (v3 불투명도 수식어 미생성 위험): ${String(value)}`
+    );
+  }
+}
+
+// 1) 전역: Tailwind v3에서 무효인 클래스 및 미등록 hb-* 컬러 토큰 검증
 const invalidRules = [
   [
     /\b(?:h|w|min-h|min-w|p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|gap|gap-x|gap-y|top|bottom|left|right|inset)-(?:4|5|6|7|8|9|10|11|12|14|16)\.5\b/g,
@@ -70,6 +92,9 @@ const invalidRules = [
   [/\b(?:p|px|py|pt|pb|m|mt|mb)-0\.2\b/g, "v3 스케일에 없는 0.2 값"],
   [/\boutline-hidden\b/g, "v4 전용 클래스(outline-hidden) → focus:outline-none 사용"],
 ];
+
+const HB_COLOR_UTILITY_RE =
+  /(?:^|[\s"'`:])(bg|text|border(?:-[trblxy])?|ring(?:-offset)?|divide|from|via|to|fill|stroke|placeholder|outline|decoration|accent|caret)-hb-([a-z0-9-]+)(?:\/[\w.\[\]]+)?\b/g;
 
 for (const dir of GLOBAL_DIRS) {
   for (const file of walk(path.join(ROOT, dir))) {
@@ -87,6 +112,18 @@ for (const dir of GLOBAL_DIRS) {
             file,
             i + 1,
             `v3 불투명도 스케일 밖: ${m[0]} (예: /10, /15 또는 /[0.12])`
+          );
+        }
+      }
+      for (const m of ln.matchAll(HB_COLOR_UTILITY_RE)) {
+        const utility = m[1];
+        const token = m[2];
+        if (utility === "text" && VALID_HB_FONT_SIZES.has(token)) continue;
+        if (!VALID_HB_COLORS.has(token)) {
+          report(
+            file,
+            i + 1,
+            `tailwind.config.js에 미등록된 hb 컬러 토큰: ${utility}-hb-${token}`
           );
         }
       }
