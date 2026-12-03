@@ -49,12 +49,12 @@ const ITEMS_PER_PAGE = 10;
 
 const typeTextStyle = (t?: string | null) =>
   isSellInquiry(t)
-    ? "text-[#C84312]"
+    ? "text-hb-brand-text"
     : isBulkBizInquiry(t)
-      ? "text-[#92400E]"
+      ? "text-hb-warning"
       : isBuyInquiry(t)
-        ? "text-[#141A23]"
-        : "text-[#475569]";
+        ? "text-hb-ink"
+        : "text-hb-text-secondary";
 
 const formatDate = (dateStr?: string | null) =>
   formatKstBoardDate(dateStr ?? undefined);
@@ -81,13 +81,13 @@ function StatusText({
   status: string | null;
   notice?: boolean;
 }) {
-  if (notice) return <span className="text-[#94A3B8]">-</span>;
+  if (notice) return <span className="text-hb-text-muted">-</span>;
   const label = status || "접수";
   const colorClass = label.includes("완료")
-    ? "text-[#0F766E]"
+    ? "text-hb-trust"
     : label.includes("상담") || label.includes("진행")
-      ? "text-[#C84312]"
-      : "text-[#64748B]";
+      ? "text-hb-brand-text"
+      : "text-hb-text-muted";
 
   return (
     <span className={`text-hb-xs font-semibold whitespace-nowrap ${colorClass}`}>
@@ -478,12 +478,12 @@ export function InquiryBoardClient({
     (!showNotices || noticeList.length === 0);
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#141A23] font-sans flex flex-col">
+    <div className="min-h-screen bg-hb-canvas text-hb-ink font-sans flex flex-col">
       <SiteHeader>
         {isAdmin && (
           <Link
             href="/admin"
-            className="hidden sm:inline-flex items-center rounded-lg border border-[#E6E1D6] bg-[#FAF9F6] px-3 h-9 text-hb-sm font-bold text-[#141A23] hover:border-[#141A23] whitespace-nowrap"
+            className="hidden sm:inline-flex items-center rounded-lg border border-hb-border bg-hb-canvas px-3 h-9 text-hb-sm font-bold text-hb-ink hover:border-hb-ink whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
           >
             관리자 대시보드
           </Link>
@@ -491,25 +491,28 @@ export function InquiryBoardClient({
       </SiteHeader>
 
       {/* 슬림 마스트헤드 */}
-      <section className="bg-white border-b border-[#E6E1D6]">
+      <section className="bg-white border-b border-hb-border">
         <div className="hb-container py-5 sm:py-6">
           <nav
             aria-label="페이지 경로"
-            className="flex items-center gap-1.5 text-hb-xs font-medium text-[#64748B] mb-2.5"
+            className="flex items-center gap-1.5 text-hb-xs font-medium text-hb-text-muted mb-2.5"
           >
-            <Link href="/" className="hover:text-[#141A23] transition-colors">
+            <Link
+              href="/"
+              className="hover:text-hb-ink transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+            >
               홈
             </Link>
-            <Icon d={ICON.right} className="w-3.5 h-3.5 text-[#94A3B8]" />
-            <span className="font-bold text-[#141A23]">문의 게시판</span>
+            <Icon d={ICON.right} className="w-3.5 h-3.5 text-hb-border-strong" />
+            <span className="font-bold text-hb-ink">문의 게시판</span>
           </nav>
 
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-1 max-w-2xl">
-              <h1 className="text-hb-2xl sm:text-hb-3xl font-bold text-[#141A23] tracking-[-0.03em] leading-[1.2] break-keep [text-wrap:balance]">
+              <h1 className="text-hb-2xl sm:text-hb-3xl font-bold text-hb-ink tracking-[-0.03em] leading-[1.2] break-keep [text-wrap:balance]">
                 문의 게시판
               </h1>
-              <p className="text-hb-sm sm:text-hb-base text-[#4E5968] leading-relaxed break-keep">
+              <p className="text-hb-sm sm:text-hb-base text-hb-text-secondary leading-relaxed break-keep">
                 구매·매입·업소용 문의를 남겨주시면 확인 후 답변드립니다. 작성 글은 비밀번호로 보호됩니다.
               </p>
             </div>
@@ -517,7 +520,7 @@ export function InquiryBoardClient({
             <button
               type="button"
               onClick={handleOpenWrite}
-              className="hb-btn-primary h-11 px-5 text-hb-sm shrink-0 whitespace-nowrap self-start sm:self-auto"
+              className="hb-btn-primary h-11 px-5 text-hb-sm shrink-0 whitespace-nowrap self-start sm:self-auto [touch-action:manipulation]"
             >
               <Icon d={ICON.plus} className="w-4 h-4" />
               <span>문의하기</span>
@@ -532,7 +535,7 @@ export function InquiryBoardClient({
         className="hb-container py-6 sm:py-8 flex-1 w-full focus:outline-none"
       >
         {/* 카테고리 탭 + 검색 바 */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5 mb-5 border-b border-[#E6E1D6] pb-3">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5 mb-5 border-b border-hb-border pb-3">
           <div
             className="flex items-center gap-5 sm:gap-6 overflow-x-auto scrollbar-none"
             role="tablist"
@@ -550,23 +553,23 @@ export function InquiryBoardClient({
                     setActiveTab(tab);
                     setCurrentPage(1);
                   }}
-                  className={`relative pb-2 text-hb-xs sm:text-hb-sm font-bold whitespace-nowrap transition-colors shrink-0 cursor-pointer ${
+                  className={`relative pb-2 text-hb-xs sm:text-hb-sm font-bold whitespace-nowrap transition-colors shrink-0 cursor-pointer rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
                     active
-                      ? "text-[#141A23]"
-                      : "text-[#64748B] hover:text-[#141A23]"
+                      ? "text-hb-ink"
+                      : "text-hb-text-muted hover:text-hb-ink"
                   }`}
                 >
                   {tab}
                   <span
                     className={`ml-1.5 font-mono text-hb-xs tabular-nums ${
-                      active ? "text-[#C84312]" : "text-[#94A3B8]"
+                      active ? "text-hb-brand-text" : "text-hb-text-muted"
                     }`}
                   >
                     {tabCounts[tab] || 0}
                   </span>
                   <span
                     aria-hidden="true"
-                    className={`absolute inset-x-0 bottom-0 h-[2px] bg-[#141A23] transition-opacity ${
+                    className={`absolute inset-x-0 bottom-0 h-[2px] bg-hb-ink transition-opacity ${
                       active ? "opacity-100" : "opacity-0"
                     }`}
                   />
@@ -585,9 +588,9 @@ export function InquiryBoardClient({
               }}
               placeholder="제목·품목 검색"
               aria-label="제목 검색"
-              className="h-10 w-full rounded-xl border border-[#DDD7CA] bg-white pl-9 pr-8 text-hb-sm text-[#141A23] placeholder:text-[#64748B] focus:border-[#141A23] focus:outline-none transition-colors"
+              className="h-10 w-full rounded-xl border border-hb-border-warm bg-white pl-9 pr-8 text-hb-sm text-hb-ink placeholder:text-hb-text-muted focus:border-hb-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink/20 transition-colors"
             />
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B] pointer-events-none">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-hb-text-muted pointer-events-none">
               <Icon d={ICON.search} className="w-4 h-4" />
             </span>
             {keyword.trim() !== "" && (
@@ -598,7 +601,7 @@ export function InquiryBoardClient({
                   setCurrentPage(1);
                 }}
                 aria-label="검색어 지우기"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#64748B] hover:text-[#141A23]"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-hb-text-muted hover:text-hb-ink rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
               >
                 <Icon d={ICON.close} className="w-3.5 h-3.5" />
               </button>
@@ -608,9 +611,9 @@ export function InquiryBoardClient({
 
         {/* 데스크톱 게시판 목록 */}
         {!loadError && !isEmpty && (
-          <div className="hidden md:block overflow-hidden rounded-2xl border border-[#E6E1D6] bg-white">
-            <table className="w-full text-hb-sm text-center text-[#141A23]">
-              <thead className="bg-[#FAF9F6] text-[#64748B] text-hb-xs font-semibold border-b border-[#ECE7DC]">
+          <div className="hidden md:block overflow-hidden rounded-2xl border border-hb-border bg-white shadow-2xs">
+            <table className="w-full text-hb-sm text-center text-hb-ink">
+              <thead className="bg-hb-canvas text-hb-text-muted text-hb-xs font-semibold border-b border-hb-border">
                 <tr className="h-11">
                   <th scope="col" className="w-32 px-4">
                     구분
@@ -629,12 +632,12 @@ export function InquiryBoardClient({
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F2EFE8]">
+              <tbody className="divide-y divide-hb-border">
                 {isLoading ? (
                   Array.from({ length: 5 }).map((_, i) => (
                     <tr key={`sk-${i}`} className="h-14 animate-pulse">
                       <td colSpan={5} className="px-5">
-                        <div className="h-4 bg-[#EFECE4] rounded w-full" />
+                        <div className="h-4 bg-hb-warm rounded w-full" />
                       </td>
                     </tr>
                   ))
@@ -645,10 +648,10 @@ export function InquiryBoardClient({
                         <tr
                           key={notice.id}
                           onClick={() => handleItemClick(notice)}
-                          className="bg-[#FDF8F4] hover:bg-[#F9EFE7] transition-colors h-14 cursor-pointer"
+                          className="bg-hb-orange/5 hover:bg-hb-orange/10 transition-colors h-14 cursor-pointer"
                         >
                           <td className="px-4">
-                            <span className="text-hb-xs font-bold text-[#C84312] whitespace-nowrap">
+                            <span className="text-hb-xs font-bold text-hb-brand-text whitespace-nowrap">
                               공지
                             </span>
                           </td>
@@ -659,7 +662,7 @@ export function InquiryBoardClient({
                                 e.stopPropagation();
                                 void handleItemClick(notice);
                               }}
-                              className="flex items-center gap-2 font-bold text-[#141A23] hover:text-[#C84312] transition-colors text-left max-w-full focus-visible:outline-none focus-visible:underline"
+                              className="flex items-center gap-2 font-bold text-hb-ink hover:text-hb-brand-text transition-colors text-left max-w-full rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                             >
                               <span className="truncate">
                                 {rowTitle(notice)}
@@ -667,7 +670,7 @@ export function InquiryBoardClient({
                               {hasImages(notice) && (
                                 <Icon
                                   d={ICON.image}
-                                  className="w-4 h-4 text-[#C84312] shrink-0"
+                                  className="w-4 h-4 text-hb-brand-text shrink-0"
                                 />
                               )}
                             </button>
@@ -675,10 +678,10 @@ export function InquiryBoardClient({
                           <td>
                             <StatusText status={null} notice />
                           </td>
-                          <td className="font-semibold text-[#C84312] whitespace-nowrap">
+                          <td className="font-semibold text-hb-brand-text whitespace-nowrap">
                             {notice.name}
                           </td>
-                          <td className="pr-4 text-[#64748B] text-hb-xs tabular-nums whitespace-nowrap">
+                          <td className="pr-4 text-hb-text-muted text-hb-xs tabular-nums whitespace-nowrap">
                             {formatDate(notice.created_at)}
                           </td>
                         </tr>
@@ -687,7 +690,7 @@ export function InquiryBoardClient({
                       <tr
                         key={item.id}
                         onClick={() => handleItemClick(item)}
-                        className="hover:bg-[#FAF9F6] transition-colors h-14 cursor-pointer"
+                        className="hover:bg-hb-canvas transition-colors h-14 cursor-pointer"
                       >
                         <td className="px-4">
                           <span
@@ -705,19 +708,19 @@ export function InquiryBoardClient({
                               e.stopPropagation();
                               void handleItemClick(item);
                             }}
-                            className="flex items-center gap-2 font-semibold text-[#141A23] hover:text-[#C84312] transition-colors text-left max-w-full focus-visible:outline-none focus-visible:underline"
+                            className="flex items-center gap-2 font-semibold text-hb-ink hover:text-hb-brand-text transition-colors text-left max-w-full rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                           >
                             {!isAdmin && (
                               <Icon
                                 d={ICON.lock}
-                                className="w-3.5 h-3.5 text-[#94A3B8] shrink-0"
+                                className="w-3.5 h-3.5 text-hb-text-muted shrink-0"
                               />
                             )}
                             <span className="truncate">{rowTitle(item)}</span>
                             {hasImages(item) && (
                               <Icon
                                 d={ICON.image}
-                                className="w-4 h-4 text-[#94A3B8] shrink-0"
+                                className="w-4 h-4 text-hb-text-muted shrink-0"
                               />
                             )}
                           </button>
@@ -725,10 +728,10 @@ export function InquiryBoardClient({
                         <td>
                           <StatusText status={item.status} />
                         </td>
-                        <td className="text-[#4E5968] whitespace-nowrap">
+                        <td className="text-hb-text-secondary whitespace-nowrap">
                           {item.masked_name || maskName(item.name)}
                         </td>
-                        <td className="pr-4 text-[#64748B] text-hb-xs tabular-nums whitespace-nowrap">
+                        <td className="pr-4 text-hb-text-muted text-hb-xs tabular-nums whitespace-nowrap">
                           {formatDate(item.created_at)}
                         </td>
                       </tr>
@@ -742,12 +745,12 @@ export function InquiryBoardClient({
 
         {/* 모바일 게시판 목록 (단일 컨테이너 헤어라인 분할) */}
         {!loadError && !isEmpty && (
-          <ul className="md:hidden overflow-hidden rounded-2xl border border-[#E6E1D6] bg-white divide-y divide-[#ECE7DC]">
+          <ul className="md:hidden overflow-hidden rounded-2xl border border-hb-border bg-white shadow-2xs divide-y divide-hb-border">
             {isLoading ? (
               Array.from({ length: 4 }).map((_, i) => (
                 <li key={`msk-${i}`} className="p-4 animate-pulse space-y-2">
-                  <div className="h-3.5 w-24 bg-[#EFECE4] rounded" />
-                  <div className="h-4 w-3/4 bg-[#EFECE4] rounded" />
+                  <div className="h-3.5 w-24 bg-hb-warm rounded" />
+                  <div className="h-4 w-3/4 bg-hb-warm rounded" />
                 </li>
               ))
             ) : (
@@ -758,17 +761,17 @@ export function InquiryBoardClient({
                       <button
                         type="button"
                         onClick={() => handleItemClick(notice)}
-                        className="w-full min-h-[44px] text-left bg-[#FDF8F4] hover:bg-[#F9EFE7] px-4 py-3.5 transition-colors"
+                        className="w-full min-h-[44px] text-left bg-hb-orange/5 hover:bg-hb-orange/10 px-4 py-3.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-ink [touch-action:manipulation]"
                       >
                         <div className="flex items-center justify-between gap-2 mb-1">
-                          <span className="text-hb-xs font-bold text-[#C84312]">
+                          <span className="text-hb-xs font-bold text-hb-brand-text">
                             공지
                           </span>
-                          <span className="text-hb-xs text-[#64748B] tabular-nums">
+                          <span className="text-hb-xs text-hb-text-muted tabular-nums">
                             {formatDate(notice.created_at)}
                           </span>
                         </div>
-                        <p className="font-bold text-[#141A23] text-hb-sm sm:text-hb-base line-clamp-2 break-keep">
+                        <p className="font-bold text-hb-ink text-hb-sm sm:text-hb-base line-clamp-2 break-keep">
                           {rowTitle(notice)}
                         </p>
                       </button>
@@ -779,7 +782,7 @@ export function InquiryBoardClient({
                     <button
                       type="button"
                       onClick={() => handleItemClick(item)}
-                      className="w-full min-h-[44px] text-left bg-white hover:bg-[#FAF9F6] px-4 py-3.5 transition-colors"
+                      className="w-full min-h-[44px] text-left bg-white hover:bg-hb-canvas px-4 py-3.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-ink [touch-action:manipulation]"
                     >
                       <div className="flex items-center justify-between gap-2 mb-1">
                         <span
@@ -791,22 +794,22 @@ export function InquiryBoardClient({
                         </span>
                         <StatusText status={item.status} />
                       </div>
-                      <p className="font-semibold text-[#141A23] text-hb-sm sm:text-hb-base line-clamp-2 flex items-center gap-1.5 break-keep">
+                      <p className="font-semibold text-hb-ink text-hb-sm sm:text-hb-base line-clamp-2 flex items-center gap-1.5 break-keep">
                         {!isAdmin && (
                           <Icon
                             d={ICON.lock}
-                            className="w-3.5 h-3.5 text-[#94A3B8] shrink-0"
+                            className="w-3.5 h-3.5 text-hb-text-muted shrink-0"
                           />
                         )}
                         <span className="truncate">{rowTitle(item)}</span>
                         {hasImages(item) && (
                           <Icon
                             d={ICON.image}
-                            className="w-3.5 h-3.5 text-[#94A3B8] shrink-0"
+                            className="w-3.5 h-3.5 text-hb-text-muted shrink-0"
                           />
                         )}
                       </p>
-                      <div className="mt-1.5 flex items-center gap-1.5 text-hb-xs text-[#64748B]">
+                      <div className="mt-1.5 flex items-center gap-1.5 text-hb-xs text-hb-text-muted">
                         <span>{item.masked_name || maskName(item.name)}</span>
                         <span aria-hidden="true">·</span>
                         <span className="tabular-nums">
@@ -823,31 +826,43 @@ export function InquiryBoardClient({
 
         {/* 오류 상태 */}
         {!isLoading && loadError && (
-          <div className="py-14 text-center bg-white rounded-2xl border border-[#E6E1D6]">
-            <p className="text-[#141A23] font-bold mb-4">
+          <div className="py-14 text-center bg-white rounded-2xl border border-hb-border shadow-2xs px-4">
+            <p className="text-hb-ink font-bold mb-1.5">
               문의 목록을 불러오지 못했습니다.
             </p>
-            <button
-              type="button"
-              onClick={() => {
-                void loadData();
-              }}
-              className="hb-btn-primary h-10 px-5 text-hb-sm"
-            >
-              다시 시도
-            </button>
+            <p className="text-hb-sm text-hb-text-muted mb-5">
+              잠시 후 다시 시도하시거나 새 문의를 바로 접수해 주세요.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  void loadData();
+                }}
+                className="hb-btn-primary h-10 px-5 text-hb-sm [touch-action:manipulation]"
+              >
+                다시 시도
+              </button>
+              <button
+                type="button"
+                onClick={handleOpenWrite}
+                className="hb-btn-outline h-10 px-5 text-hb-sm [touch-action:manipulation]"
+              >
+                문의하기
+              </button>
+            </div>
           </div>
         )}
 
         {/* 빈 목록 상태 */}
         {isEmpty && (
-          <div className="py-16 text-center bg-white rounded-2xl border border-[#E6E1D6] px-4">
-            <p className="text-[#141A23] font-bold text-hb-base">
+          <div className="py-16 text-center bg-white rounded-2xl border border-hb-border shadow-2xs px-4">
+            <p className="text-hb-ink font-bold text-hb-base">
               {keyword.trim()
                 ? "검색 결과가 없습니다."
                 : "등록된 문의가 없습니다."}
             </p>
-            <p className="mt-1 text-hb-sm text-[#64748B]">
+            <p className="mt-1 text-hb-sm text-hb-text-muted">
               {keyword.trim()
                 ? "다른 검색어로 찾아보시거나 검색어를 지워주세요."
                 : "궁금한 점이나 매입 문의를 남겨주시면 확인 후 답변드립니다."}
@@ -860,7 +875,7 @@ export function InquiryBoardClient({
                     setKeyword("");
                     setCurrentPage(1);
                   }}
-                  className="hb-btn-outline h-10 px-5 text-hb-sm"
+                  className="hb-btn-outline h-10 px-5 text-hb-sm [touch-action:manipulation]"
                 >
                   검색 초기화
                 </button>
@@ -868,7 +883,7 @@ export function InquiryBoardClient({
                 <button
                   type="button"
                   onClick={handleOpenWrite}
-                  className="hb-btn-primary h-10 px-5 text-hb-sm"
+                  className="hb-btn-primary h-10 px-5 text-hb-sm [touch-action:manipulation]"
                 >
                   문의하기
                 </button>
@@ -888,13 +903,13 @@ export function InquiryBoardClient({
               onClick={() => goPage(Math.max(safePage - 1, 1))}
               disabled={safePage === 1}
               aria-label="이전 페이지"
-              className="w-9 h-9 flex items-center justify-center rounded-lg border border-[#E6E1D6] bg-white text-[#334155] hover:border-[#141A23] disabled:opacity-30 transition-colors"
+              className="w-9 h-9 flex items-center justify-center rounded-lg border border-hb-border bg-white text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink disabled:opacity-30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation]"
             >
               <Icon d={ICON.left} className="w-4 h-4" />
             </button>
             {buildPageWindow(safePage, totalPages).map((p, i) =>
               p === "…" ? (
-                <span key={`e${i}`} className="w-6 text-center text-[#94A3B8]">
+                <span key={`e${i}`} className="w-6 text-center text-hb-text-muted">
                   …
                 </span>
               ) : (
@@ -903,10 +918,10 @@ export function InquiryBoardClient({
                   type="button"
                   onClick={() => goPage(p)}
                   aria-current={safePage === p ? "page" : undefined}
-                  className={`w-9 h-9 rounded-lg text-hb-sm font-semibold tabular-nums transition-colors ${
+                  className={`w-9 h-9 rounded-lg text-hb-sm font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation] ${
                     safePage === p
-                      ? "bg-[#141A23] text-white"
-                      : "border border-[#E6E1D6] bg-white text-[#334155] hover:border-[#141A23]"
+                      ? "bg-hb-ink text-white"
+                      : "border border-hb-border bg-white text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink"
                   }`}
                 >
                   {p}
@@ -918,7 +933,7 @@ export function InquiryBoardClient({
               onClick={() => goPage(Math.min(safePage + 1, totalPages))}
               disabled={safePage === totalPages}
               aria-label="다음 페이지"
-              className="w-9 h-9 flex items-center justify-center rounded-lg border border-[#E6E1D6] bg-white text-[#334155] hover:border-[#141A23] disabled:opacity-30 transition-colors"
+              className="w-9 h-9 flex items-center justify-center rounded-lg border border-hb-border bg-white text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink disabled:opacity-30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation]"
             >
               <Icon d={ICON.right} className="w-4 h-4" />
             </button>
@@ -947,13 +962,13 @@ export function InquiryBoardClient({
           closeOnOverlayClick={false}
           closeOnEsc={false}
         >
-          <div className="bg-white max-h-[92vh] overflow-y-auto rounded-2xl shadow-2xl border border-[#E6E1D6] w-full">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[#ECE7DC] sticky top-0 bg-white z-10">
-              <h2 className="text-hb-lg font-bold text-[#141A23]">문의 작성</h2>
+          <div className="bg-white max-h-[92vh] overflow-y-auto rounded-2xl shadow-floating border border-hb-border w-full">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-hb-border sticky top-0 bg-white z-10">
+              <h2 className="text-hb-lg font-bold text-hb-ink">문의 작성</h2>
               <button
                 type="button"
                 onClick={() => setIsWriteOpen(false)}
-                className="grid h-9 w-9 -mr-1.5 place-items-center rounded-lg text-[#64748B] hover:bg-[#FAF9F6] hover:text-[#141A23] transition-colors"
+                className="grid h-9 w-9 -mr-1.5 place-items-center rounded-lg text-hb-text-muted hover:bg-hb-canvas hover:text-hb-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 aria-label="작성 창 닫기"
               >
                 <Icon d={ICON.close} className="h-5 w-5" />

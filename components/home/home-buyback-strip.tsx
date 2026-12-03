@@ -42,7 +42,7 @@ export function HomeBuybackStrip() {
       <div className="hb-container">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0">
-            <span className="inline-block text-hb-xs sm:text-hb-sm font-bold text-[#FFB085]">
+            <span className="inline-block text-hb-xs sm:text-hb-sm font-bold text-hb-orange-light">
               가전 · 업소용 설비 방문 매입 안내
             </span>
             <h2
@@ -65,7 +65,7 @@ export function HomeBuybackStrip() {
                   location: "home_buyback_strip",
                 })
               }
-              className="hb-btn-accent min-h-[44px] h-11 px-5 text-hb-xs sm:text-hb-sm font-bold whitespace-nowrap"
+              className="hb-btn-accent min-h-[44px] h-11 px-5 text-hb-xs sm:text-hb-sm font-bold whitespace-nowrap [touch-action:manipulation]"
             >
               <span>방문 매입 상세 신청</span>
               <Icon d={ICON.arrow} className="w-3.5 h-3.5" />
@@ -80,7 +80,7 @@ export function HomeBuybackStrip() {
                   location: "home_buyback_strip",
                 })
               }
-              className="hb-btn-kakao min-h-[44px] h-11 px-4 text-hb-xs sm:text-hb-sm font-bold whitespace-nowrap"
+              className="hb-btn-kakao min-h-[44px] h-11 px-4 text-hb-xs sm:text-hb-sm font-bold whitespace-nowrap [touch-action:manipulation]"
             >
               <Icon d={ICON.chat} className="w-3.5 h-3.5" />
               <span>카톡 사진 1장 견적</span>
@@ -93,11 +93,11 @@ export function HomeBuybackStrip() {
           {BUYBACK_SUMMARY_STEPS.map((item) => (
             <li
               key={item.num}
-              className="hb-buyback-card flex flex-col justify-between bg-[#15263F] p-5 sm:p-6"
+              className="hb-buyback-card flex flex-col justify-between bg-hb-ink p-5 sm:p-6"
             >
               <div>
                 <div className="flex items-baseline gap-2.5">
-                  <span className="font-mono text-hb-sm font-extrabold text-[#FFB085] tabular-nums">
+                  <span className="font-mono text-hb-sm font-extrabold text-hb-orange-light tabular-nums">
                     {item.num}.
                   </span>
                   <h3 className="text-hb-base sm:text-hb-lg font-bold text-white tracking-tight break-keep">
@@ -108,7 +108,7 @@ export function HomeBuybackStrip() {
                   {item.desc}
                 </p>
               </div>
-              <p className="mt-4 pt-3 border-t border-white/15 text-hb-xs font-semibold text-[#93C5FD] break-keep">
+              <p className="mt-4 pt-3 border-t border-white/15 text-hb-xs font-semibold text-white/75 break-keep">
                 {item.meta}
               </p>
             </li>
@@ -136,16 +136,16 @@ export function HomeBuybackStrip() {
                   type: "내 물건 팔기",
                 });
               }}
-              className="inline-flex items-center gap-1 font-bold text-[#FFB085] hover:text-white hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1 font-bold text-hb-orange-light hover:text-white hover:underline underline-offset-4 cursor-pointer whitespace-nowrap rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
             >
               <Icon d={ICON.camera} className="w-3.5 h-3.5" />
               <span>간편 매입 바로 접수</span>
             </button>
             <a
               href={telHref(STORE.mobile)}
-              className="inline-flex items-center gap-1 font-mono font-bold text-white hover:text-[#FFB085] transition-colors tabular-nums whitespace-nowrap"
+              className="inline-flex items-center gap-1 font-mono font-bold text-white hover:text-hb-orange-light transition-colors tabular-nums whitespace-nowrap rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
             >
-              <Icon d={ICON.phone} className="w-3.5 h-3.5 text-[#FFB085]" />
+              <Icon d={ICON.phone} className="w-3.5 h-3.5 text-hb-orange-light" />
               <span>매입 직통 {STORE.mobile}</span>
             </a>
           </div>

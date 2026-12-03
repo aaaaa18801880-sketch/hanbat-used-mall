@@ -22,7 +22,7 @@ const V2InquirySectionWithWizard = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="py-12 text-center text-hb-sm text-[#64748B]">
+      <div className="py-12 text-center text-hb-sm text-hb-text-muted">
         문의 양식을 불러오는 중입니다...
       </div>
     ),
@@ -81,15 +81,15 @@ export function QuickInquiryModal() {
       panelClassName="max-w-2xl w-full"
       closeOnOverlayClick={false}
     >
-      <div className="relative rounded-2xl bg-white border border-[#E2DDD3] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="relative rounded-2xl bg-white border border-hb-border shadow-floating overflow-hidden flex flex-col max-h-[90vh]">
         {/* 모달 상단 헤더 */}
-        <div className="bg-[#141A23] text-white p-4 sm:p-5 flex items-start justify-between gap-3 shrink-0">
+        <div className="bg-hb-ink text-white p-4 sm:p-5 flex items-start justify-between gap-3 shrink-0">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="rounded bg-[#C84312] px-2 py-0.5 text-hb-xs font-bold text-white tracking-wide">
+            <div className="flex flex-wrap items-center gap-2 mb-1">
+              <span className="rounded bg-hb-orange px-2 py-0.5 text-hb-xs font-bold text-white tracking-wide">
                 직영 매장 직통
               </span>
-              <span className="text-hb-xs font-medium text-white/75">
+              <span className="text-hb-xs font-medium text-white/75 tabular-nums">
                 대표전화 {STORE.tel} · {STORE.hours}
               </span>
             </div>
@@ -104,14 +104,14 @@ export function QuickInquiryModal() {
             type="button"
             onClick={closeModal}
             aria-label="닫기"
-            className="rounded-lg p-1.5 text-white/70 hover:bg-white/10 hover:text-white active:scale-[0.96] transition-[background-color,color,transform] duration-150 shrink-0 cursor-pointer"
+            className="rounded-lg p-1.5 text-white/70 hover:bg-white/10 hover:text-white active:scale-[0.96] transition-[background-color,color,transform] duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
           >
             <Icon d={ICON.close} className="w-5 h-5" />
           </button>
         </div>
 
         {/* 폼 본문 (스크롤 영역) */}
-        <div className="p-4 sm:p-6 overflow-y-auto flex-1 bg-[#FAF9F6]">
+        <div className="p-4 sm:p-6 overflow-y-auto flex-1 bg-hb-canvas">
           <V2InquirySectionWithWizard
             key={`${openSession}_${inquiryType}_${linkedProduct?.useBundle ? "bundle" : "single"}_${linkedProduct?.productTitle || ""}`}
             defaultType={inquiryType}
@@ -121,11 +121,11 @@ export function QuickInquiryModal() {
             }}
           />
           {submittedDone && (
-            <div className="mt-4 flex justify-end border-t border-[#E2DDD3] pt-3">
+            <div className="mt-4 flex justify-end border-t border-hb-border pt-3">
               <button
                 type="button"
                 onClick={closeModal}
-                className="rounded-lg bg-[#141A23] px-4 py-2 text-hb-sm font-bold text-white hover:bg-[#2A3342] transition-colors"
+                className="hb-btn-primary h-10 px-4 text-hb-sm [touch-action:manipulation]"
               >
                 확인 · 창 닫기
               </button>

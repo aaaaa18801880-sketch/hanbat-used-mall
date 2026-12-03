@@ -267,11 +267,14 @@ export function SelfQuoteClient({
 
   return (
     <>
-      <section className="bg-white pt-10 pb-16 sm:pt-14 sm:pb-24">
+      <section className="bg-hb-canvas pt-10 pb-16 sm:pt-14 sm:pb-24">
         <div className="hb-container max-w-[1320px]">
           {/* 미니멀 센터 타이틀 */}
           <div className="text-center mb-10 sm:mb-14">
-            <h1 className="text-hb-2xl sm:text-hb-3xl font-extrabold tracking-tight text-[#141A23]">
+            <span className="hb-eyebrow text-hb-brand-text">
+              온라인 빠른 견적 요청
+            </span>
+            <h1 className="mt-1.5 text-hb-2xl sm:text-hb-3xl font-extrabold tracking-tight text-hb-ink">
               셀프견적
             </h1>
           </div>
@@ -280,10 +283,10 @@ export function SelfQuoteClient({
             {/* 좌측 7컬럼: 제품 선택 */}
             <div className="lg:col-span-7">
               <div className="flex items-baseline justify-between gap-2 mb-4">
-                <h2 className="text-hb-lg sm:text-hb-xl font-bold tracking-tight text-[#141A23]">
+                <h2 className="text-hb-lg sm:text-hb-xl font-bold tracking-tight text-hb-ink">
                   제품선택
                 </h2>
-                <span className="text-hb-xs sm:text-hb-sm text-[#737373] tabular-nums">
+                <span className="text-hb-xs sm:text-hb-sm text-hb-text-muted tabular-nums">
                   {filteredProducts.length}건
                 </span>
               </div>
@@ -292,7 +295,7 @@ export function SelfQuoteClient({
               <div
                 role="tablist"
                 aria-label="제품 품목 필터"
-                className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border-t border-l border-[#E2E2E2]"
+                className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border-t border-l border-hb-border rounded-t-xl overflow-hidden bg-white"
               >
                 {categoryTabs.map((tab) => {
                   const active = selectedCategory === tab.key;
@@ -303,10 +306,10 @@ export function SelfQuoteClient({
                       role="tab"
                       aria-selected={active}
                       onClick={() => handleSelectCategory(tab.key)}
-                      className={`relative min-h-[58px] sm:min-h-[64px] px-2.5 py-3 border-r border-b text-center transition-colors cursor-pointer flex flex-col items-center justify-center gap-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#141A23] ${
+                      className={`relative min-h-[58px] sm:min-h-[64px] px-2.5 py-3 border-r border-b text-center transition-colors cursor-pointer [touch-action:manipulation] flex flex-col items-center justify-center gap-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-ink ${
                         active
-                          ? "z-10 bg-white text-[#141A23] font-bold border-[#141A23] shadow-[inset_0_0_0_1px_#141A23]"
-                          : "bg-[#F7F7F7] text-[#666666] font-medium border-[#E2E2E2] hover:bg-[#EFEFEF] hover:text-[#141A23]"
+                          ? "z-10 bg-white text-hb-ink font-bold border-hb-ink shadow-[inset_0_0_0_1px_#141A23]"
+                          : "bg-hb-warm/70 text-hb-text-secondary font-medium border-hb-border hover:bg-hb-warm hover:text-hb-ink"
                       }`}
                     >
                       <span className="text-hb-sm sm:text-hb-base leading-tight whitespace-nowrap">
@@ -314,7 +317,7 @@ export function SelfQuoteClient({
                       </span>
                       <span
                         className={`text-hb-xs tabular-nums ${
-                          active ? "text-[#141A23]" : "text-[#8A8A8A]"
+                          active ? "text-hb-brand-text font-semibold" : "text-hb-text-muted"
                         }`}
                       >
                         {tab.count}
@@ -329,7 +332,7 @@ export function SelfQuoteClient({
                 <div
                   role="group"
                   aria-label={`${activeCategoryLabel} 소분류 필터`}
-                  className="border-x border-b border-[#E2E2E2] bg-[#F8F6F2] px-3 py-2.5 sm:px-3.5"
+                  className="border-x border-b border-hb-border bg-hb-warm/60 px-3 py-2.5 sm:px-3.5"
                 >
                   <div className="flex flex-wrap items-center gap-1.5">
                     {subcategoryTabs.map((sub) => {
@@ -340,16 +343,16 @@ export function SelfQuoteClient({
                           type="button"
                           aria-pressed={active}
                           onClick={() => setSelectedSubcategory(sub.id)}
-                          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-md border px-3 py-1.5 text-hb-xs sm:text-hb-sm leading-none whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141A23] [touch-action:manipulation] ${
+                          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-hb-xs sm:text-hb-sm leading-none whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
                             active
-                              ? "border-[#141A23] bg-[#141A23] text-white font-semibold"
-                              : "border-[#E4DED4] bg-white text-[#4B5563] font-medium hover:border-[#141A23]/40 hover:text-[#141A23]"
+                              ? "border-hb-ink bg-hb-ink text-white font-semibold"
+                              : "border-hb-border bg-white text-hb-text-secondary font-medium hover:border-hb-ink/40 hover:text-hb-ink"
                           }`}
                         >
                           <span>{sub.label}</span>
                           <span
                             className={`text-hb-xs tabular-nums ${
-                              active ? "text-white/80" : "text-[#8A8A8A]"
+                              active ? "text-white/80" : "text-hb-text-muted"
                             }`}
                           >
                             {sub.count}
@@ -361,168 +364,170 @@ export function SelfQuoteClient({
                 </div>
               )}
 
-              {/* 미니멀 검색 입력줄 */}
-              <div className="relative border-b border-[#E5E5E5] mt-2">
-                <Icon
-                  d={ICON.search}
-                  className="pointer-events-none absolute left-1 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8A8A8A]"
-                />
-                <input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="제품명 검색 (예: 45박스, 벽걸이, 삼성)"
-                  aria-label="셀프견적 매물 검색"
-                  className="w-full h-12 bg-transparent pl-8 pr-8 text-hb-sm text-[#141A23] placeholder:text-[#9A9A9A] focus:outline-none"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery("")}
-                    aria-label="검색어 지우기"
-                    className="absolute right-1 top-1/2 -translate-y-1/2 grid h-7 w-7 place-items-center text-[#737373] hover:text-[#141A23] cursor-pointer"
-                  >
-                    <Icon d={ICON.close} className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
+              {/* 미니멀 검색 입력줄 + 제품 리스트 컨테이너 */}
+              <div className="border-x border-b border-hb-border rounded-b-xl bg-white shadow-2xs overflow-hidden">
+                <div className="relative border-b border-hb-border-warm px-3 sm:px-4">
+                  <Icon
+                    d={ICON.search}
+                    className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-hb-text-muted"
+                  />
+                  <input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="제품명 검색 (예: 45박스, 벽걸이, 삼성)"
+                    aria-label="셀프견적 매물 검색"
+                    className="w-full h-12 bg-transparent pl-7 pr-8 text-hb-sm text-hb-ink placeholder:text-hb-text-muted focus:outline-none"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      aria-label="검색어 지우기"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 grid h-7 w-7 place-items-center rounded-md text-hb-text-muted hover:text-hb-ink cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                    >
+                      <Icon d={ICON.close} className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
 
-              {/* 제품 리스트: 썸네일 + 제품명 + 직각 '+' 버튼만 간결하게 */}
-              <div className="max-h-[600px] overflow-y-auto divide-y divide-[#ECECEC] border-b border-[#ECECEC]">
-                {filteredProducts.length === 0 ? (
-                  <div className="px-4 py-20 text-center">
-                    <p className="text-hb-base font-semibold text-[#141A23]">
-                      조건에 맞는 제품이 없습니다.
-                    </p>
-                    {(searchQuery ||
-                      selectedCategory !== "전체" ||
-                      selectedSubcategory !== ALL_SUBCATEGORY_ID) && (
-                      <div className="mt-3 flex flex-wrap items-center justify-center gap-4">
-                        {selectedCategory !== "전체" &&
-                          selectedSubcategory !== ALL_SUBCATEGORY_ID && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSelectedSubcategory(ALL_SUBCATEGORY_ID);
-                                setSearchQuery("");
-                              }}
-                              className="text-hb-sm font-semibold text-[#141A23] hover:underline cursor-pointer"
-                            >
-                              {activeCategoryLabel} 전체 보기
-                              {activeSubcategoryLabel
-                                ? ` (${activeSubcategoryLabel} 해제)`
-                                : ""}
-                            </button>
-                          )}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSearchQuery("");
-                            setSelectedCategory("전체");
-                            setSelectedSubcategory(ALL_SUBCATEGORY_ID);
-                          }}
-                          className="text-hb-sm font-semibold text-[#C84312] hover:underline cursor-pointer"
-                        >
-                          전체 목록 보기
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  filteredProducts.map((product) => {
-                    const inBasket = basketMap.get(product.id);
-                    const firstImg = splitImages(product.image_url)[0] || null;
-                    const display = formatQuoteListProductTitle(
-                      product.title,
-                      product.model_name
-                    );
+                {/* 제품 리스트: 썸네일 + 제품명 + 추가 버튼만 간결하게 */}
+                <div className="max-h-[600px] overflow-y-auto divide-y divide-hb-border-warm">
+                  {filteredProducts.length === 0 ? (
+                    <div className="px-4 py-20 text-center">
+                      <p className="text-hb-base font-semibold text-hb-ink">
+                        조건에 맞는 제품이 없습니다.
+                      </p>
+                      {(searchQuery ||
+                        selectedCategory !== "전체" ||
+                        selectedSubcategory !== ALL_SUBCATEGORY_ID) && (
+                        <div className="mt-3 flex flex-wrap items-center justify-center gap-4">
+                          {selectedCategory !== "전체" &&
+                            selectedSubcategory !== ALL_SUBCATEGORY_ID && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedSubcategory(ALL_SUBCATEGORY_ID);
+                                  setSearchQuery("");
+                                }}
+                                className="text-hb-sm font-semibold text-hb-ink hover:underline rounded-sm cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                              >
+                                {activeCategoryLabel} 전체 보기
+                                {activeSubcategoryLabel
+                                  ? ` (${activeSubcategoryLabel} 해제)`
+                                  : ""}
+                              </button>
+                            )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSearchQuery("");
+                              setSelectedCategory("전체");
+                              setSelectedSubcategory(ALL_SUBCATEGORY_ID);
+                            }}
+                            className="text-hb-sm font-semibold text-hb-brand-text hover:underline rounded-sm cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                          >
+                            전체 목록 보기
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    filteredProducts.map((product) => {
+                      const inBasket = basketMap.get(product.id);
+                      const firstImg = splitImages(product.image_url)[0] || null;
+                      const display = formatQuoteListProductTitle(
+                        product.title,
+                        product.model_name
+                      );
 
-                    return (
-                      <div
-                        key={product.id}
-                        className="flex items-center gap-4 sm:gap-5 py-4 sm:py-5 pr-3 pl-1 hover:bg-[#FAFAFA] transition-colors"
-                      >
-                        <Link
-                          href={`/${product.id}`}
-                          className="h-[72px] w-[72px] sm:h-[84px] sm:w-[84px] shrink-0 overflow-hidden bg-[#F5F5F5]"
+                      return (
+                        <div
+                          key={product.id}
+                          className="flex items-center gap-4 sm:gap-5 py-4 sm:py-5 px-4 sm:px-5 hover:bg-hb-canvas/80 transition-colors"
                         >
-                          <SafeImg
-                            src={firstImg}
-                            alt={product.title}
-                            className="h-full w-full object-cover"
-                          />
-                        </Link>
+                          <Link
+                            href={`/${product.id}`}
+                            className="h-[72px] w-[72px] sm:h-[84px] sm:w-[84px] shrink-0 overflow-hidden rounded-lg border border-hb-border-warm bg-hb-warm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                          >
+                            <SafeImg
+                              src={firstImg}
+                              alt={product.title}
+                              className="h-full w-full object-cover"
+                            />
+                          </Link>
 
-                        <Link
-                          href={`/${product.id}`}
-                          title={product.title}
-                          className="min-w-0 flex-1 group"
-                        >
-                          <span className="block truncate text-hb-sm sm:text-hb-base font-semibold text-[#141A23] leading-snug group-hover:text-[#C84312] transition-colors">
-                            {display.shortTitle}
-                          </span>
-                          {display.modelCode && (
-                            <span className="mt-1 block truncate font-mono text-hb-xs text-[#8A8A8A]">
-                              {display.modelCode}
+                          <Link
+                            href={`/${product.id}`}
+                            title={product.title}
+                            className="min-w-0 flex-1 group rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                          >
+                            <span className="block truncate text-hb-sm sm:text-hb-base font-semibold text-hb-ink leading-snug group-hover:text-hb-brand-text transition-colors">
+                              {display.shortTitle}
                             </span>
-                          )}
-                        </Link>
+                            {display.modelCode && (
+                              <span className="mt-1 block truncate font-mono text-hb-xs text-hb-text-muted">
+                                {display.modelCode}
+                              </span>
+                            )}
+                          </Link>
 
-                        <button
-                          type="button"
-                          onClick={() => handleAddProduct(product)}
-                          aria-label={
-                            inBasket
-                              ? `${product.title} 수량 추가 (현재 ${inBasket.quantity || 1}대)`
-                              : `${product.title} 견적에 담기`
-                          }
-                          className={`grid h-10 w-10 shrink-0 place-items-center border transition-colors cursor-pointer ${
-                            inBasket
-                              ? "border-[#141A23] bg-[#141A23] text-white hover:bg-[#2C3442]"
-                              : "border-[#CCCCCC] bg-white text-[#141A23] hover:border-[#141A23]"
-                          }`}
-                        >
-                          {inBasket ? (
-                            <span className="font-mono text-hb-xs font-bold tabular-nums">
-                              +{inBasket.quantity || 1}
-                            </span>
-                          ) : (
-                            <Icon d={ICON.plus} className="w-4 h-4" />
-                          )}
-                        </button>
-                      </div>
-                    );
-                  })
-                )}
+                          <button
+                            type="button"
+                            onClick={() => handleAddProduct(product)}
+                            aria-label={
+                              inBasket
+                                ? `${product.title} 수량 추가 (현재 ${inBasket.quantity || 1}대)`
+                                : `${product.title} 견적에 담기`
+                            }
+                            className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg border transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
+                              inBasket
+                                ? "border-hb-ink bg-hb-ink text-white hover:bg-hb-ink-soft"
+                                : "border-hb-border-strong bg-white text-hb-ink hover:border-hb-ink hover:bg-hb-canvas"
+                            }`}
+                          >
+                            {inBasket ? (
+                              <span className="font-mono text-hb-xs font-bold tabular-nums">
+                                +{inBasket.quantity || 1}
+                              </span>
+                            ) : (
+                              <Icon d={ICON.plus} className="w-4 h-4" />
+                            )}
+                          </button>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
               </div>
             </div>
 
             {/* 우측 5컬럼: 견적 제품 + 요약 박스 (금액 계산 없음) */}
             <aside className="lg:col-span-5 lg:sticky lg:top-24">
               <div className="flex items-baseline justify-between gap-2 mb-4">
-                <h2 className="text-hb-lg sm:text-hb-xl font-bold tracking-tight text-[#141A23]">
+                <h2 className="text-hb-lg sm:text-hb-xl font-bold tracking-tight text-hb-ink">
                   견적제품
                 </h2>
                 {basketItems.length > 0 && (
-                  <span className="text-hb-xs sm:text-hb-sm text-[#737373] tabular-nums">
+                  <span className="text-hb-xs sm:text-hb-sm text-hb-text-muted tabular-nums">
                     {summary.totalKindCount}종 · {summary.totalUnits}대
                   </span>
                 )}
               </div>
 
               {/* 담긴 제품 리스트 박스 */}
-              <div className="border border-[#E2E2E2] bg-white min-h-[260px] flex flex-col">
+              <div className="rounded-xl border border-hb-border bg-white shadow-2xs min-h-[260px] flex flex-col overflow-hidden">
                 {basketItems.length === 0 ? (
                   <div className="flex-1 flex flex-col items-center justify-center px-6 py-16 text-center">
-                    <p className="text-hb-base font-semibold text-[#141A23]">
+                    <p className="text-hb-base font-semibold text-hb-ink">
                       선택된 제품이 없습니다
                     </p>
-                    <p className="mt-1.5 text-hb-sm text-[#8A8A8A] break-keep">
+                    <p className="mt-1.5 text-hb-sm text-hb-text-muted break-keep">
                       왼쪽 목록에서 + 버튼을 눌러 견적할 제품을 담아주세요.
                     </p>
                   </div>
                 ) : (
-                  <ul className="divide-y divide-[#ECECEC] max-h-[380px] overflow-y-auto px-5">
+                  <ul className="divide-y divide-hb-border-warm max-h-[380px] overflow-y-auto px-5">
                     {basketItems.map((item) => {
                       const qty = item.quantity || 1;
                       const sold = isProductSold(item.status);
@@ -535,7 +540,7 @@ export function SelfQuoteClient({
                           key={item.id}
                           className="flex items-start gap-4 py-5"
                         >
-                          <div className="h-[72px] w-[72px] shrink-0 overflow-hidden bg-[#F5F5F5]">
+                          <div className="h-[72px] w-[72px] shrink-0 overflow-hidden rounded-lg border border-hb-border-warm bg-hb-warm">
                             <SafeImg
                               src={item.imageUrl}
                               alt={item.title}
@@ -548,18 +553,18 @@ export function SelfQuoteClient({
                               <Link
                                 href={`/${item.id}`}
                                 title={item.title}
-                                className="min-w-0 flex-1 group"
+                                className="min-w-0 flex-1 group rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                               >
-                                <span className="block truncate text-hb-sm sm:text-hb-base font-semibold text-[#141A23] leading-snug group-hover:text-[#C84312] transition-colors">
+                                <span className="block truncate text-hb-sm sm:text-hb-base font-semibold text-hb-ink leading-snug group-hover:text-hb-brand-text transition-colors">
                                   {sold && (
-                                    <span className="mr-1.5 text-hb-xs font-bold text-[#737373]">
+                                    <span className="mr-1.5 text-hb-xs font-bold text-hb-text-muted">
                                       [판매완료]
                                     </span>
                                   )}
                                   {display.shortTitle}
                                 </span>
                                 {display.modelCode && (
-                                  <span className="mt-0.5 block truncate font-mono text-hb-xs text-[#8A8A8A]">
+                                  <span className="mt-0.5 block truncate font-mono text-hb-xs text-hb-text-muted">
                                     {display.modelCode}
                                   </span>
                                 )}
@@ -568,15 +573,15 @@ export function SelfQuoteClient({
                                 type="button"
                                 onClick={() => removeQuoteBasketItem(item.id)}
                                 aria-label={`${item.title} 삭제`}
-                                className="grid h-6 w-6 shrink-0 place-items-center text-[#737373] hover:text-[#141A23] cursor-pointer"
+                                className="grid h-7 w-7 shrink-0 place-items-center rounded-md text-hb-text-muted hover:bg-hb-warm hover:text-hb-ink transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                               >
                                 <Icon d={ICON.close} className="w-4 h-4" />
                               </button>
                             </div>
 
                             <div className="mt-3 flex justify-end">
-                              {/* 직각 미니멀 수량 스테퍼 */}
-                              <div className="inline-flex items-center border border-[#D8D8D8] bg-white">
+                              {/* 수량 스테퍼 */}
+                              <div className="inline-flex items-center rounded-lg border border-hb-border-strong bg-white overflow-hidden">
                                 <button
                                   type="button"
                                   onClick={() =>
@@ -587,11 +592,11 @@ export function SelfQuoteClient({
                                   }
                                   disabled={qty <= 1}
                                   aria-label={`${item.title} 수량 감소`}
-                                  className="grid h-8 w-8 place-items-center text-hb-sm text-[#141A23] hover:bg-[#F5F5F5] disabled:opacity-30 cursor-pointer"
+                                  className="grid h-8 w-8 place-items-center text-hb-sm text-hb-ink hover:bg-hb-warm disabled:opacity-30 cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-ink"
                                 >
                                   -
                                 </button>
-                                <span className="min-w-[34px] text-center font-mono text-hb-sm font-semibold text-[#141A23] tabular-nums">
+                                <span className="min-w-[34px] text-center font-mono text-hb-sm font-semibold text-hb-ink tabular-nums">
                                   {qty}
                                 </span>
                                 <button
@@ -603,7 +608,7 @@ export function SelfQuoteClient({
                                     )
                                   }
                                   aria-label={`${item.title} 수량 증가`}
-                                  className="grid h-8 w-8 place-items-center text-hb-sm text-[#141A23] hover:bg-[#F5F5F5] cursor-pointer"
+                                  className="grid h-8 w-8 place-items-center text-hb-sm text-hb-ink hover:bg-hb-warm cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-ink"
                                 >
                                   +
                                 </button>
@@ -617,26 +622,26 @@ export function SelfQuoteClient({
                 )}
               </div>
 
-              {/* 하단 요약 + 실행 박스 (직각 블랙 프레임, 금액 계산 없음) */}
-              <div className="mt-5 border border-[#141A23] bg-white p-6 sm:p-7">
+              {/* 하단 요약 + 실행 박스 (에디토리얼 잉크 프레임, 금액 계산 없음) */}
+              <div className="mt-5 rounded-xl border border-hb-ink bg-white p-6 sm:p-7 shadow-2xs">
                 <dl className="space-y-3 text-hb-sm sm:text-hb-base">
                   <div className="flex items-center justify-between">
-                    <dt className="text-[#525252]">총 견적품목</dt>
-                    <dd className="font-mono font-bold text-[#141A23] tabular-nums">
+                    <dt className="text-hb-text-secondary">총 견적품목</dt>
+                    <dd className="font-mono font-bold text-hb-ink tabular-nums">
                       {summary.totalKindCount}종
                     </dd>
                   </div>
 
-                  <div className="pt-3 border-t border-[#ECECEC] flex items-baseline justify-between">
-                    <dt className="font-bold text-[#141A23]">총 견적수량</dt>
-                    <dd className="font-mono text-hb-xl sm:text-hb-2xl font-extrabold text-[#C84312] tabular-nums">
+                  <div className="pt-3 border-t border-hb-border-warm flex items-baseline justify-between">
+                    <dt className="font-bold text-hb-ink">총 견적수량</dt>
+                    <dd className="font-mono text-hb-xl sm:text-hb-2xl font-extrabold text-hb-brand-text tabular-nums">
                       {summary.totalUnits}대
                     </dd>
                   </div>
                 </dl>
 
                 {/* 메인 CTA 행: 견적서 작성 + 초기화 */}
-                <div className="mt-6 flex items-center gap-3">
+                <div className="mt-6 flex items-center gap-2.5">
                   <button
                     type="button"
                     disabled={basketItems.length === 0}
@@ -647,7 +652,7 @@ export function SelfQuoteClient({
                       });
                       setDocOpen(true);
                     }}
-                    className="flex-1 min-h-[48px] rounded-full bg-[#C84312] px-6 text-hb-base font-bold text-white hover:bg-[#AD370D] transition-colors cursor-pointer disabled:bg-[#D4D4D4] disabled:text-white disabled:cursor-not-allowed"
+                    className="hb-btn-accent flex-1 min-h-[48px] px-6 text-hb-base font-bold disabled:bg-hb-border-strong disabled:text-white disabled:cursor-not-allowed disabled:active:scale-100"
                   >
                     견적서 작성
                   </button>
@@ -659,21 +664,21 @@ export function SelfQuoteClient({
                       clearQuoteBasket();
                       toast.success("견적 제품을 초기화했습니다.");
                     }}
-                    className="min-h-[48px] rounded-full bg-[#9CA3AF] px-7 text-hb-sm font-bold text-white hover:bg-[#737373] transition-colors cursor-pointer disabled:bg-[#E5E5E5] disabled:text-[#A3A3A3] disabled:cursor-not-allowed whitespace-nowrap"
+                    className="hb-btn-outline min-h-[48px] px-5 text-hb-sm font-bold disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100 whitespace-nowrap"
                   >
                     초기화
                   </button>
                 </div>
 
                 {/* 보조 즉시 전송: 카톡 발송 · 문자 발송 */}
-                <div className="mt-4 pt-4 border-t border-[#ECECEC] grid grid-cols-2 gap-2.5">
+                <div className="mt-4 pt-4 border-t border-hb-border-warm grid grid-cols-2 gap-2.5">
                   <a
                     href={STORE.kakaoChat}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={handleDirectKakaoClick}
                     aria-disabled={basketItems.length === 0}
-                    className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 border border-[#D8D8D8] bg-white px-3 text-hb-sm font-semibold text-[#141A23] hover:border-[#141A23] transition-colors whitespace-nowrap ${
+                    className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-hb-border-strong bg-white px-3 text-hb-sm font-semibold text-hb-ink hover:border-hb-ink hover:bg-hb-canvas transition-colors whitespace-nowrap [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
                       basketItems.length === 0
                         ? "pointer-events-none opacity-40"
                         : ""
@@ -681,7 +686,7 @@ export function SelfQuoteClient({
                   >
                     <Icon
                       d={ICON.chat}
-                      className="w-4 h-4 shrink-0 text-[#B45309]"
+                      className="w-4 h-4 shrink-0 text-hb-warning"
                     />
                     <span>카톡 발송</span>
                   </a>
@@ -690,7 +695,7 @@ export function SelfQuoteClient({
                     href={smsHref(STORE.mobile, quickShareMessage)}
                     onClick={handleDirectSmsClick}
                     aria-disabled={basketItems.length === 0}
-                    className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 border border-[#D8D8D8] bg-white px-3 text-hb-sm font-semibold text-[#141A23] hover:border-[#141A23] transition-colors whitespace-nowrap ${
+                    className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-hb-border-strong bg-white px-3 text-hb-sm font-semibold text-hb-ink hover:border-hb-ink hover:bg-hb-canvas transition-colors whitespace-nowrap [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
                       basketItems.length === 0
                         ? "pointer-events-none opacity-40"
                         : ""
@@ -698,7 +703,7 @@ export function SelfQuoteClient({
                   >
                     <Icon
                       d={ICON.phone}
-                      className="w-4 h-4 shrink-0 text-[#C84312]"
+                      className="w-4 h-4 shrink-0 text-hb-brand-text"
                     />
                     <span>문자 발송</span>
                   </a>

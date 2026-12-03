@@ -64,9 +64,9 @@ export function MobileCtaBar({
       <div
         role="region"
         aria-label="상품 상세 모바일 구매·문의 바"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E2DDD3] bg-[#FAF9F6]/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_rgba(20,26,35,0.10)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-hb-border-warm bg-hb-canvas/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] shadow-floating lg:hidden"
       >
-        <div className="grid h-[64px] grid-cols-[1fr_1fr_1fr_1.45fr] gap-1.5 px-2.5 py-2">
+        <div className="grid h-[60px] grid-cols-[1fr_1fr_1fr_1.45fr] gap-1.5 px-2.5 py-2">
           <a
             href={telHref(STORE.tel)}
             onClick={() =>
@@ -74,9 +74,9 @@ export function MobileCtaBar({
                 location: "product_mobile_bar",
               })
             }
-            className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-[#E2DDD3] bg-white px-2 text-hb-xs font-bold text-[#141A23] active:scale-[0.96] transition-[background-color,transform] duration-150 whitespace-nowrap"
+            className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-hb-border-warm bg-white px-2 text-hb-xs font-bold text-hb-ink active:scale-[0.96] active:bg-hb-warm transition-[background-color,transform] duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
           >
-            <Icon d={ICON.phone} className="h-3.5 w-3.5 text-[#C84312] shrink-0" />
+            <Icon d={ICON.phone} className="h-3.5 w-3.5 text-hb-brand-text shrink-0" />
             <span>전화</span>
           </a>
           <button
@@ -91,7 +91,7 @@ export function MobileCtaBar({
                 }
               )
             }
-            className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl bg-[#FEE500] px-2 text-hb-xs font-bold text-[#191600] active:scale-[0.96] active:bg-[#F2D900] transition-[background-color,transform] duration-150 whitespace-nowrap cursor-pointer"
+            className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl bg-[#FEE500] px-2 text-hb-xs font-bold text-[#191600] active:scale-[0.96] active:bg-[#F2D900] transition-[background-color,transform] duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
           >
             <Icon d={ICON.chat} className="h-3.5 w-3.5 shrink-0" />
             <span>카톡</span>
@@ -103,7 +103,7 @@ export function MobileCtaBar({
                 location: "product_mobile_bar",
               })
             }
-            className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-[#E2DDD3] bg-white px-2 text-hb-xs font-bold text-[#141A23] active:scale-[0.96] transition-[border-color,background-color,transform] duration-150 whitespace-nowrap"
+            className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-hb-border-warm bg-white px-2 text-hb-xs font-bold text-hb-ink active:scale-[0.96] active:bg-hb-warm transition-[border-color,background-color,transform] duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
           >
             <Icon d={ICON.chat} className="h-3.5 w-3.5 text-[#0F766E] shrink-0" />
             <span>문자</span>
@@ -126,7 +126,7 @@ export function MobileCtaBar({
                 category: productContext.category,
               });
             }}
-            className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl bg-[#C84312] hover:bg-[#AE380D] px-2.5 text-hb-xs font-bold text-white whitespace-nowrap active:scale-[0.96] transition-[background-color,transform] duration-150 cursor-pointer shadow-xs"
+            className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl bg-hb-orange hover:bg-hb-orange-hover px-2.5 text-hb-xs font-bold text-white whitespace-nowrap active:scale-[0.96] transition-[background-color,transform] duration-150 cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
           >
             <Icon d={ICON.pen} className="h-3.5 w-3.5 shrink-0" />
             <span>{sold ? "유사매물 문의" : "이 매물 문의"}</span>
@@ -138,24 +138,24 @@ export function MobileCtaBar({
 
   const resolvedPrimaryLabel = primaryActionLabel || "견적·매입문의";
   const primaryBtnClass = accentPrimary
-    ? "flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#C84312] hover:bg-[#AE380D] text-hb-xs font-bold text-white transition-[transform,background-color] duration-150 active:scale-[0.96] whitespace-nowrap cursor-pointer shadow-xs"
-    : "flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#141A23] text-hb-xs font-bold text-white transition-[transform,background-color] duration-150 active:scale-[0.96] active:bg-[#1E2736] whitespace-nowrap cursor-pointer";
+    ? "flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-hb-orange hover:bg-hb-orange-hover text-hb-xs font-bold text-white transition-[transform,background-color] duration-150 active:scale-[0.96] whitespace-nowrap cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
+    : "flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-hb-ink hover:bg-hb-navy-hover text-hb-xs font-bold text-white transition-[transform,background-color] duration-150 active:scale-[0.96] whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]";
 
   return (
     <div
       role="region"
       aria-label="모바일 빠른 상담 바"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E2DDD3] bg-[#FAF9F6]/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_rgba(20,26,35,0.08)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-hb-border-warm bg-hb-canvas/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] shadow-floating lg:hidden"
     >
-      <div className="grid h-[64px] grid-cols-3 gap-2 px-3 py-2">
+      <div className="grid h-[60px] grid-cols-3 gap-2 px-3 py-2">
         <a
           href={telHref(STORE.tel)}
           onClick={() =>
             trackEvent("click_tel_consult", { location: "mobile_cta_bar" })
           }
-          className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#E2DDD3] bg-white text-hb-xs font-bold text-[#141A23] transition-[transform,background-color] duration-150 active:scale-[0.96] active:bg-[#F3EFE8] whitespace-nowrap"
+          className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-hb-border-warm bg-white text-hb-xs font-bold text-hb-ink transition-[transform,background-color] duration-150 active:scale-[0.96] active:bg-hb-warm whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
         >
-          <Icon d={ICON.phone} className="w-3.5 h-3.5 text-[#C84312] shrink-0" />
+          <Icon d={ICON.phone} className="w-3.5 h-3.5 text-hb-brand-text shrink-0" />
           <span>{phoneLabel}</span>
         </a>
         <a
@@ -165,7 +165,7 @@ export function MobileCtaBar({
           onClick={() =>
             trackEvent("click_kakao_consult", { location: "mobile_cta_bar" })
           }
-          className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#FEE500] text-hb-xs font-bold text-[#191600] transition-[transform,background-color] duration-150 active:scale-[0.96] active:bg-[#F2D900] whitespace-nowrap"
+          className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#FEE500] text-hb-xs font-bold text-[#191600] transition-[transform,background-color] duration-150 active:scale-[0.96] active:bg-[#F2D900] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
         >
           <Icon d={ICON.chat} className="w-3.5 h-3.5 shrink-0" />
           <span>{kakaoLabel}</span>

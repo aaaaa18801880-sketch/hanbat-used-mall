@@ -37,9 +37,9 @@ function GuideCard({
     <li className="h-full">
       <Link
         href={`/guide/${article.slug}`}
-        className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E6E1D6] bg-white transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[#141A23] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141A23]"
+        className="group flex h-full flex-col overflow-hidden rounded-2xl border border-hb-border bg-white shadow-2xs transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-hb-ink hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
       >
-        <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#F3EFE7] border-b border-[#ECE7DC]">
+        <div className="relative aspect-[16/9] w-full overflow-hidden bg-hb-warm border-b border-hb-border">
           <GuideThumbnailImage
             src={article.thumbnailSrc}
             alt={article.thumbnailAlt}
@@ -52,11 +52,11 @@ function GuideCard({
         </div>
 
         <div className="flex flex-1 flex-col p-4 sm:p-5">
-          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-hb-xs text-[#64748B]">
-            <span className="font-semibold text-[#C84312]">
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-hb-xs text-hb-text-muted">
+            <span className="font-semibold text-hb-brand-text">
               {article.category}
             </span>
-            <span aria-hidden="true" className="text-[#CBD2DC]">
+            <span aria-hidden="true" className="text-hb-border-strong">
               ·
             </span>
             <span className="font-mono tabular-nums">
@@ -64,19 +64,19 @@ function GuideCard({
             </span>
             {hasTool && (
               <>
-                <span aria-hidden="true" className="text-[#CBD2DC]">
+                <span aria-hidden="true" className="text-hb-border-strong">
                   ·
                 </span>
-                <span className="font-semibold text-[#0F766E]">계산기</span>
+                <span className="font-semibold text-hb-trust">계산기</span>
               </>
             )}
           </div>
 
-          <h2 className="mt-2 text-hb-base font-bold leading-[1.4] tracking-[-0.02em] text-[#141A23] break-keep [text-wrap:balance] transition-colors group-hover:text-[#C84312] line-clamp-2">
+          <h2 className="mt-2 text-hb-base font-bold leading-[1.4] tracking-[-0.02em] text-hb-ink break-keep [text-wrap:balance] transition-colors group-hover:text-hb-brand-text line-clamp-2">
             {article.title}
           </h2>
 
-          <p className="mt-1.5 line-clamp-2 text-hb-xs sm:text-hb-sm leading-[1.6] text-[#4E5968] break-keep">
+          <p className="mt-1.5 line-clamp-2 text-hb-xs sm:text-hb-sm leading-[1.6] text-hb-text-secondary break-keep">
             {article.summary}
           </p>
         </div>
@@ -106,14 +106,17 @@ function PaginationBar({
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage <= 1}
         aria-label="이전 페이지"
-        className="w-9 h-9 flex items-center justify-center rounded-lg border border-[#E6E1D6] bg-white text-[#334155] hover:border-[#141A23] disabled:opacity-30 transition-colors"
+        className="w-9 h-9 flex items-center justify-center rounded-lg border border-hb-border bg-white text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink disabled:opacity-30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation]"
       >
         <Icon d={ICON.left} className="w-4 h-4" />
       </button>
 
       {buildGuidePageWindow(currentPage, totalPages).map((item, idx) =>
         item === "…" ? (
-          <span key={`e-${idx}`} className="w-6 text-center text-[#94A3B8]">
+          <span
+            key={`e-${idx}`}
+            className="w-6 text-center text-hb-text-muted"
+          >
             …
           </span>
         ) : (
@@ -122,10 +125,10 @@ function PaginationBar({
             type="button"
             onClick={() => onPageChange(item)}
             aria-current={item === currentPage ? "page" : undefined}
-            className={`w-9 h-9 rounded-lg text-hb-sm font-semibold tabular-nums transition-colors ${
+            className={`w-9 h-9 rounded-lg text-hb-sm font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation] ${
               item === currentPage
-                ? "bg-[#141A23] text-white"
-                : "border border-[#E6E1D6] bg-white text-[#334155] hover:border-[#141A23]"
+                ? "bg-hb-ink text-white"
+                : "border border-hb-border bg-white text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink"
             }`}
           >
             {item}
@@ -138,7 +141,7 @@ function PaginationBar({
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage >= totalPages}
         aria-label="다음 페이지"
-        className="w-9 h-9 flex items-center justify-center rounded-lg border border-[#E6E1D6] bg-white text-[#334155] hover:border-[#141A23] disabled:opacity-30 transition-colors"
+        className="w-9 h-9 flex items-center justify-center rounded-lg border border-hb-border bg-white text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink disabled:opacity-30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation]"
       >
         <Icon d={ICON.right} className="w-4 h-4" />
       </button>
@@ -320,7 +323,7 @@ export function GuideBoardClient({
   return (
     <div>
       {/* 단일 카테고리 탭 + 검색 + 정렬 바 */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 mb-6 border-b border-[#E6E1D6] pb-3">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 mb-6 border-b border-hb-border pb-3">
         <div
           className="flex items-center gap-5 sm:gap-6 overflow-x-auto scrollbar-none"
           role="tablist"
@@ -335,23 +338,23 @@ export function GuideBoardClient({
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleCategoryChange(category)}
-                className={`relative pb-2 text-hb-xs sm:text-hb-sm font-bold whitespace-nowrap transition-colors shrink-0 cursor-pointer ${
+                className={`relative pb-2 text-hb-xs sm:text-hb-sm font-bold whitespace-nowrap transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink rounded-sm [touch-action:manipulation] ${
                   active
-                    ? "text-[#141A23]"
-                    : "text-[#64748B] hover:text-[#141A23]"
+                    ? "text-hb-ink"
+                    : "text-hb-text-muted hover:text-hb-ink"
                 }`}
               >
                 {category}
                 <span
                   className={`ml-1.5 font-mono text-hb-xs tabular-nums ${
-                    active ? "text-[#C84312]" : "text-[#94A3B8]"
+                    active ? "text-hb-brand-text" : "text-hb-text-muted"
                   }`}
                 >
                   {categoryCounts[category] ?? 0}
                 </span>
                 <span
                   aria-hidden="true"
-                  className={`absolute inset-x-0 bottom-0 h-[2px] bg-[#141A23] transition-opacity ${
+                  className={`absolute inset-x-0 bottom-0 h-[2px] bg-hb-ink transition-opacity ${
                     active ? "opacity-100" : "opacity-0"
                   }`}
                 />
@@ -368,9 +371,9 @@ export function GuideBoardClient({
               onChange={(e) => handleSearchChange(e.target.value)}
               placeholder="제목·키워드 검색"
               aria-label="정보 검색"
-              className="h-10 w-full rounded-xl border border-[#DDD7CA] bg-white pl-9 pr-8 text-hb-sm text-[#141A23] placeholder:text-[#64748B] focus:border-[#141A23] focus:outline-none transition-colors"
+              className="h-10 w-full rounded-xl border border-hb-border-warm bg-white pl-9 pr-8 text-hb-sm text-hb-ink placeholder:text-hb-text-muted focus:border-hb-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink/20 transition-colors"
             />
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B] pointer-events-none">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-hb-text-muted pointer-events-none">
               <Icon d={ICON.search} className="w-4 h-4" />
             </span>
             {searchQuery.trim() !== "" && (
@@ -378,7 +381,7 @@ export function GuideBoardClient({
                 type="button"
                 onClick={() => handleSearchChange("")}
                 aria-label="검색어 지우기"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#64748B] hover:text-[#141A23]"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-hb-text-muted hover:text-hb-ink rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
               >
                 <Icon d={ICON.close} className="w-3.5 h-3.5" />
               </button>
@@ -388,16 +391,16 @@ export function GuideBoardClient({
           <div
             role="group"
             aria-label="정렬 방식"
-            className="inline-flex items-center rounded-xl border border-[#DDD7CA] bg-white p-0.5 shrink-0"
+            className="inline-flex items-center rounded-xl border border-hb-border-warm bg-white p-0.5 shrink-0"
           >
             <button
               type="button"
               aria-pressed={sortMode === "recommended"}
               onClick={() => handleSortChange("recommended")}
-              className={`h-9 rounded-lg px-2.5 text-hb-xs font-semibold whitespace-nowrap transition-colors ${
+              className={`h-9 rounded-lg px-2.5 text-hb-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
                 sortMode === "recommended"
-                  ? "bg-[#141A23] text-white"
-                  : "text-[#64748B] hover:text-[#141A23]"
+                  ? "bg-hb-ink text-white"
+                  : "text-hb-text-muted hover:text-hb-ink"
               }`}
             >
               추천순
@@ -406,10 +409,10 @@ export function GuideBoardClient({
               type="button"
               aria-pressed={sortMode === "popular"}
               onClick={() => handleSortChange("popular")}
-              className={`h-9 rounded-lg px-2.5 text-hb-xs font-semibold whitespace-nowrap transition-colors ${
+              className={`h-9 rounded-lg px-2.5 text-hb-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
                 sortMode === "popular"
-                  ? "bg-[#141A23] text-white"
-                  : "text-[#64748B] hover:text-[#141A23]"
+                  ? "bg-hb-ink text-white"
+                  : "text-hb-text-muted hover:text-hb-ink"
               }`}
             >
               인기순
@@ -426,17 +429,17 @@ export function GuideBoardClient({
         className="scroll-mt-24"
       >
         {filteredArticles.length === 0 ? (
-          <div className="rounded-2xl border border-[#E6E1D6] bg-white px-5 py-16 text-center">
-            <p className="text-hb-base font-bold text-[#141A23]">
+          <div className="rounded-2xl border border-hb-border bg-white shadow-2xs px-5 py-16 text-center">
+            <p className="text-hb-base font-bold text-hb-ink">
               검색 결과가 없습니다.
             </p>
-            <p className="mt-1 text-hb-sm text-[#64748B]">
+            <p className="mt-1 text-hb-sm text-hb-text-muted">
               다른 검색어로 찾아보시거나 필터를 초기화해 주세요.
             </p>
             <button
               type="button"
               onClick={resetAllFilters}
-              className="hb-btn-outline mt-5 h-10 px-5 text-hb-sm"
+              className="hb-btn-outline mt-5 h-10 px-5 text-hb-sm [touch-action:manipulation]"
             >
               필터 초기화
             </button>

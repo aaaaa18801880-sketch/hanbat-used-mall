@@ -243,14 +243,14 @@ export function QuoteDocumentModal({
       label="온라인 견적서"
       panelClassName="max-w-4xl"
     >
-      <div className="flex max-h-[90dvh] flex-col overflow-hidden border border-[#D4D4D4] bg-white shadow-2xl">
+      <div className="flex max-h-[90dvh] flex-col overflow-hidden rounded-2xl border border-hb-border-strong bg-white shadow-floating">
         {/* 상단 모달 헤더 */}
-        <div className="print:hidden flex items-center justify-between gap-3 border-b border-[#E5E5E5] bg-white px-5 py-4 sm:px-7">
+        <div className="print:hidden flex items-center justify-between gap-3 border-b border-hb-border bg-white px-5 py-4 sm:px-7">
           <div className="flex items-center gap-2.5 min-w-0">
-            <h2 className="text-hb-lg font-bold tracking-tight text-[#141A23] truncate">
+            <h2 className="text-hb-lg font-bold tracking-tight text-hb-ink truncate">
               온라인 견적서
             </h2>
-            <span className="text-hb-xs text-[#737373]">
+            <span className="text-hb-xs text-hb-text-muted tabular-nums">
               · {summary.totalKindCount}종 {summary.totalUnits}대
             </span>
           </div>
@@ -259,20 +259,20 @@ export function QuoteDocumentModal({
             type="button"
             onClick={onClose}
             aria-label="견적서 창 닫기"
-            className="grid h-9 w-9 place-items-center text-[#525252] hover:bg-[#F5F5F5] hover:text-[#141A23] transition-colors cursor-pointer"
+            className="grid h-9 w-9 place-items-center rounded-xl border border-hb-border bg-hb-canvas text-hb-text-secondary hover:bg-hb-warm hover:text-hb-ink transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
           >
             <Icon d={ICON.close} className="w-5 h-5" />
           </button>
         </div>
 
         {/* 스크롤 본문: A4 공식 견적서 시트 */}
-        <div className="flex-1 overflow-y-auto bg-[#F5F5F5] p-3 sm:p-6">
+        <div className="flex-1 overflow-y-auto bg-hb-warm p-3 sm:p-6">
           {items.length === 0 ? (
-            <div className="border border-[#E5E5E5] bg-white px-6 py-12 text-center">
-              <p className="text-hb-base font-bold text-[#141A23]">
+            <div className="rounded-xl border border-hb-border bg-white px-6 py-12 text-center">
+              <p className="text-hb-base font-bold text-hb-ink">
                 견적서에 담길 매물이 없습니다.
               </p>
-              <p className="mt-1 text-hb-sm text-[#737373]">
+              <p className="mt-1 text-hb-sm text-hb-text-muted">
                 관심 매물을 먼저 선택한 뒤 온라인 견적서를 작성해 주세요.
               </p>
             </div>
@@ -280,19 +280,19 @@ export function QuoteDocumentModal({
             <div className="mx-auto max-w-[794px]">
               <div
                 ref={sheetRef}
-                className="hb-quote-print-sheet w-full border border-[#D4D4D4] bg-white p-5 sm:p-9 text-[#141A23]"
+                className="hb-quote-print-sheet w-full border border-hb-border-strong bg-white p-5 sm:p-9 text-hb-ink shadow-2xs"
               >
                 {/* 1. 견적서 상단 헤더 */}
-                <div className="flex flex-col gap-3 border-b-2 border-[#141A23] pb-4 sm:flex-row sm:items-end sm:justify-between">
+                <div className="flex flex-col gap-3 border-b-2 border-hb-ink pb-4 sm:flex-row sm:items-end sm:justify-between">
                   <div className="min-w-0">
                     <div className="inline-flex items-center">
                       <HanbatBrandLogo />
                     </div>
-                    <p className="mt-1.5 text-hb-xs text-[#64748B]">
+                    <p className="mt-1.5 text-hb-xs text-hb-text-muted">
                       SINCE {STORE.since} · 대전 직영 중고 가전·업소용 주방기기 전문
                     </p>
                   </div>
-                  <h3 className="shrink-0 whitespace-nowrap text-hb-2xl font-extrabold tracking-[0.28em] text-[#141A23] sm:text-right">
+                  <h3 className="shrink-0 whitespace-nowrap text-hb-2xl font-extrabold tracking-[0.28em] text-hb-ink sm:text-right">
                     견적서
                   </h3>
                 </div>
@@ -300,18 +300,18 @@ export function QuoteDocumentModal({
                 {/* 2. 수신처 / 공급사 2단 정보표 */}
                 <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
                   {/* 좌측: 수신처 */}
-                  <table className="w-full border-collapse border border-[#334155] text-hb-xs sm:text-hb-sm">
+                  <table className="w-full border-collapse border border-hb-ink text-hb-xs sm:text-hb-sm">
                     <tbody>
-                      <tr className="border-b border-[#CBD5E1]">
+                      <tr className="border-b border-hb-border-strong">
                         <th
                           scope="row"
-                          className="w-[100px] bg-[#F8F8F8] px-3 py-2 text-left font-bold text-[#141A23] border-r border-[#CBD5E1]"
+                          className="w-[100px] bg-hb-canvas px-3 py-2 text-left font-bold text-hb-ink border-r border-hb-border-strong"
                         >
                           수신처
                         </th>
                         <td className="px-3 py-1.5">
                           {isExportingPdf ? (
-                            <span className="font-semibold text-[#141A23]">
+                            <span className="font-semibold text-hb-ink">
                               {recipientName.trim() || "귀하"}
                             </span>
                           ) : (
@@ -321,21 +321,21 @@ export function QuoteDocumentModal({
                               onChange={(e) => setRecipientName(e.target.value)}
                               placeholder="회사명 또는 성함을 입력해 주세요"
                               aria-label="수신처"
-                              className="w-full bg-transparent py-0.5 text-hb-xs sm:text-hb-sm text-[#141A23] placeholder:text-[#94A3B8] focus:outline-none print:placeholder:text-transparent"
+                              className="w-full bg-transparent py-0.5 text-hb-xs sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted focus:outline-none print:placeholder:text-transparent"
                             />
                           )}
                         </td>
                       </tr>
-                      <tr className="border-b border-[#CBD5E1]">
+                      <tr className="border-b border-hb-border-strong">
                         <th
                           scope="row"
-                          className="bg-[#F8F8F8] px-3 py-2 text-left font-bold text-[#141A23] border-r border-[#CBD5E1]"
+                          className="bg-hb-canvas px-3 py-2 text-left font-bold text-hb-ink border-r border-hb-border-strong"
                         >
                           담당자
                         </th>
                         <td className="px-3 py-1.5">
                           {isExportingPdf ? (
-                            <span className="text-[#141A23]">
+                            <span className="text-hb-ink">
                               {contactName.trim() || "-"}
                             </span>
                           ) : (
@@ -345,43 +345,43 @@ export function QuoteDocumentModal({
                               onChange={(e) => setContactName(e.target.value)}
                               placeholder="담당자명 / 연락처 입력"
                               aria-label="담당자"
-                              className="w-full bg-transparent py-0.5 text-hb-xs sm:text-hb-sm text-[#141A23] placeholder:text-[#94A3B8] focus:outline-none print:placeholder:text-transparent"
+                              className="w-full bg-transparent py-0.5 text-hb-xs sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted focus:outline-none print:placeholder:text-transparent"
                             />
                           )}
                         </td>
                       </tr>
-                      <tr className="border-b border-[#CBD5E1]">
+                      <tr className="border-b border-hb-border-strong">
                         <th
                           scope="row"
-                          className="bg-[#F8F8F8] px-3 py-2 text-left font-bold text-[#141A23] border-r border-[#CBD5E1]"
+                          className="bg-hb-canvas px-3 py-2 text-left font-bold text-hb-ink border-r border-hb-border-strong"
                         >
                           견적일
                         </th>
-                        <td className="px-3 py-2 font-mono tabular-nums text-[#141A23]">
+                        <td className="px-3 py-2 font-mono tabular-nums text-hb-ink">
                           {quoteDate}
                         </td>
                       </tr>
-                      <tr className="border-b border-[#CBD5E1]">
+                      <tr className="border-b border-hb-border-strong">
                         <th
                           scope="row"
-                          className="bg-[#F8F8F8] px-3 py-2 text-left font-bold text-[#141A23] border-r border-[#CBD5E1]"
+                          className="bg-hb-canvas px-3 py-2 text-left font-bold text-hb-ink border-r border-hb-border-strong"
                         >
                           유효기간
                         </th>
-                        <td className="px-3 py-2 text-[#141A23]">
+                        <td className="px-3 py-2 text-hb-ink">
                           견적일로부터 7일
                         </td>
                       </tr>
                       <tr>
                         <th
                           scope="row"
-                          className="bg-[#F8F8F8] px-3 py-2 text-left font-bold text-[#141A23] border-r border-[#CBD5E1]"
+                          className="bg-hb-canvas px-3 py-2 text-left font-bold text-hb-ink border-r border-hb-border-strong"
                         >
                           배송·설치
                         </th>
                         <td className="px-3 py-1.5">
                           {isExportingPdf ? (
-                            <span className="text-[#141A23]">
+                            <span className="text-hb-ink">
                               {deliveryNote.trim() || "직영 배송·설치 협의"}
                             </span>
                           ) : (
@@ -390,7 +390,7 @@ export function QuoteDocumentModal({
                               value={deliveryNote}
                               onChange={(e) => setDeliveryNote(e.target.value)}
                               aria-label="배송 및 설치 조건"
-                              className="w-full bg-transparent py-0.5 text-hb-xs sm:text-hb-sm text-[#141A23] focus:outline-none"
+                              className="w-full bg-transparent py-0.5 text-hb-xs sm:text-hb-sm text-hb-ink focus:outline-none"
                             />
                           )}
                         </td>
@@ -399,58 +399,58 @@ export function QuoteDocumentModal({
                   </table>
 
                   {/* 우측: 공급사 (STORE SSOT) */}
-                  <table className="w-full border-collapse border border-[#334155] text-hb-xs sm:text-hb-sm">
+                  <table className="w-full border-collapse border border-hb-ink text-hb-xs sm:text-hb-sm">
                     <tbody>
-                      <tr className="border-b border-[#CBD5E1]">
+                      <tr className="border-b border-hb-border-strong">
                         <th
                           scope="row"
-                          className="w-[100px] bg-[#F8F8F8] px-3 py-2 text-left font-bold text-[#141A23] border-r border-[#CBD5E1]"
+                          className="w-[100px] bg-hb-canvas px-3 py-2 text-left font-bold text-hb-ink border-r border-hb-border-strong"
                         >
                           공급사 명
                         </th>
-                        <td className="px-3 py-2 font-bold text-[#141A23]">
+                        <td className="px-3 py-2 font-bold text-hb-ink">
                           {STORE.legalName}
                         </td>
                       </tr>
-                      <tr className="border-b border-[#CBD5E1]">
+                      <tr className="border-b border-hb-border-strong">
                         <th
                           scope="row"
-                          className="bg-[#F8F8F8] px-3 py-2 text-left font-bold text-[#141A23] border-r border-[#CBD5E1]"
+                          className="bg-hb-canvas px-3 py-2 text-left font-bold text-hb-ink border-r border-hb-border-strong"
                         >
                           사업자번호
                         </th>
-                        <td className="px-3 py-2 font-mono tabular-nums text-[#141A23]">
+                        <td className="px-3 py-2 font-mono tabular-nums text-hb-ink">
                           {STORE.bizNo}
                         </td>
                       </tr>
-                      <tr className="border-b border-[#CBD5E1]">
+                      <tr className="border-b border-hb-border-strong">
                         <th
                           scope="row"
-                          className="bg-[#F8F8F8] px-3 py-2 text-left font-bold text-[#141A23] border-r border-[#CBD5E1]"
+                          className="bg-hb-canvas px-3 py-2 text-left font-bold text-hb-ink border-r border-hb-border-strong"
                         >
                           사업장 주소
                         </th>
-                        <td className="px-3 py-2 text-[#141A23] break-keep">
+                        <td className="px-3 py-2 text-hb-ink break-keep">
                           {STORE.roadAddress}
                         </td>
                       </tr>
-                      <tr className="border-b border-[#CBD5E1]">
+                      <tr className="border-b border-hb-border-strong">
                         <th
                           scope="row"
-                          className="bg-[#F8F8F8] px-3 py-2 text-left font-bold text-[#141A23] border-r border-[#CBD5E1]"
+                          className="bg-hb-canvas px-3 py-2 text-left font-bold text-hb-ink border-r border-hb-border-strong"
                         >
                           대표자 명
                         </th>
-                        <td className="px-3 py-2 text-[#141A23]">{STORE.ceo}</td>
+                        <td className="px-3 py-2 text-hb-ink">{STORE.ceo}</td>
                       </tr>
                       <tr>
                         <th
                           scope="row"
-                          className="bg-[#F8F8F8] px-3 py-2 text-left font-bold text-[#141A23] border-r border-[#CBD5E1]"
+                          className="bg-hb-canvas px-3 py-2 text-left font-bold text-hb-ink border-r border-hb-border-strong"
                         >
                           직영 문의
                         </th>
-                        <td className="px-3 py-2 font-mono tabular-nums text-[#141A23]">
+                        <td className="px-3 py-2 font-mono tabular-nums text-hb-ink">
                           {STORE.tel} / {STORE.mobile}
                         </td>
                       </tr>
@@ -460,13 +460,13 @@ export function QuoteDocumentModal({
 
                 {/* 3. 견적명 & 총 견적수량 (금액 계산 없음) */}
                 <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div className="flex items-stretch border border-[#334155] text-hb-xs sm:text-hb-sm">
-                    <div className="flex w-[100px] shrink-0 items-center bg-[#F8F8F8] px-3 py-2.5 font-bold text-[#141A23] border-r border-[#CBD5E1]">
+                  <div className="flex items-stretch border border-hb-ink text-hb-xs sm:text-hb-sm">
+                    <div className="flex w-[100px] shrink-0 items-center bg-hb-canvas px-3 py-2.5 font-bold text-hb-ink border-r border-hb-border-strong">
                       견적명
                     </div>
                     <div className="flex flex-1 items-center px-3 py-2">
                       {isExportingPdf ? (
-                        <span className="font-semibold text-[#141A23] break-keep">
+                        <span className="font-semibold text-hb-ink break-keep">
                           {effectiveQuoteName}
                         </span>
                       ) : (
@@ -476,21 +476,21 @@ export function QuoteDocumentModal({
                           onChange={(e) => setCustomQuoteName(e.target.value)}
                           placeholder={summary.defaultQuoteName}
                           aria-label="견적명"
-                          className="w-full bg-transparent text-hb-xs sm:text-hb-sm font-semibold text-[#141A23] placeholder:text-[#475569] focus:outline-none"
+                          className="w-full bg-transparent text-hb-xs sm:text-hb-sm font-semibold text-hb-ink placeholder:text-hb-text-secondary focus:outline-none"
                         />
                       )}
                     </div>
                   </div>
 
-                  <div className="flex items-stretch border border-[#334155] text-hb-xs sm:text-hb-sm">
-                    <div className="flex w-[100px] shrink-0 items-center bg-[#F8F8F8] px-3 py-2.5 font-bold text-[#141A23] border-r border-[#CBD5E1]">
+                  <div className="flex items-stretch border border-hb-ink text-hb-xs sm:text-hb-sm">
+                    <div className="flex w-[100px] shrink-0 items-center bg-hb-canvas px-3 py-2.5 font-bold text-hb-ink border-r border-hb-border-strong">
                       견적수량
                     </div>
                     <div className="flex flex-1 items-center justify-between gap-2 px-3 py-2">
-                      <span className="font-bold text-[#141A23] tabular-nums">
+                      <span className="font-bold text-hb-ink tabular-nums">
                         총 {summary.totalKindCount}종 · {summary.totalUnits}대
                       </span>
-                      <span className="text-hb-xs font-semibold text-[#C84312]">
+                      <span className="text-hb-xs font-semibold text-hb-brand-text">
                         금액 별도 안내
                       </span>
                     </div>
@@ -499,19 +499,19 @@ export function QuoteDocumentModal({
 
                 {/* 4. 견적 품목 상세 테이블 (금액 컬럼 없음) */}
                 <div className="mt-5 overflow-x-auto">
-                  <table className="w-full min-w-[540px] border-collapse border border-[#334155] text-hb-xs sm:text-hb-sm">
+                  <table className="w-full min-w-[540px] border-collapse border border-hb-ink text-hb-xs sm:text-hb-sm">
                     <thead>
-                      <tr className="bg-[#F8F8F8] border-b border-[#334155] text-[#141A23]">
-                        <th className="w-12 px-2 py-2.5 text-center font-bold border-r border-[#CBD5E1]">
+                      <tr className="bg-hb-canvas border-b border-hb-ink text-hb-ink">
+                        <th className="w-12 px-2 py-2.5 text-center font-bold border-r border-hb-border-strong">
                           NO.
                         </th>
-                        <th className="w-[126px] px-3 py-2.5 text-left font-bold border-r border-[#CBD5E1] whitespace-nowrap">
+                        <th className="w-[126px] px-3 py-2.5 text-left font-bold border-r border-hb-border-strong whitespace-nowrap">
                           품목
                         </th>
-                        <th className="px-3 py-2.5 text-left font-bold border-r border-[#CBD5E1]">
+                        <th className="px-3 py-2.5 text-left font-bold border-r border-hb-border-strong">
                           상품명
                         </th>
-                        <th className="w-20 px-2.5 py-2.5 text-center font-bold border-r border-[#CBD5E1] whitespace-nowrap">
+                        <th className="w-20 px-2.5 py-2.5 text-center font-bold border-r border-hb-border-strong whitespace-nowrap">
                           수량(EA)
                         </th>
                         <th className="w-[148px] px-3 py-2.5 text-left font-bold whitespace-nowrap">
@@ -523,38 +523,38 @@ export function QuoteDocumentModal({
                       {summary.lineItems.map((line) => (
                         <tr
                           key={line.id}
-                          className="border-b border-[#CBD5E1] align-middle"
+                          className="border-b border-hb-border-strong align-middle"
                         >
-                          <td className="px-2 py-2.5 text-center font-mono tabular-nums text-[#526071] border-r border-[#CBD5E1]">
+                          <td className="px-2 py-2.5 text-center font-mono tabular-nums text-hb-text-muted border-r border-hb-border-strong">
                             {line.no}
                           </td>
-                          <td className="px-3 py-2.5 text-[#334155] border-r border-[#CBD5E1] whitespace-nowrap">
+                          <td className="px-3 py-2.5 text-hb-text-secondary border-r border-hb-border-strong whitespace-nowrap">
                             {line.category}
                           </td>
-                          <td className="px-3 py-2.5 font-semibold text-[#141A23] border-r border-[#CBD5E1] break-keep">
+                          <td className="px-3 py-2.5 font-semibold text-hb-ink border-r border-hb-border-strong break-keep">
                             {line.title}
                           </td>
-                          <td className="px-2.5 py-2.5 text-center font-mono font-bold tabular-nums text-[#141A23] border-r border-[#CBD5E1]">
+                          <td className="px-2.5 py-2.5 text-center font-mono font-bold tabular-nums text-hb-ink border-r border-hb-border-strong">
                             {line.quantity}
                           </td>
-                          <td className="px-3 py-2.5 text-hb-xs text-[#526071] break-keep">
+                          <td className="px-3 py-2.5 text-hb-xs text-hb-text-secondary break-keep">
                             {line.remark}
                           </td>
                         </tr>
                       ))}
                     </tbody>
                     <tfoot>
-                      <tr className="bg-[#F8F8F8] font-bold text-[#141A23]">
+                      <tr className="bg-hb-canvas font-bold text-hb-ink">
                         <td
                           colSpan={3}
-                          className="px-3 py-2.5 text-right border-r border-[#CBD5E1]"
+                          className="px-3 py-2.5 text-right border-r border-hb-border-strong"
                         >
                           합계 수량
                         </td>
-                        <td className="px-2.5 py-2.5 text-center font-mono text-[#C84312] tabular-nums border-r border-[#CBD5E1]">
+                        <td className="px-2.5 py-2.5 text-center font-mono text-hb-brand-text tabular-nums border-r border-hb-border-strong">
                           {summary.totalUnits}대
                         </td>
-                        <td className="px-3 py-2.5 text-hb-xs font-medium text-[#526071]">
+                        <td className="px-3 py-2.5 text-hb-xs font-medium text-hb-text-secondary">
                           총 {summary.totalKindCount}종 · 실물 확인 후 안내
                         </td>
                       </tr>
@@ -563,8 +563,8 @@ export function QuoteDocumentModal({
                 </div>
 
                 {/* 5. 하단 안내 */}
-                <div className="mt-5 border border-[#E5E5E5] bg-[#FAFAFA] px-4 py-3 text-hb-xs leading-relaxed text-[#475569]">
-                  <p className="font-bold text-[#141A23]">
+                <div className="mt-5 border border-hb-border bg-hb-canvas px-4 py-3 text-hb-xs leading-relaxed text-hb-text-secondary">
+                  <p className="font-bold text-hb-ink">
                     견적 유의사항 및 보증 안내
                   </p>
                   <ul className="mt-1.5 list-disc space-y-1 pl-4">
@@ -588,13 +588,13 @@ export function QuoteDocumentModal({
         </div>
 
         {/* 하단 액션 바: PDF 다운로드 · 인쇄 · 카톡 발송 · 문자 발송 (이메일 제외) */}
-        <div className="print:hidden border-t border-[#E5E5E5] bg-white px-4 py-4 sm:px-6">
+        <div className="print:hidden border-t border-hb-border bg-white px-4 py-4 sm:px-6">
           <div className="flex flex-wrap items-center justify-center gap-2.5">
             <button
               type="button"
               disabled={items.length === 0 || isExportingPdf}
               onClick={() => void handleDownloadPdf()}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#141A23] px-6 text-hb-sm font-bold text-white hover:bg-[#273142] transition-colors whitespace-nowrap cursor-pointer disabled:opacity-45"
+              className="hb-btn-primary min-h-[44px] px-5 text-hb-sm whitespace-nowrap disabled:opacity-45 disabled:cursor-not-allowed"
             >
               <Icon d={ICON.download} className="w-4 h-4 shrink-0" />
               <span>{isExportingPdf ? "PDF 생성 중..." : "PDF 다운로드"}</span>
@@ -604,9 +604,9 @@ export function QuoteDocumentModal({
               type="button"
               disabled={items.length === 0}
               onClick={handlePrint}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#737373] px-6 text-hb-sm font-bold text-white hover:bg-[#525252] transition-colors whitespace-nowrap cursor-pointer disabled:opacity-45"
+              className="hb-btn-outline min-h-[44px] px-5 text-hb-sm whitespace-nowrap disabled:opacity-45 disabled:cursor-not-allowed"
             >
-              <Icon d={ICON.printer} className="w-4 h-4 shrink-0" />
+              <Icon d={ICON.printer} className="w-4 h-4 shrink-0 text-hb-text-secondary" />
               <span>인쇄</span>
             </button>
 
@@ -616,11 +616,11 @@ export function QuoteDocumentModal({
               rel="noopener noreferrer"
               onClick={handleKakaoShareClick}
               aria-disabled={items.length === 0}
-              className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-[#D4D4D4] bg-white px-5 text-hb-sm font-bold text-[#141A23] hover:border-[#141A23] transition-colors whitespace-nowrap ${
+              className={`hb-btn-kakao min-h-[44px] px-5 text-hb-sm whitespace-nowrap ${
                 items.length === 0 ? "pointer-events-none opacity-45" : ""
               }`}
             >
-              <Icon d={ICON.chat} className="w-4 h-4 shrink-0 text-[#B45309]" />
+              <Icon d={ICON.chat} className="w-4 h-4 shrink-0" />
               <span>카톡 발송</span>
             </a>
 
@@ -628,11 +628,11 @@ export function QuoteDocumentModal({
               href={smsLink}
               onClick={handleSmsShareClick}
               aria-disabled={items.length === 0}
-              className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-[#D4D4D4] bg-white px-5 text-hb-sm font-bold text-[#141A23] hover:border-[#141A23] transition-colors whitespace-nowrap ${
+              className={`hb-btn-outline min-h-[44px] px-5 text-hb-sm whitespace-nowrap ${
                 items.length === 0 ? "pointer-events-none opacity-45" : ""
               }`}
             >
-              <Icon d={ICON.phone} className="w-4 h-4 shrink-0 text-[#C84312]" />
+              <Icon d={ICON.phone} className="w-4 h-4 shrink-0 text-hb-brand-text" />
               <span>문자 발송</span>
             </a>
           </div>

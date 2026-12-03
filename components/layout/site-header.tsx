@@ -133,14 +133,14 @@ export function SiteHeader({
   const headerSurfaceClass = isTransparentHero
     ? "bg-transparent border-b border-transparent"
     : isScrolled
-    ? "bg-white/95 backdrop-blur-md border-b border-[#E4DED4] shadow-[0_4px_20px_rgba(19,34,56,0.07)]"
-    : "bg-white/95 backdrop-blur-md border-b border-[#E4DED4]";
+    ? "bg-white/95 backdrop-blur-md border-b border-hb-border shadow-card"
+    : "bg-white/95 backdrop-blur-md border-b border-hb-border";
 
   return (
     <>
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-[#141A23] focus:px-4 focus:py-2.5 focus:text-hb-sm focus:font-bold focus:text-white focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-hb-ink focus:px-4 focus:py-2.5 focus:text-hb-sm focus:font-bold focus:text-white focus:shadow-floating"
       >
         본문 바로가기
       </a>
@@ -158,7 +158,7 @@ export function SiteHeader({
               className={`inline-flex items-center py-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 ${
                 isDarkHeroOverlay
                   ? "focus-visible:ring-white"
-                  : "focus-visible:ring-[#141A23]"
+                  : "focus-visible:ring-hb-ink"
               }`}
               aria-label={`${STORE.name} 홈으로 이동`}
             >
@@ -181,11 +181,11 @@ export function SiteHeader({
                   : "text-white/90 hover:text-white hover:bg-white/10"
                 : isTransparentHero
                 ? isActive
-                  ? "text-[#141A23] font-extrabold"
-                  : "text-[#141A23]/90 hover:text-[#141A23] hover:bg-black/[0.05]"
+                  ? "text-hb-ink font-extrabold"
+                  : "text-hb-ink/90 hover:text-hb-ink hover:bg-black/[0.05]"
                 : isActive
                 ? "text-hb-brand-text font-extrabold"
-                : "text-[#141A23] hover:text-hb-brand-text hover:bg-hb-surface-muted";
+                : "text-hb-ink hover:text-hb-brand-text hover:bg-hb-surface-muted";
 
               return (
                 <Link
@@ -209,12 +209,12 @@ export function SiteHeader({
             {basketCount > 0 && (
               <Link
                 href="/quote"
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 h-9 text-hb-xs sm:text-hb-sm font-bold active:scale-[0.96] transition-[background-color,color,border-color,transform] duration-150 whitespace-nowrap ${
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 h-9 text-hb-xs sm:text-hb-sm font-bold active:scale-[0.96] transition-[background-color,color,border-color,transform] duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 [touch-action:manipulation] ${
                   isDarkHeroOverlay
-                    ? "border-white/25 bg-white/15 text-white backdrop-blur-sm hover:bg-white/20"
+                    ? "border-white/25 bg-white/15 text-white backdrop-blur-sm hover:bg-white/20 focus-visible:ring-white"
                     : isTransparentHero
-                    ? "border-[#141A23]/15 bg-white/60 text-[#141A23] backdrop-blur-sm hover:bg-white"
-                    : "bg-hb-warm border-hb-border-strong text-hb-text-primary hover:bg-hb-navy hover:text-white"
+                    ? "border-hb-ink/15 bg-white/60 text-hb-ink backdrop-blur-sm hover:bg-white focus-visible:ring-hb-navy"
+                    : "bg-hb-warm border-hb-border-strong text-hb-text-primary hover:bg-hb-navy hover:text-white focus-visible:ring-hb-navy"
                 }`}
                 title="담아둔 관심 매물 셀프견적서 확인하기"
               >
@@ -223,7 +223,7 @@ export function SiteHeader({
                 <span
                   className={`inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-hb-xs font-bold tabular-nums leading-none ${
                     isDarkHeroOverlay
-                      ? "bg-[#FF8A50] text-[#141A23]"
+                      ? "bg-[#FF8A50] text-hb-ink"
                       : "bg-hb-navy text-white"
                   }`}
                 >
@@ -237,12 +237,12 @@ export function SiteHeader({
               onClick={() =>
                 trackEvent("click_tel_consult", { location: "site_header" })
               }
-              className={`hidden md:inline-flex items-center gap-1.5 rounded-lg border px-3.5 h-9 text-hb-sm font-bold active:scale-[0.96] transition-[background-color,border-color,color,transform] duration-150 whitespace-nowrap tabular-nums ${
+              className={`hidden md:inline-flex items-center gap-1.5 rounded-lg border px-3.5 h-9 text-hb-sm font-bold active:scale-[0.96] transition-[background-color,border-color,color,transform] duration-150 whitespace-nowrap tabular-nums focus-visible:outline-none focus-visible:ring-2 [touch-action:manipulation] ${
                 isDarkHeroOverlay
-                  ? "border-white/25 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 hover:border-white/40"
+                  ? "border-white/25 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 hover:border-white/40 focus-visible:ring-white"
                   : isTransparentHero
-                  ? "border-[#141A23]/15 bg-white/60 text-[#141A23] backdrop-blur-sm hover:bg-white/95 hover:border-[#141A23]/30"
-                  : "border-hb-border bg-hb-surface-muted text-hb-text-primary hover:border-hb-navy hover:bg-white"
+                  ? "border-hb-ink/15 bg-white/60 text-hb-ink backdrop-blur-sm hover:bg-white/95 hover:border-hb-ink/30 focus-visible:ring-hb-navy"
+                  : "border-hb-border bg-hb-surface-muted text-hb-text-primary hover:border-hb-navy hover:bg-white focus-visible:ring-hb-navy"
               }`}
               aria-label={`전화 상담 ${STORE.tel}`}
             >
@@ -269,7 +269,7 @@ export function SiteHeader({
               onClick={() =>
                 trackEvent("click_kakao_consult", { location: "site_header" })
               }
-              className="hidden sm:inline-flex hb-btn-kakao !rounded-lg !gap-1.5 h-9 px-3.5 text-hb-sm whitespace-nowrap"
+              className="hidden sm:inline-flex hb-btn-kakao !rounded-lg !gap-1.5 h-9 px-3.5 text-hb-sm whitespace-nowrap [touch-action:manipulation]"
               aria-label="카톡 상담 (카카오톡 채널 열기)"
             >
               <Icon d={ICON.chat} className="w-4 h-4 shrink-0" />
@@ -288,9 +288,9 @@ export function SiteHeader({
                   type: isPurchase ? "내 물건 팔기" : "구매 문의",
                 });
               }}
-              className={`hidden lg:inline-flex items-center justify-center gap-1.5 rounded-lg h-9 px-3.5 text-hb-sm font-bold tracking-[-0.01em] whitespace-nowrap cursor-pointer active:scale-[0.97] transition-[background-color,color,transform,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 ${
+              className={`hidden lg:inline-flex items-center justify-center gap-1.5 rounded-lg h-9 px-3.5 text-hb-sm font-bold tracking-[-0.01em] whitespace-nowrap cursor-pointer active:scale-[0.97] transition-[background-color,color,transform,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 [touch-action:manipulation] ${
                 isDarkHeroOverlay
-                  ? "bg-white text-[#141A23] hover:bg-[#F3EFE9] shadow-sm focus-visible:ring-white"
+                  ? "bg-white text-hb-ink hover:bg-hb-warm shadow-xs focus-visible:ring-white"
                   : "hb-btn-accent !rounded-lg !gap-1.5 focus-visible:ring-hb-navy"
               }`}
             >
@@ -308,12 +308,12 @@ export function SiteHeader({
                 })
               }
               aria-label="대표전화 상담 연결"
-              className={`inline-flex md:hidden items-center gap-1 h-9 px-3 rounded-lg border text-hb-xs font-bold active:scale-[0.96] transition-[background-color,border-color,color,transform] duration-150 whitespace-nowrap ${
+              className={`inline-flex md:hidden items-center gap-1 h-9 px-3 rounded-lg border text-hb-xs font-bold active:scale-[0.96] transition-[background-color,border-color,color,transform] duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 [touch-action:manipulation] ${
                 isDarkHeroOverlay
-                  ? "border-white/25 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20"
+                  ? "border-white/25 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 focus-visible:ring-white"
                   : isTransparentHero
-                  ? "border-[#141A23]/15 bg-white/60 text-[#141A23] backdrop-blur-sm hover:bg-white"
-                  : "border-hb-border bg-hb-surface-muted text-hb-text-primary hover:bg-hb-warm"
+                  ? "border-hb-ink/15 bg-white/60 text-hb-ink backdrop-blur-sm hover:bg-white focus-visible:ring-hb-navy"
+                  : "border-hb-border bg-hb-surface-muted text-hb-text-primary hover:bg-hb-warm focus-visible:ring-hb-navy"
               }`}
             >
               <Icon
@@ -328,11 +328,11 @@ export function SiteHeader({
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
-              className={`grid h-9 w-9 place-items-center rounded-lg border lg:hidden focus-visible:outline-none focus-visible:ring-2 active:scale-[0.96] transition-[background-color,border-color,color,transform] duration-150 ${
+              className={`grid h-9 w-9 place-items-center rounded-lg border lg:hidden focus-visible:outline-none focus-visible:ring-2 active:scale-[0.96] transition-[background-color,border-color,color,transform] duration-150 [touch-action:manipulation] ${
                 isDarkHeroOverlay
                   ? "border-white/25 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 focus-visible:ring-white"
                   : isTransparentHero
-                  ? "border-[#141A23]/15 bg-white/60 text-[#141A23] backdrop-blur-sm hover:bg-white focus-visible:ring-hb-navy"
+                  ? "border-hb-ink/15 bg-white/60 text-hb-ink backdrop-blur-sm hover:bg-white focus-visible:ring-hb-navy"
                   : "border-hb-border bg-hb-surface-muted text-hb-text-primary hover:bg-hb-warm focus-visible:ring-hb-navy"
               }`}
               aria-label="전체 메뉴 열기"
@@ -360,18 +360,18 @@ export function SiteHeader({
         }}
         className="hb-drawer lg:hidden h-dvh w-full max-w-full bg-white p-0 border-0 overscroll-contain flex-col open:flex"
       >
-        <div className="flex h-[64px] items-center justify-between border-b border-[#E2DDD3] px-5 sm:px-8 bg-white">
+        <div className="flex h-[64px] items-center justify-between border-b border-hb-border-warm px-5 sm:px-8 bg-white">
           <Link
             href="/"
             onClick={() => setMenuOpen(false)}
-            className="inline-flex items-center"
+            className="inline-flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
           >
             <HanbatBrandLogo size="compact" />
           </Link>
           <button
             type="button"
             onClick={() => setMenuOpen(false)}
-            className="grid h-10 w-10 place-items-center rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] text-[#141A23] active:scale-[0.96] transition-transform"
+            className="grid h-10 w-10 place-items-center rounded-lg border border-hb-border-warm bg-hb-canvas text-hb-ink active:scale-[0.96] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
             aria-label="메뉴 닫기"
           >
             <Icon d={ICON.close} className="w-5 h-5" />
@@ -383,10 +383,10 @@ export function SiteHeader({
           aria-label="모바일 메뉴 목록"
         >
           <div>
-            <p className="text-hb-xs font-bold text-[#64748B] mb-2">
+            <p className="text-hb-xs font-bold text-hb-text-muted mb-2">
               주요 메뉴
             </p>
-            <ul className="divide-y divide-[#E2DDD3] border-y border-[#E2DDD3]">
+            <ul className="divide-y divide-hb-border-warm border-y border-hb-border-warm">
               {HEADER_NAV.map((item) => {
                 const isActive =
                   item.matchPrefix && pathname?.startsWith(item.matchPrefix);
@@ -395,16 +395,16 @@ export function SiteHeader({
                     <Link
                       href={item.href}
                       onClick={() => setMenuOpen(false)}
-                      className={`flex items-center justify-between py-3.5 text-hb-base font-bold transition-colors ${
+                      className={`flex items-center justify-between py-3.5 text-hb-base font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-navy ${
                         isActive
-                          ? "text-[#C84312]"
-                          : "text-[#141A23] hover:text-[#C84312]"
+                          ? "text-hb-brand-text"
+                          : "text-hb-ink hover:text-hb-brand-text"
                       }`}
                     >
                       <span>{item.label}</span>
                       <Icon
                         d={ICON.right}
-                        className="w-4 h-4 text-[#94A3B8]"
+                        className="w-4 h-4 text-hb-border-strong"
                       />
                     </Link>
                   </li>
@@ -414,7 +414,7 @@ export function SiteHeader({
           </div>
 
           <div>
-            <p className="text-hb-xs font-bold text-[#64748B] mb-2.5">
+            <p className="text-hb-xs font-bold text-hb-text-muted mb-2.5">
               품목별 바로가기
             </p>
             <div className="grid grid-cols-2 gap-2">
@@ -423,24 +423,24 @@ export function SiteHeader({
                   key={cat.label}
                   href={cat.href}
                   onClick={() => setMenuOpen(false)}
-                  className="flex items-center justify-between rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3.5 py-3 text-hb-sm font-semibold text-[#141A23] hover:border-[#141A23] active:scale-[0.96] transition-[border-color,transform] duration-150"
+                  className="flex min-h-[44px] items-center justify-between rounded-xl border border-hb-border-warm bg-hb-canvas px-3.5 py-2.5 text-hb-sm font-semibold text-hb-ink hover:border-hb-ink active:scale-[0.96] transition-[border-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
                 >
                   <span className="truncate">{cat.label}</span>
                   <Icon
                     d={ICON.right}
-                    className="w-3.5 h-3.5 text-[#C84312] shrink-0"
+                    className="w-3.5 h-3.5 text-hb-brand-text shrink-0"
                   />
                 </Link>
               ))}
             </div>
           </div>
 
-          <div className="rounded-lg border border-[#E2DDD3] bg-[#F2EEE7] p-4 text-hb-sm text-[#334155] space-y-1.5">
-            <div className="flex items-center justify-between">
-              <p className="font-bold text-[#141A23]">
+          <div className="rounded-xl border border-hb-border-warm bg-hb-warm p-4 text-hb-sm text-hb-text-secondary space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="font-bold text-hb-ink">
                 {STORE.name} 직영 매장
               </p>
-              <span className="hb-trim rounded bg-[#141A23] px-2 py-1 text-hb-xs font-bold text-white">
+              <span className="text-hb-xs font-bold text-hb-brand-text tabular-nums">
                 {STORE.since}년 개업
               </span>
             </div>
@@ -451,20 +451,20 @@ export function SiteHeader({
               영업시간: {STORE.hours} ({STORE.closed})
             </p>
             <p className="tabular-nums">
-              대표전화: <strong className="text-[#141A23]">{STORE.tel}</strong>{" "}
+              대표전화: <strong className="text-hb-ink">{STORE.tel}</strong>{" "}
               · 직통:{" "}
-              <strong className="text-[#141A23]">{STORE.mobile}</strong>
+              <strong className="text-hb-ink">{STORE.mobile}</strong>
             </p>
           </div>
         </nav>
 
-        <div className="grid grid-cols-2 gap-2.5 border-t border-[#E2DDD3] bg-white p-4 pb-[max(16px,env(safe-area-inset-bottom))]">
+        <div className="grid grid-cols-2 gap-2.5 border-t border-hb-border-warm bg-white p-4 pb-[max(16px,env(safe-area-inset-bottom))]">
           <a
             href={telHref(STORE.tel)}
             onClick={() =>
               trackEvent("click_tel_consult", { location: "mobile_drawer" })
             }
-            className="hb-btn-primary h-12 text-hb-sm"
+            className="hb-btn-primary h-12 text-hb-sm [touch-action:manipulation]"
           >
             <Icon d={ICON.phone} className="w-4 h-4 text-[#FF8A50]" /> 전화
             상담
@@ -476,7 +476,7 @@ export function SiteHeader({
             onClick={() =>
               trackEvent("click_kakao_consult", { location: "mobile_drawer" })
             }
-            className="hb-btn-kakao h-12 text-hb-sm"
+            className="hb-btn-kakao h-12 text-hb-sm [touch-action:manipulation]"
           >
             <Icon d={ICON.chat} className="w-4 h-4" /> 카톡 상담
           </a>

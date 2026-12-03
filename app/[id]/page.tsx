@@ -370,7 +370,7 @@ export default async function ProductDetailPage({
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] font-sans text-[#141A23] flex flex-col">
+    <div className="min-h-screen bg-hb-canvas font-sans text-hb-ink flex flex-col">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(productJsonLd) }}
@@ -384,23 +384,23 @@ export default async function ProductDetailPage({
           aria-label="경로 이동"
           className="mb-4 sm:mb-5 flex flex-wrap items-center justify-between gap-3"
         >
-          <div className="flex flex-wrap items-center gap-2 text-hb-sm font-bold text-[#334155] min-w-0">
+          <div className="flex flex-wrap items-center gap-2 text-hb-sm font-bold text-hb-text-secondary min-w-0">
             <Link
               href="/gallery"
-              className="inline-flex items-center gap-1.5 text-[#141A23] hover:text-[#C84312] transition-colors shrink-0"
+              className="inline-flex items-center gap-1.5 text-hb-ink hover:text-hb-brand-text transition-colors shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
             >
               <Icon d={ICON.left} className="h-4 w-4" />
               <span>전체 제품 갤러리</span>
             </Link>
-            <span className="text-[#94A3B8]" aria-hidden="true">/</span>
+            <span className="text-hb-border-strong" aria-hidden="true">/</span>
             <Link
               href={`/gallery?category=${encodeURIComponent(categoryLabel)}`}
-              className="hover:text-[#141A23] underline underline-offset-4 shrink-0"
+              className="hover:text-hb-ink underline underline-offset-4 shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
             >
               {categoryLabel}
             </Link>
-            <span className="hidden md:inline text-[#94A3B8]" aria-hidden="true">/</span>
-            <span className="hidden md:inline truncate max-w-[280px] text-[#64748B] font-medium">
+            <span className="hidden md:inline text-hb-border-strong" aria-hidden="true">/</span>
+            <span className="hidden md:inline truncate max-w-[280px] text-hb-text-muted font-medium">
               {product.title}
             </span>
           </div>
@@ -440,28 +440,28 @@ export default async function ProductDetailPage({
 
           {/* 블록 2: 구매·문의 콘솔 BuyBox (모바일에서 사진 바로 다음 2번째로 즉시 노출, 데스크톱에서는 우측 5컬럼 Sticky) */}
           <div className="lg:col-start-8 lg:col-span-5 lg:row-start-1 lg:row-span-2 min-w-0 self-start lg:sticky lg:top-24">
-            <div className="rounded-2xl border border-[#E5E3DC] bg-white p-5 sm:p-7">
+            <div className="rounded-2xl border border-hb-border bg-white p-5 sm:p-7 shadow-2xs">
               {/* 상단 카테고리 · 상태 · 등록일 헤더 (무박스 에디토리얼 메타) */}
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <Link
                   href={`/gallery?category=${encodeURIComponent(categoryLabel)}`}
-                  className={`text-hb-xs font-bold hover:underline transition-colors ${
-                    isB2B ? "text-[#C84312]" : "text-[#0F766E]"
+                  className={`text-hb-xs font-bold hover:underline transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
+                    isB2B ? "text-hb-brand-text" : "text-hb-trust"
                   }`}
                 >
                   {categoryLabel}
                 </Link>
-                <span className="text-[#CFC7BA]" aria-hidden="true">
+                <span className="text-hb-border-strong" aria-hidden="true">
                   ·
                 </span>
                 <span
                   className={`text-hb-xs font-semibold ${
-                    sold ? "text-[#64748B]" : "text-[#0F766E]"
+                    sold ? "text-hb-text-muted" : "text-hb-trust"
                   }`}
                 >
                   {sold ? "판매완료" : product.status === "예약중" ? "예약중" : "판매중"}
                 </span>
-                <div className="ml-auto flex items-center gap-2.5 text-hb-xs text-[#64748B] tabular-nums">
+                <div className="ml-auto flex items-center gap-2.5 text-hb-xs text-hb-text-muted tabular-nums">
                   {createdDate && <span>등록 {createdDate}</span>}
                   {typeof product.views === "number" && (
                     <span>조회 {product.views}</span>
@@ -470,33 +470,33 @@ export default async function ProductDetailPage({
               </div>
 
               {/* 2. 상품명 */}
-              <h1 className="mt-2.5 text-hb-xl sm:text-hb-2xl font-bold leading-[1.3] tracking-[-0.025em] text-[#141A23] break-keep [text-wrap:balance]">
+              <h1 className="mt-2.5 text-hb-xl sm:text-hb-2xl font-bold leading-[1.3] tracking-[-0.025em] text-hb-ink break-keep [text-wrap:balance]">
                 {product.title}
               </h1>
 
               {/* 가격 및 기본 보증·증빙 요약 (내부 중첩 박스 제거 → 여백과 헤어라인) */}
-              <div className="mt-4 pb-4 border-b border-[#EAE8E2]">
+              <div className="mt-4 pb-4 border-b border-hb-border-warm">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <div>
                     {sold ? (
-                      <span className="text-hb-xl sm:text-hb-2xl font-bold text-[#475569]">
+                      <span className="text-hb-xl sm:text-hb-2xl font-bold text-hb-text-secondary">
                         판매완료 · 유사 매물 상담 가능
                       </span>
                     ) : priced ? (
                       <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                        <span className="text-hb-2xl sm:text-hb-3xl font-bold text-[#141A23] tabular-nums tracking-[-0.03em]">
+                        <span className="text-hb-2xl sm:text-hb-3xl font-bold text-hb-ink tabular-nums tracking-[-0.03em]">
                           {priceDisplay}
                         </span>
-                        <span className="text-hb-xs font-semibold text-[#C84312]">
+                        <span className="text-hb-xs font-semibold text-hb-brand-text">
                           수량별·세트 할인 문의 가능
                         </span>
                       </div>
                     ) : (
                       <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                        <span className="text-hb-xl sm:text-hb-2xl font-bold text-[#C84312] tabular-nums">
+                        <span className="text-hb-xl sm:text-hb-2xl font-bold text-hb-brand-text tabular-nums">
                           {priceDisplay}
                         </span>
-                        <span className="text-hb-xs font-semibold text-[#0F766E]">
+                        <span className="text-hb-xs font-semibold text-hb-trust">
                           설치 환경·배송 거리에 따라 맞춤 안내 · 전화/카톡 1분 확인
                         </span>
                       </div>
@@ -504,11 +504,11 @@ export default async function ProductDetailPage({
                   </div>
                 </div>
 
-                <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-hb-xs text-[#64748B]">
-                  <span className="font-semibold text-[#0F766E]">
+                <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-hb-xs text-hb-text-muted">
+                  <span className="font-semibold text-hb-trust">
                     고압세척·작동 점검 완료
                   </span>
-                  <span className="text-[#CFC7BA]" aria-hidden="true">
+                  <span className="text-hb-border-strong" aria-hidden="true">
                     ·
                   </span>
                   <span>세금계산서 · 현금영수증 · 카드결제 정식 발행</span>
@@ -516,21 +516,21 @@ export default async function ProductDetailPage({
               </div>
 
               {/* 3, 4, 5. 상태 및 모델명 · 외관 상태 및 검수 정보 · 핵심 스펙 요약 */}
-              <dl className="border-b border-[#EAE8E2] divide-y divide-[#EAE8E2] text-hb-xs sm:text-hb-sm">
+              <dl className="border-b border-hb-border-warm divide-y divide-hb-border-warm text-hb-xs sm:text-hb-sm">
                 <div className="flex items-center justify-between gap-3 py-3">
-                  <dt className="font-medium text-[#64748B] shrink-0">
+                  <dt className="font-medium text-hb-text-muted shrink-0">
                     모델명 / 코드
                   </dt>
-                  <dd className="font-mono font-semibold text-[#141A23] text-right truncate tabular-nums">
+                  <dd className="font-mono font-semibold text-hb-ink text-right truncate tabular-nums">
                     {modelName || "매장 실물 확인 (상세 사진 참조)"}
                   </dd>
                 </div>
 
                 <div className="flex items-center justify-between gap-3 py-3">
-                  <dt className="font-medium text-[#64748B] shrink-0">
+                  <dt className="font-medium text-hb-text-muted shrink-0">
                     외관 · 상태 등급
                   </dt>
-                  <dd className="font-semibold text-[#141A23] text-right">
+                  <dd className="font-semibold text-hb-ink text-right">
                     {product.condition_grade
                       ? `${product.condition_grade} · 작동 점검 완료`
                       : "작동 점검·세척 완료"}
@@ -538,20 +538,20 @@ export default async function ProductDetailPage({
                 </div>
 
                 <div className="flex items-center justify-between gap-3 py-3">
-                  <dt className="font-medium text-[#64748B] shrink-0">
+                  <dt className="font-medium text-hb-text-muted shrink-0">
                     검수 · 보증 기준
                   </dt>
-                  <dd className="font-semibold text-[#141A23] text-right tabular-nums">
+                  <dd className="font-semibold text-hb-ink text-right tabular-nums">
                     {warrantySummary}
                   </dd>
                 </div>
 
                 {specCapsules.length > 0 && (
                   <div className="flex items-center justify-between gap-3 py-3">
-                    <dt className="font-medium text-[#64748B] shrink-0">
+                    <dt className="font-medium text-hb-text-muted shrink-0">
                       핵심 스펙 요약
                     </dt>
-                    <dd className="text-right text-hb-xs font-semibold text-[#141A23] tabular-nums">
+                    <dd className="text-right text-hb-xs font-semibold text-hb-ink tabular-nums">
                       {specCapsules.join(" · ")}
                     </dd>
                   </div>
@@ -627,14 +627,14 @@ export default async function ProductDetailPage({
 
         {/* 동일 카테고리 추천 매물 4선 */}
         {relatedProducts.length > 0 && (
-          <section className="mt-9 pt-7 border-t border-[#E2DDD3]">
+          <section className="mt-9 pt-7 border-t border-hb-border">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-hb-lg sm:text-hb-xl font-bold text-[#141A23]">
+              <h2 className="text-hb-lg sm:text-hb-xl font-bold text-hb-ink">
                 같은 카테고리의 다른 실매물
               </h2>
               <Link
                 href={`/gallery?category=${encodeURIComponent(categoryLabel)}`}
-                className="text-hb-xs sm:text-hb-sm font-bold text-[#141A23] hover:text-[#C84312] underline underline-offset-4"
+                className="text-hb-xs sm:text-hb-sm font-bold text-hb-ink hover:text-hb-brand-text underline underline-offset-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
               >
                 {categoryLabel} 전체 보기 →
               </Link>
@@ -659,13 +659,13 @@ export default async function ProductDetailPage({
             {categoryFaqs.map((faq) => (
               <div
                 key={faq.q}
-                className="rounded-xl border border-[#E2DDD3] bg-white p-4 shadow-2xs"
+                className="rounded-xl border border-hb-border bg-white p-4 shadow-2xs"
               >
-                <dt className="flex items-start gap-2 text-hb-sm sm:text-hb-base font-bold text-[#141A23]">
-                  <span className="text-[#C84312] font-bold">Q.</span>
+                <dt className="flex items-start gap-2 text-hb-sm sm:text-hb-base font-bold text-hb-ink">
+                  <span className="text-hb-brand-text font-bold">Q.</span>
                   <span>{faq.q}</span>
                 </dt>
-                <dd className="mt-1.5 pl-6 text-hb-xs sm:text-hb-sm leading-relaxed text-[#334155] break-keep">
+                <dd className="mt-1.5 pl-6 text-hb-xs sm:text-hb-sm leading-relaxed text-hb-text-secondary break-keep">
                   {faq.a}
                 </dd>
               </div>
@@ -674,7 +674,7 @@ export default async function ProductDetailPage({
           <div className="mt-3.5 text-right">
             <Link
               href="/#faq-section"
-              className="text-hb-xs font-bold text-[#475569] hover:text-[#141A23] underline underline-offset-4"
+              className="text-hb-xs font-bold text-hb-text-secondary hover:text-hb-ink underline underline-offset-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
             >
               전체 FAQ 보기 →
             </Link>
@@ -684,20 +684,20 @@ export default async function ProductDetailPage({
         {/* 구매 전 함께 확인하는 현장 실무 가이드 (상품-정보 게시판 비주얼 연결) */}
         <section
           aria-label="구매 전 확인해야 할 현장 실무 가이드"
-          className="mt-8 pt-7 border-t border-[#E2DDD3]"
+          className="mt-8 pt-7 border-t border-hb-border"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div className="space-y-1">
-              <h2 className="text-hb-lg sm:text-hb-xl font-bold text-[#141A23]">
+              <h2 className="text-hb-lg sm:text-hb-xl font-bold text-hb-ink">
                 {categoryLabel} 구매 전 꼭 보고 가시는 현장 실무 가이드
               </h2>
-              <p className="text-hb-xs text-[#64748B]">
+              <p className="text-hb-xs text-hb-text-muted">
                 전압·출입구 문폭·설치 기준을 미리 확인하시면 반품이나 추가 공사비 없이 안전하게 설치할 수 있습니다.
               </p>
             </div>
             <Link
               href="/guide"
-              className="text-hb-xs sm:text-hb-sm font-bold text-[#141A23] hover:text-[#C84312] underline underline-offset-4 shrink-0"
+              className="text-hb-xs sm:text-hb-sm font-bold text-hb-ink hover:text-hb-brand-text underline underline-offset-4 shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
             >
               정보 게시판 전체 보기 →
             </Link>
@@ -709,9 +709,9 @@ export default async function ProductDetailPage({
                 <Link
                   key={guide.slug}
                   href={`/guide/${guide.slug}`}
-                  className="group overflow-hidden rounded-2xl border border-[#E2DDD3] bg-white shadow-2xs hover:border-[#141A23] transition-colors flex flex-col"
+                  className="group overflow-hidden rounded-2xl border border-hb-border bg-white shadow-2xs hover:border-hb-ink transition-colors flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                 >
-                  <div className="relative aspect-video w-full overflow-hidden bg-[#EFECE4]">
+                  <div className="relative aspect-video w-full overflow-hidden bg-hb-warm">
                     <Image
                       src={thumb.src}
                       alt={thumb.alt}
@@ -723,17 +723,17 @@ export default async function ProductDetailPage({
                   </div>
                   <div className="flex flex-1 flex-col justify-between gap-2.5 p-4">
                     <div>
-                      <span className="mb-1 block text-hb-xs font-bold text-[#64748B]">
+                      <span className="mb-1 block text-hb-xs font-bold text-hb-text-muted">
                         {guide.category}
                       </span>
-                      <h3 className="text-hb-sm sm:text-hb-base font-bold text-[#141A23] group-hover:text-[#C84312] transition-colors leading-snug break-keep line-clamp-2">
+                      <h3 className="text-hb-sm sm:text-hb-base font-bold text-hb-ink group-hover:text-hb-brand-text transition-colors leading-snug break-keep line-clamp-2">
                         {guide.title}
                       </h3>
-                      <p className="mt-1.5 text-hb-xs text-[#475569] leading-[1.55] line-clamp-2">
+                      <p className="mt-1.5 text-hb-xs text-hb-text-secondary leading-[1.55] line-clamp-2">
                         {guide.summary}
                       </p>
                     </div>
-                    <span className="inline-flex items-center gap-1 text-hb-xs font-bold text-[#141A23] group-hover:text-[#C84312]">
+                    <span className="inline-flex items-center gap-1 text-hb-xs font-bold text-hb-ink group-hover:text-hb-brand-text">
                       <span>가이드 읽기</span>
                       <Icon d={ICON.arrow} className="w-3.5 h-3.5" />
                     </span>

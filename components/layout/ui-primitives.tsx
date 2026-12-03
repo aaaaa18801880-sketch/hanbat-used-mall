@@ -78,7 +78,7 @@ export function showUndoToast(
     (t) => (
       <div
         data-hb-undo-toast="true"
-        className="flex items-center gap-3 text-hb-xs sm:text-hb-sm text-[#141A23]"
+        className="flex items-center gap-3 text-hb-xs sm:text-hb-sm text-hb-ink"
       >
         <span className="font-medium leading-snug break-keep">{message}</span>
         <button
@@ -88,7 +88,7 @@ export function showUndoToast(
             onUndo();
             toast.success(restoredMessage);
           }}
-          className="shrink-0 rounded-md border border-[#C84312]/30 bg-[#FFF4EE] px-2.5 py-1 text-hb-xs font-bold text-[#C84312] hover:bg-[#C84312] hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141A23]"
+          className="shrink-0 rounded-lg border border-hb-brand/30 bg-hb-orange-subtle px-2.5 py-1 text-hb-xs font-bold text-hb-brand-text hover:bg-hb-brand hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
         >
           {undoLabel}
         </button>
@@ -179,9 +179,9 @@ export function SafeImg({
       <div
         role="img"
         aria-label={alt || "상품 이미지 준비 중"}
-        className={`flex flex-col items-center justify-center gap-1 bg-[#F1F3F6] text-[#64748B] text-hb-xs font-medium select-none ${className}`}
+        className={`flex flex-col items-center justify-center gap-1.5 bg-hb-warm text-hb-text-muted text-hb-xs font-medium select-none ${className}`}
       >
-        <Icon d={ICON.image} className="w-5 h-5 text-[#94A3B8]/70" />
+        <Icon d={ICON.image} className="w-5 h-5 text-hb-border-strong" />
         <span>이미지 준비 중</span>
       </div>
     );
@@ -232,7 +232,7 @@ export function SectionHeading({
         {eyebrow && (
           <p
             className={`mb-1.5 text-hb-xs sm:text-hb-sm font-bold tracking-[-0.01em] ${
-              dark ? "text-[#FF8A50]" : "text-[#C84312]"
+              dark ? "text-[#FF8A50]" : "text-hb-brand-text"
             }`}
           >
             {eyebrow}
@@ -240,7 +240,7 @@ export function SectionHeading({
         )}
         <h2
           className={`text-hb-xl sm:text-hb-2xl font-bold leading-[1.26] tracking-[-0.025em] break-keep [text-wrap:balance] ${
-            dark ? "text-white" : "text-[#141A23]"
+            dark ? "text-white" : "text-hb-ink"
           }`}
         >
           {title}
@@ -248,7 +248,7 @@ export function SectionHeading({
         {desc && (
           <p
             className={`mt-2 max-w-2xl text-hb-sm sm:text-hb-base leading-[1.65] break-keep [text-wrap:pretty] ${
-              dark ? "text-white/75" : "text-[#475569]"
+              dark ? "text-white/75" : "text-hb-text-secondary"
             }`}
           >
             {desc}

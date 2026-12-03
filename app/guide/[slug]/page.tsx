@@ -259,7 +259,7 @@ export default async function GuideDetailPage({
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF9F6]">
+    <div className="min-h-screen flex flex-col bg-hb-canvas">
       <SiteHeader />
 
       <main id="main-content" className="flex-1 pb-24 lg:pb-16">
@@ -269,26 +269,29 @@ export default async function GuideDetailPage({
         />
 
         {/* 상단 아티클 헤더 (에디토리얼 리딩 폭 맞춤) */}
-        <header className="border-b border-[#E2DDD3] bg-white">
+        <header className="border-b border-hb-border bg-white">
           <div className="mx-auto w-full max-w-[1080px] px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
             <nav
               aria-label="페이지 경로"
-              className="flex flex-wrap items-center gap-1.5 text-hb-xs font-medium text-[#64748B] mb-5"
+              className="flex flex-wrap items-center gap-1.5 text-hb-xs font-medium text-hb-text-muted mb-5"
             >
-              <Link href="/" className="hover:text-[#141A23] transition-colors">
+              <Link
+                href="/"
+                className="hover:text-hb-ink transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+              >
                 홈
               </Link>
-              <Icon d={ICON.right} className="w-3.5 h-3.5 text-[#94A3B8]" />
+              <Icon d={ICON.right} className="w-3.5 h-3.5 text-hb-border-strong" />
               <Link
                 href="/guide"
-                className="hover:text-[#141A23] transition-colors"
+                className="hover:text-hb-ink transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
               >
                 정보 게시판
               </Link>
-              <Icon d={ICON.right} className="w-3.5 h-3.5 text-[#94A3B8]" />
+              <Icon d={ICON.right} className="w-3.5 h-3.5 text-hb-border-strong" />
               <Link
                 href={`/guide?category=${encodeURIComponent(article.category)}`}
-                className="font-bold text-[#C84312] hover:underline underline-offset-2"
+                className="font-bold text-hb-brand-text hover:underline underline-offset-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
               >
                 {article.category}
               </Link>
@@ -296,8 +299,8 @@ export default async function GuideDetailPage({
 
             <div className="max-w-[70ch]">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                <div className="flex flex-wrap items-center gap-3 text-hb-xs font-semibold text-[#64748B]">
-                  <span className="font-bold text-[#141A23]">
+                <div className="flex flex-wrap items-center gap-3 text-hb-xs font-semibold text-hb-text-muted">
+                  <span className="font-bold text-hb-ink">
                     {article.category}
                   </span>
                   <time dateTime={article.updatedAt} className="font-mono tabular-nums">
@@ -312,9 +315,9 @@ export default async function GuideDetailPage({
                 <GuideShareButton slug={article.slug} title={article.title} />
               </div>
 
-              <h1 className="hb-fluid-h1 text-[#141A23]">{article.title}</h1>
+              <h1 className="hb-fluid-h1 text-hb-ink">{article.title}</h1>
 
-              <p className="mt-4 max-w-[64ch] text-hb-base sm:text-hb-lg text-[#334155] leading-[1.72] [text-wrap:pretty]">
+              <p className="mt-4 max-w-[64ch] text-hb-base sm:text-hb-lg text-hb-text-secondary leading-[1.72] [text-wrap:pretty]">
                 {article.summary}
               </p>
             </div>
@@ -324,8 +327,8 @@ export default async function GuideDetailPage({
         {/* 본문(66ch 리딩 컬럼) + 우측 보조 레일 */}
         <div className="mx-auto w-full max-w-[1080px] px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_292px] gap-10 lg:gap-12 items-start">
           {/* 왼쪽 본문 컬럼 (가독성 높은 화이트 에디토리얼 시트) */}
-          <article className="min-w-0 max-w-[68ch] space-y-9 rounded-2xl border border-[#E5E3DC] bg-white p-5 sm:p-8">
-            <div className="rounded-xl bg-[#FAFAF8] overflow-hidden">
+          <article className="min-w-0 max-w-[68ch] space-y-9 rounded-2xl border border-hb-border bg-white p-5 sm:p-8 shadow-2xs">
+            <div className="rounded-xl bg-hb-canvas overflow-hidden border border-hb-border">
               <GuideThumbnailImage
                 src={resolvedThumb.src}
                 alt={resolvedThumb.alt}
@@ -341,14 +344,14 @@ export default async function GuideDetailPage({
 
             {/* 핵심 기준 3가지 (무박스 서피스 대비 요약 블록) */}
             {article.keyPoints.length > 0 && (
-              <div className="rounded-xl bg-[#FAFAF8] px-5 py-4 sm:px-6 sm:py-5 space-y-2.5">
-                <p className="text-hb-xs font-bold text-[#C84312]">
+              <div className="rounded-xl bg-hb-canvas border border-hb-border px-5 py-4 sm:px-6 sm:py-5 space-y-2.5">
+                <p className="hb-eyebrow text-hb-brand-text">
                   핵심 요약 3가지
                 </p>
-                <ol className="space-y-2.5 text-hb-sm sm:text-hb-base text-[#141A23] leading-[1.68]">
+                <ol className="space-y-2.5 text-hb-sm sm:text-hb-base text-hb-ink leading-[1.68]">
                   {article.keyPoints.map((point, kpIdx) => (
                     <li key={kpIdx} className="flex items-start gap-2.5">
-                      <span className="font-bold text-[#C84312] tabular-nums shrink-0">
+                      <span className="font-bold text-hb-brand-text tabular-nums shrink-0">
                         {kpIdx + 1}.
                       </span>
                       <span className="font-medium break-keep [text-wrap:pretty]">
@@ -364,9 +367,9 @@ export default async function GuideDetailPage({
             {article.sections.length > 2 && (
               <nav
                 aria-label="본문 목차"
-                className="border-y border-[#E2DDD3] py-4 space-y-2"
+                className="border-y border-hb-border py-4 space-y-2"
               >
-                <p className="text-hb-xs font-bold text-[#64748B]">
+                <p className="text-hb-xs font-bold text-hb-text-muted">
                   이 글의 순서
                 </p>
                 <ol className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5">
@@ -374,9 +377,9 @@ export default async function GuideDetailPage({
                     <li key={section.heading}>
                       <a
                         href={`#section-${idx + 1}`}
-                        className="group inline-flex items-baseline gap-2 text-hb-sm font-semibold text-[#334155] hover:text-[#C84312] transition-colors py-0.5"
+                        className="group inline-flex items-baseline gap-2 text-hb-sm font-semibold text-hb-text-secondary hover:text-hb-brand-text transition-colors py-0.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                       >
-                        <span className="text-hb-xs font-bold text-[#526071] group-hover:text-[#C84312] tabular-nums shrink-0">
+                        <span className="text-hb-xs font-bold text-hb-text-muted group-hover:text-hb-brand-text tabular-nums shrink-0">
                           {idx + 1}.
                         </span>
                         <span className="line-clamp-1">{section.heading}</span>
@@ -395,13 +398,13 @@ export default async function GuideDetailPage({
                 <React.Fragment key={section.heading}>
                 <section
                   id={`section-${sectionIdx + 1}`}
-                  className="scroll-mt-24 space-y-4 pt-8 border-t border-[#E2DDD3] first:border-t-0 first:pt-0"
+                  className="scroll-mt-24 space-y-4 pt-8 border-t border-hb-border first:border-t-0 first:pt-0"
                 >
-                  <h2 className="text-hb-xl sm:text-hb-2xl font-bold text-[#141A23] leading-[1.35] tracking-[-0.02em] break-keep [text-wrap:balance]">
+                  <h2 className="text-hb-xl sm:text-hb-2xl font-bold text-hb-ink leading-[1.35] tracking-[-0.02em] break-keep [text-wrap:balance]">
                     {section.heading}
                   </h2>
 
-                  <div className="space-y-4 max-w-[64ch] text-hb-base sm:text-hb-lg text-[#1E293B] leading-[1.82]">
+                  <div className="space-y-4 max-w-[64ch] text-hb-base sm:text-hb-lg text-hb-ink leading-[1.82]">
                     {section.paragraphs.map((p, idx) => (
                       <p key={idx} className="[text-wrap:pretty]">
                         {p}
@@ -418,41 +421,41 @@ export default async function GuideDetailPage({
                       tabIndex={0}
                       role="region"
                       aria-labelledby={tableCaptionId}
-                      className="my-5 overflow-x-auto rounded-xl border border-[#E2DDD3] focus-visible:outline-2 focus-visible:outline-[#141A23]"
+                      className="my-5 overflow-x-auto rounded-xl border border-hb-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                     >
                       <table className="w-full min-w-[440px] border-collapse text-left text-hb-xs sm:text-hb-sm">
                         <caption
                           id={tableCaptionId}
-                          className="bg-[#FAF9F6] px-3.5 py-2.5 text-left text-hb-xs font-bold text-[#475569] border-b border-[#E2DDD3]"
+                          className="bg-hb-canvas px-3.5 py-2.5 text-left text-hb-xs font-bold text-hb-text-secondary border-b border-hb-border"
                         >
                           {section.table.caption}
                         </caption>
                         <thead>
-                          <tr className="bg-[#FAF9F6] border-b border-[#E2DDD3]">
+                          <tr className="bg-hb-canvas border-b border-hb-border">
                             {section.table.headers.map((header) => (
                               <th
                                 key={header}
                                 scope="col"
-                                className="px-3.5 py-3 font-bold text-[#141A23] [text-wrap:balance]"
+                                className="px-3.5 py-3 font-bold text-hb-ink [text-wrap:balance]"
                               >
                                 {header}
                               </th>
                             ))}
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#E2DDD3] bg-white">
+                        <tbody className="divide-y divide-hb-border bg-white">
                           {section.table.rows.map((row, rIdx) => (
                             <tr
                               key={rIdx}
-                              className="hover:bg-[#FAF9F6] transition-colors"
+                              className="hover:bg-hb-canvas transition-colors"
                             >
                               {row.map((cell, cIdx) => (
                                 <td
                                   key={cIdx}
                                   className={`px-3.5 py-3.5 align-top leading-[1.62] break-keep ${
                                     cIdx === 0
-                                      ? "font-bold text-[#141A23] min-w-[110px]"
-                                      : "text-[#334155]"
+                                      ? "font-bold text-hb-ink min-w-[110px]"
+                                      : "text-hb-text-secondary"
                                   }`}
                                 >
                                   {cell}
@@ -466,7 +469,7 @@ export default async function GuideDetailPage({
                   )}
 
                   {section.bullets && section.bullets.length > 0 && (
-                    <ul className="space-y-3 max-w-[64ch] text-hb-base text-[#334155] leading-[1.75]">
+                    <ul className="space-y-3 max-w-[64ch] text-hb-base text-hb-text-secondary leading-[1.75]">
                       {section.bullets.map((bullet, bIdx) => (
                         <li
                           key={bIdx}
@@ -474,7 +477,7 @@ export default async function GuideDetailPage({
                         >
                           <Icon
                             d={ICON.check}
-                            className="w-4 h-4 text-[#C84312] shrink-0 mt-1.5"
+                            className="w-4 h-4 text-hb-brand-text shrink-0 mt-1.5"
                           />
                           <span>{bullet}</span>
                         </li>
@@ -483,17 +486,17 @@ export default async function GuideDetailPage({
                   )}
 
                   {section.tip && (
-                    <div className="rounded-xl bg-[#FAFAF8] px-5 py-4 sm:px-6 sm:py-5 space-y-2.5">
-                      <p className="text-hb-sm sm:text-hb-base font-bold text-[#141A23]">
+                    <div className="rounded-xl bg-hb-canvas border border-hb-border px-5 py-4 sm:px-6 sm:py-5 space-y-2.5">
+                      <p className="text-hb-sm sm:text-hb-base font-bold text-hb-ink">
                         {section.tip.title}
                       </p>
-                      <ul className="space-y-2 text-hb-sm sm:text-hb-base text-[#334155] leading-[1.7]">
+                      <ul className="space-y-2 text-hb-sm sm:text-hb-base text-hb-text-secondary leading-[1.7]">
                         {section.tip.items.map((item, tIdx) => (
                           <li
                             key={tIdx}
                             className="flex items-start gap-2 [text-wrap:pretty]"
                           >
-                            <span className="font-bold text-[#64748B] shrink-0">
+                            <span className="font-bold text-hb-text-muted shrink-0">
                               ·
                             </span>
                             <span>{item}</span>
@@ -521,7 +524,7 @@ export default async function GuideDetailPage({
                   <Link
                     key={cta.href + cta.label}
                     href={cta.href}
-                    className={`min-h-[44px] px-4 py-2.5 text-hb-sm ${
+                    className={`min-h-[44px] px-4 py-2.5 text-hb-sm [touch-action:manipulation] ${
                       cta.variant === "accent"
                         ? "hb-btn-accent"
                         : cta.variant === "outline"
@@ -537,7 +540,7 @@ export default async function GuideDetailPage({
 
               <Link
                 href="/guide"
-                className="inline-flex items-center gap-1.5 text-hb-sm font-bold text-[#475569] hover:text-[#141A23] underline underline-offset-4 py-2"
+                className="inline-flex items-center gap-1.5 text-hb-sm font-bold text-hb-text-secondary hover:text-hb-ink underline underline-offset-4 py-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
               >
                 <Icon d={ICON.left} className="w-4 h-4" />
                 <span>정보 게시판 목록으로</span>
@@ -546,25 +549,25 @@ export default async function GuideDetailPage({
 
             {/* 하단 참고 출처 및 정보 검증 안내 (접힘형 세부 안내로 본문 끝 시선 피로 완화) */}
             {article.verification && (
-              <details className="rounded-xl bg-[#FAFAF8] px-4 py-3.5 text-hb-xs text-[#475569]">
-                <summary className="cursor-pointer font-semibold text-[#334155] select-none flex flex-wrap items-center justify-between gap-2">
+              <details className="rounded-xl bg-hb-canvas border border-hb-border px-4 py-3.5 text-hb-xs text-hb-text-secondary">
+                <summary className="cursor-pointer font-semibold text-hb-text-secondary hover:text-hb-ink select-none flex flex-wrap items-center justify-between gap-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]">
                   <span className="inline-flex items-center gap-1.5">
                     <Icon
                       d={ICON.shieldCheck}
-                      className="w-4 h-4 text-[#0F766E] shrink-0"
+                      className="w-4 h-4 text-hb-trust shrink-0"
                     />
                     <span>참고 기준 및 출처 확인 ({article.verification.verifiedAt})</span>
                   </span>
-                  <span className="text-[#64748B] font-normal">
+                  <span className="text-hb-text-muted font-normal">
                     {article.verification.riskLevel} · 자세히 보기
                   </span>
                 </summary>
-                <div className="mt-3 pt-3 border-t border-[#EAE8E2] space-y-3">
+                <div className="mt-3 pt-3 border-t border-hb-border space-y-3">
                   <ul className="space-y-2.5">
                     {article.verification.primarySources.map((src, sIdx) => (
                       <li key={sIdx} className="space-y-0.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-bold text-[#141A23]">
+                          <span className="font-bold text-hb-ink">
                             {src.org}
                             {src.date ? ` (${src.date})` : ""}
                           </span>
@@ -573,26 +576,26 @@ export default async function GuideDetailPage({
                               href={src.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 font-semibold text-[#0F766E] hover:underline shrink-0"
+                              className="inline-flex items-center gap-1 font-semibold text-hb-trust hover:underline shrink-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                             >
                               <span>공식 사이트</span>
                               <Icon d={ICON.external} className="w-3 h-3" />
                             </a>
                           )}
                         </div>
-                        <p className="font-medium text-[#334155]">
+                        <p className="font-medium text-hb-text-secondary">
                           {src.title}
                         </p>
-                        <p className="text-[#64748B]">활용: {src.usedFor}</p>
+                        <p className="text-hb-text-muted">활용: {src.usedFor}</p>
                       </li>
                     ))}
                   </ul>
-                  <div className="border-t border-[#EAE8E2] pt-2.5 space-y-1 leading-[1.6]">
+                  <div className="border-t border-hb-border pt-2.5 space-y-1 leading-[1.6]">
                     <p>
-                      <strong className="text-[#141A23]">기준 · 현장 구분:</strong>{" "}
+                      <strong className="text-hb-ink">기준 · 현장 구분:</strong>{" "}
                       {article.verification.fieldNote}
                     </p>
-                    <p className="text-[#64748B]">{GUIDE_GOVERNANCE_DISCLAIMER}</p>
+                    <p className="text-hb-text-muted">{GUIDE_GOVERNANCE_DISCLAIMER}</p>
                   </div>
                 </div>
               </details>
@@ -602,18 +605,18 @@ export default async function GuideDetailPage({
             {(prev || next) && (
               <nav
                 aria-label="이전 글 및 다음 글"
-                className="pt-6 border-t border-[#EAE8E2] grid grid-cols-1 sm:grid-cols-2 gap-4"
+                className="pt-6 border-t border-hb-border grid grid-cols-1 sm:grid-cols-2 gap-4"
               >
                 {prev ? (
                   <Link
                     href={`/guide/${prev.slug}`}
-                    className="group rounded-xl bg-[#FAFAF8] p-4 hover:bg-[#F3F1EB] transition-colors"
+                    className="group rounded-xl border border-hb-border bg-hb-canvas p-4 hover:bg-hb-warm hover:border-hb-border-strong transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                   >
-                    <p className="text-hb-xs font-bold text-[#64748B] flex items-center gap-1">
+                    <p className="text-hb-xs font-bold text-hb-text-muted flex items-center gap-1">
                       <Icon d={ICON.left} className="w-3.5 h-3.5" />
                       <span>이전 글</span>
                     </p>
-                    <p className="mt-1 text-hb-sm font-bold text-[#141A23] group-hover:text-[#C84312] line-clamp-1">
+                    <p className="mt-1 text-hb-sm font-bold text-hb-ink group-hover:text-hb-brand-text line-clamp-1">
                       {prev.title}
                     </p>
                   </Link>
@@ -624,13 +627,13 @@ export default async function GuideDetailPage({
                 {next && (
                   <Link
                     href={`/guide/${next.slug}`}
-                    className="group rounded-xl bg-[#FAFAF8] p-4 hover:bg-[#F3F1EB] transition-colors sm:text-right"
+                    className="group rounded-xl border border-hb-border bg-hb-canvas p-4 hover:bg-hb-warm hover:border-hb-border-strong transition-colors sm:text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                   >
-                    <p className="text-hb-xs font-bold text-[#64748B] flex items-center sm:justify-end gap-1">
+                    <p className="text-hb-xs font-bold text-hb-text-muted flex items-center sm:justify-end gap-1">
                       <span>다음 글</span>
                       <Icon d={ICON.right} className="w-3.5 h-3.5" />
                     </p>
-                    <p className="mt-1 text-hb-sm font-bold text-[#141A23] group-hover:text-[#C84312] line-clamp-1">
+                    <p className="mt-1 text-hb-sm font-bold text-hb-ink group-hover:text-hb-brand-text line-clamp-1">
                       {next.title}
                     </p>
                   </Link>
@@ -641,24 +644,24 @@ export default async function GuideDetailPage({
 
           {/* 오른쪽 사이드바: 주제 맞춤 전환 데스크 + 연관 글 */}
           <aside className="space-y-6 lg:sticky lg:top-24">
-            <div className="rounded-2xl border border-[#E5E3DC] bg-white p-5 space-y-3">
-              <p className="text-hb-xs font-bold text-[#C84312]">
+            <div className="rounded-2xl border border-hb-border bg-white p-5 shadow-2xs space-y-3">
+              <p className="hb-eyebrow text-hb-brand-text">
                 {conversion.eyebrow}
               </p>
-              <h2 className="text-hb-base sm:text-hb-lg font-bold text-[#141A23] leading-snug break-keep [text-wrap:balance]">
+              <h2 className="text-hb-base sm:text-hb-lg font-bold text-hb-ink leading-snug break-keep [text-wrap:balance]">
                 {conversion.sidebarTitle}
               </h2>
-              <p className="text-hb-xs sm:text-hb-sm text-[#475569] leading-[1.6] break-keep [text-wrap:pretty]">
+              <p className="text-hb-xs sm:text-hb-sm text-hb-text-secondary leading-[1.6] break-keep [text-wrap:pretty]">
                 {conversion.sidebarDesc}
               </p>
               <div className="flex flex-col gap-2 pt-1">
                 <Link
                   href={conversion.primaryCta.href}
-                  className="hb-btn-primary min-h-[42px] px-4 py-2 text-hb-sm"
+                  className="hb-btn-primary min-h-[42px] px-4 py-2 text-hb-sm [touch-action:manipulation]"
                 >
                   <Icon
                     d={conversion.intent === "sell" ? ICON.pen : ICON.bag}
-                    className="w-4 h-4 text-[#FF8A50]"
+                    className="w-4 h-4 text-hb-orange-light"
                   />
                   <span>{conversion.primaryCta.label}</span>
                 </Link>
@@ -666,46 +669,46 @@ export default async function GuideDetailPage({
                   href={STORE.kakaoChat}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hb-btn-kakao min-h-[42px] px-4 py-2 text-hb-sm"
+                  className="hb-btn-kakao min-h-[42px] px-4 py-2 text-hb-sm [touch-action:manipulation]"
                 >
                   <Icon d={ICON.chat} className="w-4 h-4" />
                   <span>{conversion.mobileKakaoLabel}</span>
                 </a>
                 <a
                   href={telHref(STORE.tel)}
-                  className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-[#E5E3DC] bg-[#FAFAF8] px-4 py-2 text-hb-sm font-mono font-bold text-[#141A23] hover:border-[#141A23] transition-colors tabular-nums"
+                  className="hb-btn-outline min-h-[40px] bg-hb-canvas px-4 py-2 text-hb-sm font-mono font-bold tabular-nums [touch-action:manipulation]"
                 >
-                  <Icon d={ICON.phone} className="w-4 h-4 text-[#C84312]" />
+                  <Icon d={ICON.phone} className="w-4 h-4 text-hb-brand-text" />
                   <span>{STORE.tel}</span>
                 </a>
               </div>
-              <p className="pt-2.5 border-t border-[#EAE8E2] text-hb-xs text-[#64748B] leading-relaxed break-keep">
+              <p className="pt-2.5 border-t border-hb-border text-hb-xs text-hb-text-muted leading-relaxed break-keep">
                 {conversion.kakaoTip}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#E5E3DC] bg-white p-5 space-y-3">
+            <div className="rounded-2xl border border-hb-border bg-white p-5 shadow-2xs space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="text-hb-sm font-bold text-[#141A23]">
+                <h2 className="text-hb-sm font-bold text-hb-ink">
                   함께 보면 좋은 글
                 </h2>
                 <Link
                   href="/guide"
-                  className="text-hb-xs font-bold text-[#C84312] hover:underline underline-offset-2"
+                  className="text-hb-xs font-bold text-hb-brand-text hover:underline underline-offset-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                 >
                   전체 {INFO_GUIDE_ARTICLES.length}편 보기
                 </Link>
               </div>
-              <ul className="divide-y divide-[#EAE8E2]">
+              <ul className="divide-y divide-hb-border">
                 {relatedArticles.map((item) => {
                   const relThumb = resolveGuideThumbnail(item);
                   return (
                     <li key={item.slug} className="py-3 first:pt-1 last:pb-0">
                       <Link
                         href={`/guide/${item.slug}`}
-                        className="group flex items-start gap-3"
+                        className="group flex items-start gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation]"
                       >
-                        <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-lg border border-[#E2DDD3] bg-[#EAE7E0]">
+                        <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-lg border border-hb-border bg-hb-warm">
                           <GuideThumbnailImage
                             src={relThumb.src}
                             alt={relThumb.alt}
@@ -716,10 +719,10 @@ export default async function GuideDetailPage({
                           />
                         </div>
                         <div className="min-w-0 flex-1 space-y-0.5">
-                          <span className="block text-hb-xs font-semibold text-[#64748B]">
+                          <span className="block text-hb-xs font-semibold text-hb-text-muted">
                             {item.category}
                           </span>
-                          <p className="text-hb-xs sm:text-hb-sm font-bold text-[#141A23] group-hover:text-[#C84312] transition-colors leading-snug break-keep line-clamp-2">
+                          <p className="text-hb-xs sm:text-hb-sm font-bold text-hb-ink group-hover:text-hb-brand-text transition-colors leading-snug break-keep line-clamp-2">
                             {item.title}
                           </p>
                         </div>
@@ -739,24 +742,24 @@ export default async function GuideDetailPage({
           className="mx-auto w-full max-w-[1080px] px-4 sm:px-6 lg:px-8 mt-12 scroll-mt-24"
         >
           {conversion.intent === "sell" ? (
-            <div className="rounded-2xl border border-[#E2DDD3] bg-white overflow-hidden shadow-2xs">
+            <div className="rounded-2xl border border-hb-border bg-white overflow-hidden shadow-2xs">
               <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
                 <div className="p-6 sm:p-8 lg:col-span-7 space-y-3">
                   <span className="hb-eyebrow">{conversion.eyebrow}</span>
-                  <h2 className="text-hb-xl sm:text-hb-2xl font-bold text-[#141A23] leading-snug break-keep [text-wrap:balance]">
+                  <h2 className="text-hb-xl sm:text-hb-2xl font-bold text-hb-ink leading-snug break-keep [text-wrap:balance]">
                     {conversion.bottomHeading}
                   </h2>
-                  <p className="text-hb-sm sm:text-hb-base text-[#475569] leading-[1.7] break-keep [text-wrap:pretty]">
+                  <p className="text-hb-sm sm:text-hb-base text-hb-text-secondary leading-[1.7] break-keep [text-wrap:pretty]">
                     {conversion.bottomDescription}
                   </p>
-                  <p className="inline-flex items-center gap-1.5 text-hb-xs font-bold text-[#0F766E]">
+                  <p className="inline-flex items-center gap-1.5 text-hb-xs font-bold text-hb-trust">
                     <Icon d={ICON.shieldCheck} className="w-4 h-4 shrink-0" />
                     <span>{conversion.warrantyNote}</span>
                   </p>
                   <div className="pt-2 flex flex-wrap items-center gap-2.5">
                     <Link
                       href={conversion.primaryCta.href}
-                      className="hb-btn-accent min-h-[44px] px-5 py-2.5 text-hb-sm"
+                      className="hb-btn-accent min-h-[44px] px-5 py-2.5 text-hb-sm [touch-action:manipulation]"
                     >
                       <span>{conversion.primaryCta.label}</span>
                       <Icon d={ICON.arrow} className="w-4 h-4" />
@@ -765,20 +768,20 @@ export default async function GuideDetailPage({
                       href={STORE.kakaoChat}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="hb-btn-kakao min-h-[44px] px-4 py-2.5 text-hb-sm"
+                      className="hb-btn-kakao min-h-[44px] px-4 py-2.5 text-hb-sm [touch-action:manipulation]"
                     >
                       <Icon d={ICON.chat} className="w-4 h-4" />
                       <span>카톡으로 사진 보내기</span>
                     </a>
                     <Link
                       href={conversion.secondaryCta.href}
-                      className="hb-btn-outline min-h-[44px] px-4 py-2.5 text-hb-sm"
+                      className="hb-btn-outline min-h-[44px] px-4 py-2.5 text-hb-sm [touch-action:manipulation]"
                     >
                       <span>{conversion.secondaryCta.label}</span>
                     </Link>
                   </div>
                 </div>
-                <div className="relative aspect-[16/10] lg:aspect-auto lg:h-full lg:col-span-5 bg-[#141A23]">
+                <div className="relative aspect-[16/10] lg:aspect-auto lg:h-full lg:col-span-5 bg-hb-ink">
                   <Image
                     src="/images/guide/photos/appliance-buyback-no-deduction-guide.jpg"
                     alt="가전 정면과 명판을 촬영해 방문 매입 견적을 확인하는 현장 참고 사진"
@@ -791,14 +794,14 @@ export default async function GuideDetailPage({
               </div>
             </div>
           ) : (
-            <div className="rounded-2xl border border-[#E2DDD3] bg-white p-5 sm:p-8 shadow-2xs space-y-6">
-              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-[#E2DDD3]">
+            <div className="rounded-2xl border border-hb-border bg-white p-5 sm:p-8 shadow-2xs space-y-6">
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-hb-border">
                 <div className="space-y-1.5">
                   <span className="hb-eyebrow">{conversion.eyebrow}</span>
-                  <h2 className="text-hb-xl sm:text-hb-2xl font-bold text-[#141A23] leading-snug [text-wrap:balance]">
+                  <h2 className="text-hb-xl sm:text-hb-2xl font-bold text-hb-ink leading-snug [text-wrap:balance]">
                     {conversion.bottomHeading}
                   </h2>
-                  <p className="max-w-[64ch] text-hb-sm sm:text-hb-base text-[#475569] leading-[1.65] [text-wrap:pretty]">
+                  <p className="max-w-[64ch] text-hb-sm sm:text-hb-base text-hb-text-secondary leading-[1.65] [text-wrap:pretty]">
                     {conversion.bottomDescription}
                   </p>
                 </div>
@@ -806,14 +809,14 @@ export default async function GuideDetailPage({
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <Link
                     href={conversion.primaryCta.href}
-                    className="hb-btn-primary min-h-[42px] px-4 py-2 text-hb-xs sm:text-hb-sm"
+                    className="hb-btn-primary min-h-[42px] px-4 py-2 text-hb-xs sm:text-hb-sm [touch-action:manipulation]"
                   >
                     <span>{conversion.primaryCta.label}</span>
-                    <Icon d={ICON.arrow} className="w-4 h-4 text-[#FF8A50]" />
+                    <Icon d={ICON.arrow} className="w-4 h-4 text-hb-orange-light" />
                   </Link>
                   <Link
                     href={conversion.secondaryCta.href}
-                    className="hb-btn-outline min-h-[42px] px-4 py-2 text-hb-xs sm:text-hb-sm"
+                    className="hb-btn-outline min-h-[42px] px-4 py-2 text-hb-xs sm:text-hb-sm [touch-action:manipulation]"
                   >
                     <span>{conversion.secondaryCta.label}</span>
                   </Link>
@@ -827,13 +830,13 @@ export default async function GuideDetailPage({
                   ))}
                 </div>
               ) : (
-                <div className="rounded-xl border border-[#E2DDD3] bg-[#FAF9F6] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <p className="text-hb-sm text-[#334155]">
+                <div className="rounded-xl border border-hb-border bg-hb-canvas p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <p className="text-hb-sm text-hb-text-secondary">
                     전시장 실시간 재고는 전체 매물 갤러리에서 확인하실 수 있습니다.
                   </p>
                   <Link
                     href={bridge.galleryHref}
-                    className="hb-btn-primary min-h-[40px] px-4 py-2 text-hb-sm shrink-0"
+                    className="hb-btn-primary min-h-[40px] px-4 py-2 text-hb-sm shrink-0 [touch-action:manipulation]"
                   >
                     <span>전체 매물 보러가기</span>
                   </Link>

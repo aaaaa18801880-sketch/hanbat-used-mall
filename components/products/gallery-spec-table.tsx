@@ -86,14 +86,14 @@ export function GallerySpecTable({
       tabIndex={0}
       role="region"
       aria-labelledby="gallery-spec-table-caption"
-      className="hb-spec-table-wrap rounded-xl border border-[#CFC7BA] bg-white shadow-2xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#141A23]"
+      className="hb-spec-table-wrap rounded-xl border border-hb-border-strong bg-white shadow-2xs focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
     >
       <table className="hb-spec-table text-left text-hb-xs sm:text-hb-sm">
         <caption id="gallery-spec-table-caption" className="sr-only">
           판매 매물 모델명, 핵심 규격, 보증 조건 및 가격 일람표
         </caption>
         <thead>
-          <tr className="border-b border-[#CFC7BA] bg-[#FAF9F6] text-hb-xs font-bold text-[#334155]">
+          <tr className="border-b border-hb-border-strong bg-hb-canvas text-hb-xs font-bold text-hb-text-secondary">
             <th scope="col" className="py-3 pl-4 pr-3 min-w-[260px]">
               매물명 / 분류
             </th>
@@ -114,7 +114,7 @@ export function GallerySpecTable({
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#E2DDD3]">
+        <tbody className="divide-y divide-hb-border">
           {products.map((product) => {
             const images = splitImages(product.image_url);
             const sold = isProductSold(product.status);
@@ -151,10 +151,10 @@ export function GallerySpecTable({
                 }}
                 className={`transition-colors ${
                   isSelected
-                    ? "bg-[#FFF4EE]"
+                    ? "bg-hb-orange-soft"
                     : sold
-                    ? "bg-[#FAF9F6]"
-                    : "hover:bg-[#FAF9F6]"
+                    ? "bg-hb-canvas"
+                    : "hover:bg-hb-canvas"
                 } ${isSelectMode ? "cursor-pointer" : ""}`}
               >
                 <th
@@ -166,15 +166,15 @@ export function GallerySpecTable({
                       <span
                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border ${
                           isSelected
-                            ? "border-[#C84312] bg-[#C84312] text-white"
-                            : "border-[#CFC7BA] bg-white text-transparent"
+                            ? "border-hb-orange bg-hb-orange text-white"
+                            : "border-hb-border-strong bg-white text-transparent"
                         }`}
                       >
                         <Icon d={ICON.check} className="h-3.5 w-3.5" />
                       </span>
                     )}
 
-                    <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-[#E2DDD3] bg-[#FAF9F6]">
+                    <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-hb-border bg-hb-warm">
                       <SafeImg
                         src={images[0]}
                         alt={product.title}
@@ -186,7 +186,7 @@ export function GallerySpecTable({
 
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                        <span className="text-hb-xs font-bold text-[#475569]">
+                        <span className="text-hb-xs font-bold text-hb-text-muted">
                           {categoryLabel}
                         </span>
                         <ProductStatusBadge
@@ -202,14 +202,14 @@ export function GallerySpecTable({
                             e.stopPropagation();
                             onProductClick(product);
                           }}
-                          className="text-left font-bold text-hb-sm text-[#141A23] hover:text-[#C84312] line-clamp-2 break-keep"
+                          className="text-left font-bold text-hb-sm text-hb-ink hover:text-hb-brand-text line-clamp-2 break-keep rounded-sm cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                         >
                           {product.title}
                         </button>
                       ) : (
                         <Link
                           href={`/${product.id}`}
-                          className="block font-bold text-hb-sm text-[#141A23] hover:text-[#C84312] line-clamp-2 break-keep"
+                          className="block font-bold text-hb-sm text-hb-ink hover:text-hb-brand-text line-clamp-2 break-keep rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                         >
                           {product.title}
                         </Link>
@@ -223,11 +223,11 @@ export function GallerySpecTable({
                   className="px-3 py-3 font-mono text-hb-xs align-middle whitespace-nowrap"
                 >
                   {modelName ? (
-                    <span className="rounded bg-[#F1F3F6] px-2 py-0.5 font-bold text-[#141A23]">
+                    <span className="font-bold text-hb-ink tracking-[-0.01em]">
                       {modelName}
                     </span>
                   ) : (
-                    <span className="text-[#526071]">매장 문의</span>
+                    <span className="text-hb-text-muted">매장 문의</span>
                   )}
                 </td>
 
@@ -235,23 +235,18 @@ export function GallerySpecTable({
                   data-label="핵심 규격 · 가로폭"
                   className="px-3 py-3 align-middle"
                 >
-                  <div className="flex flex-wrap items-center justify-end sm:justify-start gap-1">
+                  <div className="flex flex-wrap items-baseline justify-end sm:justify-start gap-x-2 gap-y-0.5 text-hb-xs">
                     {widthMm && (
-                      <span className="inline-flex items-center rounded border border-[#FED7AA] bg-[#FFF4EE] px-2 py-0.5 font-mono text-hb-xs font-bold text-[#C84312] tabular-nums">
+                      <span className="font-mono font-bold text-hb-brand-text tabular-nums">
                         가로 {widthMm.toLocaleString()}mm
                       </span>
                     )}
                     {specCapsules.length > 0 ? (
-                      specCapsules.map((cap) => (
-                        <span
-                          key={cap}
-                          className="inline-flex items-center rounded border border-[#E2DDD3] bg-[#FAF9F6] px-2 py-0.5 text-hb-xs font-semibold text-[#334155] tabular-nums"
-                        >
-                          {cap}
-                        </span>
-                      ))
+                      <span className="font-medium text-hb-text-secondary tabular-nums">
+                        {specCapsules.join(" · ")}
+                      </span>
                     ) : !widthMm ? (
-                      <span className="text-hb-xs text-[#526071]">
+                      <span className="text-hb-text-muted">
                         세척 · 작동 점검 완료
                       </span>
                     ) : null}
@@ -263,10 +258,10 @@ export function GallerySpecTable({
                   className="px-3 py-3 align-middle whitespace-nowrap"
                 >
                   <div className="text-right sm:text-left">
-                    <span className="block text-hb-xs font-bold text-[#141A23]">
+                    <span className="block text-hb-xs font-bold text-hb-ink">
                       {warrantyText}
                     </span>
-                    <span className="text-hb-xs text-[#475569]">
+                    <span className="text-hb-xs text-hb-text-muted">
                       {product.condition_grade
                         ? product.condition_grade.split(" ")[0]
                         : "작동 점검"}
@@ -281,15 +276,15 @@ export function GallerySpecTable({
                   <div className="flex items-center justify-end gap-2">
                     <div className="text-right mr-1">
                       {sold ? (
-                        <span className="text-hb-xs font-bold text-[#526071]">
+                        <span className="text-hb-xs font-bold text-hb-text-muted">
                           판매완료
                         </span>
                       ) : priced ? (
-                        <strong className="font-mono text-hb-sm sm:text-hb-base font-extrabold text-[#141A23] tabular-nums">
+                        <strong className="font-mono text-hb-sm sm:text-hb-base font-extrabold text-hb-ink tabular-nums">
                           {priceText}
                         </strong>
                       ) : (
-                        <span className="text-hb-xs sm:text-hb-sm font-bold text-[#C84312]">
+                        <span className="text-hb-xs sm:text-hb-sm font-bold text-hb-brand-text">
                           {priceText || "견적 상담"}
                         </span>
                       )}
@@ -300,11 +295,11 @@ export function GallerySpecTable({
                         type="button"
                         onClick={() => onQuickView(product)}
                         aria-label={`${product.title} ${isAdmin ? "수정" : "미리보기"}`}
-                        className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[#E2DDD3] bg-white px-2.5 text-hb-xs font-bold text-[#334155] hover:border-[#141A23] hover:text-[#141A23] transition-colors cursor-pointer"
+                        className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-hb-border bg-white px-2.5 text-hb-xs font-bold text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                       >
                         <Icon
                           d={isAdmin ? ICON.pen : ICON.search}
-                          className="w-3.5 h-3.5 text-[#526071]"
+                          className="w-3.5 h-3.5 text-hb-text-muted"
                         />
                         <span className="hidden xl:inline">
                           {isAdmin ? "수정" : "미리보기"}
@@ -320,10 +315,10 @@ export function GallerySpecTable({
                         aria-label={`${inBasket ? "담김" : "비교"} - ${product.title} ${
                           inBasket ? "비교함 제외" : "스플릿 비교 담기"
                         }`}
-                        className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg border px-2.5 text-hb-xs font-bold transition-colors cursor-pointer ${
+                        className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg border px-2.5 text-hb-xs font-bold transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
                           inBasket
-                            ? "border-[#C84312] bg-[#FFF4EE] text-[#C84312]"
-                            : "border-[#CFC7BA] bg-[#FAF9F6] text-[#141A23] hover:bg-[#141A23] hover:text-white hover:border-[#141A23]"
+                            ? "border-hb-orange bg-hb-orange-soft text-hb-brand-text"
+                            : "border-hb-border-strong bg-hb-canvas text-hb-ink hover:bg-hb-ink hover:text-white hover:border-hb-ink"
                         }`}
                       >
                         <Icon

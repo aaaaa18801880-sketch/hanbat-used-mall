@@ -48,48 +48,46 @@ export function HomeFaqSection({
   return (
     <section
       id="faq-section"
-      className="hb-section-deferred border-b border-[#E2DDD3] bg-[#FAF9F6] py-10 sm:py-14"
+      className="hb-section-deferred border-b border-hb-border-warm bg-hb-canvas py-10 sm:py-14"
       aria-labelledby="faq-title"
     >
       <div className="hb-container">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-9 items-start">
           {/* 좌측 4컬럼: 제목 · 빠른 연락 안내 */}
           <div className="lg:col-span-4 lg:sticky lg:top-24">
-            <p className="font-mono text-hb-xs font-bold uppercase tracking-widest text-[#C84312]">
-              FAQ
-            </p>
+            <p className="hb-eyebrow">자주 확인하시는 질문</p>
             <h2
               id="faq-title"
-              className="mt-1.5 text-hb-xl sm:text-hb-2xl font-extrabold tracking-tight text-[#141A23] leading-tight break-keep [text-wrap:balance]"
+              className="mt-1.5 text-hb-xl sm:text-hb-2xl font-extrabold tracking-tight text-hb-ink leading-tight break-keep [text-wrap:balance]"
             >
               자주 묻는 질문
             </h2>
-            <p className="mt-1.5 text-hb-sm text-[#475569] leading-relaxed break-keep">
+            <p className="mt-1.5 text-hb-sm text-hb-text-secondary leading-relaxed break-keep">
               보증 기준, 배송·설치 비용, 기존 가전 매입까지 구매 전 가장 많이 확인하시는 핵심 5가지만 모았습니다.
             </p>
 
             {/* 바로 물어보기 안내 박스 */}
-            <div className="mt-5 rounded-2xl border border-[#E2DDD3] bg-white p-4 shadow-2xs">
-              <p className="text-hb-xs font-bold text-[#141A23]">
+            <div className="mt-5 rounded-2xl border border-hb-border-warm bg-white p-4 shadow-2xs">
+              <p className="text-hb-xs font-bold text-hb-ink">
                 찾으시는 내용이 없으신가요?
               </p>
-              <p className="mt-1 text-hb-xs text-[#475569] leading-relaxed break-keep">
+              <p className="mt-1 text-hb-xs text-hb-text-secondary leading-relaxed break-keep">
                 설치 공간 사진이나 모델명을 보내주시면 매장 담당자가 바로 확인해 드립니다.
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => onOpenInquiry("구매 문의")}
-                  className="hb-btn-primary h-9 px-3.5 text-hb-xs active:scale-[0.97]"
+                  className="hb-btn-primary h-9 px-3.5 text-hb-xs active:scale-[0.97] cursor-pointer [touch-action:manipulation]"
                 >
                   <Icon d={ICON.chat} className="h-3.5 w-3.5" />
                   <span>1:1 문의</span>
                 </button>
                 <a
                   href={telHref(STORE.tel)}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#CFC7BA] bg-white px-3.5 text-hb-xs font-bold text-[#141A23] hover:border-[#141A23] transition-colors tabular-nums"
+                  className="hb-btn-outline h-9 px-3.5 text-hb-xs tabular-nums [touch-action:manipulation]"
                 >
-                  <Icon d={ICON.phone} className="h-3.5 w-3.5 text-[#C84312]" />
+                  <Icon d={ICON.phone} className="h-3.5 w-3.5 text-hb-brand-text" />
                   <span>{STORE.tel}</span>
                 </a>
               </div>
@@ -98,14 +96,14 @@ export function HomeFaqSection({
 
           {/* 우측 8컬럼: 핵심 5개 아코디언 목록 */}
           <div className="lg:col-span-8">
-            <div className="divide-y divide-[#E2DDD3] rounded-2xl border border-[#E2DDD3] bg-white shadow-2xs overflow-hidden">
+            <div className="divide-y divide-hb-border-warm rounded-2xl border border-hb-border-warm bg-white shadow-2xs overflow-hidden">
               {CORE_FAQS.map((f, i) => {
                 const open = openFaq === i;
                 return (
                   <div
                     key={f.q}
                     className={`transition-colors ${
-                      open ? "bg-[#FBF9F5]" : "bg-white hover:bg-[#FAF9F6]"
+                      open ? "bg-hb-surface-muted" : "bg-white hover:bg-hb-canvas"
                     }`}
                   >
                     <h3>
@@ -115,17 +113,17 @@ export function HomeFaqSection({
                         aria-expanded={open}
                         aria-controls={`faq-a-${i}`}
                         onClick={() => setOpenFaq(open ? null : i)}
-                        className="flex w-full items-start justify-between gap-4 px-5 py-3.5 sm:px-6 sm:py-4 text-left cursor-pointer"
+                        className="flex w-full items-start justify-between gap-4 px-5 py-3.5 sm:px-6 sm:py-4 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-navy [touch-action:manipulation]"
                       >
                         <div className="min-w-0">
-                          <span className="block text-hb-xs font-semibold text-[#64748B]">
+                          <span className="block text-hb-xs font-semibold text-hb-text-muted">
                             {f.tag}
                           </span>
                           <span className="mt-1 flex items-start gap-2.5">
-                            <span className="font-mono text-hb-xs sm:text-hb-sm font-bold text-[#C84312] shrink-0 pt-0.5 tabular-nums">
+                            <span className="font-mono text-hb-xs sm:text-hb-sm font-bold text-hb-brand-text shrink-0 pt-0.5 tabular-nums">
                               Q{String(i + 1).padStart(2, "0")}.
                             </span>
-                            <span className="block text-hb-sm sm:text-hb-base font-bold leading-snug text-[#141A23] break-keep">
+                            <span className="block text-hb-sm sm:text-hb-base font-bold leading-snug text-hb-ink break-keep">
                               {f.q}
                             </span>
                           </span>
@@ -133,8 +131,8 @@ export function HomeFaqSection({
                         <span
                           className={`mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full border transition-transform duration-200 ${
                             open
-                              ? "rotate-45 bg-[#141A23] text-white border-[#141A23]"
-                              : "bg-white border-[#CFC7BA] text-[#141A23]"
+                              ? "rotate-45 bg-hb-ink text-white border-hb-ink"
+                              : "bg-white border-hb-border-strong text-hb-ink"
                           }`}
                         >
                           <Icon d={ICON.plus} className="h-3.5 w-3.5" />
@@ -150,7 +148,7 @@ export function HomeFaqSection({
                       inert={!open}
                       className="hb-faq-panel"
                     >
-                      <div className="px-5 pb-4 sm:px-6 sm:pl-14 text-hb-xs sm:text-hb-sm leading-[1.7] text-[#475569] break-keep [text-wrap:pretty]">
+                      <div className="px-5 pb-4 sm:px-6 sm:pl-14 text-hb-xs sm:text-hb-sm leading-[1.7] text-hb-text-secondary break-keep [text-wrap:pretty]">
                         {f.a.includes(STORE.tel) ? (
                           <>
                             {f.a.split(STORE.tel).map((part, pIdx, arr) => (
@@ -159,7 +157,7 @@ export function HomeFaqSection({
                                 {pIdx < arr.length - 1 && (
                                   <a
                                     href={telHref(STORE.tel)}
-                                    className="font-bold text-[#C84312] hover:underline underline-offset-2 tabular-nums"
+                                    className="rounded font-bold text-hb-brand-text hover:underline underline-offset-2 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy"
                                   >
                                     {STORE.tel}
                                   </a>

@@ -209,7 +209,7 @@ export function ProductDetailGallery({
 
   return (
     <>
-      <div className="flex flex-col rounded-2xl overflow-hidden border border-[#E5E3DC] bg-white">
+      <div className="flex flex-col rounded-2xl overflow-hidden border border-hb-border bg-white shadow-2xs">
         {/* 메인 프리뷰 영역: 스튜디오 뷰 (모바일 좌우 스와이프 지원) */}
         <div
           onTouchStart={handleTouchStart}
@@ -233,6 +233,7 @@ export function ProductDetailGallery({
                 loading={idx === 0 ? "eager" : "lazy"}
                 fetchPriority={idx === 0 ? "high" : undefined}
                 quality={85}
+                referrerPolicy="no-referrer"
                 onError={() => markFailedUrl(displayImages[idx])}
                 className={`object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-[1.02] ${
                   sold ? "grayscale opacity-75" : ""
@@ -258,7 +259,7 @@ export function ProductDetailGallery({
               aria-label="상품 사진 크게 보기"
               aria-haspopup="dialog"
               title="클릭하여 원본 비율 전체화면으로 확대"
-              className="absolute inset-0 z-10 cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C84312]"
+              className="absolute inset-0 z-10 cursor-zoom-in [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-orange"
             >
               <span className="sr-only">상품 사진 크게 보기</span>
             </button>
@@ -266,30 +267,30 @@ export function ProductDetailGallery({
 
           {status === "예약중" && (
             <div className="absolute top-3.5 left-3.5 z-20 pointer-events-none">
-              <span className="inline-flex items-center rounded-md bg-[#C84312] px-2.5 py-1 text-hb-xs font-bold text-white">
+              <span className="inline-flex items-center rounded-md bg-hb-orange px-2.5 py-1 text-hb-xs font-bold text-white">
                 예약중
               </span>
             </div>
           )}
 
           {sold && (
-            <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#141A23]/55 pointer-events-none">
-              <span className="px-5 py-2 rounded-lg bg-[#141A23]/90 text-white text-hb-sm font-bold tracking-[0.15em] border border-white/20">
+            <div className="absolute inset-0 z-20 flex items-center justify-center bg-hb-ink/55 pointer-events-none">
+              <span className="px-5 py-2 rounded-lg bg-hb-ink/90 text-white text-hb-sm font-bold tracking-[0.15em] border border-white/20">
                 판매완료
               </span>
             </div>
           )}
 
           {displayImages[idx] && (
-            <div className="absolute top-3.5 right-3.5 z-20 bg-white/90 backdrop-blur-sm border border-[#E5E3DC] text-[#141A23] text-hb-xs font-semibold px-2.5 py-1 rounded-lg flex items-center gap-1.5 pointer-events-none">
-              <Icon d={ICON.search} className="w-3.5 h-3.5 text-[#C84312]" />
+            <div className="absolute top-3.5 right-3.5 z-20 bg-white/90 backdrop-blur-sm border border-hb-border text-hb-ink text-hb-xs font-semibold px-2.5 py-1 rounded-lg flex items-center gap-1.5 pointer-events-none">
+              <Icon d={ICON.search} className="w-3.5 h-3.5 text-hb-brand-text" />
               <span>크게 보기</span>
             </div>
           )}
 
           {/* 우하단 사진 순서 표시 */}
           {displayImages.length > 0 && (
-            <div className="absolute bottom-3.5 right-3.5 z-20 rounded-md bg-[#141A23]/75 backdrop-blur-sm px-2.5 py-1 text-hb-xs font-semibold text-white tabular-nums pointer-events-none">
+            <div className="absolute bottom-3.5 right-3.5 z-20 rounded-md bg-hb-ink/75 backdrop-blur-sm px-2.5 py-1 text-hb-xs font-semibold text-white tabular-nums pointer-events-none">
               {idx + 1} / {displayImages.length}
             </div>
           )}
@@ -303,7 +304,7 @@ export function ProductDetailGallery({
                   go(-1);
                 }}
                 aria-label="이전 사진"
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 text-[#141A23] shadow-sm border border-[#E5E3DC] flex items-center justify-center hover:bg-white transition-colors z-30"
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 text-hb-ink shadow-xs border border-hb-border flex items-center justify-center hover:bg-white transition-colors z-30 cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
               >
                 <Icon d={ICON.left} className="w-5 h-5" />
               </button>
@@ -314,7 +315,7 @@ export function ProductDetailGallery({
                   go(1);
                 }}
                 aria-label="다음 사진"
-                className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 text-[#141A23] shadow-sm border border-[#E5E3DC] flex items-center justify-center hover:bg-white transition-colors z-30"
+                className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 text-hb-ink shadow-xs border border-hb-border flex items-center justify-center hover:bg-white transition-colors z-30 cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
               >
                 <Icon d={ICON.right} className="w-5 h-5" />
               </button>
@@ -324,7 +325,7 @@ export function ProductDetailGallery({
 
         {/* 썸네일 스트립 */}
         {displayImages.length > 1 && (
-          <div className="flex gap-2.5 p-3.5 sm:px-5 bg-white border-t border-[#EAE8E2] overflow-x-auto">
+          <div className="flex gap-2.5 p-3.5 sm:px-5 bg-white border-t border-hb-border-warm overflow-x-auto">
             {displayImages.map((img, i) => (
               <button
                 key={img + i}
@@ -332,13 +333,13 @@ export function ProductDetailGallery({
                 onClick={() => selectIndex(i)}
                 aria-label={`${i + 1}번 사진 선택`}
                 aria-current={i === idx ? "true" : undefined}
-                className={`relative w-16 h-16 shrink-0 rounded-xl overflow-hidden bg-[#EFECE4] border transition-[border-color,box-shadow,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141A23] ${
+                className={`relative w-16 h-16 shrink-0 rounded-xl overflow-hidden bg-hb-warm border transition-[border-color,box-shadow,transform] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
                   i === idx
-                    ? "border-[#C84312] ring-2 ring-[#C84312]/35"
-                    : "border-[#E2DDD3] opacity-65 hover:opacity-100"
+                    ? "border-hb-orange ring-2 ring-hb-orange/35"
+                    : "border-hb-border opacity-65 hover:opacity-100"
                 }`}
               >
-                <span className="absolute top-1 left-1 z-10 rounded bg-[#141A23]/75 px-1.5 py-0.5 text-hb-xs font-mono font-bold text-white tabular-nums leading-none pointer-events-none">
+                <span className="absolute top-1 left-1 z-10 rounded bg-hb-ink/75 px-1.5 py-0.5 text-hb-xs font-mono font-bold text-white tabular-nums leading-none pointer-events-none">
                   {i + 1}
                 </span>
                 {canUseNextImageUrl(img) && !failedUrls[img] ? (
@@ -349,6 +350,7 @@ export function ProductDetailGallery({
                     height={64}
                     sizes="64px"
                     quality={70}
+                    referrerPolicy="no-referrer"
                     onError={() => markFailedUrl(img)}
                     className="w-full h-full object-cover"
                   />
@@ -476,9 +478,9 @@ export function ProductDetailGallery({
                   onClick={() => selectIndex(i)}
                   aria-label={`${i + 1}번 사진 보기`}
                   aria-current={i === idx ? "true" : undefined}
-                  className={`relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border transition-[border-color,opacity,transform] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                  className={`relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border transition-[border-color,opacity,transform] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                     i === idx
-                      ? "border-[#FF8A50] ring-2 ring-[#FF8A50]/60 opacity-100"
+                      ? "border-hb-orange-light ring-2 ring-hb-orange-light/60 opacity-100"
                       : "border-white/25 opacity-60 hover:opacity-100"
                   }`}
                 >
@@ -539,16 +541,16 @@ export function CopyProductLinkButton({
       type="button"
       onClick={handleCopy}
       aria-live="polite"
-      className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-hb-xs font-bold transition-[border-color,background-color,color,transform] active:scale-[0.96] shadow-2xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141A23] ${
+      className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-hb-xs font-bold transition-[border-color,background-color,color,transform] active:scale-[0.96] shadow-2xs cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
         copied
-          ? "border-[#0F766E]/40 bg-[#F0FDFA] text-[#0F766E]"
-          : "border-[#E2DDD3] bg-white text-[#334155] hover:border-[#141A23] hover:text-[#141A23]"
+          ? "border-hb-trust/40 bg-hb-trust-soft text-hb-trust"
+          : "border-hb-border bg-white text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink"
       }`}
       title={`${productTitle} 링크 복사`}
     >
       <Icon
         d={copied ? ICON.check : ICON.copy}
-        className={`w-3.5 h-3.5 ${copied ? "text-[#0F766E]" : "text-[#C84312]"}`}
+        className={`w-3.5 h-3.5 ${copied ? "text-hb-trust" : "text-hb-brand-text"}`}
       />
       <span>{copied ? "링크 복사됨" : "상품 링크 복사"}</span>
     </button>
@@ -591,10 +593,10 @@ export function QuoteBasketButton({
     }
   };
 
-  const defaultClasses = `inline-flex items-center justify-center gap-1.5 rounded-lg border px-4 h-10 text-hb-xs sm:text-hb-sm font-bold transition-[background-color,border-color,color,transform] active:scale-[0.96] w-full ${
+  const defaultClasses = `inline-flex items-center justify-center gap-1.5 rounded-lg border px-4 h-10 text-hb-xs sm:text-hb-sm font-bold transition-[background-color,border-color,color,transform] active:scale-[0.96] w-full cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
     inBasket
-      ? "border-[#C84312] bg-[#FFF4EE] text-[#C84312]"
-      : "border-[#D8D1C5] bg-[#FAF9F6] text-[#141A23] hover:border-[#141A23]"
+      ? "border-hb-orange bg-hb-orange-soft text-hb-brand-text"
+      : "border-hb-border-strong bg-hb-canvas text-hb-ink hover:border-hb-ink"
   }`;
 
   return (
@@ -607,7 +609,7 @@ export function QuoteBasketButton({
       <Icon
         d={inBasket ? ICON.check : ICON.plus}
         className={`w-4 h-4 shrink-0 ${
-          inBasket ? "text-[#C84312]" : "text-[#141A23]"
+          inBasket ? "text-hb-brand-text" : "text-current"
         }`}
       />
       <span className="truncate">
@@ -662,10 +664,10 @@ export function CopyPromoPostButton({
     <div className="inline-flex items-center gap-1.5">
       <Link
         href={`/admin?search=${encodeURIComponent(product.id)}`}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3 py-1.5 text-hb-xs font-bold text-[#141A23] hover:border-[#141A23] hover:bg-white transition-[border-color,background-color,color,transform] active:scale-[0.96] shadow-2xs"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-hb-border bg-hb-canvas px-3 py-1.5 text-hb-xs font-bold text-hb-ink hover:border-hb-ink hover:bg-white transition-[border-color,background-color,color,transform] active:scale-[0.96] shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
         title="관리자 페이지에서 이 상품 정보 수정하기"
       >
-        <Icon d={ICON.pen} className="w-3.5 h-3.5 text-[#141A23]" />
+        <Icon d={ICON.pen} className="w-3.5 h-3.5 text-hb-ink" />
         <span>상품 수정 (관리자)</span>
       </Link>
       <button
@@ -673,11 +675,11 @@ export function CopyPromoPostButton({
         onClick={handleCopyPromo}
         className={
           className ||
-          "inline-flex items-center gap-1.5 rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3 py-1.5 text-hb-xs font-bold text-[#141A23] hover:border-[#141A23] hover:bg-white transition-[border-color,background-color,color,transform] active:scale-[0.96] shadow-2xs"
+          "inline-flex items-center gap-1.5 rounded-lg border border-hb-border bg-hb-canvas px-3 py-1.5 text-hb-xs font-bold text-hb-ink hover:border-hb-ink hover:bg-white transition-[border-color,background-color,color,transform] active:scale-[0.96] shadow-2xs cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
         }
         title="네이버 블로그·당근마켓·카페 게시글 양식으로 상품 요약 복사 (관리자 전용)"
       >
-        <Icon d={ICON.copy} className="w-3.5 h-3.5 text-[#C84312]" />
+        <Icon d={ICON.copy} className="w-3.5 h-3.5 text-hb-brand-text" />
         <span>홍보글 양식 복사 (관리자)</span>
       </button>
     </div>
@@ -748,8 +750,8 @@ export function InteractiveChecklistAndCta({
   return (
     <div className="mt-5 space-y-2.5">
       {sold && (
-        <div className="rounded-xl border border-[#FADCD0] bg-[#FFF4EE] p-3 text-hb-xs text-[#C84312] font-semibold leading-snug flex items-center gap-2">
-          <Icon d={ICON.bell} className="w-4 h-4 shrink-0 text-[#C84312]" />
+        <div className="rounded-xl border border-hb-orange-border bg-hb-orange-soft p-3 text-hb-xs text-hb-brand-text font-semibold leading-snug flex items-center gap-2">
+          <Icon d={ICON.bell} className="w-4 h-4 shrink-0 text-hb-brand-text" />
           <span>
             이 매물은 판매 완료되었으나 직영 매장에{" "}
             <strong className="underline">동일·유사 스펙 대기 매물</strong>이 있습니다.
@@ -761,16 +763,16 @@ export function InteractiveChecklistAndCta({
       <a
         href={telHref(STORE.tel)}
         aria-label={`${STORE.name} 직영 매장 전화 문의 연결 (${STORE.tel})`}
-        className="w-full h-14 rounded-xl bg-[#141A23] hover:bg-[#1E2736] text-white flex items-center justify-between px-4 sm:px-5 transition-[background-color,transform] duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141A23] focus-visible:ring-offset-2 group cursor-pointer"
+        className="w-full h-14 rounded-xl bg-hb-ink hover:bg-hb-ink-soft text-white flex items-center justify-between px-4 sm:px-5 transition-[background-color,transform] duration-200 active:scale-[0.98] [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 group cursor-pointer"
       >
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-lg bg-[#C84312] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+          <div className="w-9 h-9 rounded-lg bg-hb-orange flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
             <Icon d={ICON.phone} className="w-5 h-5 text-white" />
           </div>
           <div className="text-left min-w-0">
             <div className="text-hb-base font-bold leading-tight text-white flex items-center gap-1.5 truncate">
               <span>{sold ? "유사 매물 전화 문의" : "전화 바로 문의하기"}</span>
-              <span className="text-hb-xs font-bold text-[#FF8A50] tabular-nums">
+              <span className="text-hb-xs font-bold text-hb-orange-light tabular-nums">
                 ({STORE.tel})
               </span>
             </div>
@@ -795,49 +797,49 @@ export function InteractiveChecklistAndCta({
           })
         }
         aria-label={`${STORE.name} 카카오톡 1:1 상담창 열기 (상품 정보 자동 복사)`}
-        className="w-full h-14 rounded-xl bg-[#FEE500] hover:bg-[#F2D900] text-[#191600] flex items-center justify-between px-4 sm:px-5 transition-[background-color,transform] duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141A23] focus-visible:ring-offset-2 group cursor-pointer"
+        className="w-full h-14 rounded-xl bg-hb-kakao hover:bg-hb-kakao-hover text-hb-kakao-text flex items-center justify-between px-4 sm:px-5 transition-[background-color,transform] duration-200 active:scale-[0.98] [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 group cursor-pointer"
       >
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-9 h-9 rounded-lg bg-black/10 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-            <Icon d={ICON.chat} className="w-5 h-5 text-[#191600]" />
+            <Icon d={ICON.chat} className="w-5 h-5 text-hb-kakao-text" />
           </div>
           <div className="text-left min-w-0">
-            <div className="text-hb-base font-bold leading-tight text-[#191600] truncate">
+            <div className="text-hb-base font-bold leading-tight text-hb-kakao-text truncate">
               {sold ? "카톡으로 유사 매물 찾기" : "카카오톡 1:1 상담하기"}
             </div>
-            <p className="text-hb-xs text-[#191600]/80 font-medium leading-none mt-1 truncate">
+            <p className="text-hb-xs text-hb-kakao-text/80 font-medium leading-none mt-1 truncate">
               상품명·링크 자동 복사 → 카톡방 바로 붙여넣기
             </p>
           </div>
         </div>
         <Icon
           d={ICON.right}
-          className="w-5 h-5 text-[#191600]/60 group-hover:translate-x-1 transition-transform shrink-0 ml-2"
+          className="w-5 h-5 text-hb-kakao-text/60 group-hover:translate-x-1 transition-transform shrink-0 ml-2"
         />
       </button>
 
       {/* 3순위: 무중첩 보조 유틸리티 액션 행 + 공간·전원 체크 + 매장 방문 길찾기 */}
-      <div className="pt-3 border-t border-[#E2DDD3] space-y-2.5">
+      <div className="pt-3 border-t border-hb-border space-y-2.5">
         <div className={`grid gap-2 ${sold ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
           <button
             type="button"
             onClick={handleOpenQuickInquiry}
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-[#E2DDD3] bg-[#FAF9F6] hover:border-[#141A23] hover:bg-[#141A23] text-[#141A23] hover:text-white h-10 px-2.5 text-hb-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer"
+            className="flex items-center justify-center gap-1.5 rounded-xl border border-hb-border bg-hb-canvas hover:border-hb-ink hover:bg-hb-ink text-hb-ink hover:text-white h-10 px-2.5 text-hb-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
           >
-            <Icon d={ICON.pen} className="h-3.5 w-3.5 text-[#0284C7] shrink-0" />
+            <Icon d={ICON.pen} className="h-3.5 w-3.5 text-hb-info shrink-0" />
             <span className="truncate">{sold ? "유사매물 문의" : "온라인 견적"}</span>
           </button>
 
           <a
             href={smsHref(STORE.mobile, smsBody)}
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-[#E2DDD3] bg-[#FAF9F6] hover:border-[#141A23] hover:bg-[#141A23] text-[#141A23] hover:text-white h-10 px-2.5 text-hb-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97]"
+            className="flex items-center justify-center gap-1.5 rounded-xl border border-hb-border bg-hb-canvas hover:border-hb-ink hover:bg-hb-ink text-hb-ink hover:text-white h-10 px-2.5 text-hb-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
           >
-            <Icon d={ICON.chat} className="h-3.5 w-3.5 text-[#C84312] shrink-0" />
+            <Icon d={ICON.chat} className="h-3.5 w-3.5 text-hb-brand-text shrink-0" />
             <span className="truncate">문자 문의</span>
           </a>
 
           <QuoteBasketButton
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-[#E2DDD3] bg-[#FAF9F6] hover:border-[#141A23] hover:bg-[#141A23] text-[#141A23] hover:text-white h-10 px-2.5 text-hb-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer"
+            className="flex items-center justify-center gap-1.5 rounded-xl border border-hb-border bg-hb-canvas hover:border-hb-ink hover:bg-hb-ink text-hb-ink hover:text-white h-10 px-2.5 text-hb-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
             compact
             item={{
               id: String(product.id),
@@ -856,7 +858,7 @@ export function InteractiveChecklistAndCta({
           {sold && (
             <Link
               href={galleryCategoryHref}
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-[#C84312]/40 bg-[#FFF4EE] hover:bg-[#C84312] text-[#C84312] hover:text-white h-10 px-2.5 text-hb-xs font-bold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97]"
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-hb-orange/40 bg-hb-orange-soft hover:bg-hb-orange text-hb-brand-text hover:text-white h-10 px-2.5 text-hb-xs font-bold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
             >
               <Icon d={ICON.grid} className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">유사 매물 찾기</span>
@@ -868,7 +870,7 @@ export function InteractiveChecklistAndCta({
         <button
           type="button"
           onClick={handleScrollToSpatialCheck}
-          className="w-full pt-2.5 border-t border-[#E2DDD3] text-[#0F766E] hover:text-[#141A23] flex items-center justify-between gap-2 transition-colors text-hb-xs font-semibold cursor-pointer"
+          className="w-full pt-2.5 border-t border-hb-border text-hb-trust hover:text-hb-ink flex items-center justify-between gap-2 transition-colors text-hb-xs font-semibold cursor-pointer [touch-action:manipulation] rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
         >
           <span className="inline-flex items-center gap-1.5 min-w-0">
             <Icon d={ICON.ruler} className="w-3.5 h-3.5 shrink-0" />
@@ -887,13 +889,13 @@ export function InteractiveChecklistAndCta({
             });
             setVisitModalOpen(true);
           }}
-          className="w-full pt-2.5 border-t border-[#E2DDD3] text-[#334155] hover:text-[#141A23] flex items-center justify-between gap-2 transition-colors text-hb-xs cursor-pointer"
+          className="w-full pt-2.5 border-t border-hb-border text-hb-text-secondary hover:text-hb-ink flex items-center justify-between gap-2 transition-colors text-hb-xs cursor-pointer [touch-action:manipulation] rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
         >
           <div className="flex items-center gap-1.5 min-w-0 font-medium">
-            <Icon d={ICON.pin} className="w-3.5 h-3.5 text-[#C84312] shrink-0" />
+            <Icon d={ICON.pin} className="w-3.5 h-3.5 text-hb-brand-text shrink-0" />
             <span className="truncate">{STORE.jibunAddress} 직영 매장 방문 · 길찾기</span>
           </div>
-          <span className="text-hb-xs font-bold text-[#C84312] shrink-0">
+          <span className="text-hb-xs font-bold text-hb-brand-text shrink-0">
             예약 · 길찾기 →
           </span>
         </button>

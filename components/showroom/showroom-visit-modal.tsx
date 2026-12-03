@@ -112,15 +112,15 @@ export function ShowroomVisitModal({
       panelClassName="max-w-3xl"
       closeOnOverlayClick
     >
-      <div className="flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-2xl border border-hb-border bg-[#F8F6F2] shadow-floating">
+      <div className="flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-2xl border border-hb-border bg-hb-canvas shadow-floating">
         {/* 상단 헤더 */}
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-[#132238] px-4 py-3.5 text-white sm:px-6 sm:py-4">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-hb-ink px-4 py-3.5 text-white sm:px-6 sm:py-4">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#C84312]/25 text-[#FF9E6D]">
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-hb-orange/25 text-hb-orange-light">
               <Icon d={ICON.pin} className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-hb-xs font-semibold text-[#FF9E6D]">
+              <p className="truncate text-hb-xs font-semibold text-hb-orange-light">
                 {STORE.jibunAddress} · 1·2층 직영 전시장
               </p>
               <h2 className="truncate text-hb-base font-extrabold tracking-tight text-white sm:text-hb-lg">
@@ -133,7 +133,7 @@ export function ShowroomVisitModal({
             <button
               type="button"
               onClick={handleScrollToSchedule}
-              className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-hb-xs font-bold text-white transition-colors hover:bg-white/20 cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-hb-xs font-bold text-white transition-colors hover:bg-white/20 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
             >
               <span>방문 시간 선택</span>
               <Icon d={ICON.down} className="h-3.5 w-3.5" />
@@ -142,7 +142,7 @@ export function ShowroomVisitModal({
               type="button"
               onClick={onClose}
               aria-label="오시는 길 및 방문 예약 창 닫기"
-              className="grid h-9 w-9 place-items-center rounded-xl bg-white/10 text-white transition-colors hover:bg-white/20 cursor-pointer"
+              className="grid h-9 w-9 place-items-center rounded-xl bg-white/10 text-white transition-colors hover:bg-white/20 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
             >
               <Icon d={ICON.close} className="h-5 w-5" />
             </button>
@@ -155,37 +155,37 @@ export function ShowroomVisitModal({
           <section aria-labelledby="visit-directions-heading" className="space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-[#C84312] px-1.5 font-mono text-hb-xs font-extrabold text-white tabular-nums">
+                <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-hb-orange px-1.5 font-mono text-hb-xs font-extrabold text-white tabular-nums">
                   01
                 </span>
                 <h3
                   id="visit-directions-heading"
-                  className="text-hb-base font-extrabold text-[#131C2B] sm:text-hb-lg"
+                  className="text-hb-base font-extrabold text-hb-ink sm:text-hb-lg"
                 >
                   약도 · 오시는 길 안내
                 </h3>
               </div>
-              <span className="text-hb-xs font-semibold text-[#64748B]">
+              <span className="text-hb-xs font-semibold text-hb-text-muted">
                 주공하나마트 옆 골목 끝까지 직진 (약 2분)
               </span>
             </div>
 
             {/* 정밀 약도 + 방면별 3단계 순서 + 실제 골목 진입 사진 */}
-            <div className="overflow-hidden rounded-2xl border border-hb-border bg-white shadow-card">
+            <div className="overflow-hidden rounded-2xl border border-hb-border bg-white shadow-2xs">
               <StoreDirectionsMap variant="modal" />
             </div>
 
             {/* 도로명 주소 복사 + 내비게이션 3사 + 전용 주차·영업시간 */}
-            <div className="rounded-2xl border border-hb-border bg-white p-4 sm:p-5 shadow-card space-y-4">
+            <div className="rounded-2xl border border-hb-border bg-white p-4 sm:p-5 shadow-2xs space-y-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 space-y-0.5">
-                  <span className="text-hb-xs font-bold text-[#B83B0E]">
+                  <span className="text-hb-xs font-bold text-hb-brand-text">
                     도로명 · 지번 주소
                   </span>
-                  <p className="text-hb-base font-extrabold text-[#131C2B] break-keep">
+                  <p className="text-hb-base font-extrabold text-hb-ink break-keep">
                     {STORE_NAVIGATION.roadAddress}
                   </p>
-                  <p className="text-hb-xs text-[#64748B] break-keep">
+                  <p className="text-hb-xs text-hb-text-muted break-keep">
                     지번 {STORE_NAVIGATION.jibunAddress} ({STORE_NAVIGATION.addressNote})
                   </p>
                 </div>
@@ -193,10 +193,10 @@ export function ShowroomVisitModal({
                 <button
                   type="button"
                   onClick={handleCopyAddress}
-                  className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-hb-xs font-bold transition-colors cursor-pointer ${
+                  className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-hb-xs font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
                     copiedAddress
-                      ? "border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]"
-                      : "border-hb-border-strong bg-[#FAF9F6] text-[#131C2B] hover:border-[#132238] hover:bg-white"
+                      ? "border-hb-trust/35 bg-hb-trust/10 text-hb-trust"
+                      : "border-hb-border-strong bg-hb-canvas text-hb-ink hover:border-hb-ink hover:bg-white"
                   }`}
                 >
                   <Icon
@@ -214,7 +214,7 @@ export function ShowroomVisitModal({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackEvent("click_nav_naver")}
-                  className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-[#03C75A]/30 bg-[#027A3B]/10 px-2 py-2 text-hb-xs font-bold text-[#027A3B] transition-[background-color,transform] duration-150 hover:bg-[#027A3B]/15 active:scale-[0.97]"
+                  className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-[#03C75A]/30 bg-[#027A3B]/10 px-2 py-2 text-hb-xs font-bold text-[#027A3B] transition-[background-color,transform] duration-150 hover:bg-[#027A3B]/15 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 >
                   <span>네이버 지도</span>
                   <Icon d={ICON.external} className="h-3 w-3 shrink-0" />
@@ -224,7 +224,7 @@ export function ShowroomVisitModal({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackEvent("click_nav_kakao")}
-                  className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-[#E6CA00]/60 bg-[#FEE500]/25 px-2 py-2 text-hb-xs font-bold text-[#191600] transition-[background-color,transform] duration-150 hover:bg-[#FEE500]/40 active:scale-[0.97]"
+                  className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-[#E6CA00]/60 bg-[#FEE500]/25 px-2 py-2 text-hb-xs font-bold text-[#191600] transition-[background-color,transform] duration-150 hover:bg-[#FEE500]/40 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 >
                   <span>카카오맵</span>
                   <Icon d={ICON.external} className="h-3 w-3 shrink-0" />
@@ -232,7 +232,7 @@ export function ShowroomVisitModal({
                 <a
                   href={STORE_NAVIGATION.tmapUrl}
                   onClick={() => trackEvent("click_nav_tmap")}
-                  className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-hb-border-strong bg-[#FAF9F6] px-2 py-2 text-hb-xs font-bold text-[#131C2B] transition-[background-color,transform] duration-150 hover:bg-[#F2EEE7] active:scale-[0.97]"
+                  className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-hb-border-strong bg-hb-canvas px-2 py-2 text-hb-xs font-bold text-hb-ink transition-[background-color,transform] duration-150 hover:bg-hb-warm active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 >
                   <span>티맵 길안내</span>
                   <Icon d={ICON.external} className="h-3 w-3 shrink-0" />
@@ -240,32 +240,32 @@ export function ShowroomVisitModal({
               </div>
 
               {/* 전용 주차 및 영업시간 핵심 요약 */}
-              <div className="grid grid-cols-1 gap-2 border-t border-[#EFECE5] pt-3.5 sm:grid-cols-2">
-                <div className="flex items-start gap-2 rounded-xl bg-[#FAF9F6] px-3 py-2.5">
+              <div className="grid grid-cols-1 gap-2 border-t border-hb-border pt-3.5 sm:grid-cols-2">
+                <div className="flex items-start gap-2 rounded-xl bg-hb-canvas px-3 py-2.5">
                   <Icon
                     d={ICON.truck}
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#C84312]"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-hb-brand-text"
                   />
                   <div className="min-w-0 text-hb-xs leading-snug">
-                    <p className="font-bold text-[#131C2B]">
+                    <p className="font-bold text-hb-ink">
                       {STORE_NAVIGATION.parking}
                     </p>
-                    <p className="mt-0.5 text-[#64748B]">
+                    <p className="mt-0.5 text-hb-text-muted">
                       전용 8대 무료 주차 · 1톤 화물 상차 가능
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-2 rounded-xl bg-[#FAF9F6] px-3 py-2.5">
+                <div className="flex items-start gap-2 rounded-xl bg-hb-canvas px-3 py-2.5">
                   <Icon
                     d={ICON.building}
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#132238]"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-hb-ink"
                   />
                   <div className="min-w-0 text-hb-xs leading-snug">
-                    <p className="font-bold text-[#131C2B] tabular-nums">
+                    <p className="font-bold text-hb-ink tabular-nums">
                       영업시간 {STORE_NAVIGATION.hours}
                     </p>
-                    <p className="mt-0.5 text-[#64748B]">
+                    <p className="mt-0.5 text-hb-text-muted">
                       {STORE_NAVIGATION.closed} · 방문 전 전화 확인 가능
                     </p>
                   </div>
@@ -283,28 +283,28 @@ export function ShowroomVisitModal({
           >
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-[#132238] px-1.5 font-mono text-hb-xs font-extrabold text-white tabular-nums">
+                <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-hb-ink px-1.5 font-mono text-hb-xs font-extrabold text-white tabular-nums">
                   02
                 </span>
                 <h3
                   id="visit-schedule-heading"
-                  className="text-hb-base font-extrabold text-[#131C2B] sm:text-hb-lg"
+                  className="text-hb-base font-extrabold text-hb-ink sm:text-hb-lg"
                 >
                   언제 방문하시나요?
                 </h3>
               </div>
-              <p className="text-hb-xs sm:text-hb-sm text-[#4B5563] break-keep">
+              <p className="text-hb-xs sm:text-hb-sm text-hb-text-secondary break-keep">
                 방문 날짜와 시간대를 나눠 선택해 주시면 오시는 동안 실물 확인 및 전원 작동을 미리 준비해 드립니다.
               </p>
             </div>
 
-            <div className="rounded-2xl border border-hb-border bg-white p-4 sm:p-5 shadow-card space-y-5">
+            <div className="rounded-2xl border border-hb-border bg-white p-4 sm:p-5 shadow-2xs space-y-5">
               {/* 실물 찜 대상 상품 요약 (상품 상세에서 연 경우) */}
               {product && (
-                <div className="rounded-xl border border-[#F3CCB8] bg-[#FFF4EE] p-3.5">
-                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#F3CCB8]/70 text-hb-xs font-bold text-[#B83B0E]">
+                <div className="rounded-xl border border-hb-orange/25 bg-hb-orange/5 p-3.5">
+                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-hb-orange/20 text-hb-xs font-bold text-hb-brand-text">
                     <span>실물 확인 예약 대상 매물</span>
-                    <span className="rounded-md bg-[#C84312] px-2 py-0.5 text-white">
+                    <span className="rounded-md bg-hb-orange px-2 py-0.5 text-white">
                       방문 전 실물 찜
                     </span>
                   </div>
@@ -319,13 +319,13 @@ export function ShowroomVisitModal({
                       </div>
                     )}
                     <div className="min-w-0 flex-1">
-                      <span className="block truncate text-hb-xs font-semibold text-[#64748B]">
+                      <span className="block truncate text-hb-xs font-semibold text-hb-text-muted">
                         [{cat}] {product.modelName ? `모델명 ${product.modelName}` : ""}
                       </span>
-                      <p className="truncate text-hb-sm font-bold text-[#131C2B]">
+                      <p className="truncate text-hb-sm font-bold text-hb-ink">
                         {product.title}
                       </p>
-                      <span className="font-mono text-hb-sm font-extrabold text-[#C84312] tabular-nums">
+                      <span className="font-mono text-hb-sm font-extrabold text-hb-brand-text tabular-nums">
                         {priceDisplay}
                       </span>
                     </div>
@@ -338,11 +338,11 @@ export function ShowroomVisitModal({
                 <div className="flex items-center justify-between">
                   <span
                     id="visit-day-group-label"
-                    className="text-hb-xs font-extrabold text-[#131C2B]"
+                    className="text-hb-xs font-extrabold text-hb-ink"
                   >
                     1) 방문 날짜 선택
                   </span>
-                  <span className="text-hb-xs text-[#64748B]">
+                  <span className="text-hb-xs text-hb-text-muted">
                     {STORE.hours} 기준
                   </span>
                 </div>
@@ -365,10 +365,10 @@ export function ShowroomVisitModal({
                             setSelectedSlot("flexible");
                           }
                         }}
-                        className={`flex flex-col items-start rounded-xl border px-3 py-2.5 text-left transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.98] cursor-pointer ${
+                        className={`flex flex-col items-start rounded-xl border px-3 py-2.5 text-left transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation] ${
                           active
-                            ? "border-[#132238] bg-[#132238] text-white"
-                            : "border-hb-border bg-[#FAF9F6] text-[#131C2B] hover:border-[#132238]"
+                            ? "border-hb-ink bg-hb-ink text-white"
+                            : "border-hb-border bg-hb-canvas text-hb-ink hover:border-hb-ink"
                         }`}
                       >
                         <span className="text-hb-xs sm:text-hb-sm font-bold">
@@ -376,7 +376,7 @@ export function ShowroomVisitModal({
                         </span>
                         <span
                           className={`mt-0.5 text-hb-xs ${
-                            active ? "text-[#CBD5E1]" : "text-[#64748B]"
+                            active ? "text-white/75" : "text-hb-text-muted"
                           }`}
                         >
                           {day.hint}
@@ -392,7 +392,7 @@ export function ShowroomVisitModal({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span
                     id="visit-slot-group-label"
-                    className="text-hb-xs font-extrabold text-[#131C2B]"
+                    className="text-hb-xs font-extrabold text-hb-ink"
                   >
                     2) 방문 시간대 선택
                   </span>
@@ -403,10 +403,10 @@ export function ShowroomVisitModal({
                     onClick={() =>
                       setSelectedSlot(VISIT_FLEXIBLE_SLOT_OPTION.id)
                     }
-                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-hb-xs font-bold transition-colors cursor-pointer ${
+                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-hb-xs font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
                       selectedSlot === VISIT_FLEXIBLE_SLOT_OPTION.id
-                        ? "border-[#C84312] bg-[#FFF4EE] text-[#C84312]"
-                        : "border-hb-border bg-[#FAF9F6] text-[#4B5563] hover:border-[#132238] hover:text-[#131C2B]"
+                        ? "border-hb-orange bg-hb-orange/5 text-hb-brand-text"
+                        : "border-hb-border bg-hb-canvas text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink"
                     }`}
                   >
                     {selectedSlot === VISIT_FLEXIBLE_SLOT_OPTION.id && (
@@ -430,16 +430,16 @@ export function ShowroomVisitModal({
                         role="radio"
                         aria-checked={active}
                         onClick={() => setSelectedSlot(slot.id)}
-                        className={`relative flex flex-col justify-between rounded-xl border p-3 text-left transition-[border-color,background-color,color,box-shadow,transform] duration-150 active:scale-[0.98] cursor-pointer ${
+                        className={`relative flex flex-col justify-between rounded-xl border p-3 text-left transition-[border-color,background-color,color,box-shadow,transform] duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation] ${
                           active
-                            ? "border-[#C84312] bg-[#FFF4EE] text-[#131C2B] ring-1 ring-[#C84312]"
-                            : "border-hb-border bg-[#FAF9F6] text-[#334155] hover:border-[#132238] hover:bg-white"
+                            ? "border-hb-orange bg-hb-orange/5 text-hb-ink ring-1 ring-hb-orange"
+                            : "border-hb-border bg-hb-canvas text-hb-text-secondary hover:border-hb-ink hover:bg-white"
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1">
                           <span
                             className={`text-hb-sm font-extrabold ${
-                              active ? "text-[#C84312]" : "text-[#131C2B]"
+                              active ? "text-hb-brand-text" : "text-hb-ink"
                             }`}
                           >
                             {slot.label}
@@ -447,14 +447,14 @@ export function ShowroomVisitModal({
                           {active && (
                             <Icon
                               d={ICON.check}
-                              className="h-4 w-4 shrink-0 text-[#C84312]"
+                              className="h-4 w-4 shrink-0 text-hb-brand-text"
                             />
                           )}
                         </div>
-                        <span className="mt-1 font-mono text-hb-xs font-bold text-[#131C2B] tabular-nums">
+                        <span className="mt-1 font-mono text-hb-xs font-bold text-hb-ink tabular-nums">
                           {slot.range}
                         </span>
-                        <span className="mt-0.5 text-hb-xs text-[#64748B]">
+                        <span className="mt-0.5 text-hb-xs text-hb-text-muted">
                           {slot.note}
                         </span>
                       </button>
@@ -464,12 +464,12 @@ export function ShowroomVisitModal({
               </div>
 
               {/* 선택한 일정 요약 + 예약 액션 */}
-              <div className="space-y-3 border-t border-[#EFECE5] pt-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-hb-border bg-[#FAF9F6] px-3.5 py-2.5">
-                  <span className="text-hb-xs font-semibold text-[#4B5563]">
+              <div className="space-y-3 border-t border-hb-border pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-hb-border bg-hb-canvas px-3.5 py-2.5">
+                  <span className="text-hb-xs font-semibold text-hb-text-secondary">
                     선택한 방문 예정 시간
                   </span>
-                  <span className="text-hb-xs sm:text-hb-sm font-extrabold text-[#C84312] tabular-nums">
+                  <span className="text-hb-xs sm:text-hb-sm font-extrabold text-hb-brand-text tabular-nums">
                     {scheduleLabel}
                   </span>
                 </div>
@@ -482,9 +482,9 @@ export function ShowroomVisitModal({
                         hasProduct: Boolean(product),
                       });
                     }}
-                    className="hb-btn-primary h-12 px-4 text-hb-sm cursor-pointer"
+                    className="hb-btn-primary h-12 px-4 text-hb-sm cursor-pointer [touch-action:manipulation]"
                   >
-                    <Icon d={ICON.phone} className="h-4 w-4 text-[#FF9E6D]" />
+                    <Icon d={ICON.phone} className="h-4 w-4 text-hb-orange-light" />
                     <span>
                       {product
                         ? "문자로 방문 예약 · 실물 찜"
@@ -494,7 +494,7 @@ export function ShowroomVisitModal({
                   <button
                     type="button"
                     onClick={handleKakaoVisit}
-                    className="hb-btn-kakao h-12 px-4 text-hb-sm cursor-pointer"
+                    className="hb-btn-kakao h-12 px-4 text-hb-sm cursor-pointer [touch-action:manipulation]"
                   >
                     <Icon d={ICON.chat} className="h-4 w-4" />
                     <span>카카오톡 방문 예약 상담</span>
@@ -507,18 +507,18 @@ export function ShowroomVisitModal({
 
         {/* 하단 연락처 · 닫기 바 */}
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-hb-border bg-white px-4 py-3 sm:px-6">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-hb-xs text-[#4B5563]">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-hb-xs text-hb-text-secondary">
             <span>방문 전 문의</span>
             <a
               href={telHref(STORE.tel)}
-              className="font-mono font-bold text-[#131C2B] hover:text-[#C84312] tabular-nums"
+              className="font-mono font-bold text-hb-ink hover:text-hb-brand-text tabular-nums rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
             >
               {STORE.tel}
             </a>
-            <span className="text-[#CFC7BA]">·</span>
+            <span className="text-hb-border-strong">·</span>
             <a
               href={telHref(STORE.mobile)}
-              className="font-mono font-bold text-[#131C2B] hover:text-[#C84312] tabular-nums"
+              className="font-mono font-bold text-hb-ink hover:text-hb-brand-text tabular-nums rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
             >
               {STORE.mobile}
             </a>
@@ -526,7 +526,7 @@ export function ShowroomVisitModal({
           <button
             type="button"
             onClick={onClose}
-            className="hb-btn-outline h-9 px-4 text-hb-xs cursor-pointer"
+            className="hb-btn-outline h-9 px-4 text-hb-xs cursor-pointer [touch-action:manipulation]"
           >
             닫기
           </button>
