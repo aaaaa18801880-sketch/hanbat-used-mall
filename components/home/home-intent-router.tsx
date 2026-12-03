@@ -136,10 +136,10 @@ export function HomeIntentRouter({
             >
               <article className="flex h-full min-h-[340px] md:min-h-[404px] flex-col justify-between px-7 pt-8 pb-6 text-left">
                 <div>
-                  <h3 className="hb-intent-card-title text-[#131C2B]">
+                  <h3 className="hb-intent-card-title text-hb-ink">
                     {card.titleNode}
                   </h3>
-                  <p className="mt-3 hb-intent-card-desc text-[#526071]">
+                  <p className="mt-3 hb-intent-card-desc text-hb-text-secondary">
                     <span className="block">{card.descLine1}</span>
                     <span className="block">{card.descLine2}</span>
                   </p>
@@ -184,7 +184,7 @@ export function HomeIntentRouter({
                 location: "home_intent_router",
               })
             }
-            className="hb-intent-meta-link inline-flex min-h-[36px] items-center gap-1.5 font-semibold hover:underline underline-offset-4 whitespace-nowrap"
+            className="hb-intent-meta-link inline-flex min-h-[36px] items-center gap-1.5 rounded px-1 font-semibold hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 whitespace-nowrap [touch-action:manipulation]"
           >
             <Icon d={ICON.chat} className="w-3.5 h-3.5 opacity-85" />
             <span>카톡 사진 1장 견적</span>
@@ -196,7 +196,7 @@ export function HomeIntentRouter({
 
           <a
             href={telHref(STORE.mobile)}
-            className="hb-intent-meta-link inline-flex min-h-[36px] items-center gap-1.5 font-mono font-bold tabular-nums whitespace-nowrap"
+            className="hb-intent-meta-link inline-flex min-h-[36px] items-center gap-1.5 rounded px-1 font-mono font-bold tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 whitespace-nowrap [touch-action:manipulation]"
           >
             <Icon d={ICON.phone} className="w-3.5 h-3.5 opacity-85" />
             <span>매입 직통 {STORE.mobile}</span>

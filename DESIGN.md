@@ -23,19 +23,20 @@
 
 | 역할 | CSS 변수 | Tailwind 토큰 | Hex 값 | 주요 용도 |
 | :--- | :--- | :--- | :--- | :--- |
-| **UI Ink (주 다크)** | `--hb-ink` | `hb-ink` | `#141A23` | 본문 제목, 다크 활성 탭·버튼, 기본 포커스 링 |
+| **UI Ink (주 다크)** | `--hb-ink` / `--hb-ink-soft` | `hb-ink` / `hb-ink-soft` | `#141A23` / `#242D3B` | 본문 제목, 다크 활성 탭·버튼(`hb-ink-soft`: 호버), 기본 포커스 링 |
 | **Primary Navy** | `--hb-navy` | `hb-navy` | `#132238` | 브랜드 버튼(`.hb-btn-primary`), 신뢰 배너, 강조 헤더 |
-| **Brand Accent** | `--hb-accent` | `hb-orange` / `hb-brand` | `#C84312` | 핵심 CTA(`.hb-btn-accent`), 활성 링, 매입 강조 |
-| **Brand Text** | `--hb-accent-text` | `hb-brand-text` | `#B83B0E` | 흰 바탕 위 명도 대비(WCAG AA)를 확보한 오렌지 텍스트 |
-| **Teal / Cyan** | `--hb-teal` / `--hb-cyan` | `hb-teal` / `hb-cyan` | `#0D9488` / `#0284C7` | 무상 A/S 보증 안내(`#0F766E` 텍스트), 작동 점검 표시 |
-| **Kakao CTA** | — | `.hb-btn-kakao` | `#FEE500` / `#191600` | 카카오톡 채널 상담 버튼 고정 조합 |
+| **Brand Accent** | `--hb-orange` / `--hb-accent` | `hb-orange` / `hb-brand` | `#C84312` | 핵심 CTA(`.hb-btn-accent`), 활성 링, 매입 강조 (`hb-orange-hover`: `#A9360D`) |
+| **Brand Text / Soft / Light** | `--hb-brand-text` / `--hb-orange-soft` / `--hb-orange-border` / `--hb-orange-light` | `hb-brand-text` / `hb-orange-soft` / `hb-orange-border` / `hb-orange-light` | `#B83B0E` / `#FFF4EE` / `#F3CCB8` / `#FFB085` | 흰 바탕 위 WCAG AA 오렌지 텍스트, 연한 강조 틴트·보더, 다크 밴드 위 밝은 오렌지 포인트 |
+| **Trust / Warranty** | `--hb-trust` / `--hb-trust-soft` | `hb-trust` / `hb-trust-soft` | `#0F766E` / `#F0FDFA` | 무상 A/S 보증·점검 완료 텍스트(WCAG AA), 동의 체크·신뢰 배지 표면 |
+| **Teal / Cyan / Info / Warning** | `--hb-teal` / `--hb-cyan` / `--hb-info` / `--hb-warning` | `hb-teal` / `hb-cyan` / `hb-info` / `hb-warning` | `#0D9488` / `#0284C7` / `#0369A1` / `#B45309` | 보조 아이콘·정보(`hb-info`)·주의(`hb-warning`) 시맨틱 표시 |
+| **Kakao CTA** | `--hb-kakao` / `--hb-kakao-hover` / `--hb-kakao-text` | `hb-kakao` / `hb-kakao-hover` / `hb-kakao-text` (`.hb-btn-kakao`) | `#FEE500` / `#F2D900` / `#191600` | 카카오톡 채널 상담 버튼 고정 조합 |
 | **Paper Canvas (주 바탕)** | `--hb-canvas` | `hb-canvas` | `#FAF9F6` | 홈·주요 섹션 기본 따뜻한 페이퍼 바탕 |
 | **Stone Canvas (보조)** | `--hb-stone-canvas` | `hb-surface-muted` | `#F8F6F2` | 연한 스톤 입력·보조 카드 표면 |
 | **Warm Surface** | `--hb-stone-surface` | `hb-warm` | `#F2EEE7` | 세그먼트 컨트롤 배경, 뱃지 바탕 |
 | **Warm Border** | `--hb-border-warm` / `--hb-stone-border` | `hb-border-warm` / `hb-border` | `#E2DDD3` / `#E4DED4` | 섹션·카드 주 구분선 (`#CFC7BA`: `hb-border-strong`) |
-| **Text Ink** | `--hb-text-primary` | `hb-text-primary` | `#131C2B` | 본문 주 텍스트 (`#334155` secondary, `#4B5563` muted, `#64748B` subtle) |
+| **Text Ink** | `--hb-text-primary` | `hb-text-primary` | `#131C2B` | 본문 주 텍스트 (`#334155` `hb-text-secondary`, `#4B5563` `hb-text-muted`) |
 
-- **토큰 우선 원칙**: 신규·수정 UI에서는 임의 Hex(`bg-[#...]`) 추가 대신 `hb-*` 시맨틱 토큰을 우선 사용합니다.
+- **토큰 우선 및 RGB 알파 채널 원칙**: 모든 `hb-*` 컬러는 `app/globals.css`의 `--hb-*-rgb` 채널 변수와 `tailwind.config.js`의 `rgb(var(--hb-*-rgb) / <alpha-value>)`로 등록되어 `/5`~`/95` 불투명도 수식어를 지원합니다. 미등록 `hb-*` 토큰 및 `<alpha-value>` 누락은 `scripts/check-design-tokens.mjs`가 자동 차단합니다.
 
 ### 그림자 토큰 (`tailwind.config.js`)
 - `shadow-2xs`, `shadow-xs`, `shadow-card`, `shadow-card-hover`, `shadow-floating`, `shadow-glass-sm` 6단계만 사용합니다.
@@ -81,7 +82,7 @@
 
 ### ④ 원형 카테고리 레일 (`CategoryPictogramBar`, `#category-section`)
 - **품목 레일**: `84px` → `104px` → `124px` 정원 썸네일 8종 (`lg+` 1행 균등 배치, 모바일 가로 스와이프 + 관성 드래그).
-- **활성 강조**: 레이아웃 점프를 막기 위해 **`ring-2 ring-[#C84312] ring-offset-2`**만 사용합니다.
+- **활성 강조**: 레이아웃 점프를 막기 위해 **`ring-2 ring-hb-orange ring-offset-2`**만 사용합니다.
 - **하단 검색 도크**: 슬림 검색바 + 선택 품목 스펙/보증 요약 + 인기 검색어 1줄 칩(가정용·업소용 탭 없음).
 
 ### ⑤ 4열 제품 그리드 & 카드 (`ProductCard`, `#featured-products-section`, `/gallery`)

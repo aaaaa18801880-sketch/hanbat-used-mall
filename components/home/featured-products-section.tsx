@@ -216,7 +216,7 @@ export function FeaturedProductsSection({
         {!embedded && (
           <div className="flex flex-col gap-3.5 sm:flex-row sm:items-end sm:justify-between pb-4 border-b border-hb-border-warm">
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2 text-hb-xs font-bold text-[#0F766E]">
+              <div className="flex flex-wrap items-center gap-2 text-hb-xs font-bold text-hb-trust">
                 <Icon d={ICON.shieldCheck} className="w-3.5 h-3.5 shrink-0" />
                 <span>입고 확인 · 배송 전 작동 점검 실매물</span>
               </div>
@@ -260,7 +260,7 @@ export function FeaturedProductsSection({
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-hb-ink hover:bg-hb-navy-hover text-white px-4 py-2 text-hb-xs sm:text-hb-sm font-bold shadow-xs active:scale-[0.96] transition-[background-color,transform] duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy focus-visible:ring-offset-2 [touch-action:manipulation]"
               >
                 <span>전체 매물 필터</span>
-                <Icon d={ICON.arrow} className="w-3.5 h-3.5 text-[#FF8A50]" />
+                <Icon d={ICON.arrow} className="w-3.5 h-3.5 text-hb-orange-light" />
               </Link>
             </div>
           </div>
@@ -272,7 +272,7 @@ export function FeaturedProductsSection({
             className={`${embedded ? "" : "mt-4"} flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between rounded-xl border border-hb-border bg-white px-4 py-2.5 shadow-2xs`}
           >
             <div className="flex items-center gap-2 min-w-0">
-              <span className="grid h-7 w-7 place-items-center rounded-lg bg-hb-ink text-[#FF8A50] shrink-0">
+              <span className="grid h-7 w-7 place-items-center rounded-lg bg-hb-ink text-hb-orange-light shrink-0">
                 <Icon d={ICON.columns} className="w-3.5 h-3.5" />
               </span>
               <div className="min-w-0">
@@ -341,7 +341,7 @@ export function FeaturedProductsSection({
                 >
                   <Icon
                     d={ICON.check}
-                    className="w-3.5 h-3.5 text-[#0F766E] shrink-0"
+                    className="w-3.5 h-3.5 text-hb-trust shrink-0"
                   />
                   <span>{pt}</span>
                 </span>
@@ -436,7 +436,7 @@ export function FeaturedProductsSection({
                   }
                   className="hb-btn-primary h-11 px-5 text-hb-sm font-bold cursor-pointer active:scale-[0.96]"
                 >
-                  <Icon d={ICON.chat} className="w-4 h-4 text-[#FF8A50]" />
+                  <Icon d={ICON.chat} className="w-4 h-4 text-hb-orange-light" />
                   <span>이 품목 매장 재고 문의</span>
                 </button>
               ) : (
@@ -487,7 +487,7 @@ export function FeaturedProductsSection({
                   className="hb-btn-primary h-11 px-6 text-hb-sm font-bold active:scale-[0.96]"
                 >
                   <span>전체 판매 제품 갤러리 ({totalSellingCount}건)</span>
-                  <Icon d={ICON.arrow} className="w-4 h-4 text-[#FF8A50]" />
+                  <Icon d={ICON.arrow} className="w-4 h-4 text-hb-orange-light" />
                 </Link>
               </div>
             </div>

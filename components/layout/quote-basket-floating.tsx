@@ -120,15 +120,15 @@ export function QuoteBasketFloatingBar() {
             <div className="flex items-center justify-between gap-2 pb-1">
               <span className="text-hb-xs sm:text-hb-sm font-bold text-white">
                 셀프견적에 담은 제품{" "}
-                <span className="font-mono text-[#FF8A50] tabular-nums">
+                <span className="font-mono text-hb-orange-light tabular-nums">
                   {items.length}종 · {totalUnits}대
                 </span>
               </span>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={handleClearBasketWithUndo}
-                  className="rounded text-hb-xs font-semibold text-white/75 hover:text-[#FF8A50] underline underline-offset-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
+                  className="inline-flex min-h-[36px] items-center rounded px-1.5 text-hb-xs font-semibold text-white/75 hover:text-hb-orange-light underline underline-offset-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
                 >
                   전체 취소
                 </button>
@@ -136,9 +136,9 @@ export function QuoteBasketFloatingBar() {
                   type="button"
                   onClick={() => setExpanded(false)}
                   aria-label="견적함 목록 닫기"
-                  className="grid h-7 w-7 place-items-center rounded-full bg-white/10 text-white/80 hover:bg-white/20 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
+                  className="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-white/80 hover:bg-white/20 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
                 >
-                  <Icon d={ICON.close} className="w-3.5 h-3.5" />
+                  <Icon d={ICON.close} className="w-4 h-4" />
                 </button>
               </div>
             </div>
@@ -164,7 +164,7 @@ export function QuoteBasketFloatingBar() {
                     <div className="min-w-0 flex-1">
                       <Link
                         href={`/${item.id}`}
-                        className="block truncate font-semibold text-white hover:text-[#FF8A50]"
+                        className="block truncate rounded font-semibold text-white hover:text-hb-orange-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                       >
                         {item.title}
                       </Link>
@@ -176,14 +176,14 @@ export function QuoteBasketFloatingBar() {
                     </div>
 
                     {/* 수량 조절 */}
-                    <div className="flex items-center rounded-md border border-white/20 bg-white/10 shrink-0">
+                    <div className="flex items-center rounded-md border border-white/20 bg-white/10 shrink-0 overflow-hidden">
                       <button
                         type="button"
                         onClick={() =>
                           updateQuoteBasketItemQuantity(item.id, qty - 1)
                         }
                         aria-label={`${item.title} 수량 감소`}
-                        className="px-2 py-1 text-hb-xs font-bold text-white hover:bg-white/20 cursor-pointer"
+                        className="grid h-9 w-8 place-items-center text-hb-xs font-bold text-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white cursor-pointer [touch-action:manipulation]"
                       >
                         -
                       </button>
@@ -196,7 +196,7 @@ export function QuoteBasketFloatingBar() {
                           updateQuoteBasketItemQuantity(item.id, qty + 1)
                         }
                         aria-label={`${item.title} 수량 증가`}
-                        className="px-2 py-1 text-hb-xs font-bold text-white hover:bg-white/20 cursor-pointer"
+                        className="grid h-9 w-8 place-items-center text-hb-xs font-bold text-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white cursor-pointer [touch-action:manipulation]"
                       >
                         +
                       </button>
@@ -209,7 +209,7 @@ export function QuoteBasketFloatingBar() {
                         handleRemoveItemWithUndo(item.id, item.title)
                       }
                       aria-label={`${item.title} 견적 담기 취소`}
-                      className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md border border-white/15 bg-white/10 px-2.5 text-hb-xs font-semibold text-white/90 hover:border-red-400 hover:bg-red-600 hover:text-white transition-colors cursor-pointer"
+                      className="inline-flex h-9 shrink-0 items-center gap-1 rounded-md border border-white/15 bg-white/10 px-2.5 text-hb-xs font-semibold text-white/90 hover:border-red-400 hover:bg-red-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors cursor-pointer [touch-action:manipulation]"
                     >
                       <Icon d={ICON.close} className="w-3 h-3" />
                       <span>취소</span>
@@ -242,7 +242,7 @@ export function QuoteBasketFloatingBar() {
                     setExpanded(false);
                     setQuoteDocOpen(true);
                   }}
-                  className="flex items-center justify-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2.5 py-2 text-hb-xs font-semibold text-white hover:bg-white/20 transition-colors cursor-pointer"
+                  className="flex min-h-[38px] items-center justify-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2.5 py-2 text-hb-xs font-semibold text-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors cursor-pointer [touch-action:manipulation]"
                 >
                   <span>PDF 바로보기</span>
                 </button>
@@ -256,7 +256,7 @@ export function QuoteBasketFloatingBar() {
                     setExpanded(false);
                     setCompareOpen(true);
                   }}
-                  className="flex items-center justify-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2.5 py-2 text-hb-xs font-semibold text-white hover:bg-white/20 transition-colors cursor-pointer"
+                  className="flex min-h-[38px] items-center justify-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2.5 py-2 text-hb-xs font-semibold text-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors cursor-pointer [touch-action:manipulation]"
                 >
                   <span>스펙 비교({Math.min(3, items.length)})</span>
                 </button>
@@ -270,7 +270,7 @@ export function QuoteBasketFloatingBar() {
                       4000
                     )
                   }
-                  className="flex items-center justify-center gap-1 rounded-lg bg-[#FEE500] px-2.5 py-2 text-hb-xs font-bold text-[#191600] hover:bg-[#F2D900] transition-colors cursor-pointer"
+                  className="flex min-h-[38px] items-center justify-center gap-1 rounded-lg bg-hb-kakao px-2.5 py-2 text-hb-xs font-bold text-hb-kakao-text hover:bg-hb-kakao-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors cursor-pointer [touch-action:manipulation]"
                 >
                   <Icon d={ICON.chat} className="w-3.5 h-3.5" />
                   <span>카톡 상담</span>
@@ -280,7 +280,7 @@ export function QuoteBasketFloatingBar() {
                   onClick={() => {
                     trackEvent("click_quote_basket_sms", { count: items.length });
                   }}
-                  className="flex items-center justify-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2.5 py-2 text-hb-xs font-semibold text-white hover:bg-white/20 transition-colors"
+                  className="flex min-h-[38px] items-center justify-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2.5 py-2 text-hb-xs font-semibold text-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors [touch-action:manipulation]"
                 >
                   <span>문자 전송</span>
                 </a>
@@ -326,7 +326,7 @@ export function QuoteBasketFloatingBar() {
               type="button"
               onClick={() => setExpanded((v) => !v)}
               aria-expanded={expanded}
-              className="inline-flex items-center gap-2 text-left text-hb-sm font-bold text-white hover:text-[#FF8A50] transition-colors shrink-0 cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
+              className="inline-flex min-h-[36px] items-center gap-2 text-left text-hb-sm font-bold text-white hover:text-hb-orange-light transition-colors shrink-0 cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
             >
               <span className="inline-flex h-6 min-w-[24px] items-center justify-center rounded-full bg-hb-orange px-1.5 font-mono text-hb-xs font-extrabold text-white tabular-nums">
                 {items.length}
@@ -349,7 +349,7 @@ export function QuoteBasketFloatingBar() {
                 {items.slice(0, 2).map((item) => (
                   <span
                     key={item.id}
-                    className="inline-flex max-w-[170px] items-center gap-1 rounded-full border border-white/15 bg-white/10 pl-2.5 pr-1.5 py-1 text-hb-xs text-white/90"
+                    className="inline-flex max-w-[180px] items-center gap-1.5 rounded-full border border-white/15 bg-white/10 pl-2.5 pr-1 py-0.5 text-hb-xs text-white/90"
                   >
                     <span className="truncate">{item.title}</span>
                     <button
@@ -359,9 +359,9 @@ export function QuoteBasketFloatingBar() {
                       }
                       aria-label={`${item.title} 즉시 취소`}
                       title="이 제품 담기 취소"
-                      className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-white/15 text-white hover:bg-red-500 transition-colors cursor-pointer"
+                      className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/15 text-white hover:bg-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors cursor-pointer [touch-action:manipulation]"
                     >
-                      <Icon d={ICON.close} className="w-2.5 h-2.5" />
+                      <Icon d={ICON.close} className="w-3 h-3" />
                     </button>
                   </span>
                 ))}
@@ -369,7 +369,7 @@ export function QuoteBasketFloatingBar() {
                   <button
                     type="button"
                     onClick={() => setExpanded(true)}
-                    className="rounded-full bg-white/10 px-2 py-1 font-mono text-hb-xs font-bold text-white/80 hover:bg-white/20 cursor-pointer whitespace-nowrap"
+                    className="inline-flex h-8 items-center rounded-full bg-white/10 px-2.5 font-mono text-hb-xs font-bold text-white/85 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer whitespace-nowrap [touch-action:manipulation]"
                   >
                     +{items.length - 2}건
                   </button>
@@ -485,7 +485,7 @@ export function FloatingQuickWing() {
         }
         title="카카오톡 1:1 상담"
         aria-label="카카오톡 1:1 상담"
-        className="grid h-12 w-12 place-items-center rounded-full bg-[#FEE500] text-[#191600] shadow-floating border border-[#E5CD00]/60 hover:scale-105 active:scale-95 transition-[transform,filter] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141A23] focus-visible:ring-offset-2 [touch-action:manipulation]"
+        className="grid h-12 w-12 place-items-center rounded-full bg-hb-kakao text-hb-kakao-text shadow-floating border border-hb-kakao-hover/80 hover:scale-105 active:scale-95 transition-[transform,filter] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
       >
         <Icon d={ICON.chat} className="w-5 h-5" />
       </a>

@@ -119,3 +119,4 @@ test("buildHomeGallerySearchHref preserves category, q, and table view params cl
 
   assert.ok(HOME_QUICK_SEARCH_KEYWORDS.length >= 4);
 });
+

@@ -4,13 +4,9 @@
 import React, { useCallback, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { trackEvent } from "../../lib/site";
 import { Icon, ICON } from "../../lib/icons";
-import {
-  buildHomeGallerySearchHref,
-  HOME_QUICK_SEARCH_KEYWORDS,
-} from "../../lib/home-showroom-filter";
+import { buildHomeGallerySearchHref } from "../../lib/home-showroom-filter";
 import {
   SHOWROOM_CATEGORIES,
   computeRailDragScroll,
@@ -34,7 +30,6 @@ export function CategoryPictogramBar({
   categoryCounts,
   searchQuery = "",
   onSearchQueryChange,
-  onQuickKeywordSelect,
   filteredCount,
   embedded = false,
 }: {
@@ -47,7 +42,6 @@ export function CategoryPictogramBar({
   filteredCount?: number;
   embedded?: boolean;
 }) {
-  const router = useRouter();
   const railRef = useRef<HTMLDivElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
 
@@ -85,30 +79,11 @@ export function CategoryPictogramBar({
       : typeof categoryCounts?.[selectedItem.key] === "number"
       ? categoryCounts[selectedItem.key]
       : categoryCounts?.all;
-  const selectedWarranty = getShowroomCategoryWarrantyLabel(selectedItem);
-
   const cardViewHref = buildHomeGallerySearchHref({
     baseHref: selectedItem.href || "/gallery",
     searchQuery: trimmedSearch,
     view: "card",
   });
-
-  const handleSearchSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const q = searchQuery.trim();
-    trackEvent("search_products", {
-      query_length: q.length,
-      category: selectedItem.label,
-      location: "home_showroom_bar",
-    });
-    router.push(
-      buildHomeGallerySearchHref({
-        baseHref: selectedItem.href || "/gallery",
-        searchQuery: q,
-        view: "card",
-      })
-    );
-  };
 
   const handleRailMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -365,103 +340,6 @@ export function CategoryPictogramBar({
             })}
           </div>
         </div>
-
-        {/* 3. 슬림 검색바 + 인기 검색어 1줄 도크 */}
-        {onSearchQueryChange && (
-          <div className="mt-5 pt-4 border-t border-hb-border-warm flex flex-col gap-3">
-            <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-              <form
-                role="search"
-                aria-label="홈 쇼룸 매물 빠른 검색"
-                onSubmit={handleSearchSubmit}
-                className="flex flex-1 max-w-xl items-center gap-2"
-              >
-                <div className="relative flex-1 min-w-0">
-                  <Icon
-                    d={ICON.search}
-                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-hb-text-muted"
-                  />
-                  <input
-                    id="home-showroom-search"
-                    type="search"
-                    value={searchQuery}
-                    onChange={(e) => onSearchQueryChange(e.target.value)}
-                    placeholder="품목·브랜드·규격 검색 (예: 45박스, 벽걸이 에어컨, 삼성)"
-                    aria-label="품목, 브랜드, 규격 빠른 검색"
-                    className="w-full h-10 rounded-xl border border-hb-border-strong bg-white pl-10 pr-10 text-hb-sm text-hb-ink placeholder:text-hb-text-muted focus:border-hb-navy focus:bg-white focus:outline-none focus:ring-2 focus:ring-hb-ink/20 transition-[border-color,background-color,box-shadow]"
-                  />
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => onSearchQueryChange("")}
-                      aria-label="검색어 지우기"
-                      className="absolute right-0 top-1/2 -translate-y-1/2 grid h-10 w-10 place-items-center rounded-xl text-hb-text-muted hover:text-hb-ink cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
-                    >
-                      <Icon d={ICON.close} className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
-
-                <button
-                  type="submit"
-                  className="hb-btn-outline h-10 rounded-xl px-4 text-hb-xs font-bold shrink-0 whitespace-nowrap cursor-pointer bg-white [touch-action:manipulation]"
-                >
-                  <span>
-                    {trimmedSearch && typeof selectedCount === "number"
-                      ? `${selectedCount}건 결과 →`
-                      : "전체 검색"}
-                  </span>
-                </button>
-              </form>
-
-              <div className="flex items-center gap-2 shrink-0 text-hb-xs">
-                <span className="text-hb-text-secondary">{selectedItem.specPoint}</span>
-                <span className="text-hb-border-strong" aria-hidden="true">
-                  ·
-                </span>
-                <span className="font-bold text-hb-brand-text">{selectedWarranty}</span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5 text-hb-xs text-hb-text-muted">
-              <span className="font-semibold text-hb-text-muted shrink-0 whitespace-nowrap pr-1">
-                인기
-              </span>
-              {HOME_QUICK_SEARCH_KEYWORDS.map((keyword) => {
-                const isActiveKeyword =
-                  trimmedSearch.toLowerCase() === keyword.toLowerCase();
-                return (
-                  <button
-                    key={keyword}
-                    type="button"
-                    aria-pressed={isActiveKeyword}
-                    onClick={() => {
-                      const nextKeyword = isActiveKeyword ? "" : keyword;
-                      trackEvent("search_products", {
-                        query_length: nextKeyword.length,
-                        category: "인기검색어",
-                        location: "home_showroom_quick_keyword",
-                      });
-                      if (onQuickKeywordSelect) {
-                        onQuickKeywordSelect(nextKeyword);
-                      } else {
-                        onSearchQueryChange(nextKeyword);
-                      }
-                    }}
-                    className={`min-h-[30px] rounded-lg px-2.5 py-0.5 text-hb-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation] ${
-                      isActiveKeyword
-                        ? "bg-hb-ink text-white font-semibold"
-                        : "border border-hb-border-warm bg-white text-hb-text-secondary hover:border-hb-border-strong hover:bg-hb-warm hover:text-hb-ink"
-                    }`}
-                  >
-                    {keyword}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
       </div>
     </Wrapper>
   );

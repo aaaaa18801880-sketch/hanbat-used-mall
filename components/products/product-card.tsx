@@ -360,112 +360,110 @@ export function ProductCard({
         )}
       </div>
 
-      {/* 2. 사진 비중을 살린 컴팩트 제품명 · 핵심 스펙 · 가격/견적 영역 */}
-      <div className="flex flex-1 flex-col pt-2.5 min-w-0">
-        <div className="min-w-0">
-          {/* 제품명 (군더더기 여백 없는 1~2줄) */}
-          <h3
-            className={`line-clamp-2 text-hb-xs sm:text-hb-sm font-bold leading-[1.35] tracking-[-0.02em] transition-colors break-keep ${
-              sold
-                ? "text-hb-text-muted"
-                : "text-hb-ink group-hover:text-hb-brand-text"
-            }`}
-          >
-            {onSelect ? (
-              <button
-                type="button"
-                aria-label={`${product.title} ${
-                  isSelectMode ? "선택" : "상세 보기"
-                }`}
-                onClick={() => onSelect(product)}
-                className="text-left focus-visible:outline-none after:absolute after:inset-0 after:z-10 cursor-pointer [touch-action:manipulation]"
-              >
-                {cardHeadingTitle}
-              </button>
-            ) : (
-              <Link
-                href={`/${product.id}`}
-                className="focus-visible:outline-none after:absolute after:inset-0 after:z-10 [touch-action:manipulation]"
-              >
-                {cardHeadingTitle}
-              </Link>
-            )}
-          </h3>
+      {/* 2. 제품명 · 핵심 스펙 (CSS Subgrid 2번 트랙 — 행 단위 높이 정렬) */}
+      <div className="hb-product-info pt-2.5 min-w-0">
+        {/* 제품명 (군더더기 여백 없는 1~2줄) */}
+        <h3
+          className={`hb-product-title line-clamp-2 text-hb-xs sm:text-hb-sm font-bold leading-[1.35] tracking-[-0.02em] transition-colors break-keep ${
+            sold
+              ? "text-hb-text-muted"
+              : "text-hb-ink group-hover:text-hb-brand-text"
+          }`}
+        >
+          {onSelect ? (
+            <button
+              type="button"
+              aria-label={`${product.title} ${
+                isSelectMode ? "선택" : "상세 보기"
+              }`}
+              onClick={() => onSelect(product)}
+              className="text-left focus-visible:outline-none after:absolute after:inset-0 after:z-10 cursor-pointer [touch-action:manipulation]"
+            >
+              {cardHeadingTitle}
+            </button>
+          ) : (
+            <Link
+              href={`/${product.id}`}
+              className="focus-visible:outline-none after:absolute after:inset-0 after:z-10 [touch-action:manipulation]"
+            >
+              {cardHeadingTitle}
+            </Link>
+          )}
+        </h3>
 
-          {/* 핵심 스펙 · 모델코드 1줄 */}
-          <p className="mt-0.5 truncate text-hb-xs leading-[1.4] text-hb-text-muted">
-            {compactMetaLine}
-          </p>
+        {/* 핵심 스펙 · 모델코드 1줄 */}
+        <p className="mt-0.5 truncate text-hb-xs leading-[1.4] text-hb-text-muted">
+          {compactMetaLine}
+        </p>
+      </div>
+
+      {/* 3. 가격 · 보증 + 컴팩트 견적 담기 바 (CSS Subgrid 3번 트랙 — 하단 기준선 정렬) */}
+      <div className="hb-product-footer mt-auto self-end w-full pt-2.5 space-y-2 min-w-0">
+        <div className="hb-product-price-row flex items-baseline justify-between gap-1.5 min-w-0">
+          {sold ? (
+            <>
+              <span className="text-hb-xs sm:text-hb-sm font-bold text-hb-text-muted">
+                판매완료
+              </span>
+              <span className="truncate text-hb-xs text-hb-text-muted">
+                유사매물 문의
+              </span>
+            </>
+          ) : (
+            <>
+              {hasProductPrice(product.price) ? (
+                <span className="text-hb-sm font-extrabold text-hb-ink tabular-nums whitespace-nowrap tracking-[-0.02em]">
+                  {formatProductPrice(product.price, categoryLabel)}
+                </span>
+              ) : (
+                <span className="text-hb-sm font-extrabold text-hb-ink whitespace-nowrap tracking-[-0.02em]">
+                  가격 상담
+                </span>
+              )}
+              <span className="hb-product-warranty truncate text-hb-xs font-medium text-hb-trust tabular-nums">
+                {warrantyHighlight.accent} {warrantyHighlight.label}
+              </span>
+            </>
+          )}
         </div>
 
-        {/* 가격 · 보증 + 컴팩트 견적 담기 바 (행 하단 정렬) */}
-        <div className="mt-auto pt-2.5 space-y-2 min-w-0">
-          <div className="flex items-baseline justify-between gap-1.5 min-w-0">
-            {sold ? (
+        {!sold && !isSelectMode && (
+          <div className="relative z-20 flex items-center gap-1.5">
+            {inBasket ? (
               <>
-                <span className="text-hb-xs sm:text-hb-sm font-bold text-hb-text-muted">
-                  판매완료
-                </span>
-                <span className="truncate text-hb-xs text-hb-text-muted">
-                  유사매물 문의
-                </span>
-              </>
-            ) : (
-              <>
-                {hasProductPrice(product.price) ? (
-                  <span className="text-hb-sm font-extrabold text-hb-ink tabular-nums whitespace-nowrap tracking-[-0.02em]">
-                    {formatProductPrice(product.price, categoryLabel)}
-                  </span>
-                ) : (
-                  <span className="text-hb-sm font-extrabold text-hb-ink whitespace-nowrap tracking-[-0.02em]">
-                    가격 상담
-                  </span>
-                )}
-                <span className="truncate text-hb-xs font-medium text-hb-trust tabular-nums">
-                  {warrantyHighlight.accent} {warrantyHighlight.label}
-                </span>
-              </>
-            )}
-          </div>
-
-          {!sold && !isSelectMode && (
-            <div className="relative z-20 flex items-center gap-1.5">
-              {inBasket ? (
-                <>
-                  <Link
-                    href="/quote"
-                    onClick={(e) => e.stopPropagation()}
-                    aria-label={`${product.title} 담긴 셀프견적으로 이동`}
-                    className="inline-flex flex-1 min-w-0 h-10 sm:h-9 items-center justify-center gap-1 rounded-sm bg-hb-ink px-2.5 text-hb-xs font-bold text-white hover:bg-hb-orange transition-colors whitespace-nowrap [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1"
-                  >
-                    <span className="truncate">셀프견적 이동</span>
-                    <Icon d={ICON.right} className="h-3 w-3 shrink-0" />
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={handleToggleBasket}
-                    aria-label={`${product.title} 견적 담기 취소`}
-                    title="견적함에서 취소"
-                    className="inline-flex h-10 w-10 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-sm border border-hb-border-strong bg-white text-hb-text-secondary hover:border-red-300 hover:bg-red-50 hover:text-red-700 active:scale-[0.97] transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1"
-                  >
-                    <Icon d={ICON.close} className="h-3.5 w-3.5 shrink-0" />
-                  </button>
-                </>
-              ) : (
+                <Link
+                  href="/quote"
+                  onClick={(e) => e.stopPropagation()}
+                  aria-label={`${product.title} 담긴 셀프견적으로 이동`}
+                  className="inline-flex flex-1 min-w-0 h-10 sm:h-9 items-center justify-center gap-1 rounded-sm bg-hb-ink px-2.5 text-hb-xs font-bold text-white hover:bg-hb-orange transition-colors whitespace-nowrap [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1"
+                >
+                  <span className="truncate">셀프견적 이동</span>
+                  <Icon d={ICON.right} className="h-3 w-3 shrink-0" />
+                </Link>
                 <button
                   type="button"
                   onClick={handleToggleBasket}
-                  aria-pressed={false}
-                  aria-label={`${product.title} 셀프견적함에 담기`}
-                  className="inline-flex w-full h-10 sm:h-9 items-center justify-center gap-1.5 rounded-sm border border-hb-border-strong bg-white px-3 text-hb-xs font-bold text-hb-ink hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.98] transition-colors whitespace-nowrap cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1"
+                  aria-label={`${product.title} 견적 담기 취소`}
+                  title="견적함에서 취소"
+                  className="inline-flex h-10 w-10 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-sm border border-hb-border-strong bg-white text-hb-text-secondary hover:border-red-300 hover:bg-red-50 hover:text-red-700 active:scale-[0.97] transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1"
                 >
-                  <Icon d={ICON.plus} className="h-3.5 w-3.5 shrink-0" />
-                  <span>견적 담기</span>
+                  <Icon d={ICON.close} className="h-3.5 w-3.5 shrink-0" />
                 </button>
-              )}
-            </div>
-          )}
-        </div>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={handleToggleBasket}
+                aria-pressed={false}
+                aria-label={`${product.title} 셀프견적함에 담기`}
+                className="inline-flex w-full h-10 sm:h-9 items-center justify-center gap-1.5 rounded-sm border border-hb-border-strong bg-white px-3 text-hb-xs font-bold text-hb-ink hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.98] transition-colors whitespace-nowrap cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1"
+              >
+                <Icon d={ICON.plus} className="h-3.5 w-3.5 shrink-0" />
+                <span>견적 담기</span>
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </article>
   );

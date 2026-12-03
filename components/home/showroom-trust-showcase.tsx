@@ -79,18 +79,18 @@ export function ShowroomTrustShowcase({
                   <span className="inline-block text-hb-xs font-bold text-hb-brand-text">
                     {index + 1}단계
                   </span>
-                  <h3 className="mt-1 text-hb-base sm:text-hb-lg font-bold text-[#141A23] tracking-tight leading-snug break-keep">
+                  <h3 className="mt-1 text-hb-base sm:text-hb-lg font-bold text-hb-ink tracking-tight leading-snug break-keep">
                     {step.shortTitle}
                   </h3>
-                  <p className="mt-2 text-hb-sm text-[#4B5563] leading-relaxed break-keep [text-wrap:pretty]">
+                  <p className="mt-2 text-hb-sm text-hb-text-muted leading-relaxed break-keep [text-wrap:pretty]">
                     {copy.desc}
                   </p>
                 </div>
 
-                <div className="mt-4 pt-3.5 border-t border-[#EFEAE1] flex items-center gap-1.5 text-hb-xs font-semibold text-[#0F766E]">
+                <div className="mt-4 pt-3.5 border-t border-hb-border flex items-center gap-1.5 text-hb-xs font-semibold text-hb-trust">
                   <Icon
                     d={ICON.check}
-                    className="w-3.5 h-3.5 shrink-0 text-[#0F766E]"
+                    className="w-3.5 h-3.5 shrink-0 text-hb-trust"
                   />
                   <span className="break-keep">{copy.highlight}</span>
                 </div>
@@ -102,24 +102,24 @@ export function ShowroomTrustShowcase({
 
       {/* 하단 1줄 안심 기준 및 빠른 행동 바 */}
       <div className="flex flex-col gap-3 rounded-2xl border border-hb-border bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-hb-xs sm:text-hb-sm text-[#334155]">
-          <span className="inline-flex items-center gap-1.5 font-bold text-[#141A23]">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-hb-xs sm:text-hb-sm text-hb-text-secondary">
+          <span className="inline-flex items-center gap-1.5 font-bold text-hb-ink">
             <Icon
               d={ICON.shieldCheck}
-              className="w-4 h-4 shrink-0 text-[#0F766E]"
+              className="w-4 h-4 shrink-0 text-hb-trust"
             />
             <span>직영 기사 방문 A/S 보증</span>
           </span>
-          <span className="text-[#CFC7BA]" aria-hidden="true">
+          <span className="text-hb-border-strong" aria-hidden="true">
             ·
           </span>
           <span>카드·현금영수증·전자세금계산서 발행</span>
-          <span className="hidden md:inline text-[#CFC7BA]" aria-hidden="true">
+          <span className="hidden md:inline text-hb-border-strong" aria-hidden="true">
             ·
           </span>
           <a
             href={telHref(STORE.tel)}
-            className="font-mono font-bold text-[#141A23] hover:text-[#C84312] transition-colors tabular-nums"
+            className="rounded font-mono font-bold text-hb-ink hover:text-hb-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 transition-colors tabular-nums [touch-action:manipulation]"
           >
             직영 문의 {STORE.tel}
           </a>
@@ -137,7 +137,7 @@ export function ShowroomTrustShowcase({
             className="hb-btn-primary min-h-[38px] h-9 px-4 text-hb-xs sm:text-hb-sm font-bold whitespace-nowrap"
           >
             <span>실매물 보기</span>
-            <Icon d={ICON.arrow} className="w-3.5 h-3.5 text-[#FF8A50]" />
+            <Icon d={ICON.arrow} className="w-3.5 h-3.5 text-hb-orange-light" />
           </Link>
         </div>
       </div>
@@ -152,7 +152,7 @@ export function ShowroomTrustShowcase({
     <section
       id="refurbish-process-section"
       aria-labelledby="refurbish-process-heading"
-      className="border-b border-[#E2DDD3] bg-[#FAF9F6] py-12 sm:py-16"
+      className="border-b border-hb-border-warm bg-hb-warm py-12 sm:py-16"
     >
       <div className="hb-container">
         <div className="max-w-2xl mb-6 sm:mb-8">

@@ -48,7 +48,7 @@ export function HomeFaqSection({
   return (
     <section
       id="faq-section"
-      className="hb-section-deferred border-b border-hb-border-warm bg-hb-canvas py-10 sm:py-14"
+      className="hb-section-deferred border-b border-hb-border-warm bg-hb-warm py-10 sm:py-14"
       aria-labelledby="faq-title"
     >
       <div className="hb-container">
