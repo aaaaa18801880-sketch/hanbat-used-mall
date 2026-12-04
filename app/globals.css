@@ -280,34 +280,6 @@ body {
     }
   }
 
-  .hb-jelly-blend {
-    -webkit-mask-image: radial-gradient(
-      ellipse 78% 78% at 50% 50%,
-      #000 72%,
-      transparent 100%
-    );
-    mask-image: radial-gradient(
-      ellipse 78% 78% at 50% 50%,
-      #000 72%,
-      transparent 100%
-    );
-  }
-
-  .hb-jelly-blend-soft {
-    -webkit-mask-image: radial-gradient(
-      circle closest-side at 50% 52%,
-      #000 56%,
-      rgba(0, 0, 0, 0.42) 76%,
-      transparent 98%
-    );
-    mask-image: radial-gradient(
-      circle closest-side at 50% 52%,
-      #000 56%,
-      rgba(0, 0, 0, 0.42) 76%,
-      transparent 98%
-    );
-  }
-
   .hb-banner-theme[data-theme="glacial-blue"] {
     --banner-bg: #e7f4fb;
     --banner-bg-image:
@@ -516,97 +488,184 @@ body {
     background-color: var(--banner-dot-active);
   }
 
-  /* 메인 배너 6개 테마와 은은하게 호응하는 Warm Editorial Stone 목적 분기 섹션 */
+  /* 메인 배너 6개 테마와 실시간 배경·강조색이 연동되는 목적 분기 섹션 */
   .hb-intent-theme {
-    --intent-bg: var(--hb-bg-warm);
+    --intent-bg: #e7f4fb;
     --intent-sheen: linear-gradient(
       180deg,
-      #f5f2eb 0%,
-      #f2eee7 58%,
-      #faf9f6 100%
+      #dff0fa 0%,
+      #ebf6fc 55%,
+      #f5fafe 100%
     );
-    --intent-border-bottom: var(--hb-border-warm);
-    --intent-heading: var(--hb-ink);
-    --intent-heading-accent: var(--hb-brand-text);
-    --intent-card-accent: var(--hb-brand-text);
-    --intent-card-accent-center: var(--hb-ink);
-    --intent-card-center-bg: linear-gradient(180deg, #ffffff 0%, #fdf8f5 100%);
-    --intent-card-center-border: rgba(184, 59, 14, 0.2);
-    --intent-card-border: rgba(20, 26, 35, 0.09);
-    --intent-card-shadow: 0 10px 26px rgba(20, 26, 35, 0.05);
-    --intent-card-shadow-hover: 0 18px 36px rgba(20, 26, 35, 0.11);
-    --intent-meta: var(--hb-text-secondary);
-    --intent-meta-strong: var(--hb-ink);
-    --intent-meta-hover: var(--hb-brand-text);
-    --intent-meta-dot: var(--hb-border-strong);
-    --intent-focus-ring: var(--hb-ink);
-    --intent-focus-offset: var(--hb-bg-warm);
+    --intent-border-bottom: rgba(13, 91, 217, 0.14);
+    --intent-heading: #0b192c;
+    --intent-heading-accent: #0d5bd9;
+    --intent-card-accent: #0d5bd9;
+    --intent-card-accent-center: #0b46b0;
+    --intent-card-center-bg: linear-gradient(180deg, #ffffff 0%, #f1f7fe 100%);
+    --intent-card-center-border: rgba(13, 91, 217, 0.22);
+    --intent-card-border: rgba(15, 23, 42, 0.08);
+    --intent-card-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+    --intent-card-shadow-hover: 0 18px 36px rgba(15, 23, 42, 0.13);
+    --intent-meta: #3b536b;
+    --intent-meta-strong: #0b192c;
+    --intent-meta-hover: #0d5bd9;
+    --intent-meta-dot: rgba(15, 23, 42, 0.28);
+    --intent-focus-ring: #0d5bd9;
+    --intent-focus-offset: #e7f4fb;
 
     background-color: var(--intent-bg);
     background-image: var(--intent-sheen);
     border-bottom: 1px solid var(--intent-border-bottom);
     color: var(--intent-heading);
-    transition: border-color 350ms ease, color 300ms ease;
+    transition: background-color 500ms ease, border-color 400ms ease, color 300ms ease;
   }
 
   .hb-intent-theme[data-theme="glacial-blue"] {
-    --intent-heading-accent: #0c567a;
-    --intent-card-accent: #0c567a;
-    --intent-card-accent-center: #0c4a6e;
-    --intent-card-center-bg: linear-gradient(180deg, #ffffff 0%, #f6fafd 100%);
-    --intent-card-center-border: rgba(12, 86, 122, 0.2);
-    --intent-meta-hover: #0c567a;
-    --intent-focus-ring: #0c4a6e;
+    --intent-bg: #e7f4fb;
+    --intent-sheen: linear-gradient(
+      180deg,
+      #dff0fa 0%,
+      #ebf6fc 55%,
+      #f5fafe 100%
+    );
+    --intent-border-bottom: rgba(13, 91, 217, 0.14);
+    --intent-heading: #0b192c;
+    --intent-heading-accent: #0d5bd9;
+    --intent-card-accent: #0d5bd9;
+    --intent-card-accent-center: #0b46b0;
+    --intent-card-center-bg: linear-gradient(180deg, #ffffff 0%, #f1f7fe 100%);
+    --intent-card-center-border: rgba(13, 91, 217, 0.22);
+    --intent-meta: #3b536b;
+    --intent-meta-strong: #0b192c;
+    --intent-meta-hover: #0d5bd9;
+    --intent-meta-dot: rgba(15, 23, 42, 0.28);
+    --intent-focus-ring: #0d5bd9;
+    --intent-focus-offset: #e7f4fb;
   }
 
   .hb-intent-theme[data-theme="champagne-gold"] {
-    --intent-heading-accent: #9a5b13;
-    --intent-card-accent: #9a5b13;
+    --intent-bg: #f5efe2;
+    --intent-sheen: linear-gradient(
+      180deg,
+      #f3ebda 0%,
+      #f8f3e8 55%,
+      #fcf9f2 100%
+    );
+    --intent-border-bottom: rgba(161, 92, 18, 0.16);
+    --intent-heading: #1c1612;
+    --intent-heading-accent: #a15c12;
+    --intent-card-accent: #a15c12;
     --intent-card-accent-center: #854d0e;
-    --intent-card-center-bg: linear-gradient(180deg, #ffffff 0%, #fcf8f0 100%);
-    --intent-card-center-border: rgba(154, 91, 19, 0.22);
-    --intent-meta-hover: #9a5b13;
+    --intent-card-center-bg: linear-gradient(180deg, #ffffff 0%, #fbf6ec 100%);
+    --intent-card-center-border: rgba(161, 92, 18, 0.22);
+    --intent-meta: #5c4c3b;
+    --intent-meta-strong: #1c1612;
+    --intent-meta-hover: #a15c12;
+    --intent-meta-dot: rgba(28, 22, 18, 0.28);
     --intent-focus-ring: #854d0e;
+    --intent-focus-offset: #f5efe2;
   }
 
   .hb-intent-theme[data-theme="midnight-navy"] {
-    --intent-heading-accent: #1e3a5f;
-    --intent-card-accent: #1e3a5f;
-    --intent-card-accent-center: #141a23;
-    --intent-card-center-bg: linear-gradient(180deg, #ffffff 0%, #f5f7fb 100%);
-    --intent-card-center-border: rgba(30, 58, 95, 0.2);
-    --intent-meta-hover: #1e3a5f;
-    --intent-focus-ring: #1e3a5f;
+    --intent-bg: #051129;
+    --intent-sheen: linear-gradient(
+      180deg,
+      #061430 0%,
+      #0a1f47 58%,
+      #0d2757 100%
+    );
+    --intent-border-bottom: rgba(125, 211, 252, 0.18);
+    --intent-heading: #ffffff;
+    --intent-heading-accent: #7dd3fc;
+    --intent-card-accent: #0d5bd9;
+    --intent-card-accent-center: #0b2948;
+    --intent-card-center-bg: linear-gradient(180deg, #ffffff 0%, #eef6ff 100%);
+    --intent-card-center-border: rgba(125, 211, 252, 0.45);
+    --intent-card-border: rgba(255, 255, 255, 0.14);
+    --intent-card-shadow: 0 14px 32px rgba(2, 7, 20, 0.35);
+    --intent-card-shadow-hover: 0 22px 44px rgba(2, 7, 20, 0.48);
+    --intent-meta: rgba(255, 255, 255, 0.72);
+    --intent-meta-strong: #ffffff;
+    --intent-meta-hover: #7dd3fc;
+    --intent-meta-dot: rgba(255, 255, 255, 0.38);
+    --intent-focus-ring: #7dd3fc;
+    --intent-focus-offset: #061430;
   }
 
   .hb-intent-theme[data-theme="sage-mist"] {
-    --intent-heading-accent: #0f6b5d;
-    --intent-card-accent: #0f6b5d;
-    --intent-card-accent-center: #0d574c;
-    --intent-card-center-bg: linear-gradient(180deg, #ffffff 0%, #f4faf8 100%);
-    --intent-card-center-border: rgba(15, 107, 93, 0.2);
-    --intent-meta-hover: #0f6b5d;
-    --intent-focus-ring: #0d574c;
+    --intent-bg: #e4efe8;
+    --intent-sheen: linear-gradient(
+      180deg,
+      #dfece4 0%,
+      #eaf3ed 55%,
+      #f4f9f6 100%
+    );
+    --intent-border-bottom: rgba(29, 107, 76, 0.16);
+    --intent-heading: #111c17;
+    --intent-heading-accent: #1d6b4c;
+    --intent-card-accent: #1d6b4c;
+    --intent-card-accent-center: #14523a;
+    --intent-card-center-bg: linear-gradient(180deg, #ffffff 0%, #eff7f2 100%);
+    --intent-card-center-border: rgba(29, 107, 76, 0.22);
+    --intent-meta: #3d564a;
+    --intent-meta-strong: #111c17;
+    --intent-meta-hover: #1d6b4c;
+    --intent-meta-dot: rgba(17, 28, 23, 0.28);
+    --intent-focus-ring: #1d6b4c;
+    --intent-focus-offset: #e4efe8;
   }
 
   .hb-intent-theme[data-theme="charcoal-bronze"] {
-    --intent-heading-accent: #9a4a1c;
+    --intent-bg: #101722;
+    --intent-sheen: linear-gradient(
+      180deg,
+      #101722 0%,
+      #17202e 58%,
+      #1f2a3a 100%
+    );
+    --intent-border-bottom: rgba(246, 185, 120, 0.18);
+    --intent-heading: #ffffff;
+    --intent-heading-accent: #f6b978;
     --intent-card-accent: #9a4a1c;
     --intent-card-accent-center: #823c15;
-    --intent-card-center-bg: linear-gradient(180deg, #ffffff 0%, #fbf7f3 100%);
-    --intent-card-center-border: rgba(154, 74, 28, 0.22);
-    --intent-meta-hover: #9a4a1c;
-    --intent-focus-ring: #823c15;
+    --intent-card-center-bg: linear-gradient(180deg, #ffffff 0%, #fcf6ef 100%);
+    --intent-card-center-border: rgba(246, 185, 120, 0.42);
+    --intent-card-border: rgba(255, 255, 255, 0.12);
+    --intent-card-shadow: 0 14px 32px rgba(5, 8, 14, 0.36);
+    --intent-card-shadow-hover: 0 22px 44px rgba(5, 8, 14, 0.5);
+    --intent-meta: rgba(255, 255, 255, 0.72);
+    --intent-meta-strong: #ffffff;
+    --intent-meta-hover: #f6b978;
+    --intent-meta-dot: rgba(255, 255, 255, 0.36);
+    --intent-focus-ring: #f6b978;
+    --intent-focus-offset: #101722;
   }
 
   .hb-intent-theme[data-theme="store-photo"] {
-    --intent-heading-accent: var(--hb-brand-text);
+    --intent-bg: #111f33;
+    --intent-sheen: linear-gradient(
+      180deg,
+      #101d30 0%,
+      #162740 58%,
+      #1d3352 100%
+    );
+    --intent-border-bottom: rgba(255, 170, 125, 0.18);
+    --intent-heading: #ffffff;
+    --intent-heading-accent: #ffaa7d;
     --intent-card-accent: var(--hb-brand-text);
     --intent-card-accent-center: #9f320b;
-    --intent-card-center-bg: linear-gradient(180deg, #ffffff 0%, #fdf7f4 100%);
-    --intent-card-center-border: rgba(184, 59, 14, 0.22);
-    --intent-meta-hover: var(--hb-brand-text);
-    --intent-focus-ring: var(--hb-brand-text);
+    --intent-card-center-bg: linear-gradient(180deg, #ffffff 0%, #fdf5f1 100%);
+    --intent-card-center-border: rgba(255, 170, 125, 0.42);
+    --intent-card-border: rgba(255, 255, 255, 0.14);
+    --intent-card-shadow: 0 14px 32px rgba(7, 13, 24, 0.36);
+    --intent-card-shadow-hover: 0 22px 44px rgba(7, 13, 24, 0.5);
+    --intent-meta: rgba(255, 255, 255, 0.74);
+    --intent-meta-strong: #ffffff;
+    --intent-meta-hover: #ffaa7d;
+    --intent-meta-dot: rgba(255, 255, 255, 0.36);
+    --intent-focus-ring: #ffaa7d;
+    --intent-focus-offset: #101d30;
   }
 
   .hb-intent-heading-accent {
@@ -655,6 +714,11 @@ body {
 
   .hb-intent-meta-link:hover {
     color: var(--intent-meta-hover);
+  }
+
+  .hb-intent-meta-link:focus-visible {
+    outline: 2px solid var(--intent-focus-ring);
+    outline-offset: 4px;
   }
 
   .hb-intent-meta-dot {

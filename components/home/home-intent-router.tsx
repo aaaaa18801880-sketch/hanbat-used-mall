@@ -52,7 +52,7 @@ export function HomeIntentRouter({
       descLine2: "직접 방문해 현장에서 바로 정산합니다",
       surfaceClass: "bg-white",
       imageSrc: "/images/intent/buyback-3d.webp",
-      imageAlt: "가전 방문 매입 및 현장 정산을 나타내는 3D 일러스트",
+      imageAlt: "따뜻한 자연광이 드는 웜 스톤 공간에 나란히 배치된 화이트 드럼세탁기와 샴페인 베이지 냉장고",
       onTrack: () =>
         trackEvent("begin_buyback_inquiry", {
           action: "purchase_page",
@@ -80,7 +80,7 @@ export function HomeIntentRouter({
       descLine2: `주요가전 ${majorWarranty} · 직영 배송`,
       surfaceClass: "hb-intent-card-center",
       imageSrc: "/images/intent/showroom-3d.webp",
-      imageAlt: "고압세척과 무상 A/S 보증을 나타내는 3D 가전 쉴드 일러스트",
+      imageAlt: "트래버틴 스톤 포디움 위에 전시된 4도어 매트 베이지 냉장고와 슬림 스탠드 에어컨",
       onTrack: () =>
         trackEvent("begin_buy_inquiry", {
           action: "gallery_cta",
@@ -101,7 +101,7 @@ export function HomeIntentRouter({
       descLine2: "전자세금계산서 발행과 일괄 납품까지",
       surfaceClass: "bg-white",
       imageSrc: "/images/intent/commercial-3d.webp",
-      imageAlt: "업소용 냉장고와 쇼케이스 창업 설비를 나타내는 3D 일러스트",
+      imageAlt: "웜 스톤 인테리어 매장에 배치된 업소용 45박스 스텐 4도어 냉장고와 유리 도어 음료 쇼케이스",
       onTrack: () =>
         trackEvent("begin_bulk_inquiry", {
           action: "biz_set_gallery",
@@ -134,7 +134,7 @@ export function HomeIntentRouter({
               onClick={card.onTrack}
               className={`hb-intent-card group block rounded-[22px] ${card.surfaceClass} hover:-translate-y-1.5 active:scale-[0.98] transition-[transform,box-shadow,border-color] duration-200`}
             >
-              <article className="flex h-full min-h-[340px] md:min-h-[404px] flex-col justify-between px-7 pt-8 pb-6 text-left">
+              <article className="flex h-full min-h-[360px] md:min-h-[416px] flex-col justify-between px-6 pt-7 pb-6 text-left">
                 <div>
                   <h3 className="hb-intent-card-title text-hb-ink">
                     {card.titleNode}
@@ -145,25 +145,16 @@ export function HomeIntentRouter({
                   </p>
                 </div>
 
-                <div className="mt-5 flex items-end justify-center">
-                  <div
-                    className={`relative h-[168px] w-[168px] sm:h-[188px] sm:w-[188px] overflow-hidden ${
-                      card.id === "showroom"
-                        ? "hb-jelly-blend-soft"
-                        : "hb-jelly-blend"
-                    }`}
-                  >
+                <div className="mt-6">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-hb-canvas ring-1 ring-hb-border-warm">
                     <Image
                       src={card.imageSrc}
                       alt={card.imageAlt}
                       fill
-                      sizes="(max-width: 768px) 168px, 188px"
+                      sizes="(max-width: 768px) 100vw, 310px"
                       quality={90}
-                      className={`object-contain transition-transform duration-300 ease-out group-hover:-translate-y-1 ${
-                        card.id === "showroom"
-                          ? "scale-[1.06] group-hover:scale-[1.1]"
-                          : "group-hover:scale-[1.04]"
-                      }`}
+                      referrerPolicy="no-referrer"
+                      className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                     />
                   </div>
                 </div>
@@ -184,7 +175,7 @@ export function HomeIntentRouter({
                 location: "home_intent_router",
               })
             }
-            className="hb-intent-meta-link inline-flex min-h-[36px] items-center gap-1.5 rounded px-1 font-semibold hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 whitespace-nowrap [touch-action:manipulation]"
+            className="hb-intent-meta-link inline-flex min-h-[36px] items-center gap-1.5 rounded px-1 font-semibold hover:underline underline-offset-4 whitespace-nowrap [touch-action:manipulation]"
           >
             <Icon d={ICON.chat} className="w-3.5 h-3.5 opacity-85" />
             <span>카톡 사진 1장 견적</span>
@@ -196,7 +187,7 @@ export function HomeIntentRouter({
 
           <a
             href={telHref(STORE.mobile)}
-            className="hb-intent-meta-link inline-flex min-h-[36px] items-center gap-1.5 rounded px-1 font-mono font-bold tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 whitespace-nowrap [touch-action:manipulation]"
+            className="hb-intent-meta-link inline-flex min-h-[36px] items-center gap-1.5 rounded px-1 font-mono font-bold tabular-nums whitespace-nowrap [touch-action:manipulation]"
           >
             <Icon d={ICON.phone} className="w-3.5 h-3.5 opacity-85" />
             <span>매입 직통 {STORE.mobile}</span>

@@ -77,13 +77,12 @@
 
 ### ③ 목적 분기 3열 쇼케이스 (`HomeIntentRouter`, `#buyback-summary-section`)
 - **테마 연동**: 히어로 배너의 현재 슬라이드 `data-theme`과 `.hb-intent-theme` 변수가 실시간 연동됩니다.
-- **카드 인터랙션**: `max-w-[1000px]` 중앙 3열 세로형 카드(`min-h-[340px] md:min-h-[404px]`, `rounded-[22px]`). 중첩 버튼·링크 없이 **카드 전체를 단일 `<Link><article>`로 래핑**하며, 중앙 카드(`hb-intent-card-center`)만 은은한 틴트를 적용합니다.
-- **비주얼 에셋**: `public/images/intent/*.webp` 3D 소프트 젤리 일러스트 + `.hb-jelly-blend` / `.hb-jelly-blend-soft` 마스크.
+- **카드 인터랙션**: `max-w-[1000px]` 중앙 3열 세로형 카드(`min-h-[360px] md:min-h-[416px]`, `rounded-[22px]`). 중첩 버튼·링크 없이 **카드 전체를 단일 `<Link><article>`로 래핑**하며, 중앙 카드(`hb-intent-card-center`)만 은은한 틴트를 적용합니다.
+- **비주얼 에셋**: `public/images/intent/*.webp` 4:3(`800×600`) **웜 스톤 3D 스튜디오 실사** 플레이트 (`rounded-2xl bg-hb-canvas ring-1 ring-hb-border-warm`). 하단 원형 카테고리 레일·매입 안내 실사와 동일한 매트 베이지/브러시드 메탈 조명 톤을 유지합니다.
 
 ### ④ 원형 카테고리 레일 (`CategoryPictogramBar`, `#category-section`)
 - **품목 레일**: `84px` → `104px` → `124px` 정원 썸네일 8종 (`lg+` 1행 균등 배치, 모바일 가로 스와이프 + 관성 드래그).
 - **활성 강조**: 레이아웃 점프를 막기 위해 **`ring-2 ring-hb-orange ring-offset-2`**만 사용합니다.
-- **하단 검색 도크**: 슬림 검색바 + 선택 품목 스펙/보증 요약 + 인기 검색어 1줄 칩(가정용·업소용 탭 없음).
 
 ### ⑤ 4열 제품 그리드 & 카드 (`ProductCard`, `#featured-products-section`, `/gallery`)
 - **그리드**: 홈 추천 섹션(`#featured-products-section`)은 `grid-cols-2 md:grid-cols-3 lg:grid-cols-4`, 갤러리(`/gallery`)는 `grid-cols-2 sm:grid-cols-3 xl:grid-cols-4` (`hb-product-grid`).
@@ -110,7 +109,9 @@
   - 주요 터치 버튼·탭은 모바일 기준 `min-h-[40px]`~`44px` 확보 (`[touch-action:manipulation]`).
   - 키보드 포커스는 반드시 `:focus-visible` 링(`focus-visible:outline-none focus-visible:ring-2`) 제공.
   - 모든 전환/슬라이드 애니메이션은 `prefers-reduced-motion: reduce`를 존중합니다.
-- **미디어 규격**:
+- **미디어 규격 및 비주얼 톤 통일 원칙**:
+  - **2계층 이미지 원칙**: 브랜드 연출 영역(히어로 · 3열 목적 카드 · 원형 카테고리 레일 · 매입 안내)은 **웜 스톤 3D 스튜디오 실사**로 통일하고, 신뢰 증명 영역(실매물 카드 · 리퍼 4단계 · 배송 현장 · 오시는 길)은 **고해상도 실제 현장/제품 사진**을 사용합니다.
+  - **금지 비주얼**: 파스텔 3D 젤리/클레이 토이 일러스트, 형광/네온 글로우, 반짝이 별·물방울 장식, 만화풍 아이콘을 신규 도입하지 않습니다.
   - 정적 이미지는 `next.config.ts`의 `images.unoptimized: true` 전제로 사전 최적화(WebP, 최대 가로 1920px)된 파일만 커밋합니다.
   - Supabase 상품 이미지는 업로드 시 `lib/server-image-sharp.ts` 단일 패스 Sharp WebP(1440px)로 변환됩니다.
 
