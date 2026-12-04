@@ -70,9 +70,9 @@ export function resolveGeminiModel(
 
 const LIVE_FLASH_FALLBACK_CHAIN = [
   GEMINI_MODELS.defaultFlash,
-  GEMINI_MODELS.groupFlashLite,
-  "gemini-3.7-flash",
+  GEMINI_MODELS.fallbackFlash,
   "gemini-flash-latest",
+  GEMINI_MODELS.groupFlashLite,
 ] as const;
 
 const DEFAULT_DAILY_GEMINI_LIMIT = 500;
@@ -123,6 +123,30 @@ export class GeminiRateLimitError extends Error {
   }
 }
 
+export class GeminiBillingQuotaError extends GeminiRateLimitError {
+  constructor(message?: string) {
+    super(
+      message ||
+        "Gemini API 크레딧 잔액 또는 결제 할당량이 부족합니다. Google AI Studio 결제·할당량 상태를 확인해 주세요."
+    );
+    this.name = "GeminiBillingQuotaError";
+  }
+}
+
+export function isGeminiBillingOrQuotaError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err || "");
+  const lower = msg.toLowerCase();
+  return (
+    lower.includes("billing") ||
+    lower.includes("credit") ||
+    lower.includes("payment") ||
+    lower.includes("insufficient") ||
+    lower.includes("exceeded your current quota") ||
+    lower.includes("free_tier") ||
+    lower.includes("limit: 0")
+  );
+}
+
 export function getGeminiErrorStatus(err: unknown): number {
   if (
     err instanceof GeminiBudgetExceededError ||
@@ -130,7 +154,7 @@ export function getGeminiErrorStatus(err: unknown): number {
   ) {
     return 429;
   }
-  if (classifyGeminiError(err) === "rate_limit") {
+  if (classifyGeminiError(err) === "rate_limit" || isGeminiBillingOrQuotaError(err)) {
     return 429;
   }
   return 500;
@@ -472,11 +496,16 @@ export async function generateGeminiWithFallback(options: {
 
       if (category === "model_not_found") {
         unavailableModels.set(model, Date.now() + UNAVAILABLE_MODEL_TTL_MS);
-        // 404 모델은 쿨다운 캐시에 기록하고, 아직 남은 후보가 있으면 1회 추가 시도 허용
+        // 404 모델은 실제 호출이 성립하지 않으므로 시도 횟수에서 차감하고 다음 라이브 후보로 폴백
         if (i < candidateModels.length - 1) {
+          attemptsUsed = Math.max(0, attemptsUsed - 1);
           continue;
         }
         throw modelErr;
+      }
+
+      if (isGeminiBillingOrQuotaError(modelErr)) {
+        throw new GeminiBillingQuotaError();
       }
 
       if (category === "rate_limit") {
@@ -505,6 +534,9 @@ export async function generateGeminiWithFallback(options: {
             }
           } catch (retryErr: unknown) {
             lastError = retryErr;
+            if (isGeminiBillingOrQuotaError(retryErr)) {
+              throw new GeminiBillingQuotaError();
+            }
           }
         }
         throw new GeminiRateLimitError();

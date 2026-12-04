@@ -4,6 +4,7 @@ import {
   checkGeminiDailyBudget,
   classifyGeminiError,
   GEMINI_MODELS,
+  GeminiBillingQuotaError,
   GeminiBudgetExceededError,
   GeminiRateLimitError,
   generateGeminiWithFallback,
@@ -246,4 +247,66 @@ test("resolveGeminiModel은 공백/미설정 환경변수 시 SSOT 기본 모델
     resolveGeminiModel("  gemini-2.5-flash  ", GEMINI_MODELS.defaultFlash),
     "gemini-2.5-flash"
   );
+});
+
+test("기본·폴백 모델이 모두 404여도 라이브 체인의 gemini-2.5-flash까지 폴백해 성공한다", async () => {
+  resetGeminiRuntimeCachesForTest();
+  const attemptedModels: string[] = [];
+
+  const result = await generateGeminiWithFallback({
+    apiKey: "test-key",
+    defaultModel: "gemini-3.8-flash",
+    fallbackModel: "gemini-3.5-flash-lite",
+    prompt: "fallback test",
+    imageParts: [],
+    skipDailyBudget: true,
+    callModel: async ({ model }) => {
+      attemptedModels.push(model);
+      if (model === "gemini-2.5-flash") {
+        return makeMockResponse('{"ok":true}');
+      }
+      throw new Error(`404 models/${model} is not found`);
+    },
+  });
+
+  assert.equal(result.modelUsed, "gemini-2.5-flash");
+  assert.deepEqual(attemptedModels, [
+    "gemini-3.8-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-2.5-flash",
+  ]);
+});
+
+test("결제·크레딧 잔액 또는 할당량 부족 오류는 불필요한 재시도 없이 즉시 429 GeminiBillingQuotaError를 반환한다", async () => {
+  resetGeminiRuntimeCachesForTest();
+  let calls = 0;
+
+  await assert.rejects(
+    async () => {
+      await generateGeminiWithFallback({
+        apiKey: "test-key",
+        defaultModel: "gemini-3.8-flash",
+        fallbackModel: "gemini-2.5-flash",
+        prompt: "billing test",
+        imageParts: [],
+        skipDailyBudget: true,
+        rateLimitBackoffMs: 10,
+        callModel: async () => {
+          calls += 1;
+          throw new Error(
+            "429 RESOURCE_EXHAUSTED: You exceeded your current quota, please check your plan and billing details."
+          );
+        },
+      });
+    },
+    (err: unknown) => {
+      assert.ok(err instanceof GeminiBillingQuotaError);
+      assert.ok(err instanceof GeminiRateLimitError);
+      assert.equal(getGeminiErrorStatus(err), 429);
+      assert.match(err.message, /크레딧 잔액|결제/);
+      return true;
+    }
+  );
+
+  assert.equal(calls, 1);
 });

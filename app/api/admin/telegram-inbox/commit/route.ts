@@ -55,7 +55,42 @@ const DEFAULT_GEMINI_MODEL = resolveGeminiModel(
   process.env.GEMINI_MODEL,
   GEMINI_MODELS.defaultFlash
 );
-const FALLBACK_GEMINI_MODEL = GEMINI_MODELS.groupFlashLite;
+const FALLBACK_GEMINI_MODEL = resolveGeminiModel(
+  process.env.GEMINI_FALLBACK_MODEL,
+  GEMINI_MODELS.fallbackFlash
+);
+
+function extractErrorMessage(err: unknown, fallback: string): string {
+  if (err instanceof Error && err.message.trim()) {
+    return err.message.trim();
+  }
+  if (err && typeof err === "object") {
+    const rec = err as {
+      message?: unknown;
+      details?: unknown;
+      code?: unknown;
+    };
+    const msg = typeof rec.message === "string" ? rec.message.trim() : "";
+    const code = typeof rec.code === "string" ? rec.code.trim() : "";
+    const details = typeof rec.details === "string" ? rec.details.trim() : "";
+    if (msg) {
+      const suffix = [code && `(${code})`, details].filter(Boolean).join(" ");
+      return suffix ? `${msg} ${suffix}` : msg;
+    }
+  }
+  return fallback;
+}
+
+function isStatusCheckConstraintError(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const rec = err as { code?: unknown; message?: unknown };
+  const code = typeof rec.code === "string" ? rec.code : "";
+  const message = typeof rec.message === "string" ? rec.message : "";
+  return (
+    code === "23514" &&
+    /telegram_inbox_photos_status_check|status/i.test(message)
+  );
+}
 
 /**
  * 단일 제품 묶음(1~3장)을 순차 커밋 처리:
@@ -77,7 +112,7 @@ export async function POST(req: NextRequest) {
     `tg_commit:${adminCheck.email || getClientIp(req)}`,
     120,
     60 * 1000,
-    { failureMode: "fail-closed" }
+    { failureMode: "fail-open" }
   );
   if (!rate.allowed) {
     return NextResponse.json(
@@ -145,6 +180,8 @@ export async function POST(req: NextRequest) {
   const uploadedUrls: string[] = [];
   let claimedIds: string[] = [];
 
+  let usedProcessingClaim = false;
+
   try {
     let claimQuery = supabase
       .from("telegram_inbox_photos")
@@ -154,12 +191,31 @@ export async function POST(req: NextRequest) {
     if (ingestChatId) {
       claimQuery = claimQuery.eq("chat_id", ingestChatId);
     }
-    const { data, error } = await claimQuery.select("*");
+    const claimRes = await claimQuery.select("*");
+    let claimedRows: TelegramInboxPhoto[] = [];
 
-    if (error) throw error;
-
-    const claimedRows = (data ?? []) as TelegramInboxPhoto[];
-    claimedIds = claimedRows.map((p) => p.id);
+    if (claimRes.error) {
+      // 구버전 DB 스키마(status CHECK에 'processing' 미포함) 호환 폴백
+      if (isStatusCheckConstraintError(claimRes.error)) {
+        let fallbackQuery = supabase
+          .from("telegram_inbox_photos")
+          .select("*")
+          .in("id", photoIds)
+          .eq("status", "pending");
+        if (ingestChatId) {
+          fallbackQuery = fallbackQuery.eq("chat_id", ingestChatId);
+        }
+        const fallbackRes = await fallbackQuery;
+        if (fallbackRes.error) throw fallbackRes.error;
+        claimedRows = (fallbackRes.data ?? []) as TelegramInboxPhoto[];
+      } else {
+        throw claimRes.error;
+      }
+    } else {
+      usedProcessingClaim = true;
+      claimedRows = (claimRes.data ?? []) as TelegramInboxPhoto[];
+      claimedIds = claimedRows.map((p) => p.id);
+    }
 
     if (claimedRows.length === 0) {
       return NextResponse.json(
@@ -169,11 +225,13 @@ export async function POST(req: NextRequest) {
     }
 
     if (claimedRows.length !== photoIds.length) {
-      await supabase
-        .from("telegram_inbox_photos")
-        .update({ status: "pending" })
-        .in("id", claimedIds)
-        .eq("status", "processing");
+      if (usedProcessingClaim && claimedIds.length > 0) {
+        await supabase
+          .from("telegram_inbox_photos")
+          .update({ status: "pending" })
+          .in("id", claimedIds)
+          .eq("status", "processing");
+      }
       claimedIds = [];
       return NextResponse.json(
         {
@@ -434,10 +492,10 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(
       {
-        error:
-          err instanceof Error
-            ? err.message
-            : "상품 일괄 등록 처리 중 오류가 발생했습니다.",
+        error: extractErrorMessage(
+          err,
+          "상품 일괄 등록 처리 중 오류가 발생했습니다."
+        ),
       },
       { status: getGeminiErrorStatus(err) }
     );

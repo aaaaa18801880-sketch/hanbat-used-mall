@@ -917,20 +917,30 @@ export function AdminTelegramInboxTab({
       await onProductsChanged?.();
     }
 
-    const failedCount = validTargets.filter(
-      (g) => Boolean(nextFailures[g.groupKey])
-    ).length;
+    const failedTargetGroups = validTargets.filter((g) =>
+      Boolean(nextFailures[g.groupKey])
+    );
+    const failedCount = failedTargetGroups.length;
+    const firstErrMsg = failedTargetGroups
+      .map((g) => nextFailures[g.groupKey])
+      .find(Boolean);
 
     if (successCount > 0 && failedCount === 0) {
       toast.success(
-        `${successCount}개 묶음이 [검수대기(비공개)]로 등록되었습니다. 가격 입력 후 공개해 주세요.`
+        `${successCount}개 묶음이 검수대기 상품으로 등록되었습니다.`
       );
     } else if (successCount > 0) {
       toast.error(
-        `${successCount}건 등록 완료, ${failedCount}건 실패했습니다. 실패 카드에서 재시도하세요.`
+        `${successCount}건 등록, ${failedCount}건 실패${
+          firstErrMsg ? `: ${firstErrMsg}` : ""
+        }`
       );
-    } else if (failedCount > 0) {
-      toast.error("일괄 등록에 실패했습니다. 오류 메시지를 확인해 주세요.");
+    } else if (failedCount > 0 && !abortNotified) {
+      toast.error(
+        firstErrMsg
+          ? `일괄 등록 실패: ${firstErrMsg}`
+          : "일괄 등록에 실패했습니다."
+      );
     }
 
     setCommitProgress({
@@ -1060,6 +1070,11 @@ export function AdminTelegramInboxTab({
     (!envStatus.botConfigured ||
       !envStatus.ingestChatConfigured ||
       !envStatus.webhookSecretConfigured);
+
+  const failedGroups = groups.filter((g) => Boolean(failedByGroup[g.groupKey]));
+  const firstFailureMessage = failedGroups
+    .map((g) => failedByGroup[g.groupKey])
+    .find(Boolean);
 
   return (
     <section
@@ -1236,77 +1251,70 @@ export function AdminTelegramInboxTab({
         </div>
       )}
 
-      {/* 상단 액션 툴바 */}
+      {/* 상단 툴바 */}
       <div
         ref={toolbarTopRef}
-        className="rounded-xl border border-[#E2E6EC] bg-white p-4 sm:p-5 space-y-4 shadow-2xs scroll-mt-36"
+        className="rounded-xl border border-[#E2E6EC] bg-white p-4 sm:p-5 space-y-3.5 scroll-mt-36"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-hb-lg font-bold text-[#141A23]">
-              텔레그램 사진 수집함
-            </h2>
-            <p className="mt-0.5 text-hb-xs text-[#6B7280]">
-              수집 단계는 file_id만 보관해 용량 0바이트를 유지하며, 선택한 묶음만 1440px 고화질 WebP로 변환해 [검수대기] 상품으로 저장합니다.
+            <div className="flex flex-wrap items-baseline gap-2.5">
+              <h2 className="text-hb-lg font-bold text-[#141A23]">
+                텔레그램 사진 수집함
+              </h2>
+              <span className="text-hb-xs font-medium text-[#6B7280] tabular-nums">
+                대기 {photos.length}장 · 묶음 {groups.length}개
+              </span>
+            </div>
+            <p className="mt-1 text-hb-xs text-[#6B7280]">
+              묶음을 확인한 뒤 등록하면 검수대기 상품으로 저장됩니다.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-lg border border-[#E2E6EC] bg-[#F9FAFB] px-3 py-1.5 text-hb-xs font-bold text-[#141A23] tabular-nums">
-              대기 사진 {photos.length}장 · 묶음 {groups.length}개
-            </span>
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               disabled={checkingSetup || !envStatus?.botConfigured}
               onClick={handleInspectSetup}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD2DC] bg-white px-3 py-2 text-hb-xs font-bold text-[#141A23] hover:border-[#141A23] disabled:opacity-40 cursor-pointer"
+              className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-1.5 text-hb-xs font-semibold text-[#374151] hover:border-[#141A23] hover:text-[#141A23] disabled:opacity-40 cursor-pointer transition-colors"
             >
-              <Icon d={ICON.search} className="w-3.5 h-3.5" />
-              <span>연동 점검</span>
+              연동 점검
             </button>
             <button
               type="button"
               disabled={isBusy}
               onClick={handleManualRefresh}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD2DC] bg-white px-3 py-2 text-hb-xs font-bold text-[#141A23] hover:border-[#141A23] disabled:opacity-40 cursor-pointer"
+              className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-1.5 text-hb-xs font-semibold text-[#374151] hover:border-[#141A23] hover:text-[#141A23] disabled:opacity-40 cursor-pointer transition-colors"
             >
-              <Icon d={ICON.rotate} className="w-3.5 h-3.5" />
-              <span>새로고침</span>
+              새로고침
             </button>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 border-t border-[#E2E6EC] pt-3">
-          <button
-            type="button"
-            disabled={isBusy || photos.length === 0}
-            onClick={handlePairFixedTwo}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-hb-xs font-bold disabled:opacity-40 transition-colors cursor-pointer ${
-              oversizedGroups.length > 0
-                ? "bg-[#E8521A] text-white hover:bg-[#D9531E]"
-                : "border border-[#141A23] bg-white text-[#141A23] hover:bg-[#141A23] hover:text-white"
-            }`}
-            title="AI API 호출 없이 시간순으로 2장씩 즉시 분리합니다 (비용 0원)"
-          >
-            <Icon d={ICON.scissors} className="w-4 h-4" />
-            <span>
-              2장씩 즉시 묶기 ({photos.length}장 · 0원)
-            </span>
-          </button>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              disabled={isBusy || photos.length === 0}
+              onClick={handlePairFixedTwo}
+              className={`rounded-lg px-3 py-2 text-hb-xs font-semibold disabled:opacity-40 transition-colors cursor-pointer ${
+                oversizedGroups.length > 0
+                  ? "bg-[#E8521A] text-white hover:bg-[#D9531E]"
+                  : "border border-[#D1D5DB] bg-white text-[#141A23] hover:border-[#141A23]"
+              }`}
+            >
+              2장씩 묶기
+            </button>
 
-          <button
-            type="button"
-            disabled={isBusy || photos.length === 0}
-            onClick={handleRunAiGrouping}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#141A23] bg-white px-3.5 py-2 text-hb-xs font-bold text-[#141A23] hover:bg-[#141A23] hover:text-white disabled:opacity-40 transition-colors cursor-pointer"
-          >
-            <Icon d={ICON.sparkles} className="w-4 h-4" />
-            <span>
-              AI 자동 묶음 ({photos.length}장)
-            </span>
-          </button>
+            <button
+              type="button"
+              disabled={isBusy || photos.length === 0}
+              onClick={handleRunAiGrouping}
+              className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-hb-xs font-semibold text-[#141A23] hover:border-[#141A23] disabled:opacity-40 transition-colors cursor-pointer"
+            >
+              AI 자동 묶음
+            </button>
 
-          {eligibleGroups.length > 0 && (
-            <>
+            {eligibleGroups.length > 0 && (
               <button
                 type="button"
                 disabled={isBusy}
@@ -1319,27 +1327,28 @@ export function AdminTelegramInboxTab({
                     setDeselectedKeys(new Set());
                   }
                 }}
-                className="rounded-lg border border-[#CBD2DC] bg-[#F9FAFB] px-3 py-2 text-hb-xs font-bold text-[#141A23] hover:border-[#141A23] disabled:opacity-40 cursor-pointer"
+                className="rounded-lg border border-[#D1D5DB] bg-[#F9FAFB] px-3 py-2 text-hb-xs font-semibold text-[#374151] hover:border-[#141A23] hover:text-[#141A23] disabled:opacity-40 cursor-pointer transition-colors"
               >
                 {selectedGroups.length === eligibleGroups.length
-                  ? "전체 선택 해제"
-                  : `등록 가능 묶음 전체 선택 (${eligibleGroups.length})`}
+                  ? "선택 해제"
+                  : `전체 선택 (${eligibleGroups.length})`}
               </button>
+            )}
+          </div>
 
+          {eligibleGroups.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 sm:pl-2 sm:border-l sm:border-[#E2E6EC]">
               <button
                 type="button"
                 disabled={isBusy || selectedGroups.length === 0}
                 onClick={() => runCommitQueue(selectedGroups)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-hb-xs font-bold text-white disabled:opacity-40 transition-colors cursor-pointer ${
+                className={`rounded-lg px-4 py-2 text-hb-xs font-bold text-white disabled:opacity-40 transition-colors cursor-pointer tabular-nums ${
                   oversizedGroups.length > 0
                     ? "bg-[#141A23] hover:bg-[#374151]"
                     : "bg-[#E8521A] hover:bg-[#D9531E]"
                 }`}
               >
-                <Icon d={ICON.bolt} className="w-4 h-4" />
-                <span>
-                  선택 묶음 일괄 등록 ({selectedGroups.length}개 제품)
-                </span>
+                선택 등록 ({selectedGroups.length})
               </button>
 
               {totalPages > 1 && visibleSelectedGroups.length > 0 && (
@@ -1347,15 +1356,12 @@ export function AdminTelegramInboxTab({
                   type="button"
                   disabled={isBusy}
                   onClick={() => runCommitQueue(visibleSelectedGroups)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E8521A] bg-[#FFF4EE] px-3 py-2 text-hb-xs font-bold text-[#C84312] hover:bg-[#E8521A] hover:text-white disabled:opacity-40 transition-colors cursor-pointer"
+                  className="rounded-lg border border-[#E8521A]/50 bg-white px-3 py-2 text-hb-xs font-semibold text-[#C84312] hover:bg-[#FFF4EE] disabled:opacity-40 transition-colors cursor-pointer tabular-nums"
                 >
-                  <Icon d={ICON.bolt} className="w-4 h-4" />
-                  <span>
-                    이 페이지만 등록 ({visibleSelectedGroups.length}개)
-                  </span>
+                  현재 페이지 등록 ({visibleSelectedGroups.length})
                 </button>
               )}
-            </>
+            </div>
           )}
 
           {badNotePhotos.length > 0 && (
@@ -1365,13 +1371,12 @@ export function AdminTelegramInboxTab({
               onClick={() =>
                 handleDiscardPhotos(
                   badNotePhotos.map((p) => p.id),
-                  `AI가 불량/식별 불가로 표시한 ${badNotePhotos.length}장의 사진을 수집함에서 일괄 제외할까요?`
+                  `AI가 식별 불가로 표시한 ${badNotePhotos.length}장을 수집함에서 제외할까요?`
                 )
               }
-              className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-hb-xs font-bold text-red-700 hover:bg-red-100 disabled:opacity-40 cursor-pointer"
+              className="rounded-lg border border-red-200 bg-white px-3 py-2 text-hb-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-40 cursor-pointer"
             >
-              <Icon d={ICON.trash} className="w-3.5 h-3.5" />
-              <span>AI 불량컷 일괄 제외 ({badNotePhotos.length}장)</span>
+              불량컷 제외 ({badNotePhotos.length})
             </button>
           )}
 
@@ -1380,26 +1385,22 @@ export function AdminTelegramInboxTab({
               type="button"
               disabled={isBusy}
               onClick={handleResetAllRotations}
-              title="수집함에서 수동 지정한 90° 회전 값을 모두 0°로 되돌립니다"
-              className="inline-flex items-center gap-1 rounded-lg border border-[#FADCD0] bg-[#FFF4EE] px-3 py-2 text-hb-xs font-bold text-[#C84312] hover:bg-[#E8521A] hover:text-white disabled:opacity-40 cursor-pointer"
+              className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-hb-xs font-semibold text-[#374151] hover:border-[#141A23] disabled:opacity-40 cursor-pointer"
             >
-              <Icon d={ICON.rotate} className="w-3.5 h-3.5" />
-              <span>수동 회전 {activeRotatedCount}장 · 초기화</span>
+              회전 초기화 ({activeRotatedCount})
             </button>
           )}
 
           {photos.length > 0 && (
-            <div className="sm:ml-auto flex flex-wrap items-center gap-2">
+            <div className="sm:ml-auto flex flex-wrap items-center gap-1.5">
               {eligibleGroups.length > 0 && (
                 <button
                   type="button"
                   disabled={isBusy || selectedGroups.length === 0}
                   onClick={handleDiscardSelectedGroups}
-                  title="체크된 묶음들만 수집함에서 제외합니다 (일부만 지우려면 [전체 선택 해제] 후 원하는 묶음만 체크하세요)"
-                  className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-3 py-2 text-hb-xs font-bold text-red-700 hover:bg-red-50 disabled:opacity-40 cursor-pointer"
+                  className="rounded-lg border border-[#E2E6EC] bg-white px-3 py-2 text-hb-xs font-semibold text-[#6B7280] hover:border-red-300 hover:text-red-700 disabled:opacity-40 cursor-pointer transition-colors"
                 >
-                  <Icon d={ICON.trash} className="w-3.5 h-3.5" />
-                  <span>선택 묶음 제외 ({selectedGroups.length}개)</span>
+                  선택 제외
                 </button>
               )}
 
@@ -1407,26 +1408,56 @@ export function AdminTelegramInboxTab({
                 type="button"
                 disabled={isBusy}
                 onClick={handleClearAllInbox}
-                title="대기 중인 수집함 사진을 한 번에 모두 비웁니다 (기존 등록 상품 영향 없음)"
-                className="inline-flex items-center gap-1 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-hb-xs font-bold text-red-800 hover:bg-red-600 hover:text-white disabled:opacity-40 transition-colors cursor-pointer"
+                className="rounded-lg border border-red-200 bg-white px-3 py-2 text-hb-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-40 transition-colors cursor-pointer"
               >
-                <Icon d={ICON.trash} className="w-3.5 h-3.5" />
-                <span>수집함 비우기 ({photos.length}장)</span>
+                전체 비우기
               </button>
             </div>
           )}
         </div>
 
+        {/* 일괄 등록 실패 요약 배너 (다른 페이지 카드 실패도 즉시 표시) */}
+        {failedGroups.length > 0 && !commitProgress.active && (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-hb-xs text-red-900"
+          >
+            <div className="space-y-0.5 min-w-0">
+              <p className="font-bold">
+                {failedGroups.length}개 묶음 등록 실패
+              </p>
+              {firstFailureMessage && (
+                <p className="text-red-800 break-words">{firstFailureMessage}</p>
+              )}
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                disabled={isBusy}
+                onClick={() => runCommitQueue(failedGroups)}
+                className="rounded-lg bg-red-700 px-3 py-1.5 text-hb-xs font-semibold text-white hover:bg-red-800 disabled:opacity-40 cursor-pointer"
+              >
+                실패 묶음 재시도 ({failedGroups.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setFailedByGroup({})}
+                className="rounded-lg border border-red-200 bg-white px-2.5 py-1.5 text-hb-xs font-semibold text-red-800 hover:bg-red-100 cursor-pointer"
+              >
+                닫기
+              </button>
+            </div>
+          </div>
+        )}
+
         {oversizedGroups.length > 0 && (
           <div className="rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-hb-xs text-amber-950">
             <strong>
-              {TELEGRAM_MAX_PHOTOS_PER_PRODUCT}장을 초과한 미분류 뭉치가{" "}
+              {TELEGRAM_MAX_PHOTOS_PER_PRODUCT}장 초과 묶음이{" "}
               {oversizedGroups.length}개 있습니다.
             </strong>{" "}
-            여러 제품이 섞여 등록되지 않도록 4장 이상 묶음은 일괄 등록이 잠겨 있습니다. 상단{" "}
-            <strong>[2장씩 즉시 묶기 (0원)]</strong> 또는{" "}
-            <strong>[AI 자동 묶음]</strong>·카드 내 <strong>[뒤 2장씩]</strong>으로 기본{" "}
-            {TELEGRAM_RECOMMENDED_PHOTOS_PER_PRODUCT}장(최대 {TELEGRAM_MAX_PHOTOS_PER_PRODUCT}장) 단위로 나눈 뒤 등록해 주세요.
+            상단 <strong>2장씩 묶기</strong> 또는 카드 내 <strong>뒤 2장씩</strong>으로{" "}
+            {TELEGRAM_RECOMMENDED_PHOTOS_PER_PRODUCT}~{TELEGRAM_MAX_PHOTOS_PER_PRODUCT}장 단위로 나눈 뒤 등록해 주세요.
           </div>
         )}
 
@@ -1437,16 +1468,16 @@ export function AdminTelegramInboxTab({
             aria-live="polite"
             className="rounded-lg border border-[#E2E6EC] bg-[#F9FAFB] p-3 space-y-2"
           >
-            <div className="flex items-center justify-between text-hb-xs font-bold text-[#141A23]">
+            <div className="flex items-center justify-between text-hb-xs font-semibold text-[#141A23]">
               <span>{groupingProgress.note}</span>
               <span className="tabular-nums">
-                {groupingProgress.done} / {groupingProgress.total} 배치
+                {groupingProgress.done} / {groupingProgress.total}
               </span>
             </div>
             <progress
               value={groupingProgress.done}
               max={Math.max(1, groupingProgress.total)}
-              className="w-full h-2.5 accent-[#141A23]"
+              className="w-full h-2 accent-[#141A23]"
             />
           </div>
         )}
@@ -1458,11 +1489,11 @@ export function AdminTelegramInboxTab({
             aria-live="polite"
             className="rounded-lg border border-[#FADCD0] bg-[#FFF4EE] p-3.5 space-y-2"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 text-hb-xs font-bold text-[#141A23]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-hb-xs font-semibold text-[#141A23]">
               <span>{commitProgress.currentLabel}</span>
               <div className="flex items-center gap-2">
-                <span className="tabular-nums text-[#E8521A]">
-                  진행 {commitProgress.done}/{commitProgress.total} (성공{" "}
+                <span className="tabular-nums text-[#E8521A] font-bold">
+                  {commitProgress.done}/{commitProgress.total} (성공{" "}
                   {commitProgress.success})
                 </span>
                 <button
@@ -1470,41 +1501,37 @@ export function AdminTelegramInboxTab({
                   onClick={() => {
                     abortCommitRef.current = true;
                   }}
-                  className="rounded border border-red-300 bg-white px-2.5 py-1 text-hb-xs font-bold text-red-700 hover:bg-red-50 cursor-pointer"
+                  className="rounded border border-red-300 bg-white px-2.5 py-1 text-hb-xs font-semibold text-red-700 hover:bg-red-50 cursor-pointer"
                 >
-                  현재 건 후 중단
+                  중단
                 </button>
               </div>
             </div>
             <progress
               value={commitProgress.done}
               max={Math.max(1, commitProgress.total)}
-              className="w-full h-2.5 accent-[#E8521A]"
+              className="w-full h-2 accent-[#E8521A]"
             />
           </div>
         )}
 
-        {/* 방금 검수대기로 저장 완료된 매물 바로 이동 안내 */}
+        {/* 검수대기 저장 완료 안내 */}
         {committedCount > 0 && !commitProgress.active && (
           <div
             role="status"
             aria-live="polite"
-            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-3.5 py-2.5 text-hb-xs text-emerald-950"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-hb-xs text-emerald-950"
           >
-            <div className="flex items-center gap-2 font-bold">
-              <Icon d={ICON.check} className="w-4 h-4 text-emerald-700" />
-              <span>
-                이번 작업에서 {committedCount}건의 상품이 [검수대기(비공개)]로
-                등록되었습니다.
-              </span>
-            </div>
+            <span className="font-semibold">
+              {committedCount}건의 상품이 검수대기로 등록되었습니다.
+            </span>
             {onJumpToPendingReview && (
               <button
                 type="button"
                 onClick={onJumpToPendingReview}
-                className="rounded-lg bg-emerald-700 px-3 py-1.5 text-hb-xs font-bold text-white hover:bg-emerald-800 cursor-pointer"
+                className="rounded-lg bg-emerald-700 px-3 py-1.5 text-hb-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
               >
-                검수대기함에서 가격 입력 · 공개하기
+                검수대기함으로 이동
               </button>
             )}
           </div>
@@ -1514,22 +1541,21 @@ export function AdminTelegramInboxTab({
         {cleanupSummary.photoCount > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E2E6EC] bg-[#F9FAFB] px-3.5 py-2.5 text-hb-xs text-[#141A23]">
             <div>
-              <span className="font-bold">무료 1GB 스토리지 순환 정리:</span>{" "}
-              판매완료 90일+ 경과 매물 {cleanupSummary.productCount}건에서 보조사진{" "}
+              판매완료 90일 경과 매물 {cleanupSummary.productCount}건의 보조사진{" "}
               <strong className="text-[#E8521A] tabular-nums">
                 {cleanupSummary.photoCount}장
               </strong>
-              을 정리할 수 있습니다 (대표 1번 사진은 유지).
+              을 정리할 수 있습니다. (대표 사진 유지)
             </div>
             <button
               type="button"
               disabled={runningCleanup}
               onClick={handleRunSoldCleanup}
-              className="rounded-lg border border-[#141A23] bg-white px-3 py-1.5 text-hb-xs font-bold text-[#141A23] hover:bg-[#141A23] hover:text-white disabled:opacity-40 cursor-pointer"
+              className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-1.5 text-hb-xs font-semibold text-[#141A23] hover:border-[#141A23] disabled:opacity-40 cursor-pointer"
             >
               {runningCleanup
                 ? "정리 중..."
-                : `판매완료 90일+ 보조사진 정리 (${cleanupSummary.photoCount}장)`}
+                : `보조사진 정리 (${cleanupSummary.photoCount}장)`}
             </button>
           </div>
         )}
@@ -1537,40 +1563,38 @@ export function AdminTelegramInboxTab({
 
       {/* 수집함 묶음 리스트 */}
       {loading ? (
-        <div className="rounded-xl border border-[#E2E6EC] bg-white p-10 text-center text-hb-sm font-semibold text-[#6B7280]">
+        <div className="rounded-xl border border-[#E2E6EC] bg-white p-10 text-center text-hb-sm font-medium text-[#6B7280]">
           텔레그램 수집함 사진 목록을 불러오는 중입니다...
         </div>
       ) : groups.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[#CBD2DC] bg-white p-10 text-center space-y-2">
+        <div className="rounded-xl border border-dashed border-[#CBD2DC] bg-white p-10 text-center space-y-1.5">
           <p className="text-hb-base font-bold text-[#141A23]">
-            수집함에 대기 중인 사진이 없습니다.
+            대기 중인 사진이 없습니다.
           </p>
           <p className="text-hb-xs text-[#6B7280]">
-            전용 텔레그램 방에 제품 사진을 보내면 이곳에 촬영·전송 순서대로 자동 수집됩니다.
+            전용 텔레그램 방에 제품 사진을 보내면 이곳에 순서대로 수집됩니다.
           </p>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {groups.length > GROUPS_PER_PAGE && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E6EC] bg-white px-4 py-2.5 text-hb-xs text-[#141A23] shadow-2xs">
-              <span className="font-bold tabular-nums">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-hb-xs text-[#374151]">
+              <span className="font-semibold tabular-nums">
                 {showAllGroups
-                  ? `전체 ${groups.length}개 묶음 모두 표시 중`
+                  ? `전체 ${groups.length}개 묶음`
                   : `${pageStartIdx + 1}~${Math.min(
                       pageStartIdx + GROUPS_PER_PAGE,
                       groups.length
-                    )}번 묶음 표시 (${safePage} / ${totalPages}페이지 · 총 ${
-                      groups.length
-                    }개)`}
+                    )}번 · ${safePage}/${totalPages}페이지 (총 ${groups.length}개)`}
               </span>
               <div className="flex flex-wrap items-center gap-1.5">
                 {!showAllGroups && renderPageNavButtons()}
                 <button
                   type="button"
                   onClick={() => setShowAllGroups((v) => !v)}
-                  className="rounded border border-[#CBD2DC] bg-[#F9FAFB] px-2.5 py-1 font-bold hover:border-[#141A23] cursor-pointer"
+                  className="rounded-lg border border-[#D1D5DB] bg-white px-2.5 py-1 font-semibold text-[#374151] hover:border-[#141A23] hover:text-[#141A23] cursor-pointer"
                 >
-                  {showAllGroups ? "20개씩 나눠 보기" : "전체 한 번에 보기"}
+                  {showAllGroups ? "20개씩 보기" : "전체 보기"}
                 </button>
               </div>
             </div>
@@ -1592,7 +1616,7 @@ export function AdminTelegramInboxTab({
               return (
                 <article
                   key={group.groupKey}
-                  className={`rounded-xl border bg-white p-3.5 space-y-2.5 shadow-2xs transition-colors ${
+                  className={`rounded-xl border bg-white p-3.5 space-y-3 transition-colors ${
                     !commitCheck.allowed ? "md:col-span-2 xl:col-span-3" : ""
                   } ${
                     groupFailure
@@ -1600,12 +1624,12 @@ export function AdminTelegramInboxTab({
                       : !commitCheck.allowed
                       ? "border-amber-300 bg-amber-50/20"
                       : isSelected
-                      ? "border-[#141A23]/40"
-                      : "border-[#E2E6EC] opacity-85"
+                      ? "border-[#CBD2DC]"
+                      : "border-[#E2E6EC] opacity-80"
                   }`}
                 >
-                  <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E6EC] pb-2">
-                    <div className="flex flex-wrap items-center gap-2">
+                  <header className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#F0F2F5]">
+                    <div className="flex items-center gap-2 min-w-0">
                       <input
                         id={checkboxId}
                         type="checkbox"
@@ -1620,24 +1644,23 @@ export function AdminTelegramInboxTab({
                             return next;
                           });
                         }}
-                        className="h-4 w-4 accent-[#E8521A] cursor-pointer disabled:cursor-not-allowed"
+                        className="h-4 w-4 accent-[#E8521A] cursor-pointer disabled:cursor-not-allowed shrink-0"
                       />
                       <label
                         htmlFor={checkboxId}
-                        className="cursor-pointer text-hb-xs sm:text-hb-sm font-bold text-[#141A23] flex flex-wrap items-center gap-1.5"
+                        className="cursor-pointer flex flex-wrap items-baseline gap-1.5 min-w-0"
                       >
-                        <span>묶음 #{groupIdx + 1}</span>
-                        <span className="rounded bg-[#F3F4F6] px-1.5 py-0.5 text-hb-xs font-bold text-[#374151] tabular-nums">
-                          {group.photos.length}장
+                        <span className="text-hb-sm font-bold text-[#141A23]">
+                          #{groupIdx + 1}
                         </span>
-                        <span className="text-hb-xs font-medium text-[#6B7280] tabular-nums">
-                          {formatGroupTimeRange(group)}
+                        <span className="text-hb-xs text-[#6B7280] tabular-nums">
+                          {group.photos.length}장 · {formatGroupTimeRange(group)}
                         </span>
                       </label>
 
                       {!commitCheck.allowed && (
-                        <span className="rounded bg-amber-100 px-2 py-0.5 text-hb-xs font-bold text-amber-900">
-                          4장+ 묶음 등록 잠금 · [2장씩 즉시 묶기] 또는 [뒤 2장씩] 클릭
+                        <span className="text-hb-xs font-semibold text-amber-800">
+                          4장 이상 분리 필요
                         </span>
                       )}
                     </div>
@@ -1655,12 +1678,11 @@ export function AdminTelegramInboxTab({
                               String(groupIdx + 1)
                             )
                           }
-                          title="1번 대표 사진과 2번 사진의 순서를 서로 교환합니다"
+                          title="1번과 2번 사진 순서를 바꿉니다"
                           aria-label={`묶음 #${groupIdx + 1} 1번과 2번 사진 순서 교환`}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#CBD2DC] bg-white px-2 py-1 text-hb-xs font-bold text-[#141A23] hover:border-[#141A23] hover:bg-[#F9FAFB] disabled:opacity-40 cursor-pointer"
+                          className="rounded-md border border-[#E2E6EC] bg-white px-2 py-1 text-hb-xs font-medium text-[#374151] hover:border-[#141A23] hover:text-[#141A23] disabled:opacity-40 cursor-pointer transition-colors"
                         >
-                          <Icon d={ICON.swap} className="w-3 h-3" />
-                          <span>순서교환</span>
+                          순서 교환
                         </button>
                       )}
 
@@ -1669,10 +1691,9 @@ export function AdminTelegramInboxTab({
                           type="button"
                           disabled={isBusy}
                           onClick={() => handleMergeWithPrevious(groupIdx)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#CBD2DC] bg-[#F9FAFB] px-2 py-1 text-hb-xs font-bold text-[#141A23] hover:border-[#141A23] disabled:opacity-40 cursor-pointer"
+                          className="rounded-md border border-[#E2E6EC] bg-white px-2 py-1 text-hb-xs font-medium text-[#374151] hover:border-[#141A23] hover:text-[#141A23] disabled:opacity-40 cursor-pointer transition-colors"
                         >
-                          <Icon d={ICON.link} className="w-3 h-3" />
-                          <span>앞 묶음과 합치기</span>
+                          앞과 합치기
                         </button>
                       )}
 
@@ -1680,28 +1701,25 @@ export function AdminTelegramInboxTab({
                         type="button"
                         disabled={isBusy || !commitCheck.allowed}
                         onClick={() => runCommitQueue([group])}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#FADCD0] bg-[#FFF4EE] px-2 py-1 text-hb-xs font-bold text-[#C84312] hover:bg-[#E8521A] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                        className="rounded-md bg-[#FFF4EE] px-2.5 py-1 text-hb-xs font-semibold text-[#C84312] hover:bg-[#E8521A] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                       >
-                        <Icon d={ICON.bolt} className="w-3 h-3" />
-                        <span>
-                          {groupFailure
-                            ? "재시도"
-                            : commitCheck.allowed
-                            ? "이 묶음만 등록"
-                            : `${TELEGRAM_MAX_PHOTOS_PER_PRODUCT}장 이하만`}
-                        </span>
+                        {groupFailure
+                          ? "재시도"
+                          : commitCheck.allowed
+                          ? "등록"
+                          : `${TELEGRAM_MAX_PHOTOS_PER_PRODUCT}장 이하`}
                       </button>
                     </div>
                   </header>
 
                   {groupFailure && (
-                    <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-hb-xs font-semibold text-red-700">
-                      등록 실패 사유: {groupFailure}
+                    <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-hb-xs font-medium text-red-700 break-words">
+                      {groupFailure}
                     </p>
                   )}
 
                   <div
-                    className={`grid gap-2 ${
+                    className={`grid gap-2.5 ${
                       !commitCheck.allowed
                         ? "grid-cols-2 sm:grid-cols-4 lg:grid-cols-6"
                         : group.photos.length === 3
@@ -1742,8 +1760,8 @@ export function AdminTelegramInboxTab({
           </div>
 
           {groups.length > GROUPS_PER_PAGE && !showAllGroups && (
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-[#E2E6EC] bg-white px-4 py-2.5 text-hb-xs text-[#141A23] shadow-2xs">
-              <span className="font-bold tabular-nums">
+            <div className="flex items-center justify-between gap-2 px-1 pt-1 text-hb-xs text-[#6B7280]">
+              <span className="font-semibold tabular-nums">
                 {safePage} / {totalPages}페이지
               </span>
               <div className="flex items-center gap-1.5">

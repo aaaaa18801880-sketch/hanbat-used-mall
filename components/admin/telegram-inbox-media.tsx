@@ -359,16 +359,6 @@ export function createTelegramThumbStore(): TelegramThumbStore {
   };
 }
 
-function formatPhotoTime(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "-";
-  return date.toLocaleTimeString("ko-KR", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
-}
-
 interface TelegramThumbTileProps {
   photo: TelegramInboxPhoto;
   indexInGroup: number;
@@ -453,17 +443,21 @@ export function TelegramThumbTile({
 
   return (
     <div
-      className={`rounded-lg border p-2 flex flex-col gap-1.5 bg-white transition-colors ${
+      className={`flex flex-col gap-1.5 transition-colors ${
         photo.ai_note
-          ? "border-red-300 bg-red-50/40"
+          ? "rounded-lg border border-red-300 bg-red-50/40 p-1.5"
           : isOverLimit
-          ? "border-amber-300 bg-amber-50/30"
-          : rotationDeg !== 0
-          ? "border-[#E8521A]/60 bg-[#FFF9F6]"
-          : "border-[#E2E6EC]"
+          ? "rounded-lg border border-amber-300 bg-amber-50/30 p-1.5"
+          : ""
       }`}
     >
-      <div className="relative aspect-square w-full overflow-hidden rounded-md bg-[#F4F3F0] border border-[#E2E6EC]">
+      <div
+        className={`relative aspect-square w-full overflow-hidden rounded-lg bg-[#F4F3F0] ${
+          rotationDeg !== 0
+            ? "ring-2 ring-[#E8521A]/70"
+            : "border border-[#E2E6EC]"
+        }`}
+      >
         {thumbUrl ? (
           <button
             type="button"
@@ -481,7 +475,7 @@ export function TelegramThumbTile({
           </button>
         ) : loadFailed ? (
           <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 p-2 text-center">
-            <span className="text-hb-xs font-semibold text-[#6B7280]">
+            <span className="text-hb-xs font-medium text-[#6B7280]">
               불러오기 실패
             </span>
             <button
@@ -490,7 +484,7 @@ export function TelegramThumbTile({
                 setManualFailed(false);
                 setReloadSeq((n) => n + 1);
               }}
-              className="rounded border border-[#D1D5DB] bg-white px-2 py-1 text-hb-xs font-bold text-[#141A23] hover:border-[#141A23]"
+              className="rounded border border-[#D1D5DB] bg-white px-2 py-1 text-hb-xs font-semibold text-[#141A23] hover:border-[#141A23] cursor-pointer"
             >
               다시 시도
             </button>
@@ -501,36 +495,31 @@ export function TelegramThumbTile({
           </div>
         )}
 
-        <span className="absolute left-1.5 top-1.5 rounded bg-[#141A23]/80 px-1.5 py-0.5 text-hb-xs font-bold text-white tabular-nums">
+        <span className="absolute left-1.5 top-1.5 rounded bg-[#141A23]/75 px-1.5 py-0.5 text-hb-xs font-semibold text-white tabular-nums">
           #{indexInGroup + 1}
         </span>
 
         {photo.source_kind === "document" && (
-          <span className="absolute right-1.5 top-1.5 rounded bg-[#0F766E]/90 px-1.5 py-0.5 text-hb-xs font-bold text-white">
+          <span className="absolute right-1.5 top-1.5 rounded bg-[#141A23]/75 px-1.5 py-0.5 text-hb-xs font-semibold text-white">
             원본
           </span>
         )}
 
         {rotationDeg !== 0 && (
-          <span className="absolute bottom-1.5 right-1.5 rounded bg-[#E8521A] px-1.5 py-0.5 text-hb-xs font-bold text-white tabular-nums shadow-xs">
+          <span className="absolute bottom-1.5 right-1.5 rounded bg-[#E8521A] px-1.5 py-0.5 text-hb-xs font-semibold text-white tabular-nums">
             {rotationDeg}°
           </span>
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-1 text-hb-xs text-[#6B7280]">
-        <span className="tabular-nums font-medium">
-          {formatPhotoTime(photo.taken_at)}
-        </span>
-        {isOverLimit && (
-          <span className="rounded bg-amber-100 px-1.5 py-0.5 font-bold text-amber-800">
-            3장 초과 분리 필요
-          </span>
-        )}
-      </div>
+      {isOverLimit && (
+        <p className="text-hb-xs font-semibold text-amber-800">
+          3장 초과 · 분리 필요
+        </p>
+      )}
 
       {photo.ai_note && (
-        <p className="rounded border border-red-200 bg-red-50 px-2 py-1 text-hb-xs font-bold text-red-700 leading-snug">
+        <p className="text-hb-xs font-semibold text-red-700 leading-snug">
           {photo.ai_note}
         </p>
       )}
@@ -540,16 +529,15 @@ export function TelegramThumbTile({
           type="button"
           disabled={disabled}
           onClick={() => onRotatePhoto(photo.id, 90)}
-          title="시계방향으로 90도 회전합니다 (등록 시 AI보다 수동 회전이 우선 적용됩니다)"
+          title="시계방향으로 90도 회전"
           aria-label={`${indexInGroup + 1}번 사진 시계방향 90도 회전`}
-          className={`inline-flex items-center justify-center gap-1 rounded border px-1.5 py-1 text-hb-xs font-bold disabled:opacity-40 cursor-pointer whitespace-nowrap transition-colors ${
+          className={`rounded border px-2 py-1 text-hb-xs font-medium disabled:opacity-40 cursor-pointer whitespace-nowrap transition-colors ${
             rotationDeg !== 0
               ? "border-[#E8521A] bg-[#FFF4EE] text-[#C84312] hover:bg-[#E8521A] hover:text-white"
-              : "border-[#CBD2DC] bg-[#F9FAFB] text-[#141A23] hover:border-[#141A23] hover:bg-white"
+              : "border-[#E2E6EC] bg-white text-[#374151] hover:border-[#141A23] hover:text-[#141A23]"
           }`}
         >
-          <Icon d={ICON.rotate} className="w-3 h-3" />
-          <span>{rotationDeg !== 0 ? `${rotationDeg}°` : "회전"}</span>
+          {rotationDeg !== 0 ? `${rotationDeg}°` : "회전"}
         </button>
 
         {indexInGroup > 0 && (
@@ -559,33 +547,30 @@ export function TelegramThumbTile({
                 type="button"
                 disabled={disabled}
                 onClick={() => onMakePrimary(photo.id)}
-                title="이 사진을 1번 대표 사진 위치로 교환합니다"
+                title="이 사진을 1번 대표 사진으로 교환"
                 aria-label={`${indexInGroup + 1}번 사진을 1번 대표 사진으로 교환`}
-                className="inline-flex items-center justify-center gap-1 rounded border border-[#141A23] bg-white px-1.5 py-1 text-hb-xs font-bold text-[#141A23] hover:bg-[#141A23] hover:text-white disabled:opacity-40 cursor-pointer whitespace-nowrap transition-colors"
+                className="rounded border border-[#E2E6EC] bg-white px-2 py-1 text-hb-xs font-medium text-[#141A23] hover:border-[#141A23] disabled:opacity-40 cursor-pointer whitespace-nowrap transition-colors"
               >
-                <Icon d={ICON.swap} className="w-3 h-3" />
-                <span>#1 교환</span>
+                #1 교환
               </button>
             )}
             <button
               type="button"
               disabled={disabled}
               onClick={() => onSplitBefore(photo.id)}
-              title="이 사진만 새 묶음으로 분리합니다"
-              className="flex-1 inline-flex items-center justify-center gap-1 rounded border border-[#CBD2DC] bg-[#F9FAFB] px-1.5 py-1 text-hb-xs font-bold text-[#141A23] hover:border-[#141A23] hover:bg-white disabled:opacity-40 cursor-pointer whitespace-nowrap"
+              title="이 사진부터 새 묶음으로 분리"
+              className="rounded border border-[#E2E6EC] bg-white px-2 py-1 text-hb-xs font-medium text-[#374151] hover:border-[#141A23] hover:text-[#141A23] disabled:opacity-40 cursor-pointer whitespace-nowrap transition-colors"
             >
-              <Icon d={ICON.scissors} className="w-3 h-3" />
-              <span>나누기</span>
+              나누기
             </button>
             <button
               type="button"
               disabled={disabled}
               onClick={() => onRePairFromPhoto(photo.id)}
-              title="이 사진부터 끝까지 뒤의 모든 사진을 2장씩 일괄 재정렬합니다"
-              className="inline-flex items-center justify-center gap-1 rounded border border-sky-300 bg-sky-50 px-1.5 py-1 text-hb-xs font-bold text-sky-900 hover:bg-sky-600 hover:text-white disabled:opacity-40 cursor-pointer whitespace-nowrap"
+              title="이 사진부터 끝까지 2장씩 재정렬"
+              className="rounded border border-[#E2E6EC] bg-white px-2 py-1 text-hb-xs font-medium text-[#374151] hover:border-[#141A23] hover:text-[#141A23] disabled:opacity-40 cursor-pointer whitespace-nowrap transition-colors"
             >
-              <Icon d={ICON.bolt} className="w-3 h-3" />
-              <span>뒤 2장씩</span>
+              뒤 2장씩
             </button>
           </>
         )}
@@ -593,11 +578,10 @@ export function TelegramThumbTile({
           type="button"
           disabled={disabled}
           onClick={() => onDiscard(photo.id)}
-          title="불필요한 사진 또는 흔들림 컷을 수집함에서 제외합니다"
-          className="inline-flex items-center justify-center gap-1 rounded border border-red-200 bg-red-50 px-1.5 py-1 text-hb-xs font-bold text-red-700 hover:bg-red-100 disabled:opacity-40 cursor-pointer whitespace-nowrap"
+          title="수집함에서 제외"
+          className="ml-auto rounded border border-[#E2E6EC] bg-white px-2 py-1 text-hb-xs font-medium text-[#6B7280] hover:border-red-300 hover:bg-red-50 hover:text-red-700 disabled:opacity-40 cursor-pointer whitespace-nowrap transition-colors"
         >
-          <Icon d={ICON.trash} className="w-3 h-3" />
-          <span>제외</span>
+          제외
         </button>
       </div>
     </div>

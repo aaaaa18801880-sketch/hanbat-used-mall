@@ -35,11 +35,11 @@ export const maxDuration = 60;
 const MAX_BATCH_PHOTOS = 20;
 const DEFAULT_GROUP_GEMINI_MODEL = resolveGeminiModel(
   process.env.GEMINI_GROUP_MODEL,
-  GEMINI_MODELS.groupFlashLite
+  GEMINI_MODELS.defaultFlash
 );
 const FALLBACK_GROUP_GEMINI_MODEL = resolveGeminiModel(
-  process.env.GEMINI_MODEL,
-  GEMINI_MODELS.defaultFlash
+  process.env.GEMINI_FALLBACK_MODEL,
+  GEMINI_MODELS.fallbackFlash
 );
 
 /**
@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
     `tg_group:${adminCheck.email || getClientIp(req)}`,
     20,
     60 * 1000,
-    { failureMode: "fail-closed" }
+    { failureMode: "fail-open" }
   );
   if (!rate.allowed) {
     return NextResponse.json(

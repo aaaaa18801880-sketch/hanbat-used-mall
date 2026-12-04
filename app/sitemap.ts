@@ -8,6 +8,7 @@ import {
   isProductSold,
 } from "../lib/site";
 import { INFO_GUIDE_ARTICLES } from "../lib/info-guides";
+import { getCurrentSeasonSlug } from "../lib/seasonal-events";
 
 export const revalidate = 3600; // 1시간마다 sitemap.xml 자동 갱신
 
@@ -69,6 +70,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.8,
     })),
+    {
+      url: `${baseUrl}/event/${getCurrentSeasonSlug()}`,
+      lastModified: new Date(),
+      changeFrequency: "weekly" as const,
+      priority: 0.85,
+    },
     {
       url: `${baseUrl}/privacy`,
       lastModified: new Date(),
