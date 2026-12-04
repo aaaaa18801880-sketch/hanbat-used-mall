@@ -142,7 +142,10 @@ function isOmittedForSize(rootName, relNorm) {
     }
   }
   if (rootName === "tests" && !withTests) {
-    if (relNorm !== "tests/anti-slop-guard.test.ts") {
+    if (
+      relNorm !== "tests/anti-slop-guard.test.ts" &&
+      relNorm !== "tests/repo-invariants.test.ts"
+    ) {
       return "단위 테스트 파일(--with-tests 옵션으로 전체 포함 가능)";
     }
   }
@@ -235,7 +238,6 @@ function main() {
   const head = runGitSafe(["rev-parse", "--short", "HEAD"]) || "unknown";
   const recentLog = runGitSafe(["log", "-n", "8", "--oneline"]) || "(unavailable)";
   const agentsMd = readOptionalText("AGENTS.md");
-  const refactorSkillMd = readOptionalText(".agents/skills/systematic-refactor/SKILL.md");
 
   const sections = [];
   sections.push(
@@ -260,9 +262,6 @@ function main() {
       `<antigravity_rules_and_skills>`,
       `  <file path="AGENTS.md">`,
       agentsMd,
-      `  </file>`,
-      `  <file path=".agents/skills/systematic-refactor/SKILL.md">`,
-      refactorSkillMd,
       `  </file>`,
       `  <antigravity_skill_digest>`,
       ANTIGRAVITY_SKILL_DIGEST,
