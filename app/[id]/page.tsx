@@ -591,8 +591,12 @@ export default async function ProductDetailPage({
               />
             )}
 
-            {/* 상세 제원 및 검수 소견서 (좌측 하단 배치로 우측 상담 콘솔의 첫 화면 시인성 확보) */}
-            <ProductStructuredDescription description={product.description} />
+            {/* 상세 제원 사양표 (좌측 하단 배치로 우측 상담 콘솔의 첫 화면 시인성 확보) */}
+            <ProductStructuredDescription
+              description={product.description}
+              title={product.title}
+              category={categoryLabel}
+            />
 
             <CategoryNoticeGuideBanner
               category={categoryLabel}

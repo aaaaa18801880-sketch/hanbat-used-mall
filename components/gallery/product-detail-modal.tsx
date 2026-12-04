@@ -765,10 +765,14 @@ export function ProductDetailModal({
                     className="mt-4"
                   />
 
-                  {/* 구조화된 제품 사양 및 상태 설명 */}
+                  {/* 구조화된 제품 상세 사양표 */}
                   {product.description && (
                     <ProductStructuredDescription
                       description={product.description}
+                      title={product.title}
+                      category={categoryLabel}
+                      variant="compact"
+                      className="mt-4"
                     />
                   )}
                 </>

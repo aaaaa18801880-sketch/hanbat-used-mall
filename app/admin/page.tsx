@@ -43,6 +43,7 @@ import {
   rotateExistingProductImageRecord,
   bulkUpdateProductCategories,
   deleteProductRecord,
+  bulkDeleteProductRecords,
   createDeliveryCaseRecord,
   deleteDeliveryCaseRecord,
 } from "../../lib/product-ops";
@@ -1238,6 +1239,37 @@ export default function IntegratedAdminDashboard() {
     }
   };
 
+  const handleBulkDeleteProducts = async (
+    targets: readonly AdminProductRow[]
+  ): Promise<boolean> => {
+    if (busyActionId || targets.length === 0) return false;
+    setBusyActionId("prod-bulk-delete");
+    const toastId = toast.loading(
+      `선택한 상품 ${targets.length}건과 등록 사진을 일괄 삭제 중입니다...`
+    );
+    try {
+      await bulkDeleteProductRecords(
+        targets.map((p) => ({ id: p.id, image_url: p.image_url }))
+      );
+      const deletedIds = new Set(targets.map((p) => p.id));
+      setProducts((prev) => prev.filter((p) => !deletedIds.has(p.id)));
+      toast.success(`${targets.length}건의 상품이 일괄 삭제되었습니다.`, {
+        id: toastId,
+      });
+      return true;
+    } catch (err: unknown) {
+      toast.error(
+        err instanceof Error
+          ? `일괄 삭제 실패: ${err.message}`
+          : "상품 일괄 삭제 중 오류가 발생했습니다.",
+        { id: toastId }
+      );
+      return false;
+    } finally {
+      setBusyActionId(null);
+    }
+  };
+
   /* ───── 배송·설치 사례 AI 분석 및 등록 ───── */
   const handleDeliveryFilesChange = async (
     e: React.ChangeEvent<HTMLInputElement>
@@ -1626,6 +1658,7 @@ export default function IntegratedAdminDashboard() {
               onOpenSmartCrop={setSmartCropProduct}
               onRotateProductImage={handleRotateExistingProductImage}
               onDeleteProduct={handleDeleteProduct}
+              onBulkDeleteProducts={handleBulkDeleteProducts}
             />
           </div>
         )}

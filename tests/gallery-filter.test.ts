@@ -361,3 +361,83 @@ test("gallery yearDesc/capacityDesc/capacityAsc sort, voltage filter, and facet 
   assert.equal(presetCounts["식당·주방설비"], 1);
   assert.equal(presetCounts["사계절 냉난방"], 2);
 });
+
+test("appliance sub-type filtering separates 냉방기 vs 냉난방기 and persists in query params", () => {
+  const acProducts: (FilterableGalleryProduct & { id: string })[] = [
+    {
+      id: "cool-wall",
+      title: "삼성 무풍 9평형 인버터 벽걸이 에어컨",
+      category: "에어컨/냉난방기",
+      description: "정격 냉방 능력 3,600W",
+      price: null,
+      status: "판매중",
+      created_at: "2026-11-20T10:00:00Z",
+    },
+    {
+      id: "hc-stand",
+      title: "캐리어 40평형 스탠드 냉난방기",
+      category: "에어컨/냉난방기",
+      description: "사계절 냉방/난방 겸용",
+      price: null,
+      status: "판매중",
+      created_at: "2026-11-19T10:00:00Z",
+    },
+    {
+      id: "hc-ceiling",
+      title: "LG 30평형 4way 천장형 냉난방기",
+      category: "에어컨/냉난방기",
+      description: "삼상 380V",
+      price: null,
+      status: "판매중",
+      created_at: "2026-11-18T10:00:00Z",
+    },
+  ];
+
+  const coolingOnly = filterAndSortGalleryProducts(acProducts, {
+    activeCategory: "에어컨/냉난방기",
+    subType: "cooling",
+    statusFilter: "all",
+    effectivePriceRange: "all",
+    search: "",
+    sort: "latest",
+  });
+  assert.deepEqual(
+    coolingOnly.map((p) => p.id),
+    ["cool-wall"]
+  );
+
+  const heatCoolOnly = filterAndSortGalleryProducts(acProducts, {
+    activeCategory: "에어컨/냉난방기",
+    subType: "heat_cool",
+    statusFilter: "all",
+    effectivePriceRange: "all",
+    search: "",
+    sort: "latest",
+  });
+  assert.deepEqual(
+    heatCoolOnly.map((p) => p.id),
+    ["hc-stand", "hc-ceiling"]
+  );
+
+  const parsedSub = parseGalleryQueryParams(
+    new URLSearchParams("category=에어컨/냉난방기&sub=heat_cool")
+  );
+  assert.equal(parsedSub.activeCategory, "에어컨/냉난방기");
+  assert.equal(parsedSub.subType, "heat_cool");
+
+  const builtSub = buildGalleryQueryUrl("https://hanbatmall.com/gallery", {
+    activeCategory: "에어컨/냉난방기",
+    subType: "cooling",
+    search: "",
+    sort: "latest",
+    statusFilter: "all",
+    priceRange: "all",
+    viewMode: "card",
+    hasPricedProducts: false,
+  });
+  assert.equal(
+    builtSub,
+    "https://hanbatmall.com/gallery?category=%EC%97%90%EC%96%B4%EC%BB%A8%2F%EB%83%89%EB%82%9C%EB%B0%A9%EA%B8%B0&sub=cooling"
+  );
+});
+

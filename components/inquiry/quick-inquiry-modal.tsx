@@ -83,22 +83,14 @@ export function QuickInquiryModal() {
     >
       <div className="relative rounded-2xl bg-white border border-hb-border shadow-floating overflow-hidden flex flex-col max-h-[90vh]">
         {/* 모달 상단 헤더 */}
-        <div className="bg-hb-ink text-white p-4 sm:p-5 flex items-start justify-between gap-3 shrink-0">
+        <div className="bg-hb-ink text-white px-5 py-4 sm:px-6 sm:py-5 flex items-start justify-between gap-3 shrink-0">
           <div>
-            <div className="flex flex-wrap items-center gap-2 mb-1">
-              <span className="rounded bg-hb-orange px-2 py-0.5 text-hb-xs font-bold text-white tracking-wide">
-                직영 매장 직통
-              </span>
-              <span className="text-hb-xs font-medium text-white/75 tabular-nums">
-                대표전화 {STORE.tel} · {STORE.hours}
-              </span>
-            </div>
-            <h2 className="text-hb-lg font-bold text-white tracking-tight">
+            <p className="text-hb-xs font-medium text-white/70 tabular-nums">
+              직영 매장 직통 · 대표전화 {STORE.tel} · {STORE.hours}
+            </p>
+            <h2 className="mt-1 text-hb-lg font-bold text-white tracking-tight">
               견적 문의
             </h2>
-            <p className="mt-0.5 text-hb-xs text-white/80">
-              처분/구매 품목과 연락처를 남겨주시면 매장 담당자가 확인 후 안내해 드립니다.
-            </p>
           </div>
           <button
             type="button"
@@ -111,11 +103,12 @@ export function QuickInquiryModal() {
         </div>
 
         {/* 폼 본문 (스크롤 영역) */}
-        <div className="p-4 sm:p-6 overflow-y-auto flex-1 bg-hb-canvas">
+        <div className="p-5 sm:p-6 overflow-y-auto flex-1 bg-white">
           <V2InquirySectionWithWizard
             key={`${openSession}_${inquiryType}_${linkedProduct?.useBundle ? "bundle" : "single"}_${linkedProduct?.productTitle || ""}`}
             defaultType={inquiryType}
             linkedProduct={linkedProduct}
+            variant="embedded"
             onSuccess={() => {
               setSubmittedDone(true);
             }}

@@ -75,6 +75,7 @@ export const PRICE_RANGE_OPTIONS: ReadonlyArray<{
 
 export type ActiveGalleryFilterChipKey =
   | "category"
+  | "subType"
   | "search"
   | "status"
   | "voltage"
@@ -86,8 +87,144 @@ export interface ActiveGalleryFilterChip {
   ariaLabel: string;
 }
 
+export interface ApplianceSubTypeOption {
+  value: string;
+  label: string;
+  iconKey:
+    | "all"
+    | "ac_cooling"
+    | "ac_heat_cool"
+    | "ac_stand"
+    | "ac_wall"
+    | "ac_ceiling"
+    | "fridge_4door"
+    | "fridge_general"
+    | "fridge_kimchi"
+    | "washer_drum"
+    | "washer_top"
+    | "washer_dryer"
+    | "biz_fridge"
+    | "biz_showcase"
+    | "biz_kitchen";
+}
+
+export const APPLIANCE_SUBTYPES_BY_CATEGORY: Record<
+  string,
+  readonly ApplianceSubTypeOption[]
+> = {
+  "에어컨/냉난방기": [
+    { value: "all", label: "전체", iconKey: "all" },
+    { value: "cooling", label: "냉방기", iconKey: "ac_cooling" },
+    { value: "heat_cool", label: "냉난방기", iconKey: "ac_heat_cool" },
+    { value: "stand", label: "스탠드", iconKey: "ac_stand" },
+    { value: "wall", label: "벽걸이", iconKey: "ac_wall" },
+    { value: "ceiling", label: "천장형", iconKey: "ac_ceiling" },
+  ],
+  냉장고: [
+    { value: "all", label: "전체", iconKey: "all" },
+    { value: "side_by_side", label: "양문·4도어", iconKey: "fridge_4door" },
+    { value: "general", label: "일반·소형", iconKey: "fridge_general" },
+    { value: "kimchi", label: "김치냉장고", iconKey: "fridge_kimchi" },
+  ],
+  "세탁기/건조기": [
+    { value: "all", label: "전체", iconKey: "all" },
+    { value: "drum", label: "드럼세탁기", iconKey: "washer_drum" },
+    { value: "top_load", label: "통돌이", iconKey: "washer_top" },
+    { value: "dryer", label: "건조기·타워", iconKey: "washer_dryer" },
+  ],
+  업소용기기: [
+    { value: "all", label: "전체", iconKey: "all" },
+    { value: "upright_fridge", label: "냉장·냉동고", iconKey: "biz_fridge" },
+    { value: "showcase", label: "쇼케이스", iconKey: "biz_showcase" },
+    { value: "ice_kitchen", label: "제빙기·주방", iconKey: "biz_kitchen" },
+  ],
+};
+
+export function getApplianceSubTypeOptions(
+  category: string
+): readonly ApplianceSubTypeOption[] {
+  return APPLIANCE_SUBTYPES_BY_CATEGORY[category] ?? [];
+}
+
+export function getApplianceSubTypeLabel(
+  category: string,
+  subType?: string | null
+): string | null {
+  if (!subType || subType === "all") return null;
+  const opt = getApplianceSubTypeOptions(category).find(
+    (item) => item.value === subType
+  );
+  return opt?.label ?? null;
+}
+
+export function matchesApplianceSubType(
+  product: Pick<FilterableGalleryProduct, "title" | "description" | "category">,
+  activeCategory: string,
+  subType?: string | null
+): boolean {
+  if (!subType || subType === "all") return true;
+  const combined = `${product.title ?? ""} ${product.description ?? ""}`;
+
+  if (activeCategory === "에어컨/냉난방기") {
+    const isHeatCool = /(?:냉난방|온풍|히트펌프|난방\s*기능|난방\s*능력|난방\s*면적)/i.test(
+      combined
+    );
+    if (subType === "heat_cool") return isHeatCool;
+    if (subType === "cooling") return !isHeatCool;
+    if (subType === "stand") return /(?:스탠드|투인원|2in1|멀티형|멀티\s*에어컨)/i.test(combined);
+    if (subType === "wall") return /(?:벽걸이|벽부형)/i.test(combined);
+    if (subType === "ceiling")
+      return /(?:천장|천정|시스템\s*에어컨|4way|1way|카세트)/i.test(combined);
+    return true;
+  }
+
+  if (activeCategory === "냉장고") {
+    const isKimchi = /(?:김치|딤채|뚜껑형)/i.test(combined);
+    const isLarge = /(?:양문|4도어|비스포크|디오스|프렌치|T형|매직스페이스)/i.test(
+      combined
+    );
+    if (subType === "kimchi") return isKimchi;
+    if (subType === "side_by_side") return !isKimchi && isLarge;
+    if (subType === "general") return !isKimchi && !isLarge;
+    return true;
+  }
+
+  if (activeCategory === "세탁기/건조기") {
+    const isDryer = /(?:건조기|워시타워|스타일러|의류관리|에어드레서)/i.test(
+      combined
+    );
+    const isDrum = /(?:드럼|트롬|플렉스워시|그랑데\s*AI.*세탁)/i.test(combined);
+    const isTopLoad = /(?:통돌이|전자동|일반세탁|워블|액티브워시)/i.test(combined);
+    if (subType === "dryer") return isDryer;
+    if (subType === "drum") return isDrum && !/(?:^|\s)건조기(?:\s|$)/.test(product.title ?? "");
+    if (subType === "top_load") return isTopLoad || (!isDrum && !isDryer);
+    return true;
+  }
+
+  if (activeCategory === "업소용기기") {
+    const isShowcase = /(?:쇼케이스|음료냉장|제과|케이크|오픈\s*냉장|정육)/i.test(
+      combined
+    );
+    const isKitchen =
+      /(?:제빙기|식기세척|튀김기|그릴|오븐|커피|에스프레소|작업대|가스레인지|인덕션|온장고|육수|반죽|슬라이서|핫바)/i.test(
+        combined
+      );
+    const isFridge =
+      /(?:박스|냉장|냉동|테이블\s*냉장|반찬\s*냉장|간냉식|직냉식|급속냉동|배트)/i.test(
+        combined
+      );
+    if (subType === "showcase") return isShowcase;
+    if (subType === "ice_kitchen") return isKitchen;
+    if (subType === "upright_fridge") return isFridge && !isShowcase;
+    return true;
+  }
+
+  return true;
+}
+
 export function buildActiveGalleryFilterChips(state: {
   activeCategory: string;
+  subType?: string;
   search: string;
   statusFilter: StatusFilter;
   voltageFilter: VoltageFilter;
@@ -102,6 +239,18 @@ export function buildActiveGalleryFilterChips(state: {
       label: state.activeCategory,
       ariaLabel: `카테고리 필터 '${state.activeCategory}' 해제`,
     });
+
+    const subLabel = getApplianceSubTypeLabel(
+      state.activeCategory,
+      state.subType
+    );
+    if (subLabel) {
+      chips.push({
+        key: "subType",
+        label: subLabel,
+        ariaLabel: `세부 유형 필터 '${subLabel}' 해제`,
+      });
+    }
   }
 
   const trimmedSearch = state.search.trim();
@@ -186,6 +335,7 @@ export interface FilterableGalleryProduct {
 
 export interface GalleryFilterState {
   activeCategory: string;
+  subType?: string;
   search: string;
   sort: SortOption;
   statusFilter: StatusFilter;
@@ -380,6 +530,14 @@ export function parseGalleryQueryParams(
     }
   }
 
+  const subParam = params.get("sub");
+  if (subParam && next.activeCategory && next.activeCategory !== "전체") {
+    const validSubs = getApplianceSubTypeOptions(next.activeCategory);
+    if (validSubs.some((opt) => opt.value === subParam && opt.value !== "all")) {
+      next.subType = subParam;
+    }
+  }
+
   const qParam = params.get("q");
   if (qParam) {
     next.search = qParam;
@@ -423,8 +581,20 @@ export function buildGalleryQueryUrl(
 
   if (state.activeCategory && state.activeCategory !== "전체") {
     url.searchParams.set("category", state.activeCategory);
+    if (
+      state.subType &&
+      state.subType !== "all" &&
+      getApplianceSubTypeOptions(state.activeCategory).some(
+        (opt) => opt.value === state.subType
+      )
+    ) {
+      url.searchParams.set("sub", state.subType);
+    } else {
+      url.searchParams.delete("sub");
+    }
   } else {
     url.searchParams.delete("category");
+    url.searchParams.delete("sub");
   }
 
   if (state.search.trim()) {
@@ -483,6 +653,7 @@ export function computeCategoryCounts<
 
 interface ProductMatchCriteria {
   activeCategory: string;
+  subType?: string;
   statusFilter: StatusFilter;
   voltageFilter?: VoltageFilter;
   effectivePriceRange: PriceRangeOption;
@@ -493,6 +664,7 @@ function matchesProductCriteria<T extends FilterableGalleryProduct>(
   p: T,
   {
     activeCategory,
+    subType = "all",
     statusFilter,
     voltageFilter = "all",
     effectivePriceRange,
@@ -503,6 +675,14 @@ function matchesProductCriteria<T extends FilterableGalleryProduct>(
 
   const cat = normalizeProductCategory(p.category);
   if (activeCategory !== "전체" && cat !== activeCategory) return false;
+
+  if (
+    activeCategory !== "전체" &&
+    subType !== "all" &&
+    !matchesApplianceSubType(p, activeCategory, subType)
+  ) {
+    return false;
+  }
 
   const sold = isProductSold(p.status);
   const reserved = isProductReserved(p.status);
@@ -617,7 +797,30 @@ export function computeSituationPresetCounts<
 }
 
 /**
- * 갤러리 상품 목록을 카테고리·상태·전압·가격대·검색어로 필터링하고 정렬합니다.
+ * 현재 선택된 카테고리의 세부 유형(냉방기/냉난방기/스탠드/벽걸이 등)별 매물 수를 교차 집계합니다.
+ */
+export function computeSubTypeFacetCounts<T extends FilterableGalleryProduct>(
+  products: readonly T[],
+  criteria: Omit<ProductMatchCriteria, "subType">
+): Record<string, number> {
+  const options = getApplianceSubTypeOptions(criteria.activeCategory);
+  if (options.length === 0) return {};
+
+  const base = products.filter((p) =>
+    matchesProductCriteria(p, { ...criteria, subType: "all" })
+  );
+  const counts: Record<string, number> = { all: base.length };
+  for (const opt of options) {
+    if (opt.value === "all") continue;
+    counts[opt.value] = base.filter((p) =>
+      matchesApplianceSubType(p, criteria.activeCategory, opt.value)
+    ).length;
+  }
+  return counts;
+}
+
+/**
+ * 갤러리 상품 목록을 카테고리·세부유형·상태·전압·가격대·검색어로 필터링하고 정렬합니다.
  * - 판매완료 매물은 정렬 기준과 무관하게 항상 하단으로 배치됩니다.
  */
 export function filterAndSortGalleryProducts<
@@ -626,6 +829,7 @@ export function filterAndSortGalleryProducts<
   products: readonly T[],
   {
     activeCategory,
+    subType = "all",
     statusFilter,
     voltageFilter = "all",
     effectivePriceRange,
@@ -638,6 +842,7 @@ export function filterAndSortGalleryProducts<
   const list = products.filter((p) =>
     matchesProductCriteria(p, {
       activeCategory,
+      subType,
       statusFilter,
       voltageFilter,
       effectivePriceRange,

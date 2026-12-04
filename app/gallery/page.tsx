@@ -45,8 +45,10 @@ import {
   computeCategoryCounts,
   computeSituationPresetCounts,
   computeStatusFacetCounts,
+  computeSubTypeFacetCounts,
   computeVoltageFacetCounts,
   filterAndSortGalleryProducts,
+  getApplianceSubTypeLabel,
   PAGE_STEP,
   parseGalleryQueryParams,
   PRICE_RANGE_OPTIONS,
@@ -77,6 +79,7 @@ import { GallerySpecTable } from "../../components/products/gallery-spec-table";
 import { RecentViewedStrip } from "../../components/products/recent-viewed-strip";
 import { CategoryNoticeGuideBanner } from "../../components/products/notice-guide-banner";
 import { useGalleryInitialProducts } from "../../components/gallery/gallery-initial-data";
+import { ApplianceCategoryTiles } from "../../components/gallery/appliance-category-tiles";
 
 const ProductDetailModal = dynamic(
   () =>
@@ -142,6 +145,9 @@ function GalleryPageContent() {
   const [activeCategory, setActiveCategory] = useState<string>(
     () => initialParsed.activeCategory ?? "전체"
   );
+  const [subTypeFilter, setSubTypeFilter] = useState<string>(
+    () => initialParsed.subType ?? "all"
+  );
   const [search, setSearch] = useState(() => initialParsed.search ?? "");
   const lastTrackedSearchRef = useRef("");
   const catalogTopRef = useRef<HTMLDivElement | null>(null);
@@ -183,6 +189,7 @@ function GalleryPageContent() {
       new URLSearchParams(rawQueryKey)
     );
     setActiveCategory(nextParsed.activeCategory ?? "전체");
+    setSubTypeFilter(nextParsed.subType ?? "all");
     const nextSearch = nextParsed.search ?? "";
     setSearch((prev) => (prev.trim() === nextSearch.trim() ? prev : nextSearch));
     setSort(nextParsed.sort ?? "latest");
@@ -261,6 +268,7 @@ function GalleryPageContent() {
   useEffect(() => {
     const nextUrl = buildGalleryQueryUrl(window.location.href, {
       activeCategory,
+      subType: subTypeFilter,
       search,
       sort: effectiveSort,
       statusFilter,
@@ -274,6 +282,7 @@ function GalleryPageContent() {
     }
   }, [
     activeCategory,
+    subTypeFilter,
     search,
     effectiveSort,
     statusFilter,
@@ -289,26 +298,61 @@ function GalleryPageContent() {
     [products]
   );
 
-  const statusCounts = useMemo(
+  const subTypeCounts = useMemo(
     () =>
-      computeStatusFacetCounts(products, {
+      computeSubTypeFacetCounts(products, {
         activeCategory,
+        statusFilter,
         voltageFilter,
         effectivePriceRange,
         search,
       }),
-    [products, activeCategory, voltageFilter, effectivePriceRange, search]
+    [
+      products,
+      activeCategory,
+      statusFilter,
+      voltageFilter,
+      effectivePriceRange,
+      search,
+    ]
+  );
+
+  const statusCounts = useMemo(
+    () =>
+      computeStatusFacetCounts(products, {
+        activeCategory,
+        subType: subTypeFilter,
+        voltageFilter,
+        effectivePriceRange,
+        search,
+      }),
+    [
+      products,
+      activeCategory,
+      subTypeFilter,
+      voltageFilter,
+      effectivePriceRange,
+      search,
+    ]
   );
 
   const voltageCounts = useMemo(
     () =>
       computeVoltageFacetCounts(products, {
         activeCategory,
+        subType: subTypeFilter,
         statusFilter,
         effectivePriceRange,
         search,
       }),
-    [products, activeCategory, statusFilter, effectivePriceRange, search]
+    [
+      products,
+      activeCategory,
+      subTypeFilter,
+      statusFilter,
+      effectivePriceRange,
+      search,
+    ]
   );
 
   const presetCounts = useMemo(
@@ -326,6 +370,7 @@ function GalleryPageContent() {
     () =>
       filterAndSortGalleryProducts(products, {
         activeCategory,
+        subType: subTypeFilter,
         statusFilter,
         voltageFilter,
         effectivePriceRange,
@@ -335,6 +380,7 @@ function GalleryPageContent() {
     [
       products,
       activeCategory,
+      subTypeFilter,
       statusFilter,
       voltageFilter,
       effectivePriceRange,
@@ -349,6 +395,7 @@ function GalleryPageContent() {
   );
 
   const activeFilterCount =
+    (subTypeFilter !== "all" ? 1 : 0) +
     (statusFilter !== "all" ? 1 : 0) +
     (voltageFilter !== "all" ? 1 : 0) +
     (hasPricedProducts && priceRange !== "all" ? 1 : 0) +
@@ -358,6 +405,7 @@ function GalleryPageContent() {
     () =>
       buildActiveGalleryFilterChips({
         activeCategory,
+        subType: subTypeFilter,
         search,
         statusFilter,
         voltageFilter,
@@ -366,6 +414,7 @@ function GalleryPageContent() {
       }),
     [
       activeCategory,
+      subTypeFilter,
       search,
       statusFilter,
       voltageFilter,
@@ -393,6 +442,7 @@ function GalleryPageContent() {
 
   const announceGalleryUpdate = (override: {
     activeCategory?: string;
+    subType?: string;
     statusFilter?: StatusFilter;
     voltageFilter?: VoltageFilter;
     effectivePriceRange?: PriceRangeOption;
@@ -404,6 +454,7 @@ function GalleryPageContent() {
     const nextSort = override.sort ?? effectiveSort;
     const count = filterAndSortGalleryProducts(products, {
       activeCategory: override.activeCategory ?? activeCategory,
+      subType: override.subType ?? subTypeFilter,
       statusFilter: override.statusFilter ?? statusFilter,
       voltageFilter: override.voltageFilter ?? voltageFilter,
       effectivePriceRange: override.effectivePriceRange ?? effectivePriceRange,
@@ -417,13 +468,45 @@ function GalleryPageContent() {
     }
   };
 
+  const handleSelectCategory = (cat: string) => {
+    setActiveCategory(cat);
+    setSubTypeFilter("all");
+    setVisibleLimit(PAGE_STEP);
+    announceGalleryUpdate({
+      activeCategory: cat,
+      subType: "all",
+      prefix: `카테고리: ${cat}`,
+      scrollToTop: false,
+    });
+  };
+
+  const handleSelectSubType = (nextSubType: string) => {
+    setSubTypeFilter(nextSubType);
+    setVisibleLimit(PAGE_STEP);
+    const label = getApplianceSubTypeLabel(activeCategory, nextSubType) ?? "전체";
+    announceGalleryUpdate({
+      subType: nextSubType,
+      prefix: `${activeCategory} · ${label}`,
+      scrollToTop: false,
+    });
+  };
+
   const removeActiveFilterChip = (key: ActiveGalleryFilterChipKey) => {
     setVisibleLimit(PAGE_STEP);
     if (key === "category") {
       setActiveCategory("전체");
+      setSubTypeFilter("all");
       announceGalleryUpdate({
         activeCategory: "전체",
+        subType: "all",
         prefix: "카테고리 필터 해제",
+        scrollToTop: false,
+      });
+    } else if (key === "subType") {
+      setSubTypeFilter("all");
+      announceGalleryUpdate({
+        subType: "all",
+        prefix: "세부 유형 필터 해제",
         scrollToTop: false,
       });
     } else if (key === "search") {
@@ -459,6 +542,7 @@ function GalleryPageContent() {
 
   const resetFilters = () => {
     setActiveCategory("전체");
+    setSubTypeFilter("all");
     setSearch("");
     setStatusFilter("all");
     setVoltageFilter("all");
@@ -467,6 +551,7 @@ function GalleryPageContent() {
     setVisibleLimit(PAGE_STEP);
     announceGalleryUpdate({
       activeCategory: "전체",
+      subType: "all",
       statusFilter: "all",
       voltageFilter: "all",
       effectivePriceRange: "all",
@@ -847,9 +932,11 @@ function GalleryPageContent() {
                     aria-selected={active}
                     onClick={() => {
                       setActiveCategory(cat);
+                      setSubTypeFilter("all");
                       setVisibleLimit(PAGE_STEP);
                       announceGalleryUpdate({
                         activeCategory: cat,
+                        subType: "all",
                         prefix: `카테고리: ${cat}`,
                       });
                     }}
@@ -881,12 +968,21 @@ function GalleryPageContent() {
         </div>
       </div>
 
-      {/* 메인 2컬럼 에디토리얼 카탈로그 (좌측 고정 필터 레일 + 우측 와이드 상품 그리드) */}
+      {/* 메인 2컬럼 에디토리얼 카탈로그 (상단 가전 이미지 타일 + 좌측 고정 필터 레일 + 우측 와이드 상품 그리드) */}
       <main
         id="main-content"
         tabIndex={-1}
         className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12 py-4 sm:py-8 lg:py-9 flex-1 focus:outline-none"
       >
+        <ApplianceCategoryTiles
+          activeCategory={activeCategory}
+          activeSubType={subTypeFilter}
+          categoryCounts={categoryCounts}
+          subTypeCounts={subTypeCounts}
+          onSelectCategory={handleSelectCategory}
+          onSelectSubType={handleSelectSubType}
+        />
+
         {/* 모바일 전용 상황별 맞춤 큐레이션 가로 칩 */}
         <div className="lg:hidden mb-3.5 flex items-center gap-2 overflow-x-auto scrollbar-none pb-0.5">
           {SITUATION_PRESETS.map((preset) => {
@@ -900,10 +996,12 @@ function GalleryPageContent() {
                 type="button"
                 onClick={() => {
                   setActiveCategory(preset.category);
+                  setSubTypeFilter("all");
                   setSearch(preset.keyword);
                   setVisibleLimit(PAGE_STEP);
                   announceGalleryUpdate({
                     activeCategory: preset.category,
+                    subType: "all",
                     search: preset.keyword,
                     prefix: `맞춤 탐색: ${preset.label}`,
                   });
@@ -959,9 +1057,11 @@ function GalleryPageContent() {
                         aria-selected={active}
                         onClick={() => {
                           setActiveCategory(cat);
+                          setSubTypeFilter("all");
                           setVisibleLimit(PAGE_STEP);
                           announceGalleryUpdate({
                             activeCategory: cat,
+                            subType: "all",
                             prefix: `카테고리: ${cat}`,
                           });
                         }}
@@ -1015,10 +1115,12 @@ function GalleryPageContent() {
                         type="button"
                         onClick={() => {
                           setActiveCategory(preset.category);
+                          setSubTypeFilter("all");
                           setSearch(preset.keyword);
                           setVisibleLimit(PAGE_STEP);
                           announceGalleryUpdate({
                             activeCategory: preset.category,
+                            subType: "all",
                             search: preset.keyword,
                             prefix: `맞춤 탐색: ${preset.label}`,
                           });

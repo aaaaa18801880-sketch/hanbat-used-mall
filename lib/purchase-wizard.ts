@@ -1,7 +1,45 @@
 // 파일 경로: lib/purchase-wizard.ts
 // 토스/증권사앱 스타일 매입·견적 위자드 순수 UX 헬퍼 (단위 테스트 대상)
 
-import { isValidPhone, PRODUCT_CATEGORIES, type ProductCategoryValue } from "./site";
+import {
+  isValidPhone,
+  PRODUCT_CATEGORIES,
+  type InquiryTypeValue,
+  type ProductCategoryValue,
+} from "./site";
+
+export type WizardStep = 0 | 1 | 2 | 3;
+
+export const WIZARD_INQUIRY_TYPE_META: Record<
+  InquiryTypeValue,
+  { label: string; hint: string }
+> = {
+  "구매 문의": {
+    label: "구매 문의",
+    hint: "중고 가전 구매 · 배송 상담",
+  },
+  "내 물건 팔기": {
+    label: "가전 팔기",
+    hint: "집 · 매장 방문 매입 수거",
+  },
+  "대량·업소용 상담": {
+    label: "대량 · 업소용",
+    hint: "식당 · 카페 · 사무실 일괄",
+  },
+  "기타 문의": {
+    label: "기타 문의",
+    hint: "A/S · 배송 일정 · 결제 문의",
+  },
+};
+
+export const WIZARD_PRIMARY_CATEGORIES: readonly ProductCategoryValue[] = [
+  "에어컨/냉난방기",
+  "냉장고",
+  "세탁기/건조기",
+  "업소용기기",
+] as const;
+
+export const WIZARD_OTHER_CATEGORY: ProductCategoryValue = "기타";
 
 export const WIZARD_CATEGORY_META: Record<
   ProductCategoryValue,
@@ -39,17 +77,29 @@ export const WIZARD_QUICK_REGIONS = [
   "충청 인근",
 ] as const;
 
-export function getWizardStepCount(isSell: boolean, selectedFilesCount = 0): 2 | 3 {
+export function getWizardStepCount(
+  isSell: boolean,
+  selectedFilesCount = 0,
+  hasTypeStep = false
+): 2 | 3 | 4 {
   void selectedFilesCount;
-  return isSell ? 2 : 3;
+  const baseSteps = isSell ? 2 : 3;
+  return (hasTypeStep ? baseSteps + 1 : baseSteps) as 2 | 3 | 4;
 }
 
 export function getWizardDisplayStep(
-  step: 1 | 2 | 3,
+  step: WizardStep,
   isSell: boolean,
-  selectedFilesCount = 0
+  selectedFilesCount = 0,
+  hasTypeStep = false
 ): number {
   void selectedFilesCount;
+  if (hasTypeStep) {
+    if (step === 0) return 1;
+    if (isSell && step === 3) return 3;
+    return step + 1;
+  }
+  if (step === 0) return 1;
   if (isSell && step === 3) {
     return 2;
   }
@@ -57,13 +107,30 @@ export function getWizardDisplayStep(
 }
 
 export function getWizardProgressPercent(
-  step: 1 | 2 | 3,
+  step: WizardStep,
   isSell: boolean,
-  selectedFilesCount = 0
+  selectedFilesCount = 0,
+  hasTypeStep = false
 ): number {
-  const total = getWizardStepCount(isSell, selectedFilesCount);
-  const current = getWizardDisplayStep(step, isSell, selectedFilesCount);
+  const total = getWizardStepCount(isSell, selectedFilesCount, hasTypeStep);
+  const current = getWizardDisplayStep(
+    step,
+    isSell,
+    selectedFilesCount,
+    hasTypeStep
+  );
   return Math.round((current / total) * 100);
+}
+
+export function getWizardPreviousStep(
+  step: WizardStep,
+  isSell: boolean,
+  hasTypeStep: boolean
+): WizardStep | null {
+  if (step === 3) return isSell ? 1 : 2;
+  if (step === 2) return 1;
+  if (step === 1) return hasTypeStep ? 0 : null;
+  return null;
 }
 
 export function getStep1PrimaryCta(params: {
@@ -166,4 +233,11 @@ export function getCategoryMeta(category: string): { label: string; hint: string
     return WIZARD_CATEGORY_META[category as ProductCategoryValue];
   }
   return { label: category, hint: "" };
+}
+
+export function getInquiryTypeMeta(type: InquiryTypeValue): {
+  label: string;
+  hint: string;
+} {
+  return WIZARD_INQUIRY_TYPE_META[type];
 }

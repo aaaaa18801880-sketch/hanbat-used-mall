@@ -46,6 +46,9 @@ interface AdminProductListProps {
     imageIndex: number
   ) => Promise<void> | void;
   onDeleteProduct: (product: AdminProductRow) => void;
+  onBulkDeleteProducts?: (
+    targets: readonly AdminProductRow[]
+  ) => Promise<boolean | void> | boolean | void;
 }
 
 /** 관리자 대시보드 재고 상품 목록, 검수대기 공개, 카테고리 오분류 보정 및 장기재고·스토리지 점검 패널 */
@@ -71,6 +74,7 @@ export function AdminProductList({
   onOpenSmartCrop,
   onRotateProductImage,
   onDeleteProduct,
+  onBulkDeleteProducts,
 }: AdminProductListProps) {
   const [pendingPriceDrafts, setPendingPriceDrafts] = useState<
     Record<string, string>
@@ -78,7 +82,11 @@ export function AdminProductList({
   const [deselectedPendingIds, setDeselectedPendingIds] = useState<Set<string>>(
     () => new Set()
   );
+  const [selectedProductIds, setSelectedProductIds] = useState<Set<string>>(
+    () => new Set()
+  );
 
+  const isPendingReviewView = prodStatusFilter === PRODUCT_STATUS.PENDING_REVIEW;
   const visiblePendingProducts = products.filter(
     (p) => normalizeProductStatus(p.status) === PRODUCT_STATUS.PENDING_REVIEW
   );
@@ -88,7 +96,13 @@ export function AdminProductList({
   const allVisiblePendingSelected =
     visiblePendingProducts.length > 0 &&
     selectedPendingProducts.length === visiblePendingProducts.length;
+  const selectedVisibleProducts = products.filter((p) =>
+    selectedProductIds.has(p.id)
+  );
+  const allVisibleProductsSelected =
+    products.length > 0 && selectedVisibleProducts.length === products.length;
   const isBulkPublishing = busyActionId === "prod-bulk-publish";
+  const isBulkDeleting = busyActionId === "prod-bulk-delete";
 
   const getPendingDraftPrice = (product: AdminProductRow): string =>
     pendingPriceDrafts[product.id] ??
@@ -167,6 +181,80 @@ export function AdminProductList({
         for (const item of payload) {
           delete next[item.id];
         }
+        return next;
+      });
+    }
+  };
+
+  const toggleProductSelection = (productId: string) => {
+    setSelectedProductIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(productId)) {
+        next.delete(productId);
+      } else {
+        next.add(productId);
+      }
+      return next;
+    });
+  };
+
+  const handleToggleAllVisibleProducts = () => {
+    setSelectedProductIds((prev) => {
+      const next = new Set(prev);
+      if (allVisibleProductsSelected) {
+        for (const p of products) {
+          next.delete(p.id);
+        }
+      } else {
+        for (const p of products) {
+          next.add(p.id);
+        }
+      }
+      return next;
+    });
+  };
+
+  const handleTriggerBulkDelete = async (
+    targets: readonly AdminProductRow[]
+  ) => {
+    if (
+      !onBulkDeleteProducts ||
+      isBulkDeleting ||
+      Boolean(busyActionId) ||
+      targets.length === 0
+    ) {
+      return;
+    }
+
+    const previewNames = targets
+      .slice(0, 3)
+      .map((p) => `· ${p.title}`)
+      .join("\n");
+    const extraCount = targets.length > 3 ? `\n외 ${targets.length - 3}건` : "";
+
+    const confirmed = confirm(
+      `선택한 상품 ${targets.length}건을 영구 삭제할까요?\n` +
+        `등록된 사진 파일도 함께 삭제되며 되돌릴 수 없습니다.\n\n` +
+        `${previewNames}${extraCount}`
+    );
+    if (!confirmed) return;
+
+    const ok = await onBulkDeleteProducts(targets);
+    if (ok !== false) {
+      const deletedSet = new Set(targets.map((p) => p.id));
+      setSelectedProductIds((prev) => {
+        const next = new Set(prev);
+        for (const id of deletedSet) next.delete(id);
+        return next;
+      });
+      setDeselectedPendingIds((prev) => {
+        const next = new Set(prev);
+        for (const id of deletedSet) next.delete(id);
+        return next;
+      });
+      setPendingPriceDrafts((prev) => {
+        const next = { ...prev };
+        for (const id of deletedSet) delete next[id];
         return next;
       });
     }
@@ -323,46 +411,71 @@ export function AdminProductList({
             </button>
           </div>
 
-          {visiblePendingProducts.length > 0 && onBulkPublishPendingProducts && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-sky-300/80 pt-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <label className="inline-flex items-center gap-1.5 font-bold text-sky-950 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={allVisiblePendingSelected}
-                    disabled={isBulkPublishing}
-                    onChange={handleToggleAllVisiblePending}
-                    className="h-4 w-4 rounded border-sky-500 accent-[#141A23] cursor-pointer"
-                  />
-                  <span>
-                    {allVisiblePendingSelected
-                      ? "현재 목록 전체 해제"
-                      : `현재 목록 전체 선택 (${visiblePendingProducts.length}건)`}
+          {visiblePendingProducts.length > 0 &&
+            (onBulkPublishPendingProducts || onBulkDeleteProducts) && (
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-sky-300/80 pt-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="inline-flex items-center gap-1.5 font-bold text-sky-950 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={allVisiblePendingSelected}
+                      disabled={isBulkPublishing || isBulkDeleting}
+                      onChange={handleToggleAllVisiblePending}
+                      className="h-4 w-4 rounded border-sky-500 accent-[#141A23] cursor-pointer"
+                    />
+                    <span>
+                      {allVisiblePendingSelected
+                        ? "현재 목록 전체 해제"
+                        : `현재 목록 전체 선택 (${visiblePendingProducts.length}건)`}
+                    </span>
+                  </label>
+                  <span className="text-sky-900 tabular-nums">
+                    선택{" "}
+                    <strong>{selectedPendingProducts.length}</strong> /{" "}
+                    {visiblePendingProducts.length}건 · 가격 미입력 건은 &apos;가격 문의&apos;로 공개
                   </span>
-                </label>
-                <span className="text-sky-900 tabular-nums">
-                  선택{" "}
-                  <strong>{selectedPendingProducts.length}</strong> /{" "}
-                  {visiblePendingProducts.length}건 · 가격 미입력 건은 &apos;가격 문의&apos;로 공개
-                </span>
-              </div>
+                </div>
 
-              <button
-                type="button"
-                disabled={
-                  isBulkPublishing ||
-                  Boolean(busyActionId) ||
-                  selectedPendingProducts.length === 0
-                }
-                onClick={() => void handleTriggerBulkPublish()}
-                className="h-8 rounded-lg bg-[#141A23] px-3 text-hb-xs font-bold text-white hover:bg-[#E8521A] disabled:opacity-40 transition-colors cursor-pointer shrink-0"
-              >
-                {isBulkPublishing
-                  ? "일괄 공개 중..."
-                  : `선택 ${selectedPendingProducts.length}건 일괄 판매중 공개 (AI 0원)`}
-              </button>
-            </div>
-          )}
+                <div className="flex flex-wrap items-center gap-2">
+                  {onBulkPublishPendingProducts && (
+                    <button
+                      type="button"
+                      disabled={
+                        isBulkPublishing ||
+                        isBulkDeleting ||
+                        Boolean(busyActionId) ||
+                        selectedPendingProducts.length === 0
+                      }
+                      onClick={() => void handleTriggerBulkPublish()}
+                      className="h-8 rounded-lg bg-[#141A23] px-3 text-hb-xs font-bold text-white hover:bg-[#E8521A] disabled:opacity-40 transition-colors cursor-pointer shrink-0"
+                    >
+                      {isBulkPublishing
+                        ? "일괄 공개 중..."
+                        : `선택 ${selectedPendingProducts.length}건 일괄 판매중 공개 (AI 0원)`}
+                    </button>
+                  )}
+                  {onBulkDeleteProducts && (
+                    <button
+                      type="button"
+                      disabled={
+                        isBulkPublishing ||
+                        isBulkDeleting ||
+                        Boolean(busyActionId) ||
+                        selectedPendingProducts.length === 0
+                      }
+                      onClick={() =>
+                        void handleTriggerBulkDelete(selectedPendingProducts)
+                      }
+                      className="h-8 rounded-lg border border-red-300 bg-white px-3 text-hb-xs font-bold text-red-600 hover:bg-red-600 hover:text-white hover:border-red-600 disabled:opacity-40 transition-colors cursor-pointer shrink-0"
+                    >
+                      {isBulkDeleting
+                        ? "일괄 삭제 중..."
+                        : `선택 ${selectedPendingProducts.length}건 일괄 삭제`}
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
         </div>
       )}
 
@@ -423,6 +536,49 @@ export function AdminProductList({
         </div>
       )}
 
+      {!isPendingReviewView && products.length > 0 && onBulkDeleteProducts && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E2E6EC] bg-[#F9FAFB] px-3.5 py-2 text-hb-xs text-[#141A23]">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <label className="inline-flex items-center gap-1.5 font-bold text-[#141A23] cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={allVisibleProductsSelected}
+                disabled={isBulkDeleting}
+                onChange={handleToggleAllVisibleProducts}
+                className="h-4 w-4 rounded border-[#CBD2DC] accent-[#141A23] cursor-pointer"
+              />
+              <span>
+                {allVisibleProductsSelected
+                  ? "현재 목록 전체 해제"
+                  : `현재 목록 전체 선택 (${products.length}건)`}
+              </span>
+            </label>
+            <span className="text-[#5C6673] tabular-nums">
+              선택{" "}
+              <strong className="text-[#141A23]">
+                {selectedVisibleProducts.length}
+              </strong>{" "}
+              / {products.length}건
+            </span>
+          </div>
+
+          <button
+            type="button"
+            disabled={
+              isBulkDeleting ||
+              Boolean(busyActionId) ||
+              selectedVisibleProducts.length === 0
+            }
+            onClick={() => void handleTriggerBulkDelete(selectedVisibleProducts)}
+            className="h-8 rounded-lg border border-red-200 bg-red-50 px-3 text-hb-xs font-bold text-red-600 hover:bg-red-600 hover:text-white hover:border-red-600 disabled:opacity-40 transition-colors cursor-pointer shrink-0"
+          >
+            {isBulkDeleting
+              ? "일괄 삭제 중..."
+              : `선택 ${selectedVisibleProducts.length}건 일괄 삭제`}
+          </button>
+        </div>
+      )}
+
       <div className="space-y-2.5 max-h-[720px] overflow-y-auto pr-1">
         {products.map((product) => {
           const imgs = splitImages(product.image_url);
@@ -430,6 +586,7 @@ export function AdminProductList({
           const statValue = normalizeProductStatus(product.status);
           const isPending = statValue === PRODUCT_STATUS.PENDING_REVIEW;
           const isPendingSelected = isPending && !deselectedPendingIds.has(product.id);
+          const isGeneralSelected = selectedProductIds.has(product.id);
           const priceInputId = `pending-price-${product.id}`;
           const draftPrice = getPendingDraftPrice(product);
 
@@ -441,23 +598,35 @@ export function AdminProductList({
                   ? isPendingSelected
                     ? "border-sky-400 bg-sky-50/50 hover:border-sky-600"
                     : "border-[#CBD2DC] bg-[#F9FAFB] opacity-80"
-                  : "border-[#E2E6EC] hover:border-[#141A23]/40"
+                  : isGeneralSelected
+                    ? "border-[#141A23] bg-[#FAF9F6]"
+                    : "border-[#E2E6EC] hover:border-[#141A23]/40"
               }`}
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   {isPending &&
-                    prodStatusFilter === PRODUCT_STATUS.PENDING_REVIEW &&
-                    onBulkPublishPendingProducts && (
+                    isPendingReviewView &&
+                    (onBulkPublishPendingProducts || onBulkDeleteProducts) && (
                       <input
                         type="checkbox"
                         checked={isPendingSelected}
-                        disabled={isBulkPublishing}
+                        disabled={isBulkPublishing || isBulkDeleting}
                         onChange={() => togglePendingSelection(product.id)}
-                        aria-label={`${product.title} 일괄 공개 선택`}
+                        aria-label={`${product.title} 일괄 처리 선택`}
                         className="h-4 w-4 shrink-0 rounded border-sky-500 accent-[#141A23] cursor-pointer"
                       />
                     )}
+                  {!isPendingReviewView && onBulkDeleteProducts && (
+                    <input
+                      type="checkbox"
+                      checked={isGeneralSelected}
+                      disabled={isBulkDeleting}
+                      onChange={() => toggleProductSelection(product.id)}
+                      aria-label={`${product.title} 일괄 삭제 선택`}
+                      className="h-4 w-4 shrink-0 rounded border-[#CBD2DC] accent-[#141A23] cursor-pointer"
+                    />
+                  )}
                   <div className="h-14 w-14 shrink-0 overflow-hidden rounded bg-[#F9FAFB] border border-[#E2E6EC]">
                     <SafeImg
                       src={imgs[0]}
