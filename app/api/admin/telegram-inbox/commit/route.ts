@@ -1,5 +1,6 @@
 // 파일 경로: app/api/admin/telegram-inbox/commit/route.ts
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { createAnonServerClient } from "../../../../../lib/supabase";
 import {
   extractStorageFilesByBucket,
@@ -41,6 +42,8 @@ import {
   isGroupOrderCustomized,
   orderCommitInboxPhotos,
   orderCommitItemsWithPrimaryExterior,
+  parseCommitDraftInput,
+  resolveCommitTargetStatus,
   resolvePhotoCommitRotations,
   sanitizeManualRotationMap,
   TELEGRAM_MAX_PHOTOS_PER_PRODUCT,
@@ -123,9 +126,9 @@ export async function POST(req: NextRequest) {
 
   const apiKey = process.env.GEMINI_API_KEY;
   const botToken = getTelegramBotToken();
-  if (!apiKey || !botToken) {
+  if (!botToken) {
     return NextResponse.json(
-      { error: "GEMINI_API_KEY 또는 TELEGRAM_BOT_TOKEN 설정이 필요합니다." },
+      { error: "TELEGRAM_BOT_TOKEN 설정이 필요합니다." },
       { status: 503 }
     );
   }
@@ -135,11 +138,33 @@ export async function POST(req: NextRequest) {
     categoryHint?: unknown;
     manualRotations?: unknown;
     preserveOrder?: unknown;
+    draft?: unknown;
+    targetStatus?: unknown;
   };
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ error: "잘못된 요청 형식입니다." }, { status: 400 });
+  }
+
+  const parsedDraftRes = parseCommitDraftInput(body.draft);
+  if (!parsedDraftRes.ok) {
+    return NextResponse.json({ error: parsedDraftRes.error }, { status: 400 });
+  }
+  const userDraft = parsedDraftRes.draft;
+  const targetStatus = resolveCommitTargetStatus(
+    body.targetStatus,
+    Boolean(userDraft)
+  );
+
+  if (!userDraft && !apiKey) {
+    return NextResponse.json(
+      {
+        error:
+          "GEMINI_API_KEY가 설정되지 않았습니다. 수집함에서 제목을 직접 입력하면 AI 없이 바로 등록할 수 있습니다.",
+      },
+      { status: 503 }
+    );
   }
 
   const rawPhotoIds = Array.isArray(body.photoIds)
@@ -257,106 +282,141 @@ export async function POST(req: NextRequest) {
       )
     );
 
-    // 2) AI 판독용 960px JPEG 병렬 생성 (수동 회전 선적용 + 평균 휘도 동시 산출)
-    const aiTargetCount = Math.min(downloadedOriginals.length, 3);
-    const visionPrepared = await Promise.all(
-      downloadedOriginals.slice(0, aiTargetCount).map(async (item, idx) => {
-        const manualDeg = manualRotationMap[ordered[idx].id] ?? 0;
-        return createAiVisionJpeg(item.buffer, 960, manualDeg);
-      })
-    );
-
-    const imageParts: GeminiInlineImagePart[] = visionPrepared.map((vision) => ({
-      inlineData: {
-        mimeType: vision.mimeType,
-        data: vision.buffer.toString("base64"),
-      },
-    }));
-
-    const currentYear = new Date().getFullYear();
-    const prompt = buildProductAnalysisPrompt({
-      currentYear,
-      categoryHint,
-    });
-
-    const { text: aiText, modelUsed } = await generateGeminiWithFallback({
-      apiKey,
-      defaultModel: DEFAULT_GEMINI_MODEL,
-      fallbackModel: FALLBACK_GEMINI_MODEL,
-      prompt,
-      imageParts,
-      config: {
-        responseMimeType: "application/json",
-        temperature: 0.1,
-        maxOutputTokens: 2048,
-        thinkingConfig: { thinkingBudget: 0 },
-      },
-      timeoutMs: 20000,
-    });
-
-    const { parsed } = parseGeminiJsonObject(aiText);
-    const rawParsed = parsed ?? {};
-
-    const aiCategory =
-      typeof rawParsed.category === "string" ? rawParsed.category.trim() : "";
-    const rawTitle =
-      typeof rawParsed.title === "string" ? rawParsed.title.trim() : "";
-    const finalCategory = resolveAnalyzedProductCategory({
-      aiCategory,
-      title: rawTitle,
-      categoryHint,
-    });
-
-    let modelNumber = rawParsed.modelNumber
-      ? String(rawParsed.modelNumber).trim()
-      : "";
-    if (modelNumber === "미확인") modelNumber = "";
-
-    const baseTitle =
-      rawTitle ||
-      (modelNumber
-        ? `${finalCategory} (${modelNumber})`
-        : "중고 가전 실매물 (검수필요)");
-
-    const rawSpecDetails =
-      typeof rawParsed.specDetails === "string"
-        ? rawParsed.specDetails.trim()
-        : "";
-
-    const yearCleaned = sanitizeOldManufactureYear(
-      {
-        category: finalCategory,
-        title: sanitizeProductDraftText(baseTitle) || baseTitle,
-        specDetails: sanitizeProductDraftText(rawSpecDetails),
-        modelNumber,
-        photoObserved: sanitizeProductDraftArray(
-          Array.isArray(rawParsed.photoObserved)
-            ? rawParsed.photoObserved.map(String)
-            : []
-        ),
-        searchDerivedSpecs: sanitizeProductDraftArray(
-          Array.isArray(rawParsed.searchDerivedSpecs)
-            ? rawParsed.searchDerivedSpecs.map(String)
-            : []
-        ),
-        needsReview: [],
-      },
-      currentYear
-    );
-
-    const parsedCrops = parseAnalyzedImageCrops(rawParsed.imageCrops);
-    const cropByIndex = new Map(parsedCrops.map((c) => [c.index - 1, c]));
-
+    // 2) 사용자 확정 초안이 있으면 Gemini 호출 생략(AI 비용 0원 · 3~5초 고속 등록)
+    let modelUsed = "user-draft";
+    let finalTitle = "";
+    let finalCategoryResolved = "";
+    let finalModelNumber = "";
+    let finalDescription = "";
+    let finalPrice = 0;
+    let cropByIndex = new Map<
+      number,
+      ReturnType<typeof parseAnalyzedImageCrops>[number]
+    >();
     const aiRotationByIndex = new Map<number, number>();
-    if (Array.isArray(rawParsed.imageRotations)) {
-      for (const r of rawParsed.imageRotations as Array<{
-        index?: unknown;
-        rotate?: unknown;
-      }>) {
-        const idx = typeof r.index === "number" ? r.index - 1 : -1;
-        const deg = typeof r.rotate === "number" ? r.rotate : 0;
-        if (idx >= 0 && [90, 180, 270].includes(deg)) {
-          aiRotationByIndex.set(idx, deg);
+    let precomputedLumByIndex: Array<number | undefined> = [];
+
+    if (userDraft) {
+      finalTitle = userDraft.title;
+      finalCategoryResolved = userDraft.category;
+      finalModelNumber = userDraft.modelNumber;
+      finalDescription = userDraft.description;
+      finalPrice = userDraft.price;
+      cropByIndex = new Map(
+        userDraft.imageCrops.map((c) => [c.index - 1, c])
+      );
+      for (const r of userDraft.imageRotations) {
+        aiRotationByIndex.set(r.index - 1, r.rotate);
+      }
+    } else {
+      const aiTargetCount = Math.min(downloadedOriginals.length, 3);
+      const visionPrepared = await Promise.all(
+        downloadedOriginals.slice(0, aiTargetCount).map(async (item, idx) => {
+          const manualDeg = manualRotationMap[ordered[idx].id] ?? 0;
+          return createAiVisionJpeg(item.buffer, 960, manualDeg);
+        })
+      );
+      precomputedLumByIndex = visionPrepared.map((v) => v.meanLum);
+
+      const imageParts: GeminiInlineImagePart[] = visionPrepared.map(
+        (vision) => ({
+          inlineData: {
+            mimeType: vision.mimeType,
+            data: vision.buffer.toString("base64"),
+          },
+        })
+      );
+
+      const currentYear = new Date().getFullYear();
+      const prompt = buildProductAnalysisPrompt({
+        currentYear,
+        categoryHint,
+      });
+
+      const aiRes = await generateGeminiWithFallback({
+        apiKey: apiKey!,
+        defaultModel: DEFAULT_GEMINI_MODEL,
+        fallbackModel: FALLBACK_GEMINI_MODEL,
+        prompt,
+        imageParts,
+        config: {
+          responseMimeType: "application/json",
+          temperature: 0.1,
+          maxOutputTokens: 2048,
+          thinkingConfig: { thinkingBudget: 0 },
+        },
+        timeoutMs: 20000,
+      });
+      modelUsed = aiRes.modelUsed;
+
+      const { parsed } = parseGeminiJsonObject(aiRes.text);
+      const rawParsed = parsed ?? {};
+
+      const aiCategory =
+        typeof rawParsed.category === "string" ? rawParsed.category.trim() : "";
+      const rawTitle =
+        typeof rawParsed.title === "string" ? rawParsed.title.trim() : "";
+      const finalCategory = resolveAnalyzedProductCategory({
+        aiCategory,
+        title: rawTitle,
+        categoryHint,
+      });
+
+      let modelNumber = rawParsed.modelNumber
+        ? String(rawParsed.modelNumber).trim()
+        : "";
+      if (modelNumber === "미확인") modelNumber = "";
+
+      const baseTitle =
+        rawTitle ||
+        (modelNumber
+          ? `${finalCategory} (${modelNumber})`
+          : "중고 가전 실매물 (검수필요)");
+
+      const rawSpecDetails =
+        typeof rawParsed.specDetails === "string"
+          ? rawParsed.specDetails.trim()
+          : "";
+
+      const yearCleaned = sanitizeOldManufactureYear(
+        {
+          category: finalCategory,
+          title: sanitizeProductDraftText(baseTitle) || baseTitle,
+          specDetails: sanitizeProductDraftText(rawSpecDetails),
+          modelNumber,
+          photoObserved: sanitizeProductDraftArray(
+            Array.isArray(rawParsed.photoObserved)
+              ? rawParsed.photoObserved.map(String)
+              : []
+          ),
+          searchDerivedSpecs: sanitizeProductDraftArray(
+            Array.isArray(rawParsed.searchDerivedSpecs)
+              ? rawParsed.searchDerivedSpecs.map(String)
+              : []
+          ),
+          needsReview: [],
+        },
+        currentYear
+      );
+
+      finalTitle = yearCleaned.title || baseTitle;
+      finalCategoryResolved = yearCleaned.category || finalCategory;
+      finalModelNumber = modelNumber;
+      finalDescription = yearCleaned.specDetails || rawSpecDetails;
+
+      const parsedCrops = parseAnalyzedImageCrops(rawParsed.imageCrops);
+      cropByIndex = new Map(parsedCrops.map((c) => [c.index - 1, c]));
+
+      if (Array.isArray(rawParsed.imageRotations)) {
+        for (const r of rawParsed.imageRotations as Array<{
+          index?: unknown;
+          rotate?: unknown;
+        }>) {
+          const idx = typeof r.index === "number" ? r.index - 1 : -1;
+          const deg = typeof r.rotate === "number" ? r.rotate : 0;
+          if (idx >= 0 && [90, 180, 270].includes(deg)) {
+            aiRotationByIndex.set(idx, deg);
+          }
         }
       }
     }
@@ -372,7 +432,7 @@ export async function POST(req: NextRequest) {
         original: orig,
         rotateDegrees: rot.totalDeg,
         boxRotateDegrees: rot.postAiDeg,
-        precomputedMeanLum: visionPrepared[i]?.meanLum,
+        precomputedMeanLum: precomputedLumByIndex[i],
         crop,
         role: (crop?.role ?? "other") as "product" | "nameplate" | "other",
       };
@@ -419,15 +479,15 @@ export async function POST(req: NextRequest) {
     uploadedUrls.length = 0;
     uploadedUrls.push(...orderedPublicUrls);
 
-    // 4) products 테이블에 '검수대기'(비공개) 상태로 등록
+    // 4) products 테이블에 지정 상태('판매중' 즉시 공개 또는 '검수대기')로 저장
     const productPayload = buildProductMutationPayload({
-      title: yearCleaned.title || baseTitle,
-      category: yearCleaned.category || finalCategory,
-      status: PRODUCT_STATUS.PENDING_REVIEW,
-      price: 0,
+      title: finalTitle,
+      category: finalCategoryResolved,
+      status: targetStatus,
+      price: finalPrice,
       conditionGrade: null,
-      description: yearCleaned.specDetails || rawSpecDetails,
-      modelName: modelNumber || null,
+      description: finalDescription,
+      modelName: finalModelNumber || null,
       imageUrls: uploadedUrls,
     });
 
@@ -437,7 +497,7 @@ export async function POST(req: NextRequest) {
         ...productPayload,
         views: 0,
       })
-      .select("id, title, category, status, image_url, price, created_at")
+      .select("id, title, category, status, description, image_url, price, views, created_at")
       .single();
 
     if (insertErr || !insertedProd) {
@@ -458,6 +518,25 @@ export async function POST(req: NextRequest) {
       console.error("[telegram-inbox/commit] 상태 업데이트 경고:", markErr.message);
     }
     claimedIds = [];
+
+    // 6) 판매중 즉시 공개 시 공개 갤러리·홈·피드 캐시 즉시 무효화
+    if (targetStatus !== PRODUCT_STATUS.PENDING_REVIEW) {
+      try {
+        for (const p of [
+          "/",
+          "/gallery",
+          "/feed.xml",
+          "/sitemap.xml",
+          "/llms.txt",
+          "/llms-full.txt",
+          `/${insertedProd.id}`,
+        ]) {
+          revalidatePath(p);
+        }
+      } catch (e) {
+        console.error("[telegram-inbox/commit] 캐시 재검증 경고:", e);
+      }
+    }
 
     return NextResponse.json({
       ok: true,

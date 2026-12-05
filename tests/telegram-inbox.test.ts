@@ -14,11 +14,13 @@ import {
   orderCommitInboxPhotos,
   orderCommitItemsWithPrimaryExterior,
   pairInboxPhotosByFixedSize,
+  parseCommitDraftInput,
   parseTelegramWebhookUpdate,
   partitionIndicesForProductSize,
   removePhotoFromInboxGroups,
   removePhotosFromInboxGroups,
   rePairInboxFromPhoto,
+  resolveCommitTargetStatus,
   resolvePhotoCommitRotations,
   sanitizeManualRotationMap,
   sortTelegramPhotosChronologically,
@@ -681,4 +683,48 @@ test("swapInboxGroupPhotos swaps photos persistently across reloads and protects
     afterBulkDiscard.map((g) => g.photos.map((p) => p.id)),
     [["m3"], ["m5"]]
   );
+});
+
+test("resolveCommitTargetStatus and parseCommitDraftInput enforce direct-publish defaults and validation", () => {
+  // 사용자가 초안을 확인/입력하면 기본 '판매중', 맹목 일괄 커밋은 기본 '검수대기'
+  assert.equal(resolveCommitTargetStatus(undefined, true), "판매중");
+  assert.equal(resolveCommitTargetStatus(undefined, false), "검수대기");
+  assert.equal(resolveCommitTargetStatus("판매중", false), "판매중");
+  assert.equal(resolveCommitTargetStatus("검수대기", true), "검수대기");
+  assert.equal(resolveCommitTargetStatus("unknown", true), "판매중");
+
+  // 초안 미전달은 null 허용(기존 자동 분석 경로 호환)
+  const emptyRes = parseCommitDraftInput(undefined);
+  assert.equal(emptyRes.ok, true);
+  if (emptyRes.ok) assert.equal(emptyRes.draft, null);
+
+  // 제목 누락 및 음수 가격은 명확히 거부
+  assert.equal(parseCommitDraftInput({ title: "   " }).ok, false);
+  assert.equal(parseCommitDraftInput({ title: "LG 에어컨", price: "-100" }).ok, false);
+
+  // 정상 초안 정규화 (가격 쉼표·공백 제거, '미확인' 모델명 제거, 크롭·회전 보존)
+  const okRes = parseCommitDraftInput({
+    title: "  LG 휘센 벽걸이 에어컨 7평형  ",
+    category: "에어컨/냉난방기",
+    modelNumber: "미확인",
+    price: "450,000",
+    description: "인버터 벽걸이 냉방 전용",
+    imageRotations: [
+      { index: 1, rotate: 90 },
+      { index: 2, rotate: 0 },
+      { index: 99, rotate: 180 },
+    ],
+    imageCrops: [
+      { index: 1, role: "product", box_2d: [100, 120, 900, 880] },
+    ],
+  });
+  assert.equal(okRes.ok, true);
+  if (okRes.ok && okRes.draft) {
+    assert.equal(okRes.draft.title, "LG 휘센 벽걸이 에어컨 7평형");
+    assert.equal(okRes.draft.category, "에어컨/냉난방기");
+    assert.equal(okRes.draft.modelNumber, "");
+    assert.equal(okRes.draft.price, 450000);
+    assert.deepEqual(okRes.draft.imageRotations, [{ index: 1, rotate: 90 }]);
+    assert.equal(okRes.draft.imageCrops.length, 1);
+  }
 });

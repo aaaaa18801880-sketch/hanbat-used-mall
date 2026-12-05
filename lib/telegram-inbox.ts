@@ -1,7 +1,17 @@
 // 파일 경로: lib/telegram-inbox.ts
 // 텔레그램 사진 수집함 웹훅 파서, 시간순 그룹 분할/합치기/제외, AI 경계 정제 및 90일+ 판매완료 사진 정리 순수 로직
 
-import { isProductSold, splitImages } from "./site";
+import {
+  isProductSold,
+  normalizeProductCategory,
+  PRODUCT_STATUS,
+  splitImages,
+} from "./site";
+import {
+  parseAnalyzedImageCrops,
+  type AnalyzedImageCrop,
+} from "./image-smart-crop";
+import { parseProductPriceInput } from "./product-ops";
 
 export interface TelegramInboxPhoto {
   id: string;
@@ -1103,4 +1113,124 @@ export function detectOldSoldProductCleanupTargets(
   }
 
   return targets;
+}
+
+export type TelegramCommitTargetStatus =
+  | typeof PRODUCT_STATUS.SELLING
+  | typeof PRODUCT_STATUS.PENDING_REVIEW;
+
+export interface TelegramAnalyzedRotation {
+  index: number;
+  rotate: QuarterTurnDegrees;
+}
+
+export interface TelegramInboxDraft {
+  title: string;
+  category: string;
+  modelNumber: string;
+  price: string;
+  description: string;
+  targetStatus: TelegramCommitTargetStatus;
+  photoObserved: string[];
+  needsReview: string[];
+  imageRotations: TelegramAnalyzedRotation[];
+  imageCrops: AnalyzedImageCrop[];
+  modelUsed?: string;
+  analyzedAt?: string;
+  aiError?: string;
+}
+
+export interface ParsedTelegramCommitDraft {
+  title: string;
+  category: string;
+  modelNumber: string;
+  price: number;
+  description: string;
+  imageRotations: TelegramAnalyzedRotation[];
+  imageCrops: AnalyzedImageCrop[];
+}
+
+/**
+ * 텔레그램 커밋 시 최종 저장 상태('판매중' | '검수대기')를 결정합니다.
+ * - 명시적으로 '판매중' 또는 '검수대기'가 전달되면 해당 값을 따릅니다.
+ * - 미지정 시: 사용자가 초안을 확인/입력한 경우 '판매중'(즉시 공개), 맹목 일괄 커밋은 '검수대기'를 기본값으로 사용합니다.
+ */
+export function resolveCommitTargetStatus(
+  rawStatus: unknown,
+  hasUserDraft: boolean
+): TelegramCommitTargetStatus {
+  const s = typeof rawStatus === "string" ? rawStatus.trim() : "";
+  if (s === PRODUCT_STATUS.SELLING) return PRODUCT_STATUS.SELLING;
+  if (s === PRODUCT_STATUS.PENDING_REVIEW) return PRODUCT_STATUS.PENDING_REVIEW;
+  return hasUserDraft ? PRODUCT_STATUS.SELLING : PRODUCT_STATUS.PENDING_REVIEW;
+}
+
+/**
+ * 수집함 원스톱 등록 요청의 사용자 확정 초안(draft)을 검증·정규화합니다.
+ * - title이 비어 있지 않은 유효한 초안이 반환되면 commit API가 Gemini 재호출 없이 3~5초 내 고속 등록합니다.
+ */
+export function parseCommitDraftInput(
+  raw: unknown
+): { ok: true; draft: ParsedTelegramCommitDraft | null } | { ok: false; error: string } {
+  if (raw === undefined || raw === null) {
+    return { ok: true, draft: null };
+  }
+  const obj = asRecord(raw);
+  if (!obj) {
+    return { ok: false, error: "초안 데이터 형식이 올바르지 않습니다." };
+  }
+
+  const title = typeof obj.title === "string" ? obj.title.trim().slice(0, 140) : "";
+  if (!title) {
+    return { ok: false, error: "등록할 상품명을 입력해 주세요." };
+  }
+
+  const parsedPrice = parseProductPriceInput(
+    typeof obj.price === "string" || typeof obj.price === "number"
+      ? obj.price
+      : ""
+  );
+  if (parsedPrice === null) {
+    return {
+      ok: false,
+      error: "유효한 판매가(원)를 입력해 주세요. 비우면 '가격 문의'로 등록됩니다.",
+    };
+  }
+
+  const category = normalizeProductCategory(
+    typeof obj.category === "string" ? obj.category : undefined
+  );
+  const rawModel =
+    typeof obj.modelNumber === "string" ? obj.modelNumber.trim().slice(0, 80) : "";
+  const modelNumber = rawModel === "미확인" ? "" : rawModel;
+  const description =
+    typeof obj.description === "string" ? obj.description.trim().slice(0, 4000) : "";
+
+  const imageRotations: TelegramAnalyzedRotation[] = [];
+  if (Array.isArray(obj.imageRotations)) {
+    for (const item of obj.imageRotations) {
+      const rec = asRecord(item);
+      if (!rec) continue;
+      const index = Number(rec.index);
+      const rotate = normalizeQuarterTurnDegrees(rec.rotate);
+      if (Number.isInteger(index) && index >= 1 && index <= TELEGRAM_MAX_PHOTOS_PER_PRODUCT && rotate !== 0) {
+        imageRotations.push({ index, rotate });
+      }
+    }
+  }
+
+  const imageCrops = parseAnalyzedImageCrops(obj.imageCrops);
+
+  return {
+    ok: true,
+    draft: {
+      title,
+      category,
+      modelNumber,
+      price: parsedPrice,
+      description,
+      imageRotations,
+      imageCrops,
+    },
+  };
 }

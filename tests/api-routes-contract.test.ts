@@ -4,6 +4,8 @@ import { NextRequest } from "next/server";
 import { POST as postInquiry } from "../app/api/inquiries/route";
 import { POST as postAnalyzeInquiry } from "../app/api/analyze-inquiry/route";
 import { POST as postTelegramWebhook } from "../app/api/telegram/webhook/route";
+import { POST as postTelegramAnalyze } from "../app/api/admin/telegram-inbox/analyze/route";
+import { POST as postTelegramCommit } from "../app/api/admin/telegram-inbox/commit/route";
 import { POST as postAlimtalk } from "../app/api/alimtalk/route";
 
 function makeJsonRequest(
@@ -236,5 +238,21 @@ test.describe("핵심 API 라우트 계약 테스트", () => {
     });
     const res = await postAlimtalk(req);
     assert.equal(res.status, 401);
+  });
+
+  test("POST /api/admin/telegram-inbox/analyze 및 commit: 비인가 요청은 401을 반환한다", async () => {
+    const analyzeReq = makeJsonRequest(
+      "https://hanbatmall.com/api/admin/telegram-inbox/analyze",
+      { photoIds: ["test-id"] }
+    );
+    const analyzeRes = await postTelegramAnalyze(analyzeReq);
+    assert.equal(analyzeRes.status, 401);
+
+    const commitReq = makeJsonRequest(
+      "https://hanbatmall.com/api/admin/telegram-inbox/commit",
+      { photoIds: ["test-id"] }
+    );
+    const commitRes = await postTelegramCommit(commitReq);
+    assert.equal(commitRes.status, 401);
   });
 });

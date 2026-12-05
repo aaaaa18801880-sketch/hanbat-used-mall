@@ -3,10 +3,11 @@
 
 import React from "react";
 import {
+  ADMIN_PRODUCT_STATUS_LIST,
   MAX_PHOTOS,
   PRODUCT_CATEGORIES,
   PRODUCT_IMAGE_TONE_EXTRA,
-  PRODUCT_STATUS_LIST,
+  PRODUCT_STATUS,
 } from "../../lib/site";
 import { Icon, ICON, SafeImg } from "../../lib/ui";
 import type { PhotoCropState } from "../../lib/image-smart-crop";
@@ -61,6 +62,7 @@ interface AdminProductFormProps {
   onAppendSearchSpecs: () => void;
   rotatingExistingIdx?: number | null;
   onRotateExistingImage?: (index: number) => Promise<void> | void;
+  onCloseDrawer?: () => void;
 }
 
 /** 관리자 대시보드 상품 등록·수정 폼 (AI 3계층 판독 및 스튜디오 톤업 지원) */
@@ -106,23 +108,61 @@ export function AdminProductForm({
   onAppendSearchSpecs,
   rotatingExistingIdx = null,
   onRotateExistingImage,
+  onCloseDrawer,
 }: AdminProductFormProps) {
+  const isEditingPendingReview =
+    Boolean(editingProductId) && prodStatus === PRODUCT_STATUS.PENDING_REVIEW;
+
   return (
-    <section className="rounded-xl border border-[#E2E6EC] bg-white p-5 sm:p-6 lg:col-span-5 space-y-4 shadow-2xs">
-      <div className="flex items-center justify-between">
-        <h2 className="text-hb-lg font-bold text-[#141A23]">
-          {editingProductId ? "상품 정보 수정" : "신규 상품 등록 (AI 보조)"}
-        </h2>
-        {editingProductId && (
+    <section className="space-y-4">
+      <div className="flex items-center justify-between gap-2 border-b border-[#EAE5DC] pb-3">
+        <div>
+          <h2 className="text-hb-lg font-extrabold text-[#141A23]">
+            {editingProductId ? "상품 정보 수정" : "수동 신규 상품 등록 (AI 보조)"}
+          </h2>
+          <p className="mt-0.5 text-hb-xs text-[#6B7280]">
+            {editingProductId
+              ? "상태·가격·사진을 수정한 뒤 저장하면 즉시 반영됩니다."
+              : "PC/모바일에서 직접 사진을 올려 등록할 때 사용하세요."}
+          </p>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          {editingProductId && (
+            <button
+              type="button"
+              onClick={onResetForm}
+              className="text-hb-xs font-bold text-[#E8521A] underline cursor-pointer"
+            >
+              신규 등록으로 전환
+            </button>
+          )}
+          {onCloseDrawer && (
+            <button
+              type="button"
+              onClick={onCloseDrawer}
+              aria-label="상품 편집 창 닫기"
+              className="grid h-8 w-8 place-items-center rounded-lg border border-[#E2DDD3] bg-white text-[#4B5260] hover:border-[#141A23] hover:text-[#141A23] cursor-pointer"
+            >
+              <Icon d={ICON.close} className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {isEditingPendingReview && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sky-300 bg-sky-50 px-3.5 py-2.5 text-hb-xs text-sky-950">
+          <span className="font-bold">
+            현재 [검수대기(비공개)] 상태입니다. 고객에게 노출하려면 판매중으로 전환 후 저장하세요.
+          </span>
           <button
             type="button"
-            onClick={onResetForm}
-            className="text-hb-xs font-bold text-[#E8521A] underline"
+            onClick={() => setProdStatus(PRODUCT_STATUS.SELLING)}
+            className="rounded-md bg-[#E8521A] px-2.5 py-1 text-hb-xs font-bold text-white hover:bg-[#C84312] cursor-pointer shrink-0"
           >
-            신규 등록으로 전환
+            판매중으로 전환
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       <form onSubmit={onSaveProduct} className="space-y-4 text-hb-sm">
         {editingProductId && editingExistingImages.length > 0 && (
@@ -462,9 +502,11 @@ export function AdminProductForm({
               onChange={(e) => setProdStatus(e.target.value)}
               className="hb-input mt-1 py-2 text-hb-sm font-semibold"
             >
-              {PRODUCT_STATUS_LIST.map((s) => (
+              {ADMIN_PRODUCT_STATUS_LIST.map((s) => (
                 <option key={s} value={s}>
-                  {s}
+                  {s === PRODUCT_STATUS.PENDING_REVIEW
+                    ? `${s} (비공개)`
+                    : s}
                 </option>
               ))}
             </select>

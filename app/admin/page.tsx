@@ -78,6 +78,7 @@ import { AdminDeliveryTab } from "../../components/admin/admin-delivery-tab";
 import { AdminNotificationsTab } from "../../components/admin/admin-notifications-tab";
 import { AdminTelegramInboxTab } from "../../components/admin/admin-telegram-inbox-tab";
 import { AdminStorageGuardBar } from "../../components/admin/admin-storage-guard-bar";
+import { Modal } from "../../lib/ui";
 
 export default function IntegratedAdminDashboard() {
   const [authChecking, setAuthChecking] = useState(true);
@@ -87,7 +88,9 @@ export default function IntegratedAdminDashboard() {
   const [loginPw, setLoginPw] = useState("");
   const [loggingIn, setLoggingIn] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<AdminTab>("overview");
+  const [activeTab, setActiveTab] = useState<AdminTab>("telegram");
+  const [productDrawerOpen, setProductDrawerOpen] = useState(false);
+  const [showNotificationsPanel, setShowNotificationsPanel] = useState(false);
   const [busyActionId, setBusyActionId] = useState<string | null>(null);
 
   /* 데이터 상태 */
@@ -197,47 +200,79 @@ export default function IntegratedAdminDashboard() {
     []
   );
 
+  const fetchInFlightRef = useRef<Promise<void> | null>(null);
+  const initialLoadedRef = useRef(false);
+
   const fetchAllAdminData = useCallback(async () => {
-    setLoadingData(true);
-    try {
-      const { data: allProds, error: prodErr } = await supabase
-        .from("products")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(500);
-
-      if (!prodErr && allProds) {
-        setProducts(allProds.filter((p) => p.category !== "배송인증"));
-        setDeliveryCases(allProds.filter((p) => p.category === "배송인증"));
-      }
-
-      const headers = await getAdminAuthHeaders();
-      const [inqRes, tgRes] = await Promise.all([
-        fetch("/api/inquiries", { headers }),
-        fetch("/api/admin/telegram-inbox", { headers, cache: "no-store" }),
-      ]);
-      if (inqRes.ok) {
-        const json = await inqRes.json();
-        setInquiries(json.inquiries || []);
-      }
-      if (tgRes.ok) {
-        const tgJson = (await tgRes.json().catch(() => ({}))) as {
-          photos?: unknown[];
-          cleanupSummary?: { productCount: number; photoCount: number };
-        };
-        setTelegramPendingCount(
-          Array.isArray(tgJson.photos) ? tgJson.photos.length : 0
-        );
-        if (tgJson.cleanupSummary) {
-          setCleanupSummary(tgJson.cleanupSummary);
-        }
-      }
-    } catch (err) {
-      console.error("관리자 데이터 조회 오류:", err);
-      toast.error("데이터를 불러오는 중 오류가 발생했습니다.");
-    } finally {
-      setLoadingData(false);
+    if (fetchInFlightRef.current) {
+      return fetchInFlightRef.current;
     }
+
+    const run = (async () => {
+      setLoadingData(true);
+      try {
+        // 500건 하드 상한으로 인한 누락 방지를 위해 1,000건씩 최대 2,000건까지 페이징 조회
+        const collectedProducts: AdminProductRow[] = [];
+        const PAGE_SIZE = 1000;
+        for (let offset = 0; offset < 2000; offset += PAGE_SIZE) {
+          const { data: batch, error: prodErr } = await supabase
+            .from("products")
+            .select("*")
+            .order("created_at", { ascending: false })
+            .range(offset, offset + PAGE_SIZE - 1);
+          if (prodErr) break;
+          const rows = (batch ?? []) as AdminProductRow[];
+          collectedProducts.push(...rows);
+          if (rows.length < PAGE_SIZE) break;
+        }
+
+        setProducts(
+          collectedProducts.filter((p) => p.category !== "배송인증")
+        );
+        setDeliveryCases(
+          collectedProducts
+            .filter((p) => p.category === "배송인증")
+            .map((p) => ({
+              id: p.id,
+              title: p.title,
+              description: p.description,
+              image_url: p.image_url,
+              created_at: p.created_at,
+            }))
+        );
+
+        const headers = await getAdminAuthHeaders();
+        const [inqRes, tgRes] = await Promise.all([
+          fetch("/api/inquiries", { headers }),
+          fetch("/api/admin/telegram-inbox", { headers, cache: "no-store" }),
+        ]);
+        if (inqRes.ok) {
+          const json = await inqRes.json();
+          setInquiries(json.inquiries || []);
+        }
+        if (tgRes.ok) {
+          const tgJson = (await tgRes.json().catch(() => ({}))) as {
+            photos?: unknown[];
+            cleanupSummary?: { productCount: number; photoCount: number };
+          };
+          setTelegramPendingCount(
+            Array.isArray(tgJson.photos) ? tgJson.photos.length : 0
+          );
+          if (tgJson.cleanupSummary) {
+            setCleanupSummary(tgJson.cleanupSummary);
+          }
+        }
+      } catch (err) {
+        console.error("관리자 데이터 조회 오류:", err);
+        toast.error("데이터를 불러오는 중 오류가 발생했습니다.");
+      } finally {
+        setLoadingData(false);
+        fetchInFlightRef.current = null;
+      }
+    })();
+
+    fetchInFlightRef.current = run;
+    return run;
   }, []);
 
   useEffect(() => {
@@ -249,16 +284,26 @@ export default function IntegratedAdminDashboard() {
       setIsAdmin(ok);
       setAdminUserEmail(session?.user?.email || "");
       setAuthChecking(false);
-      if (ok) fetchAllAdminData();
+      if (ok && !initialLoadedRef.current) {
+        initialLoadedRef.current = true;
+        void fetchAllAdminData();
+      }
     };
-    check();
+    void check();
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       const ok = isAuthorizedAdminUser(session?.user);
       setIsAdmin(ok);
       setAdminUserEmail(session?.user?.email || "");
       setAuthChecking(false);
-      if (ok) fetchAllAdminData();
+      if (!ok) {
+        initialLoadedRef.current = false;
+        return;
+      }
+      if (event === "SIGNED_IN" || !initialLoadedRef.current) {
+        initialLoadedRef.current = true;
+        void fetchAllAdminData();
+      }
     });
     return () => sub.subscription.unsubscribe();
   }, [fetchAllAdminData]);
@@ -290,6 +335,24 @@ export default function IntegratedAdminDashboard() {
         keyword: inqKeyword,
       }),
     [inquiries, inqTypeFilter, inqStatusFilter, inqKeyword]
+  );
+
+  const pendingReviewProductList = useMemo(
+    () =>
+      products.filter(
+        (p) => normalizeProductStatus(p.status) === PRODUCT_STATUS.PENDING_REVIEW
+      ),
+    [products]
+  );
+
+  const handleProductCreatedFromTelegram = useCallback(
+    (created: AdminProductRow) => {
+      setProducts((prev) => {
+        if (prev.some((p) => p.id === created.id)) return prev;
+        return [created, ...prev];
+      });
+    },
+    []
   );
 
   const filteredProducts = useMemo(
@@ -907,6 +970,11 @@ export default function IntegratedAdminDashboard() {
     setAiSources([]);
   }, [updateProdPreviews, updateProdCropStates]);
 
+  const openCreateProductDrawer = useCallback(() => {
+    resetProductForm();
+    setProductDrawerOpen(true);
+  }, [resetProductForm]);
+
   const startEditProduct = useCallback(
     (product: AdminProductRow) => {
       resetProductForm();
@@ -921,8 +989,7 @@ export default function IntegratedAdminDashboard() {
       setProdGrade(product.condition_grade || "");
       setProdStatus(normalizeProductStatus(product.status));
       setProdDesc(product.description || "");
-      setActiveTab("products");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      setProductDrawerOpen(true);
     },
     [resetProductForm]
   );
@@ -999,6 +1066,7 @@ export default function IntegratedAdminDashboard() {
       }
 
       resetProductForm();
+      setProductDrawerOpen(false);
       await fetchAllAdminData();
     } catch (err: unknown) {
       toast.error(
@@ -1443,7 +1511,7 @@ export default function IntegratedAdminDashboard() {
           </div>
         </div>
 
-        {/* 탭 내비게이션 */}
+        {/* 4개 목적 중심 탭 내비게이션 */}
         <div
           role="tablist"
           aria-label="관리자 작업 섹션"
@@ -1452,43 +1520,33 @@ export default function IntegratedAdminDashboard() {
           {(
             [
               {
-                id: "overview",
-                label: "운영 요약 · 신규 접수",
+                id: "telegram",
+                label: "텔레그램 등록",
+                badge: telegramPendingCount + metrics.pendingReviewProducts,
+                highlight:
+                  telegramPendingCount > 0 ||
+                  metrics.pendingReviewProducts > 0,
+              },
+              {
+                id: "products",
+                label: "재고 관리",
+                badge: metrics.totalProducts,
+                highlight: false,
+              },
+              {
+                id: "inquiries",
+                label: "문의 · 매입",
                 badge: metrics.priorityCount,
                 highlight: metrics.priorityCount > 0,
               },
               {
-                id: "inquiries",
-                label: "문의 · 매입 관리",
-                badge: metrics.totalInquiries,
-                highlight: false,
-              },
-              {
-                id: "products",
-                label:
-                  metrics.pendingReviewProducts > 0
-                    ? `상품 등록 · 검수(${metrics.pendingReviewProducts})`
-                    : "상품 등록 · 재고",
-                badge: metrics.totalProducts,
-                highlight: metrics.pendingReviewProducts > 0,
-              },
-              {
-                id: "telegram",
-                label: "텔레그램 수집함",
-                badge: telegramPendingCount,
-                highlight: telegramPendingCount > 0,
-              },
-              {
-                id: "delivery",
-                label: "배송·설치 사례",
-                badge: metrics.deliveryCount,
-                highlight: false,
-              },
-              {
-                id: "notifications",
-                label: "알림 발송 상태 · 재시도",
-                badge: null,
-                highlight: false,
+                id: "operations",
+                label: "배송사례 · 운영도구",
+                badge:
+                  cleanupSummary.photoCount > 0
+                    ? cleanupSummary.photoCount
+                    : metrics.deliveryCount,
+                highlight: cleanupSummary.photoCount > 0,
               },
             ] as const
           ).map((t) => {
@@ -1500,26 +1558,24 @@ export default function IntegratedAdminDashboard() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveTab(t.id)}
-                className={`px-3.5 sm:px-4 py-2.5 text-hb-xs sm:text-hb-sm font-bold whitespace-nowrap rounded-t transition-colors flex items-center gap-1.5 ${
+                className={`px-3.5 sm:px-4 py-2.5 text-hb-xs sm:text-hb-sm font-bold whitespace-nowrap rounded-t transition-colors flex items-center gap-1.5 cursor-pointer ${
                   active
                     ? "bg-[#F9FAFB] text-[#141A23]"
                     : "text-white/75 hover:text-white hover:bg-white/10"
                 }`}
               >
                 <span>{t.label}</span>
-                {t.badge !== null && (
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 text-hb-xs font-extrabold tabular-nums ${
-                      t.highlight
-                        ? "bg-[#E8521A] text-white"
-                        : active
-                        ? "bg-[#141A23]/10 text-[#141A23]"
-                        : "bg-white/15 text-white/85"
-                    }`}
-                  >
-                    {t.badge}
-                  </span>
-                )}
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-hb-xs font-extrabold tabular-nums ${
+                    t.highlight
+                      ? "bg-[#E8521A] text-white"
+                      : active
+                      ? "bg-[#141A23]/10 text-[#141A23]"
+                      : "bg-white/15 text-white/85"
+                  }`}
+                >
+                  {t.badge}
+                </span>
               </button>
             );
           })}
@@ -1529,176 +1585,263 @@ export default function IntegratedAdminDashboard() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="hb-container py-6 sm:py-8 space-y-6 sm:space-y-8 focus:outline-none"
+        className="hb-container py-5 sm:py-6 space-y-5 focus:outline-none"
       >
         <AdminMetricsGrid
           metrics={metrics}
+          activeTab={activeTab}
+          telegramPendingCount={telegramPendingCount}
+          soldCleanupPhotoCount={cleanupSummary.photoCount}
           onSelectTab={setActiveTab}
           onSelectInqStatusFilter={setInqStatusFilter}
         />
 
-        {(activeTab === "overview" ||
-          activeTab === "products" ||
-          activeTab === "telegram") && (
-          <AdminStorageGuardBar
-            soldCleanupSummary={cleanupSummary}
-            busyActionId={busyActionId}
-            onRunSoldPhotoCleanup={handleRunSoldPhotoCleanup}
-          />
-        )}
-
-        {(activeTab === "overview" || activeTab === "inquiries") && (
-          <AdminInquiriesTab
-            inquiries={filteredInquiries}
-            inqStatusFilter={inqStatusFilter}
-            setInqStatusFilter={setInqStatusFilter}
-            inqTypeFilter={inqTypeFilter}
-            setInqTypeFilter={setInqTypeFilter}
-            inqKeyword={inqKeyword}
-            setInqKeyword={setInqKeyword}
-            activeReplyId={activeReplyId}
-            setActiveReplyId={setActiveReplyId}
-            replyDraft={replyDraft}
-            setReplyDraft={setReplyDraft}
-            busyActionId={busyActionId}
-            notificationLogs={notificationLogs}
-            onStatusChange={handleExplicitInquiryStatusChange}
-            onSaveReply={handleSaveInquiryReply}
-            onDeleteInquiry={handleDeleteInquiry}
-            onManualDispatch={handleManualNotificationDispatch}
-          />
-        )}
-
-        {activeTab === "products" && (
-          <div className="grid gap-8 lg:grid-cols-12 items-start">
-            <AdminProductForm
-              editingProductId={editingProductId}
-              editingExistingImages={editingExistingImages}
-              setEditingExistingImages={setEditingExistingImages}
-              prodTitle={prodTitle}
-              setProdTitle={setProdTitle}
-              prodModel={prodModel}
-              setProdModel={setProdModel}
-              prodPrice={prodPrice}
-              setProdPrice={setProdPrice}
-              prodCategory={prodCategory}
-              setProdCategory={setProdCategory}
-              prodStatus={prodStatus}
-              setProdStatus={setProdStatus}
-              prodDesc={prodDesc}
-              setProdDesc={setProdDesc}
-              prodFiles={prodFiles}
-              prodPreviews={prodPreviews}
-              prodCropStates={prodCropStates}
-              savingProduct={savingProduct}
-              useSearchSpecs={useSearchSpecs}
-              setUseSearchSpecs={setUseSearchSpecs}
-              autoSmartCrop={autoSmartCrop}
-              setAutoSmartCrop={setAutoSmartCrop}
-              analyzingProduct={analyzingProduct}
-              aiPhotoObserved={aiPhotoObserved}
-              aiSearchSpecs={aiSearchSpecs}
-              aiWarnings={aiWarnings}
-              aiSourceNote={aiSourceNote}
-              aiSources={aiSources}
-              onResetForm={resetProductForm}
-              onSaveProduct={handleSaveProduct}
-              onProductFileChange={handleProductFileChange}
-              onRunGeminiAnalysis={runGeminiProductAnalysis}
-              onEnhanceProdFile={enhanceProdFile}
-              onToggleProdFileCrop={toggleProdFileCrop}
-              onRemoveProdFile={removeProdFile}
-              onMoveProdFile={moveProdFile}
-              onMakePrimaryProdFile={makePrimaryProdFile}
-              onAppendSearchSpecs={appendSearchSpecsToAdminDesc}
-              rotatingExistingIdx={
-                editingProductId &&
-                busyActionId?.startsWith(`prod-rotate-${editingProductId}-`)
-                  ? Number(busyActionId.split("-").pop())
-                  : null
-              }
-              onRotateExistingImage={
-                editingProductId
-                  ? (idx) => {
-                      const target = products.find(
-                        (p) => p.id === editingProductId
-                      );
-                      if (!target) return;
-                      return handleRotateExistingProductImage(
-                        {
-                          ...target,
-                          image_url: editingExistingImages.join(","),
-                        },
-                        idx
-                      );
-                    }
-                  : undefined
-              }
-            />
-
-            <AdminProductList
-              products={filteredProducts}
-              prodCategoryFilter={prodCategoryFilter}
-              setProdCategoryFilter={setProdCategoryFilter}
-              prodStatusFilter={prodStatusFilter}
-              setProdStatusFilter={setProdStatusFilter}
-              prodKeyword={prodKeyword}
-              setProdKeyword={setProdKeyword}
-              pendingReviewProducts={metrics.pendingReviewProducts}
-              staleSellingProducts={metrics.staleSellingProducts}
-              categoryMismatches={categoryMismatches}
-              cleanupSummary={cleanupSummary}
-              busyActionId={busyActionId}
-              onFixCategoryMismatches={handleFixCategoryMismatches}
-              onStatusChange={handleExplicitProductStatusChange}
-              onPublishPendingProduct={handlePublishPendingProduct}
-              onBulkPublishPendingProducts={handleBulkPublishPendingProducts}
-              onRunSoldCleanup={handleRunSoldPhotoCleanup}
-              onStartEdit={startEditProduct}
-              onOpenSmartCrop={setSmartCropProduct}
-              onRotateProductImage={handleRotateExistingProductImage}
-              onDeleteProduct={handleDeleteProduct}
-              onBulkDeleteProducts={handleBulkDeleteProducts}
-            />
-          </div>
-        )}
-
-        {activeTab === "telegram" && (
+        {/* 탭 1: 텔레그램 원스톱 등록 스튜디오 (탭 전환 시 언마운트하지 않고 초안·큐 상태 유지) */}
+        <div
+          role="tabpanel"
+          className={activeTab === "telegram" ? "block" : "hidden"}
+        >
           <AdminTelegramInboxTab
             onPendingCountChange={setTelegramPendingCount}
             onCleanupSummaryChange={setCleanupSummary}
             onProductsChanged={fetchAllAdminData}
+            onProductCreated={handleProductCreatedFromTelegram}
             onJumpToPendingReview={() => {
-              setProdStatusFilter(PRODUCT_STATUS.PENDING_REVIEW);
+              setProdStatusFilter("전체");
               setActiveTab("products");
             }}
-          />
-        )}
-
-        {activeTab === "delivery" && (
-          <AdminDeliveryTab
-            analyzingDelivery={analyzingDelivery}
-            savingDelivery={savingDelivery}
-            delivObserved={delivObserved}
-            delivReviewNotes={delivReviewNotes}
-            delivTitle={delivTitle}
-            setDelivTitle={setDelivTitle}
-            deliveryCases={deliveryCases}
-            onDeliveryFilesChange={handleDeliveryFilesChange}
-            onSaveDeliveryCase={handleSaveDeliveryCase}
-            onDeleteDeliveryCase={handleDeleteDeliveryCase}
-          />
-        )}
-
-        {activeTab === "notifications" && (
-          <AdminNotificationsTab
-            inquiries={inquiries}
-            notificationLogs={notificationLogs}
+            pendingReviewProducts={pendingReviewProductList}
             busyActionId={busyActionId}
-            onManualDispatch={handleManualNotificationDispatch}
+            onPublishPendingProduct={handlePublishPendingProduct}
+            onBulkPublishPendingProducts={handleBulkPublishPendingProducts}
+            onEditExistingProduct={startEditProduct}
+            onRotateProductImage={handleRotateExistingProductImage}
+            onDeleteExistingProduct={handleDeleteProduct}
           />
+        </div>
+
+        {/* 탭 2: 풀폭 100% 재고 관리 (등록·수정은 우측 슬라이드/모달 드로어로 분리) */}
+        {activeTab === "products" && (
+          <AdminProductList
+            products={filteredProducts}
+            prodCategoryFilter={prodCategoryFilter}
+            setProdCategoryFilter={setProdCategoryFilter}
+            prodStatusFilter={prodStatusFilter}
+            setProdStatusFilter={setProdStatusFilter}
+            prodKeyword={prodKeyword}
+            setProdKeyword={setProdKeyword}
+            pendingReviewProducts={metrics.pendingReviewProducts}
+            staleSellingProducts={metrics.staleSellingProducts}
+            categoryMismatches={categoryMismatches}
+            cleanupSummary={cleanupSummary}
+            busyActionId={busyActionId}
+            onFixCategoryMismatches={handleFixCategoryMismatches}
+            onStatusChange={handleExplicitProductStatusChange}
+            onPublishPendingProduct={handlePublishPendingProduct}
+            onBulkPublishPendingProducts={handleBulkPublishPendingProducts}
+            onRunSoldCleanup={handleRunSoldPhotoCleanup}
+            onStartEdit={startEditProduct}
+            onOpenSmartCrop={setSmartCropProduct}
+            onRotateProductImage={handleRotateExistingProductImage}
+            onDeleteProduct={handleDeleteProduct}
+            onBulkDeleteProducts={handleBulkDeleteProducts}
+            onOpenCreateProduct={openCreateProductDrawer}
+          />
+        )}
+
+        {/* 탭 3: 문의 · 매입 통합 관리 (+ 알림 발송 로그/재시도 토글 통합) */}
+        {activeTab === "inquiries" && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  aria-pressed={inqStatusFilter === "priority"}
+                  onClick={() => setInqStatusFilter("priority")}
+                  className={`rounded-lg px-3 py-1.5 text-hb-xs font-bold transition-colors cursor-pointer ${
+                    inqStatusFilter === "priority"
+                      ? "bg-[#E8521A] text-white"
+                      : "border border-[#D1D5DB] bg-white text-[#374151] hover:border-[#141A23]"
+                  }`}
+                >
+                  미처리 우선 ({metrics.priorityCount})
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={inqStatusFilter === "전체"}
+                  onClick={() => setInqStatusFilter("전체")}
+                  className={`rounded-lg px-3 py-1.5 text-hb-xs font-bold transition-colors cursor-pointer ${
+                    inqStatusFilter === "전체"
+                      ? "bg-[#141A23] text-white"
+                      : "border border-[#D1D5DB] bg-white text-[#374151] hover:border-[#141A23]"
+                  }`}
+                >
+                  전체 문의 ({metrics.totalInquiries})
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={inqStatusFilter === "notice"}
+                  onClick={() => setInqStatusFilter("notice")}
+                  className={`rounded-lg px-3 py-1.5 text-hb-xs font-bold transition-colors cursor-pointer ${
+                    inqStatusFilter === "notice"
+                      ? "bg-[#141A23] text-white"
+                      : "border border-[#D1D5DB] bg-white text-[#374151] hover:border-[#141A23]"
+                  }`}
+                >
+                  공지사항
+                </button>
+              </div>
+              <button
+                type="button"
+                aria-expanded={showNotificationsPanel}
+                onClick={() => setShowNotificationsPanel((v) => !v)}
+                className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-1.5 text-hb-xs font-bold text-[#374151] hover:border-[#141A23] hover:text-[#141A23] cursor-pointer"
+              >
+                {showNotificationsPanel
+                  ? "알림 발송 이력 접기"
+                  : "알림 발송 상태 · 재시도 열기"}
+              </button>
+            </div>
+
+            <AdminInquiriesTab
+              inquiries={filteredInquiries}
+              inqStatusFilter={inqStatusFilter}
+              setInqStatusFilter={setInqStatusFilter}
+              inqTypeFilter={inqTypeFilter}
+              setInqTypeFilter={setInqTypeFilter}
+              inqKeyword={inqKeyword}
+              setInqKeyword={setInqKeyword}
+              activeReplyId={activeReplyId}
+              setActiveReplyId={setActiveReplyId}
+              replyDraft={replyDraft}
+              setReplyDraft={setReplyDraft}
+              busyActionId={busyActionId}
+              notificationLogs={notificationLogs}
+              onStatusChange={handleExplicitInquiryStatusChange}
+              onSaveReply={handleSaveInquiryReply}
+              onDeleteInquiry={handleDeleteInquiry}
+              onManualDispatch={handleManualNotificationDispatch}
+            />
+
+            {showNotificationsPanel && (
+              <AdminNotificationsTab
+                inquiries={inquiries}
+                notificationLogs={notificationLogs}
+                busyActionId={busyActionId}
+                onManualDispatch={handleManualNotificationDispatch}
+              />
+            )}
+          </div>
+        )}
+
+        {/* 탭 4: 배송·설치 사례 및 운영·스토리지 보호 도구 */}
+        {activeTab === "operations" && (
+          <div className="space-y-5">
+            <AdminStorageGuardBar
+              soldCleanupSummary={cleanupSummary}
+              busyActionId={busyActionId}
+              onRunSoldPhotoCleanup={handleRunSoldPhotoCleanup}
+            />
+
+            <AdminDeliveryTab
+              analyzingDelivery={analyzingDelivery}
+              savingDelivery={savingDelivery}
+              delivObserved={delivObserved}
+              delivReviewNotes={delivReviewNotes}
+              delivTitle={delivTitle}
+              setDelivTitle={setDelivTitle}
+              deliveryCases={deliveryCases}
+              onDeliveryFilesChange={handleDeliveryFilesChange}
+              onSaveDeliveryCase={handleSaveDeliveryCase}
+              onDeleteDeliveryCase={handleDeleteDeliveryCase}
+            />
+          </div>
         )}
       </main>
+
+      {/* 상품 수동 등록 · 편집 모달/드로어 (어느 탭에서 편집을 눌러도 즉시 열림) */}
+      <Modal
+        open={productDrawerOpen}
+        onClose={() => {
+          if (!savingProduct && !analyzingProduct) {
+            setProductDrawerOpen(false);
+          }
+        }}
+        label={editingProductId ? "상품 정보 수정" : "수동 신규 상품 등록"}
+        panelClassName="max-w-2xl w-full max-h-[92vh] overflow-y-auto rounded-2xl bg-white p-5 sm:p-6 shadow-2xl border border-[#E2DDD3]"
+        closeOnOverlayClick={!savingProduct && !analyzingProduct}
+        closeOnEsc={!savingProduct && !analyzingProduct}
+      >
+        <AdminProductForm
+          editingProductId={editingProductId}
+          editingExistingImages={editingExistingImages}
+          setEditingExistingImages={setEditingExistingImages}
+          prodTitle={prodTitle}
+          setProdTitle={setProdTitle}
+          prodModel={prodModel}
+          setProdModel={setProdModel}
+          prodPrice={prodPrice}
+          setProdPrice={setProdPrice}
+          prodCategory={prodCategory}
+          setProdCategory={setProdCategory}
+          prodStatus={prodStatus}
+          setProdStatus={setProdStatus}
+          prodDesc={prodDesc}
+          setProdDesc={setProdDesc}
+          prodFiles={prodFiles}
+          prodPreviews={prodPreviews}
+          prodCropStates={prodCropStates}
+          savingProduct={savingProduct}
+          useSearchSpecs={useSearchSpecs}
+          setUseSearchSpecs={setUseSearchSpecs}
+          autoSmartCrop={autoSmartCrop}
+          setAutoSmartCrop={setAutoSmartCrop}
+          analyzingProduct={analyzingProduct}
+          aiPhotoObserved={aiPhotoObserved}
+          aiSearchSpecs={aiSearchSpecs}
+          aiWarnings={aiWarnings}
+          aiSourceNote={aiSourceNote}
+          aiSources={aiSources}
+          onResetForm={resetProductForm}
+          onSaveProduct={handleSaveProduct}
+          onProductFileChange={handleProductFileChange}
+          onRunGeminiAnalysis={runGeminiProductAnalysis}
+          onEnhanceProdFile={enhanceProdFile}
+          onToggleProdFileCrop={toggleProdFileCrop}
+          onRemoveProdFile={removeProdFile}
+          onMoveProdFile={moveProdFile}
+          onMakePrimaryProdFile={makePrimaryProdFile}
+          onAppendSearchSpecs={appendSearchSpecsToAdminDesc}
+          onCloseDrawer={() => {
+            if (!savingProduct && !analyzingProduct) {
+              setProductDrawerOpen(false);
+            }
+          }}
+          rotatingExistingIdx={
+            editingProductId &&
+            busyActionId?.startsWith(`prod-rotate-${editingProductId}-`)
+              ? Number(busyActionId.split("-").pop())
+              : null
+          }
+          onRotateExistingImage={
+            editingProductId
+              ? (idx) => {
+                  const target = products.find(
+                    (p) => p.id === editingProductId
+                  );
+                  if (!target) return;
+                  return handleRotateExistingProductImage(
+                    {
+                      ...target,
+                      image_url: editingExistingImages.join(","),
+                    },
+                    idx
+                  );
+                }
+              : undefined
+          }
+        />
+      </Modal>
 
       <AdminSmartCropModal
         product={smartCropProduct}

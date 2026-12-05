@@ -10,6 +10,8 @@ process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||= "anon-test-key";
 
 const NEXT_SERVER_STUB =
   "data:text/javascript,export class NextRequest extends Request {} export const NextResponse = { json: (b, i) => Response.json(b, i) };";
+const NEXT_CACHE_STUB =
+  "data:text/javascript,export function revalidatePath() {} export function revalidateTag() {}";
 
 const EXTENSIONS = [".ts", ".tsx", "/index.ts", "/index.tsx", ".js", ".mjs"];
 
@@ -17,6 +19,9 @@ registerHooks({
   resolve(specifier, context, nextResolve) {
     if (specifier === "next/server") {
       return { shortCircuit: true, url: NEXT_SERVER_STUB };
+    }
+    if (specifier === "next/cache") {
+      return { shortCircuit: true, url: NEXT_CACHE_STUB };
     }
 
     if (

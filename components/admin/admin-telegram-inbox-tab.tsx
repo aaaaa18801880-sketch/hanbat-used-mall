@@ -5,6 +5,13 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import toast from "react-hot-toast";
 import { getAdminAuthHeaders } from "../../lib/supabase";
 import { ICON, Icon } from "../../lib/icons";
+import { SafeImg } from "../../lib/ui";
+import {
+  PRODUCT_CATEGORIES,
+  PRODUCT_STATUS,
+  normalizeProductCategory,
+  splitImages,
+} from "../../lib/site";
 import {
   buildInboxGroups,
   canCommitInboxGroup,
@@ -21,7 +28,9 @@ import {
   TELEGRAM_MAX_PHOTOS_PER_PRODUCT,
   TELEGRAM_RECOMMENDED_PHOTOS_PER_PRODUCT,
   type QuarterTurnDegrees,
+  type TelegramCommitTargetStatus,
   type TelegramGroupUpdateItem,
+  type TelegramInboxDraft,
   type TelegramInboxGroup,
   type TelegramInboxPhoto,
 } from "../../lib/telegram-inbox";
@@ -30,6 +39,8 @@ import {
   TelegramFullPreviewModal,
   TelegramThumbTile,
 } from "./telegram-inbox-media";
+import { TelegramDirectRegisterDrawer } from "./telegram-direct-register-drawer";
+import type { AdminProductRow } from "./admin-types";
 
 interface TelegramEnvStatus {
   botConfigured: boolean;
@@ -46,7 +57,40 @@ interface AdminTelegramInboxTabProps {
   onPendingCountChange?: (count: number) => void;
   onCleanupSummaryChange?: (summary: CleanupSummary) => void;
   onProductsChanged?: () => Promise<void> | void;
+  onProductCreated?: (product: AdminProductRow) => void;
   onJumpToPendingReview?: () => void;
+  pendingReviewProducts?: AdminProductRow[];
+  busyActionId?: string | null;
+  onPublishPendingProduct?: (
+    productId: string,
+    price: string
+  ) => Promise<void> | void;
+  onBulkPublishPendingProducts?: (
+    items: ReadonlyArray<{ id: string; price: string }>
+  ) => Promise<boolean | void> | boolean | void;
+  onEditExistingProduct?: (product: AdminProductRow) => void;
+  onRotateProductImage?: (
+    product: AdminProductRow,
+    imageIndex: number
+  ) => Promise<void> | void;
+  onDeleteExistingProduct?: (product: AdminProductRow) => void;
+}
+
+function createEmptyDraft(
+  targetStatus: TelegramCommitTargetStatus
+): TelegramInboxDraft {
+  return {
+    title: "",
+    category: PRODUCT_CATEGORIES[0],
+    modelNumber: "",
+    price: "",
+    description: "",
+    targetStatus,
+    photoObserved: [],
+    needsReview: [],
+    imageRotations: [],
+    imageCrops: [],
+  };
 }
 
 const AI_GROUP_CHUNK_SIZE = 16;
@@ -105,9 +149,19 @@ export function AdminTelegramInboxTab({
   onPendingCountChange,
   onCleanupSummaryChange,
   onProductsChanged,
+  onProductCreated,
   onJumpToPendingReview,
+  pendingReviewProducts = [],
+  busyActionId = null,
+  onPublishPendingProduct,
+  onBulkPublishPendingProducts,
+  onEditExistingProduct,
+  onRotateProductImage,
+  onDeleteExistingProduct,
 }: AdminTelegramInboxTabProps) {
   const [photos, setPhotos] = useState<TelegramInboxPhoto[]>([]);
+  const [stuckProcessingCount, setStuckProcessingCount] = useState(0);
+  const [recoveringStuck, setRecoveringStuck] = useState(false);
   const [envStatus, setEnvStatus] = useState<TelegramEnvStatus | null>(null);
   const [cleanupSummary, setCleanupSummary] = useState<CleanupSummary>({
     productCount: 0,
@@ -128,11 +182,31 @@ export function AdminTelegramInboxTab({
     recentChats: Array<{ chatId: string; title: string; type: string }>;
   } | null>(null);
 
+  const [subView, setSubView] = useState<"inbox" | "pending">("inbox");
+  const [pendingPriceDrafts, setPendingPriceDrafts] = useState<
+    Record<string, string>
+  >({});
+
   const [deselectedKeys, setDeselectedKeys] = useState<Set<string>>(
     () => new Set()
   );
   const [failedByGroup, setFailedByGroup] = useState<Record<string, string>>({});
-  const [committedCount, setCommittedCount] = useState(0);
+  const [draftsByGroup, setDraftsByGroup] = useState<
+    Record<string, TelegramInboxDraft>
+  >({});
+  const [analyzingGroupKeys, setAnalyzingGroupKeys] = useState<Set<string>>(
+    () => new Set()
+  );
+  const [committingGroupKeys, setCommittingGroupKeys] = useState<Set<string>>(
+    () => new Set()
+  );
+  const [defaultTargetStatus, setDefaultTargetStatus] =
+    useState<TelegramCommitTargetStatus>(PRODUCT_STATUS.SELLING);
+  const [drawerGroupKey, setDrawerGroupKey] = useState<string | null>(null);
+  const [committedSummary, setCommittedSummary] = useState<{
+    sellingCount: number;
+    pendingCount: number;
+  }>({ sellingCount: 0, pendingCount: 0 });
   const [inspectingPhoto, setInspectingPhoto] =
     useState<TelegramInboxPhoto | null>(null);
   const [manualRotations, setManualRotations] = useState<
@@ -212,6 +286,14 @@ export function AdminTelegramInboxTab({
     note: "",
   });
 
+  const [analyzeProgress, setAnalyzeProgress] = useState({
+    active: false,
+    done: 0,
+    total: 0,
+    success: 0,
+    currentLabel: "",
+  });
+
   const [commitProgress, setCommitProgress] = useState({
     active: false,
     done: 0,
@@ -220,6 +302,7 @@ export function AdminTelegramInboxTab({
     currentLabel: "",
   });
 
+  const abortAnalyzeRef = useRef(false);
   const abortCommitRef = useRef(false);
 
   const fetchInbox = useCallback(async () => {
@@ -230,6 +313,7 @@ export function AdminTelegramInboxTab({
     });
     const json = (await res.json().catch(() => ({}))) as {
       photos?: TelegramInboxPhoto[];
+      stuckProcessingCount?: number;
       envStatus?: TelegramEnvStatus;
       cleanupSummary?: CleanupSummary;
       migrationRequired?: boolean;
@@ -247,6 +331,11 @@ export function AdminTelegramInboxTab({
     };
 
     setPhotos(nextPhotos);
+    setStuckProcessingCount(
+      typeof json.stuckProcessingCount === "number"
+        ? json.stuckProcessingCount
+        : 0
+    );
     setEnvStatus(json.envStatus ?? null);
     setCleanupSummary(nextCleanup);
     setMigrationRequired(Boolean(json.migrationRequired));
@@ -360,7 +449,9 @@ export function AdminTelegramInboxTab({
   const isBusy =
     loading ||
     persistingOp ||
+    recoveringStuck ||
     groupingProgress.active ||
+    analyzeProgress.active ||
     commitProgress.active;
 
   const toolbarTopRef = useRef<HTMLDivElement | null>(null);
@@ -787,6 +878,436 @@ export function AdminTelegramInboxTab({
     }
   };
 
+  const handleRecoverStuckProcessing = async () => {
+    if (recoveringStuck) return;
+    setRecoveringStuck(true);
+    try {
+      const headers = await thumbStore.getAuthHeaders();
+      const res = await fetch("/api/admin/telegram-inbox", {
+        method: "PATCH",
+        headers: {
+          ...headers,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ recoverStuckProcessing: true }),
+      });
+      const json = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        recoveredCount?: number;
+      };
+      if (!res.ok) {
+        throw new Error(json.error || "멈춘 사진 복구에 실패했습니다.");
+      }
+      toast.success(
+        `멈춰 있던 사진 ${json.recoveredCount ?? stuckProcessingCount}장을 대기 상태로 복구했습니다.`
+      );
+      await fetchInbox();
+    } catch (err: unknown) {
+      toast.error(
+        err instanceof Error ? err.message : "멈춘 사진 복구에 실패했습니다."
+      );
+    } finally {
+      setRecoveringStuck(false);
+    }
+  };
+
+  const updateGroupDraft = useCallback(
+    (groupKey: string, patch: Partial<TelegramInboxDraft>) => {
+      setDraftsByGroup((prev) => {
+        const base = prev[groupKey] ?? createEmptyDraft(defaultTargetStatus);
+        return {
+          ...prev,
+          [groupKey]: {
+            ...base,
+            ...patch,
+          },
+        };
+      });
+    },
+    [defaultTargetStatus]
+  );
+
+  const requestGroupAnalyze = useCallback(
+    async (
+      grp: TelegramInboxGroup,
+      options?: { silentToast?: boolean }
+    ): Promise<{ ok: true; draft: TelegramInboxDraft } | { ok: false; status: number; error: string }> => {
+      const photoIds = grp.photos.map((p) => p.id);
+      const groupManualRotations: Record<string, QuarterTurnDegrees> = {};
+      for (const id of photoIds) {
+        const deg = manualRotations[id];
+        if (deg) groupManualRotations[id] = deg;
+      }
+
+      setAnalyzingGroupKeys((prev) => {
+        const next = new Set(prev);
+        next.add(grp.groupKey);
+        return next;
+      });
+
+      try {
+        const headers = await thumbStore.getAuthHeaders();
+        const res = await fetch("/api/admin/telegram-inbox/analyze", {
+          method: "POST",
+          headers: {
+            ...headers,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            photoIds,
+            manualRotations: groupManualRotations,
+          }),
+        });
+        const json = (await res.json().catch(() => ({}))) as {
+          error?: string;
+          draft?: TelegramInboxDraft;
+        };
+
+        if (!res.ok || !json.draft) {
+          const msg = json.error || `AI 초안 생성 실패 (${res.status})`;
+          setDraftsByGroup((prev) => {
+            const base = prev[grp.groupKey] ?? createEmptyDraft(defaultTargetStatus);
+            return {
+              ...prev,
+              [grp.groupKey]: {
+                ...base,
+                aiError: msg,
+              },
+            };
+          });
+          if (!options?.silentToast) {
+            toast.error(`${msg} (직접 입력해 바로 등록할 수 있습니다)`);
+          }
+          return { ok: false, status: res.status, error: msg };
+        }
+
+        const aiDraft = json.draft;
+        let mergedDraft: TelegramInboxDraft = {
+          ...aiDraft,
+          targetStatus: defaultTargetStatus,
+          aiError: undefined,
+        };
+        setDraftsByGroup((prev) => {
+          const existing = prev[grp.groupKey];
+          mergedDraft = {
+            ...aiDraft,
+            price: existing?.price || aiDraft.price || "",
+            targetStatus: existing?.targetStatus ?? defaultTargetStatus,
+            aiError: undefined,
+          };
+          return {
+            ...prev,
+            [grp.groupKey]: mergedDraft,
+          };
+        });
+        setFailedByGroup((prev) => {
+          if (!(grp.groupKey in prev)) return prev;
+          const next = { ...prev };
+          delete next[grp.groupKey];
+          return next;
+        });
+        if (!options?.silentToast) {
+          toast.success("AI 초안이 준비되었습니다. 확인 후 바로 등록하세요.");
+        }
+        return { ok: true, draft: mergedDraft };
+      } catch (err: unknown) {
+        const msg =
+          err instanceof Error
+            ? err.message
+            : "AI 초안 생성 중 네트워크 오류가 발생했습니다.";
+        setDraftsByGroup((prev) => {
+          const base = prev[grp.groupKey] ?? createEmptyDraft(defaultTargetStatus);
+          return {
+            ...prev,
+            [grp.groupKey]: {
+              ...base,
+              aiError: msg,
+            },
+          };
+        });
+        if (!options?.silentToast) {
+          toast.error(`${msg} (직접 입력해 바로 등록할 수 있습니다)`);
+        }
+        return { ok: false, status: 500, error: msg };
+      } finally {
+        setAnalyzingGroupKeys((prev) => {
+          if (!prev.has(grp.groupKey)) return prev;
+          const next = new Set(prev);
+          next.delete(grp.groupKey);
+          return next;
+        });
+      }
+    },
+    [defaultTargetStatus, manualRotations, thumbStore]
+  );
+
+  const handleRunBulkAnalyze = async (
+    targetGroups: readonly TelegramInboxGroup[]
+  ) => {
+    const validTargets = targetGroups.filter((g) => canCommitInboxGroup(g).allowed);
+    if (isBusy || validTargets.length === 0) return;
+
+    const ANALYZE_CONCURRENCY = 2;
+    const workerCount = Math.min(ANALYZE_CONCURRENCY, validTargets.length);
+
+    abortAnalyzeRef.current = false;
+    setAnalyzeProgress({
+      active: true,
+      done: 0,
+      total: validTargets.length,
+      success: 0,
+      currentLabel: `AI 초안 생성 중 (0/${validTargets.length}건)...`,
+    });
+
+    let done = 0;
+    let success = 0;
+    let nextIdx = 0;
+    let rateLimited = false;
+
+    const worker = async () => {
+      while (true) {
+        if (abortAnalyzeRef.current) return;
+        const idx = nextIdx++;
+        if (idx >= validTargets.length) return;
+        const grp = validTargets[idx];
+        const res = await requestGroupAnalyze(grp, { silentToast: true });
+        if (res.ok) {
+          success++;
+        } else if (res.status === 429) {
+          abortAnalyzeRef.current = true;
+          if (!rateLimited) {
+            rateLimited = true;
+            toast.error(
+              res.error ||
+                "Gemini 호출 한도(429)에 도달해 나머지 초안 생성을 중단했습니다."
+            );
+          }
+        }
+        done++;
+        setAnalyzeProgress({
+          active: true,
+          done,
+          total: validTargets.length,
+          success,
+          currentLabel: `AI 초안 생성 중 (${done}/${validTargets.length}건 · 성공 ${success}건)`,
+        });
+      }
+    };
+
+    await Promise.all(Array.from({ length: workerCount }, () => worker()));
+
+    setAnalyzeProgress({
+      active: false,
+      done: 0,
+      total: 0,
+      success: 0,
+      currentLabel: "",
+    });
+
+    if (success > 0 && success === validTargets.length) {
+      toast.success(
+        `${success}개 묶음의 AI 초안이 카드에 채워졌습니다. 확인 후 바로 판매중으로 등록하세요.`
+      );
+    } else if (success > 0) {
+      toast(
+        `${success}/${validTargets.length}건 초안 완료 (실패 건은 직접 입력 후 바로 등록 가능)`
+      );
+    } else if (!rateLimited) {
+      toast.error(
+        "AI 초안 생성에 실패했습니다. 각 카드에서 [확인·바로 등록]으로 직접 입력해 등록할 수 있습니다."
+      );
+    }
+  };
+
+  const commitSingleGroupDirect = useCallback(
+    async (
+      grp: TelegramInboxGroup,
+      draftOverride?: TelegramInboxDraft | null,
+      explicitStatus?: TelegramCommitTargetStatus
+    ): Promise<
+      | { ok: true; product: AdminProductRow; committedIds: string[]; status: TelegramCommitTargetStatus }
+      | { ok: false; statusCode: number; error: string }
+    > => {
+      const commitIds = grp.photos.map((p) => p.id);
+      const groupManualRotations: Record<string, QuarterTurnDegrees> = {};
+      for (const id of commitIds) {
+        const deg = manualRotations[id];
+        if (deg) groupManualRotations[id] = deg;
+      }
+
+      const activeDraft =
+        draftOverride !== undefined ? draftOverride : draftsByGroup[grp.groupKey];
+      const hasValidDraft = Boolean(activeDraft && activeDraft.title.trim());
+      const resolvedStatus: TelegramCommitTargetStatus =
+        explicitStatus ??
+        activeDraft?.targetStatus ??
+        defaultTargetStatus;
+
+      setCommittingGroupKeys((prev) => {
+        const next = new Set(prev);
+        next.add(grp.groupKey);
+        return next;
+      });
+
+      try {
+        const headers = await thumbStore.getAuthHeaders();
+        const res = await fetch("/api/admin/telegram-inbox/commit", {
+          method: "POST",
+          headers: {
+            ...headers,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            photoIds: commitIds,
+            manualRotations: groupManualRotations,
+            preserveOrder:
+              reorderedGroupKeys.has(grp.groupKey) ||
+              isGroupOrderCustomized(grp.photos),
+            targetStatus: resolvedStatus,
+            ...(hasValidDraft && activeDraft
+              ? {
+                  draft: {
+                    title: activeDraft.title,
+                    category: activeDraft.category,
+                    modelNumber: activeDraft.modelNumber,
+                    price: activeDraft.price,
+                    description: activeDraft.description,
+                    imageRotations: activeDraft.imageRotations,
+                    imageCrops: activeDraft.imageCrops,
+                  },
+                }
+              : {}),
+          }),
+        });
+
+        const json = (await res.json().catch(() => ({}))) as {
+          error?: string;
+          product?: AdminProductRow;
+          committedPhotoIds?: string[];
+        };
+
+        if (!res.ok || !json.product) {
+          return {
+            ok: false,
+            statusCode: res.status,
+            error: json.error || `등록 실패 (${res.status})`,
+          };
+        }
+
+        const committedArr = json.committedPhotoIds ?? commitIds;
+        const committedLocalSet = new Set(committedArr);
+        for (const cid of committedArr) {
+          thumbStore.revoke(cid);
+        }
+        setPhotos((prev) => {
+          const next = prev.filter((p) => !committedLocalSet.has(p.id));
+          onPendingCountChange?.(next.length);
+          return next;
+        });
+        pruneManualRotations(committedArr);
+        setDraftsByGroup((prev) => {
+          if (!(grp.groupKey in prev)) return prev;
+          const next = { ...prev };
+          delete next[grp.groupKey];
+          return next;
+        });
+        setFailedByGroup((prev) => {
+          if (!(grp.groupKey in prev)) return prev;
+          const next = { ...prev };
+          delete next[grp.groupKey];
+          return next;
+        });
+        setCommittedSummary((prev) => ({
+          sellingCount:
+            prev.sellingCount +
+            (resolvedStatus === PRODUCT_STATUS.SELLING ? 1 : 0),
+          pendingCount:
+            prev.pendingCount +
+            (resolvedStatus === PRODUCT_STATUS.PENDING_REVIEW ? 1 : 0),
+        }));
+        onProductCreated?.(json.product);
+        return {
+          ok: true,
+          product: json.product,
+          committedIds: committedArr,
+          status: resolvedStatus,
+        };
+      } catch (err: unknown) {
+        return {
+          ok: false,
+          statusCode: 500,
+          error:
+            err instanceof Error
+              ? err.message
+              : "등록 처리 중 알 수 없는 오류",
+        };
+      } finally {
+        setCommittingGroupKeys((prev) => {
+          if (!prev.has(grp.groupKey)) return prev;
+          const next = new Set(prev);
+          next.delete(grp.groupKey);
+          return next;
+        });
+      }
+    },
+    [
+      defaultTargetStatus,
+      draftsByGroup,
+      manualRotations,
+      onPendingCountChange,
+      onProductCreated,
+      pruneManualRotations,
+      reorderedGroupKeys,
+      thumbStore,
+    ]
+  );
+
+  const handleOpenRegisterDrawer = useCallback(
+    (grp: TelegramInboxGroup) => {
+      const existing = draftsByGroup[grp.groupKey];
+      if (!existing) {
+        setDraftsByGroup((prev) => ({
+          ...prev,
+          [grp.groupKey]: createEmptyDraft(defaultTargetStatus),
+        }));
+      }
+      setDrawerGroupKey(grp.groupKey);
+      if (
+        !existing?.analyzedAt &&
+        !existing?.title.trim() &&
+        !analyzingGroupKeys.has(grp.groupKey)
+      ) {
+        void requestGroupAnalyze(grp, { silentToast: true });
+      }
+    },
+    [analyzingGroupKeys, defaultTargetStatus, draftsByGroup, requestGroupAnalyze]
+  );
+
+  const handleQuickCommitCard = async (grp: TelegramInboxGroup) => {
+    if (committingGroupKeys.has(grp.groupKey)) return;
+    const draft = draftsByGroup[grp.groupKey];
+    if (!draft || !draft.title.trim()) {
+      handleOpenRegisterDrawer(grp);
+      return;
+    }
+
+    const res = await commitSingleGroupDirect(grp, draft, draft.targetStatus);
+    if (!res.ok) {
+      setFailedByGroup((prev) => ({ ...prev, [grp.groupKey]: res.error }));
+      toast.error(res.error);
+      return;
+    }
+
+    if (drawerGroupKey === grp.groupKey) {
+      setDrawerGroupKey(null);
+    }
+    toast.success(
+      res.status === PRODUCT_STATUS.SELLING
+        ? `'${res.product.title}' 상품이 판매중으로 즉시 공개되었습니다.`
+        : `'${res.product.title}' 상품이 검수대기로 저장되었습니다.`
+    );
+  };
+
   const runCommitQueue = async (targetGroups: readonly TelegramInboxGroup[]) => {
     const validTargets = targetGroups.filter((g) => canCommitInboxGroup(g).allowed);
     if (isBusy || validTargets.length === 0) return;
@@ -802,13 +1323,11 @@ export function AdminTelegramInboxTab({
       success: 0,
       currentLabel:
         workerCount > 1
-          ? `동시 ${workerCount}건 병렬 등록을 준비 중입니다...`
+          ? `동시 ${workerCount}건 고속 등록을 준비 중입니다...`
           : "등록을 준비 중입니다...",
     });
 
     const nextFailures: Record<string, string> = { ...failedByGroup };
-    const committedPhotoIdSet = new Set<string>();
-    const initialPhotoCount = photos.length;
     let successCount = 0;
     let completedCount = 0;
     let nextIdx = 0;
@@ -828,67 +1347,57 @@ export function AdminTelegramInboxTab({
         if (currentIdx >= validTargets.length) return;
 
         const grp = validTargets[currentIdx];
-        const commitIds = grp.photos.map((p) => p.id);
-        const groupManualRotations: Record<string, QuarterTurnDegrees> = {};
-        for (const id of commitIds) {
-          const deg = manualRotations[id];
-          if (deg) groupManualRotations[id] = deg;
-        }
+        let activeDraft: TelegramInboxDraft | null =
+          draftsByGroup[grp.groupKey] ?? null;
 
-        try {
-          const headers = await thumbStore.getAuthHeaders();
-          const res = await fetch("/api/admin/telegram-inbox/commit", {
-            method: "POST",
-            headers: {
-              ...headers,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              photoIds: commitIds,
-              manualRotations: groupManualRotations,
-              preserveOrder:
-                reorderedGroupKeys.has(grp.groupKey) ||
-                isGroupOrderCustomized(grp.photos),
-            }),
-          });
-
-          const json = (await res.json().catch(() => ({}))) as {
-            error?: string;
-            committedPhotoIds?: string[];
-          };
-
-          if (!res.ok) {
-            if (res.status === 429) {
+        // 초안이 아직 없는 묶음은 먼저 경량 analyze(DB 잠금 없음)를 실행해 60초 타임아웃을 원천 방지
+        if (!activeDraft || !activeDraft.title.trim()) {
+          const analyzeRes = await requestGroupAnalyze(grp, { silentToast: true });
+          if (!analyzeRes.ok) {
+            if (analyzeRes.status === 429) {
               abortCommitRef.current = true;
               if (!abortNotified) {
                 abortNotified = true;
                 toast.error(
-                  json.error ||
+                  analyzeRes.error ||
                     "Gemini 호출 한도(429)에 도달해 나머지 일괄 등록을 자동 중단했습니다."
                 );
               }
             }
-            throw new Error(json.error || `등록 실패 (${res.status})`);
+            nextFailures[grp.groupKey] = analyzeRes.error;
+            completedCount++;
+            setCommitProgress({
+              active: true,
+              done: completedCount,
+              total: validTargets.length,
+              success: successCount,
+              currentLabel: `고속 등록 중 · ${completedCount}/${validTargets.length}건 완료`,
+            });
+            continue;
           }
+          activeDraft = analyzeRes.draft;
+        }
 
-          delete nextFailures[grp.groupKey];
-          const committedArr = json.committedPhotoIds ?? commitIds;
-          const committedLocalSet = new Set<string>();
-          for (const cid of committedArr) {
-            committedPhotoIdSet.add(cid);
-            committedLocalSet.add(cid);
-            thumbStore.revoke(cid);
+        const commitRes = await commitSingleGroupDirect(
+          grp,
+          activeDraft,
+          activeDraft.targetStatus ?? defaultTargetStatus
+        );
+        if (!commitRes.ok) {
+          if (commitRes.statusCode === 429) {
+            abortCommitRef.current = true;
+            if (!abortNotified) {
+              abortNotified = true;
+              toast.error(
+                commitRes.error ||
+                  "호출 한도(429)에 도달해 나머지 일괄 등록을 중단했습니다."
+              );
+            }
           }
-          setPhotos((prev) => prev.filter((p) => !committedLocalSet.has(p.id)));
-          onPendingCountChange?.(
-            Math.max(0, initialPhotoCount - committedPhotoIdSet.size)
-          );
+          nextFailures[grp.groupKey] = commitRes.error;
+        } else {
+          delete nextFailures[grp.groupKey];
           successCount++;
-        } catch (err: unknown) {
-          nextFailures[grp.groupKey] =
-            err instanceof Error
-              ? err.message
-              : "등록 처리 중 알 수 없는 오류";
         }
 
         completedCount++;
@@ -899,7 +1408,7 @@ export function AdminTelegramInboxTab({
           success: successCount,
           currentLabel:
             workerCount > 1
-              ? `동시 ${workerCount}건 병렬 등록 중 · ${completedCount}/${validTargets.length}건 완료`
+              ? `동시 ${workerCount}건 고속 등록 중 · ${completedCount}/${validTargets.length}건 완료`
               : `${completedCount}/${validTargets.length}건 처리 완료`,
         });
       }
@@ -911,9 +1420,7 @@ export function AdminTelegramInboxTab({
 
     setFailedByGroup(nextFailures);
 
-    if (committedPhotoIdSet.size > 0) {
-      pruneManualRotations(Array.from(committedPhotoIdSet));
-      setCommittedCount((prev) => prev + successCount);
+    if (successCount > 0) {
       await onProductsChanged?.();
     }
 
@@ -927,7 +1434,9 @@ export function AdminTelegramInboxTab({
 
     if (successCount > 0 && failedCount === 0) {
       toast.success(
-        `${successCount}개 묶음이 검수대기 상품으로 등록되었습니다.`
+        defaultTargetStatus === PRODUCT_STATUS.SELLING
+          ? `${successCount}건이 판매중으로 즉시 공개되었습니다.`
+          : `${successCount}건이 검수대기로 저장되었습니다.`
       );
     } else if (successCount > 0) {
       toast.error(
@@ -1251,6 +1760,33 @@ export function AdminTelegramInboxTab({
         </div>
       )}
 
+      {/* 멈춘(processing) 사진 자동 복구 배너 */}
+      {stuckProcessingCount > 0 && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-hb-xs text-amber-950"
+        >
+          <div className="space-y-0.5">
+            <p className="font-bold text-hb-sm">
+              이전 등록 도중 멈춘 사진 {stuckProcessingCount}장이 감지되었습니다.
+            </p>
+            <p className="text-amber-900">
+              네트워크 끊김이나 시간 초과로 잠긴 사진입니다. 아래 버튼으로 즉시 대기 목록에 되돌릴 수 있습니다.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={recoveringStuck}
+            onClick={handleRecoverStuckProcessing}
+            className="rounded-lg bg-amber-700 px-3.5 py-2 text-hb-xs font-bold text-white hover:bg-amber-800 disabled:opacity-40 cursor-pointer shrink-0"
+          >
+            {recoveringStuck
+              ? "복구 중..."
+              : `멈춘 사진 ${stuckProcessingCount}장 복구`}
+          </button>
+        </div>
+      )}
+
       {/* 상단 툴바 */}
       <div
         ref={toolbarTopRef}
@@ -1258,16 +1794,48 @@ export function AdminTelegramInboxTab({
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="flex flex-wrap items-baseline gap-2.5">
-              <h2 className="text-hb-lg font-bold text-[#141A23]">
-                텔레그램 사진 수집함
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-hb-lg font-extrabold text-[#141A23]">
+                텔레그램 원스톱 등록 스튜디오
               </h2>
-              <span className="text-hb-xs font-medium text-[#6B7280] tabular-nums">
+              <span className="rounded-full bg-[#F5F2EC] px-2.5 py-0.5 text-hb-xs font-bold text-[#4B5260] tabular-nums">
                 대기 {photos.length}장 · 묶음 {groups.length}개
               </span>
+              {pendingReviewProducts.length > 0 && (
+                <div
+                  role="group"
+                  aria-label="수집함 보기 전환"
+                  className="inline-flex rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] p-0.5 text-hb-xs font-bold"
+                >
+                  <button
+                    type="button"
+                    aria-pressed={subView === "inbox"}
+                    onClick={() => setSubView("inbox")}
+                    className={`rounded-md px-2.5 py-1 transition-colors cursor-pointer ${
+                      subView === "inbox"
+                        ? "bg-[#141A23] text-white"
+                        : "text-[#4B5260] hover:text-[#141A23]"
+                    }`}
+                  >
+                    대기 사진 ({groups.length})
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={subView === "pending"}
+                    onClick={() => setSubView("pending")}
+                    className={`rounded-md px-2.5 py-1 transition-colors cursor-pointer ${
+                      subView === "pending"
+                        ? "bg-sky-700 text-white"
+                        : "text-sky-800 hover:bg-sky-50"
+                    }`}
+                  >
+                    검수대기 상품 ({pendingReviewProducts.length})
+                  </button>
+                </div>
+              )}
             </div>
             <p className="mt-1 text-hb-xs text-[#6B7280]">
-              묶음을 확인한 뒤 등록하면 검수대기 상품으로 저장됩니다.
+              다른 탭으로 이동할 필요 없이, 사진 묶기 → AI 초안 확인·가격 입력 → <strong>바로 판매중 공개</strong>까지 이 화면에서 한 번에 끝냅니다.
             </p>
           </div>
           <div className="flex items-center gap-1.5">
@@ -1290,141 +1858,177 @@ export function AdminTelegramInboxTab({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 border-t border-[#E2E6EC] pt-3">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              disabled={isBusy || photos.length === 0}
-              onClick={handlePairFixedTwo}
-              className={`rounded-lg px-3 py-2 text-hb-xs font-semibold disabled:opacity-40 transition-colors cursor-pointer ${
-                oversizedGroups.length > 0
-                  ? "bg-[#E8521A] text-white hover:bg-[#D9531E]"
-                  : "border border-[#D1D5DB] bg-white text-[#141A23] hover:border-[#141A23]"
-              }`}
-            >
-              2장씩 묶기
-            </button>
-
-            <button
-              type="button"
-              disabled={isBusy || photos.length === 0}
-              onClick={handleRunAiGrouping}
-              className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-hb-xs font-semibold text-[#141A23] hover:border-[#141A23] disabled:opacity-40 transition-colors cursor-pointer"
-            >
-              AI 자동 묶음
-            </button>
-
-            {eligibleGroups.length > 0 && (
+        {subView === "inbox" && (
+          <div className="flex flex-wrap items-center gap-2 border-t border-[#E2E6EC] pt-3">
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
-                disabled={isBusy}
-                onClick={() => {
-                  if (selectedGroups.length === eligibleGroups.length) {
-                    setDeselectedKeys(
-                      new Set(eligibleGroups.map((g) => g.groupKey))
-                    );
-                  } else {
-                    setDeselectedKeys(new Set());
-                  }
-                }}
-                className="rounded-lg border border-[#D1D5DB] bg-[#F9FAFB] px-3 py-2 text-hb-xs font-semibold text-[#374151] hover:border-[#141A23] hover:text-[#141A23] disabled:opacity-40 cursor-pointer transition-colors"
-              >
-                {selectedGroups.length === eligibleGroups.length
-                  ? "선택 해제"
-                  : `전체 선택 (${eligibleGroups.length})`}
-              </button>
-            )}
-          </div>
-
-          {eligibleGroups.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5 sm:pl-2 sm:border-l sm:border-[#E2E6EC]">
-              <button
-                type="button"
-                disabled={isBusy || selectedGroups.length === 0}
-                onClick={() => runCommitQueue(selectedGroups)}
-                className={`rounded-lg px-4 py-2 text-hb-xs font-bold text-white disabled:opacity-40 transition-colors cursor-pointer tabular-nums ${
+                disabled={isBusy || photos.length === 0}
+                onClick={handlePairFixedTwo}
+                className={`rounded-lg px-3 py-2 text-hb-xs font-semibold disabled:opacity-40 transition-colors cursor-pointer ${
                   oversizedGroups.length > 0
-                    ? "bg-[#141A23] hover:bg-[#374151]"
-                    : "bg-[#E8521A] hover:bg-[#D9531E]"
+                    ? "bg-[#E8521A] text-white hover:bg-[#D9531E]"
+                    : "border border-[#D1D5DB] bg-white text-[#141A23] hover:border-[#141A23]"
                 }`}
               >
-                선택 등록 ({selectedGroups.length})
+                2장씩 묶기
               </button>
 
-              {totalPages > 1 && visibleSelectedGroups.length > 0 && (
-                <button
-                  type="button"
-                  disabled={isBusy}
-                  onClick={() => runCommitQueue(visibleSelectedGroups)}
-                  className="rounded-lg border border-[#E8521A]/50 bg-white px-3 py-2 text-hb-xs font-semibold text-[#C84312] hover:bg-[#FFF4EE] disabled:opacity-40 transition-colors cursor-pointer tabular-nums"
-                >
-                  현재 페이지 등록 ({visibleSelectedGroups.length})
-                </button>
-              )}
-            </div>
-          )}
+              <button
+                type="button"
+                disabled={isBusy || photos.length === 0}
+                onClick={handleRunAiGrouping}
+                className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-hb-xs font-semibold text-[#141A23] hover:border-[#141A23] disabled:opacity-40 transition-colors cursor-pointer"
+              >
+                AI 자동 묶음
+              </button>
 
-          {badNotePhotos.length > 0 && (
-            <button
-              type="button"
-              disabled={isBusy}
-              onClick={() =>
-                handleDiscardPhotos(
-                  badNotePhotos.map((p) => p.id),
-                  `AI가 식별 불가로 표시한 ${badNotePhotos.length}장을 수집함에서 제외할까요?`
-                )
-              }
-              className="rounded-lg border border-red-200 bg-white px-3 py-2 text-hb-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-40 cursor-pointer"
-            >
-              불량컷 제외 ({badNotePhotos.length})
-            </button>
-          )}
-
-          {activeRotatedCount > 0 && (
-            <button
-              type="button"
-              disabled={isBusy}
-              onClick={handleResetAllRotations}
-              className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-hb-xs font-semibold text-[#374151] hover:border-[#141A23] disabled:opacity-40 cursor-pointer"
-            >
-              회전 초기화 ({activeRotatedCount})
-            </button>
-          )}
-
-          {photos.length > 0 && (
-            <div className="sm:ml-auto flex flex-wrap items-center gap-1.5">
               {eligibleGroups.length > 0 && (
                 <button
                   type="button"
-                  disabled={isBusy || selectedGroups.length === 0}
-                  onClick={handleDiscardSelectedGroups}
-                  className="rounded-lg border border-[#E2E6EC] bg-white px-3 py-2 text-hb-xs font-semibold text-[#6B7280] hover:border-red-300 hover:text-red-700 disabled:opacity-40 cursor-pointer transition-colors"
+                  disabled={isBusy}
+                  onClick={() => {
+                    if (selectedGroups.length === eligibleGroups.length) {
+                      setDeselectedKeys(
+                        new Set(eligibleGroups.map((g) => g.groupKey))
+                      );
+                    } else {
+                      setDeselectedKeys(new Set());
+                    }
+                  }}
+                  className="rounded-lg border border-[#D1D5DB] bg-[#F9FAFB] px-3 py-2 text-hb-xs font-semibold text-[#374151] hover:border-[#141A23] hover:text-[#141A23] disabled:opacity-40 cursor-pointer transition-colors"
                 >
-                  선택 제외
+                  {selectedGroups.length === eligibleGroups.length
+                    ? "선택 해제"
+                    : `전체 선택 (${eligibleGroups.length})`}
                 </button>
               )}
+            </div>
 
+            {eligibleGroups.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 sm:pl-2 sm:border-l sm:border-[#E2E6EC]">
+                <button
+                  type="button"
+                  disabled={isBusy || selectedGroups.length === 0}
+                  onClick={() => handleRunBulkAnalyze(selectedGroups)}
+                  className="rounded-lg border border-[#141A23] bg-white px-3 py-2 text-hb-xs font-bold text-[#141A23] hover:bg-[#141A23] hover:text-white disabled:opacity-40 transition-colors cursor-pointer tabular-nums"
+                >
+                  선택 AI 초안 생성 ({selectedGroups.length})
+                </button>
+
+                <select
+                  aria-label="일괄 등록 시 기본 공개 상태"
+                  value={defaultTargetStatus}
+                  disabled={isBusy}
+                  onChange={(e) => {
+                    const next =
+                      e.target.value === PRODUCT_STATUS.PENDING_REVIEW
+                        ? PRODUCT_STATUS.PENDING_REVIEW
+                        : PRODUCT_STATUS.SELLING;
+                    setDefaultTargetStatus(next);
+                  }}
+                  className="h-9 rounded-lg border border-[#D1D5DB] bg-[#FAF9F6] px-2.5 text-hb-xs font-bold text-[#141A23]"
+                >
+                  <option value={PRODUCT_STATUS.SELLING}>
+                    등록 시: 판매중(즉시 공개)
+                  </option>
+                  <option value={PRODUCT_STATUS.PENDING_REVIEW}>
+                    등록 시: 검수대기(비공개)
+                  </option>
+                </select>
+
+                <button
+                  type="button"
+                  disabled={isBusy || selectedGroups.length === 0}
+                  onClick={() => runCommitQueue(selectedGroups)}
+                  className={`rounded-lg px-4 py-2 text-hb-xs font-bold text-white disabled:opacity-40 transition-colors cursor-pointer tabular-nums ${
+                    oversizedGroups.length > 0
+                      ? "bg-[#141A23] hover:bg-[#374151]"
+                      : defaultTargetStatus === PRODUCT_STATUS.SELLING
+                      ? "bg-[#E8521A] hover:bg-[#C84312]"
+                      : "bg-[#141A23] hover:bg-[#2A3342]"
+                  }`}
+                >
+                  {defaultTargetStatus === PRODUCT_STATUS.SELLING
+                    ? `선택 바로 판매중 등록 (${selectedGroups.length})`
+                    : `선택 검수대기 저장 (${selectedGroups.length})`}
+                </button>
+
+                {totalPages > 1 && visibleSelectedGroups.length > 0 && (
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => runCommitQueue(visibleSelectedGroups)}
+                    className="rounded-lg border border-[#E8521A]/50 bg-white px-3 py-2 text-hb-xs font-semibold text-[#C84312] hover:bg-[#FFF4EE] disabled:opacity-40 transition-colors cursor-pointer tabular-nums"
+                  >
+                    현재 페이지 등록 ({visibleSelectedGroups.length})
+                  </button>
+                )}
+              </div>
+            )}
+
+            {badNotePhotos.length > 0 && (
               <button
                 type="button"
                 disabled={isBusy}
-                onClick={handleClearAllInbox}
-                className="rounded-lg border border-red-200 bg-white px-3 py-2 text-hb-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-40 transition-colors cursor-pointer"
+                onClick={() =>
+                  handleDiscardPhotos(
+                    badNotePhotos.map((p) => p.id),
+                    `AI가 식별 불가로 표시한 ${badNotePhotos.length}장을 수집함에서 제외할까요?`
+                  )
+                }
+                className="rounded-lg border border-red-200 bg-white px-3 py-2 text-hb-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-40 cursor-pointer"
               >
-                전체 비우기
+                불량컷 제외 ({badNotePhotos.length})
               </button>
-            </div>
-          )}
-        </div>
+            )}
+
+            {activeRotatedCount > 0 && (
+              <button
+                type="button"
+                disabled={isBusy}
+                onClick={handleResetAllRotations}
+                className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-hb-xs font-semibold text-[#374151] hover:border-[#141A23] disabled:opacity-40 cursor-pointer"
+              >
+                회전 초기화 ({activeRotatedCount})
+              </button>
+            )}
+
+            {photos.length > 0 && (
+              <div className="sm:ml-auto flex flex-wrap items-center gap-1.5">
+                {eligibleGroups.length > 0 && (
+                  <button
+                    type="button"
+                    disabled={isBusy || selectedGroups.length === 0}
+                    onClick={handleDiscardSelectedGroups}
+                    className="rounded-lg border border-[#E2E6EC] bg-white px-3 py-2 text-hb-xs font-semibold text-[#6B7280] hover:border-red-300 hover:text-red-700 disabled:opacity-40 cursor-pointer transition-colors"
+                  >
+                    선택 제외
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={handleClearAllInbox}
+                  className="rounded-lg border border-red-200 bg-white px-3 py-2 text-hb-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-40 transition-colors cursor-pointer"
+                >
+                  전체 비우기
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* 일괄 등록 실패 요약 배너 (다른 페이지 카드 실패도 즉시 표시) */}
-        {failedGroups.length > 0 && !commitProgress.active && (
+        {subView === "inbox" && failedGroups.length > 0 && !commitProgress.active && (
           <div
             role="alert"
             className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-hb-xs text-red-900"
           >
             <div className="space-y-0.5 min-w-0">
               <p className="font-bold">
-                {failedGroups.length}개 묶음 등록 실패
+                {failedGroups.length}개 묶음 처리 실패 (개별 카드의 [확인·바로 등록]으로 직접 입력 등록 가능)
               </p>
               {firstFailureMessage && (
                 <p className="text-red-800 break-words">{firstFailureMessage}</p>
@@ -1450,7 +2054,7 @@ export function AdminTelegramInboxTab({
           </div>
         )}
 
-        {oversizedGroups.length > 0 && (
+        {subView === "inbox" && oversizedGroups.length > 0 && (
           <div className="rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-hb-xs text-amber-950">
             <strong>
               {TELEGRAM_MAX_PHOTOS_PER_PRODUCT}장 초과 묶음이{" "}
@@ -1482,7 +2086,40 @@ export function AdminTelegramInboxTab({
           </div>
         )}
 
-        {/* 순차 일괄 등록 진행률 바 */}
+        {/* AI 초안 일괄 생성 진행률 바 */}
+        {analyzeProgress.active && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="rounded-lg border border-[#CBD2DC] bg-[#F9FAFB] p-3.5 space-y-2"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 text-hb-xs font-semibold text-[#141A23]">
+              <span>{analyzeProgress.currentLabel}</span>
+              <div className="flex items-center gap-2">
+                <span className="tabular-nums font-bold">
+                  {analyzeProgress.done}/{analyzeProgress.total} (성공{" "}
+                  {analyzeProgress.success})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    abortAnalyzeRef.current = true;
+                  }}
+                  className="rounded border border-red-300 bg-white px-2.5 py-1 text-hb-xs font-semibold text-red-700 hover:bg-red-50 cursor-pointer"
+                >
+                  중단
+                </button>
+              </div>
+            </div>
+            <progress
+              value={analyzeProgress.done}
+              max={Math.max(1, analyzeProgress.total)}
+              className="w-full h-2 accent-[#141A23]"
+            />
+          </div>
+        )}
+
+        {/* 고속 등록 진행률 바 */}
         {commitProgress.active && (
           <div
             role="status"
@@ -1515,27 +2152,49 @@ export function AdminTelegramInboxTab({
           </div>
         )}
 
-        {/* 검수대기 저장 완료 안내 */}
-        {committedCount > 0 && !commitProgress.active && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-hb-xs text-emerald-950"
-          >
-            <span className="font-semibold">
-              {committedCount}건의 상품이 검수대기로 등록되었습니다.
-            </span>
-            {onJumpToPendingReview && (
-              <button
-                type="button"
-                onClick={onJumpToPendingReview}
-                className="rounded-lg bg-emerald-700 px-3 py-1.5 text-hb-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
-              >
-                검수대기함으로 이동
-              </button>
-            )}
-          </div>
-        )}
+        {/* 등록 완료 안내 */}
+        {(committedSummary.sellingCount > 0 || committedSummary.pendingCount > 0) &&
+          !commitProgress.active && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-hb-xs text-emerald-950"
+            >
+              <span className="font-semibold">
+                이번 세션에서{" "}
+                {committedSummary.sellingCount > 0 && (
+                  <strong>판매중 {committedSummary.sellingCount}건 즉시 공개</strong>
+                )}
+                {committedSummary.sellingCount > 0 &&
+                  committedSummary.pendingCount > 0 &&
+                  " · "}
+                {committedSummary.pendingCount > 0 && (
+                  <strong>검수대기 {committedSummary.pendingCount}건 저장</strong>
+                )}
+                되었습니다.
+              </span>
+              <div className="flex items-center gap-1.5">
+                {committedSummary.pendingCount > 0 && pendingReviewProducts.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setSubView("pending")}
+                    className="rounded-lg bg-emerald-700 px-3 py-1.5 text-hb-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
+                  >
+                    검수대기 바로 확인
+                  </button>
+                )}
+                {onJumpToPendingReview && committedSummary.sellingCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={onJumpToPendingReview}
+                    className="rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-hb-xs font-semibold text-emerald-900 hover:bg-emerald-100 cursor-pointer"
+                  >
+                    재고 목록 보기
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
 
         {/* 90일+ 판매완료 보조사진 정리 배너 */}
         {cleanupSummary.photoCount > 0 && (
@@ -1561,8 +2220,160 @@ export function AdminTelegramInboxTab({
         )}
       </div>
 
-      {/* 수집함 묶음 리스트 */}
-      {loading ? (
+      {/* 기존 검수대기(비공개) 인라인 검수 뷰 */}
+      {subView === "pending" ? (
+        <div className="rounded-xl border border-sky-200 bg-white p-4 sm:p-5 space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EAE5DC] pb-3">
+            <div>
+              <h3 className="text-hb-base font-bold text-[#141A23]">
+                기존 검수대기 상품 ({pendingReviewProducts.length}건 · 고객 비노출)
+              </h3>
+              <p className="text-hb-xs text-[#6B7280]">
+                가격 입력 또는 사진 회전 후 탭 이동 없이 바로 판매중으로 공개할 수 있습니다.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              {pendingReviewProducts.length > 0 && onBulkPublishPendingProducts && (
+                <button
+                  type="button"
+                  disabled={Boolean(busyActionId)}
+                  onClick={async () => {
+                    const items = pendingReviewProducts.map((p) => ({
+                      id: p.id,
+                      price:
+                        pendingPriceDrafts[p.id] ??
+                        (p.price && p.price > 0 ? String(p.price) : ""),
+                    }));
+                    if (
+                      !confirm(
+                        `검수대기 ${items.length}건을 모두 [판매중]으로 즉시 공개할까요?`
+                      )
+                    ) {
+                      return;
+                    }
+                    await onBulkPublishPendingProducts(items);
+                  }}
+                  className="rounded-lg bg-[#E8521A] px-3.5 py-2 text-hb-xs font-bold text-white hover:bg-[#C84312] disabled:opacity-40 cursor-pointer"
+                >
+                  전체 {pendingReviewProducts.length}건 판매중 일괄 공개
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setSubView("inbox")}
+                className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-hb-xs font-semibold text-[#374151] hover:border-[#141A23] cursor-pointer"
+              >
+                대기 사진으로 돌아가기
+              </button>
+            </div>
+          </div>
+
+          {pendingReviewProducts.length === 0 ? (
+            <p className="py-8 text-center text-hb-sm text-[#6B7280]">
+              남아 있는 검수대기 상품이 없습니다.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              {pendingReviewProducts.map((prod) => {
+                const imgs = splitImages(prod.image_url);
+                const draftPrice =
+                  pendingPriceDrafts[prod.id] ??
+                  (prod.price && prod.price > 0 ? String(prod.price) : "");
+                return (
+                  <div
+                    key={prod.id}
+                    className="rounded-xl border border-sky-200 bg-sky-50/30 p-3.5 space-y-3"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="flex gap-1.5 shrink-0">
+                        {imgs.slice(0, 3).map((url, idx) => (
+                          <div
+                            key={`${prod.id}-img-${idx}`}
+                            className="relative h-16 w-16 overflow-hidden rounded-lg border border-[#E2DDD3] bg-[#F5F2EC]"
+                          >
+                            <SafeImg
+                              src={url}
+                              alt={prod.title}
+                              className="h-full w-full object-cover"
+                            />
+                            {onRotateProductImage && (
+                              <button
+                                type="button"
+                                disabled={Boolean(busyActionId)}
+                                onClick={() => onRotateProductImage(prod, idx)}
+                                title="시계방향 90도 회전"
+                                aria-label={`${prod.title} ${idx + 1}번 사진 회전`}
+                                className="absolute bottom-0.5 right-0.5 rounded bg-[#141A23]/80 px-1 py-0.5 text-hb-xs font-bold text-white hover:bg-[#E8521A] disabled:opacity-40 cursor-pointer leading-none"
+                              >
+                                90°
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <span className="text-hb-xs font-bold text-sky-900">
+                          {normalizeProductCategory(prod.category)}
+                        </span>
+                        <h4 className="truncate text-hb-sm font-bold text-[#141A23]">
+                          {prod.title}
+                        </h4>
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            aria-label={`${prod.title} 판매가 입력`}
+                            value={draftPrice}
+                            onChange={(e) =>
+                              setPendingPriceDrafts((prev) => ({
+                                ...prev,
+                                [prod.id]: e.target.value.replace(/[^0-9]/g, ""),
+                              }))
+                            }
+                            placeholder="판매가(원, 비우면 가격문의)"
+                            className="h-8 flex-1 min-w-[140px] rounded-md border border-[#CBD2DC] bg-white px-2.5 text-hb-xs"
+                          />
+                          {onPublishPendingProduct && (
+                            <button
+                              type="button"
+                              disabled={busyActionId === `prod-publish-${prod.id}`}
+                              onClick={() =>
+                                onPublishPendingProduct(prod.id, draftPrice)
+                              }
+                              className="h-8 rounded-md bg-[#E8521A] px-3 text-hb-xs font-bold text-white hover:bg-[#C84312] disabled:opacity-40 cursor-pointer"
+                            >
+                              판매중 공개
+                            </button>
+                          )}
+                          {onEditExistingProduct && (
+                            <button
+                              type="button"
+                              onClick={() => onEditExistingProduct(prod)}
+                              className="h-8 rounded-md border border-[#D1D5DB] bg-white px-2.5 text-hb-xs font-bold text-[#141A23] hover:border-[#141A23] cursor-pointer"
+                            >
+                              상세 편집
+                            </button>
+                          )}
+                          {onDeleteExistingProduct && (
+                            <button
+                              type="button"
+                              disabled={busyActionId === `prod-del-${prod.id}`}
+                              onClick={() => onDeleteExistingProduct(prod)}
+                              className="h-8 rounded-md border border-red-200 bg-red-50 px-2.5 text-hb-xs font-bold text-red-600 hover:bg-red-100 cursor-pointer"
+                            >
+                              삭제
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      ) : loading ? (
         <div className="rounded-xl border border-[#E2E6EC] bg-white p-10 text-center text-hb-sm font-medium text-[#6B7280]">
           텔레그램 수집함 사진 목록을 불러오는 중입니다...
         </div>
@@ -1612,6 +2423,10 @@ export function AdminTelegramInboxTab({
               const isSelected =
                 commitCheck.allowed && !deselectedKeys.has(group.groupKey);
               const groupFailure = failedByGroup[group.groupKey];
+              const groupDraft = draftsByGroup[group.groupKey];
+              const isAnalyzingThis = analyzingGroupKeys.has(group.groupKey);
+              const isCommittingThis = committingGroupKeys.has(group.groupKey);
+              const hasDraftReady = Boolean(groupDraft?.title.trim());
 
               return (
                 <article
@@ -1623,6 +2438,8 @@ export function AdminTelegramInboxTab({
                       ? "border-red-300"
                       : !commitCheck.allowed
                       ? "border-amber-300 bg-amber-50/20"
+                      : hasDraftReady
+                      ? "border-[#E8521A]/50 shadow-2xs"
                       : isSelected
                       ? "border-[#CBD2DC]"
                       : "border-[#E2E6EC] opacity-80"
@@ -1669,7 +2486,7 @@ export function AdminTelegramInboxTab({
                       {group.photos.length >= 2 && (
                         <button
                           type="button"
-                          disabled={isBusy}
+                          disabled={isBusy || isCommittingThis}
                           onClick={() =>
                             handleSwapGroupPhotos(
                               group.groupKey,
@@ -1689,7 +2506,7 @@ export function AdminTelegramInboxTab({
                       {groupIdx > 0 && (
                         <button
                           type="button"
-                          disabled={isBusy}
+                          disabled={isBusy || isCommittingThis}
                           onClick={() => handleMergeWithPrevious(groupIdx)}
                           className="rounded-md border border-[#E2E6EC] bg-white px-2 py-1 text-hb-xs font-medium text-[#374151] hover:border-[#141A23] hover:text-[#141A23] disabled:opacity-40 cursor-pointer transition-colors"
                         >
@@ -1699,15 +2516,15 @@ export function AdminTelegramInboxTab({
 
                       <button
                         type="button"
-                        disabled={isBusy || !commitCheck.allowed}
-                        onClick={() => runCommitQueue([group])}
-                        className="rounded-md bg-[#FFF4EE] px-2.5 py-1 text-hb-xs font-semibold text-[#C84312] hover:bg-[#E8521A] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                        disabled={!commitCheck.allowed || isCommittingThis}
+                        onClick={() => handleOpenRegisterDrawer(group)}
+                        className="rounded-md bg-[#FFF4EE] px-2.5 py-1 text-hb-xs font-bold text-[#C84312] hover:bg-[#E8521A] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                       >
-                        {groupFailure
-                          ? "재시도"
-                          : commitCheck.allowed
-                          ? "등록"
-                          : `${TELEGRAM_MAX_PHOTOS_PER_PRODUCT}장 이하`}
+                        {!commitCheck.allowed
+                          ? `${TELEGRAM_MAX_PHOTOS_PER_PRODUCT}장 이하`
+                          : hasDraftReady
+                          ? "상세 편집"
+                          : "확인 · 바로 등록"}
                       </button>
                     </div>
                   </header>
@@ -1732,7 +2549,7 @@ export function AdminTelegramInboxTab({
                         key={photo.id}
                         photo={photo}
                         indexInGroup={photoIdx}
-                        disabled={isBusy}
+                        disabled={isBusy || isCommittingThis}
                         rotationDeg={manualRotations[photo.id] ?? 0}
                         canMakePrimary={
                           group.photos.length >= 3 && photoIdx >= 2
@@ -1754,6 +2571,108 @@ export function AdminTelegramInboxTab({
                       />
                     ))}
                   </div>
+
+                  {/* 카드 하단 원스톱 인라인 초안 & 즉시 등록 바 */}
+                  {commitCheck.allowed && (
+                    <div className="border-t border-[#F0F2F5] pt-2.5 space-y-2">
+                      {groupDraft ? (
+                        <>
+                          {groupDraft.aiError && (
+                            <p className="text-hb-xs font-semibold text-amber-800">
+                              AI 판독 실패 — 아래에 직접 입력해 바로 등록하세요.
+                            </p>
+                          )}
+                          <input
+                            type="text"
+                            aria-label={`묶음 #${groupIdx + 1} 상품명`}
+                            disabled={isCommittingThis}
+                            value={groupDraft.title}
+                            onChange={(e) =>
+                              updateGroupDraft(group.groupKey, {
+                                title: e.target.value,
+                              })
+                            }
+                            placeholder="상품명 입력 (필수)"
+                            className="h-8 w-full rounded-md border border-[#D1D5DB] bg-[#FAF9F6] px-2.5 text-hb-xs font-bold text-[#141A23] focus:bg-white"
+                          />
+                          <div className="grid grid-cols-2 gap-1.5">
+                            <select
+                              aria-label={`묶음 #${groupIdx + 1} 카테고리`}
+                              disabled={isCommittingThis}
+                              value={groupDraft.category}
+                              onChange={(e) =>
+                                updateGroupDraft(group.groupKey, {
+                                  category: e.target.value,
+                                })
+                              }
+                              className="h-8 rounded-md border border-[#D1D5DB] bg-white px-2 text-hb-xs font-semibold text-[#141A23]"
+                            >
+                              {PRODUCT_CATEGORIES.map((c) => (
+                                <option key={c} value={c}>
+                                  {c}
+                                </option>
+                              ))}
+                            </select>
+                            <input
+                              type="text"
+                              inputMode="numeric"
+                              aria-label={`묶음 #${groupIdx + 1} 판매가`}
+                              disabled={isCommittingThis}
+                              value={groupDraft.price}
+                              onChange={(e) =>
+                                updateGroupDraft(group.groupKey, {
+                                  price: e.target.value.replace(/[^0-9]/g, ""),
+                                })
+                              }
+                              placeholder="판매가(원 · 공란=문의)"
+                              className="h-8 rounded-md border border-[#D1D5DB] bg-white px-2 text-hb-xs text-[#141A23]"
+                            />
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              disabled={isCommittingThis || !groupDraft.title.trim()}
+                              onClick={() => void handleQuickCommitCard(group)}
+                              className="h-8 flex-1 rounded-md bg-[#E8521A] px-3 text-hb-xs font-bold text-white hover:bg-[#C84312] disabled:opacity-40 transition-colors cursor-pointer"
+                            >
+                              {isCommittingThis
+                                ? "등록 중..."
+                                : groupDraft.targetStatus === PRODUCT_STATUS.SELLING
+                                ? "바로 판매중 등록"
+                                : "검수대기 저장"}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isCommittingThis}
+                              onClick={() => handleOpenRegisterDrawer(group)}
+                              className="h-8 rounded-md border border-[#D1D5DB] bg-white px-2.5 text-hb-xs font-semibold text-[#374151] hover:border-[#141A23] cursor-pointer"
+                            >
+                              상세
+                            </button>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            disabled={isBusy || isAnalyzingThis || isCommittingThis}
+                            onClick={() => void requestGroupAnalyze(group)}
+                            className="h-8 flex-1 rounded-md border border-[#D1D5DB] bg-white px-2.5 text-hb-xs font-bold text-[#141A23] hover:border-[#141A23] disabled:opacity-40 transition-colors cursor-pointer"
+                          >
+                            {isAnalyzingThis ? "AI 초안 작성 중..." : "AI 초안 채우기"}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isCommittingThis}
+                            onClick={() => handleOpenRegisterDrawer(group)}
+                            className="h-8 flex-1 rounded-md bg-[#141A23] px-2.5 text-hb-xs font-bold text-white hover:bg-[#E8521A] disabled:opacity-40 transition-colors cursor-pointer"
+                          >
+                            확인 · 바로 등록
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </article>
               );
             })}
@@ -1771,6 +2690,58 @@ export function AdminTelegramInboxTab({
           )}
         </div>
       )}
+
+      {(() => {
+        const drawerGroupIndex = drawerGroupKey
+          ? groups.findIndex((g) => g.groupKey === drawerGroupKey)
+          : -1;
+        const drawerGroup =
+          drawerGroupIndex >= 0 ? groups[drawerGroupIndex] : null;
+        const drawerDraft = drawerGroup
+          ? draftsByGroup[drawerGroup.groupKey] ??
+            createEmptyDraft(defaultTargetStatus)
+          : null;
+        return (
+          <TelegramDirectRegisterDrawer
+            group={drawerGroup}
+            groupLabel={
+              drawerGroupIndex >= 0 ? `묶음 #${drawerGroupIndex + 1}` : "상품 묶음"
+            }
+            draft={drawerDraft}
+            analyzing={
+              drawerGroup ? analyzingGroupKeys.has(drawerGroup.groupKey) : false
+            }
+            submitting={
+              drawerGroup ? committingGroupKeys.has(drawerGroup.groupKey) : false
+            }
+            manualRotations={manualRotations}
+            thumbStore={thumbStore}
+            onClose={() => setDrawerGroupKey(null)}
+            onChangeDraft={(patch) => {
+              if (!drawerGroup) return;
+              updateGroupDraft(drawerGroup.groupKey, patch);
+            }}
+            onRunAnalyze={() => {
+              if (!drawerGroup) return;
+              void requestGroupAnalyze(drawerGroup);
+            }}
+            onRotatePhoto={handleRotatePhoto}
+            onSwapFirstTwo={() => {
+              if (!drawerGroup) return;
+              void handleSwapGroupPhotos(
+                drawerGroup.groupKey,
+                0,
+                1,
+                String(drawerGroupIndex + 1)
+              );
+            }}
+            onSubmit={() => {
+              if (!drawerGroup) return;
+              void handleQuickCommitCard(drawerGroup);
+            }}
+          />
+        );
+      })()}
 
       <TelegramFullPreviewModal
         photo={inspectingPhoto}

@@ -49,6 +49,7 @@ interface AdminProductListProps {
   onBulkDeleteProducts?: (
     targets: readonly AdminProductRow[]
   ) => Promise<boolean | void> | boolean | void;
+  onOpenCreateProduct?: () => void;
 }
 
 /** 관리자 대시보드 재고 상품 목록, 검수대기 공개, 카테고리 오분류 보정 및 장기재고·스토리지 점검 패널 */
@@ -75,6 +76,7 @@ export function AdminProductList({
   onRotateProductImage,
   onDeleteProduct,
   onBulkDeleteProducts,
+  onOpenCreateProduct,
 }: AdminProductListProps) {
   const [pendingPriceDrafts, setPendingPriceDrafts] = useState<
     Record<string, string>
@@ -261,17 +263,26 @@ export function AdminProductList({
   };
 
   return (
-    <section className="rounded-xl border border-[#E2E6EC] bg-white p-5 sm:p-6 lg:col-span-7 space-y-4 shadow-2xs">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E6EC] pb-3">
+    <section className="rounded-xl border border-[#E2E6EC] bg-white p-5 sm:p-6 space-y-4 shadow-2xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E6EC] pb-3.5">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-hb-lg font-bold text-[#141A23]">
-            재고 목록 ({products.length}건)
+          <h2 className="text-hb-lg font-extrabold text-[#141A23]">
+            전체 재고 관리 ({products.length}건)
           </h2>
+          {onOpenCreateProduct && (
+            <button
+              type="button"
+              onClick={onOpenCreateProduct}
+              className="h-9 rounded-lg bg-[#E8521A] px-3.5 text-hb-xs font-bold text-white hover:bg-[#C84312] transition-colors cursor-pointer"
+            >
+              + 수동 상품 등록
+            </button>
+          )}
           {products.length > 0 && (
             <button
               type="button"
               onClick={() => onOpenSmartCrop(products[0])}
-              className="h-8 rounded-lg border border-[#F5CEBE] bg-[#FFF4EE] px-2.5 text-hb-xs font-bold text-[#C84312] hover:bg-[#C84312] hover:text-white transition-colors cursor-pointer"
+              className="h-9 rounded-lg border border-[#F5CEBE] bg-[#FFF4EE] px-3 text-hb-xs font-bold text-[#C84312] hover:bg-[#C84312] hover:text-white transition-colors cursor-pointer"
               title="현재 필터링된 기존 매물 사진을 1건씩 Before/After 확인하며 AI 스마트 크롭 보정"
             >
               사진 일괄 크롭 검수

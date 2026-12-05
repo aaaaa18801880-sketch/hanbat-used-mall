@@ -72,7 +72,15 @@ export async function GET(req: NextRequest) {
       Date.now() - 90 * 24 * 60 * 60 * 1000
     ).toISOString();
 
-    const [inboxRes, soldRes] = await Promise.all([
+    let stuckQuery = supabase
+      .from("telegram_inbox_photos")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "processing");
+    if (ingestChatId) {
+      stuckQuery = stuckQuery.eq("chat_id", ingestChatId);
+    }
+
+    const [inboxRes, soldRes, stuckRes] = await Promise.all([
       fetchAllPendingInbox(),
       supabase
         .from("products")
@@ -82,6 +90,7 @@ export async function GET(req: NextRequest) {
         .lt("created_at", soldCutoffIso)
         .order("created_at", { ascending: true })
         .limit(500),
+      stuckQuery,
     ]);
 
     if (inboxRes.error) {
@@ -93,6 +102,7 @@ export async function GET(req: NextRequest) {
         {
           photos: [],
           totalPendingCount: 0,
+          stuckProcessingCount: 0,
           envStatus: getTelegramIngestEnvStatus(),
           cleanupSummary: { productCount: 0, photoCount: 0 },
           migrationRequired: tableMissing,
@@ -108,6 +118,7 @@ export async function GET(req: NextRequest) {
       inboxRes.data ?? [],
       ingestChatId
     );
+    const stuckProcessingCount = stuckRes.error ? 0 : (stuckRes.count ?? 0);
 
     const cleanupTargets = soldRes.error
       ? []
@@ -123,6 +134,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       photos,
       totalPendingCount: photos.length,
+      stuckProcessingCount,
       envStatus: getTelegramIngestEnvStatus(),
       cleanupSummary: {
         productCount: cleanupTargets.length,
@@ -155,11 +167,41 @@ export async function PATCH(req: NextRequest) {
     );
   }
 
-  let body: { updates?: unknown };
+  let body: { updates?: unknown; recoverStuckProcessing?: unknown };
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ error: "잘못된 요청 형식입니다." }, { status: 400 });
+  }
+
+  if (body.recoverStuckProcessing === true) {
+    try {
+      const supabase = createAnonServerClient(adminCheck.accessToken);
+      const ingestChatId = getTelegramIngestChatId();
+      let recoverQuery = supabase
+        .from("telegram_inbox_photos")
+        .update({ status: "pending" }, { count: "exact" })
+        .eq("status", "processing");
+      if (ingestChatId) {
+        recoverQuery = recoverQuery.eq("chat_id", ingestChatId);
+      }
+      const { count, error } = await recoverQuery;
+      if (error) throw error;
+      return NextResponse.json({
+        ok: true,
+        recoveredCount: count ?? 0,
+      });
+    } catch (err: unknown) {
+      return NextResponse.json(
+        {
+          error:
+            err instanceof Error
+              ? err.message
+              : "멈춘 사진 복구에 실패했습니다.",
+        },
+        { status: 500 }
+      );
+    }
   }
 
   const updates = Array.isArray(body.updates) ? body.updates : [];

@@ -1,12 +1,6 @@
 // 파일 경로: components/admin/admin-types.ts
 
-export type AdminTab =
-  | "overview"
-  | "inquiries"
-  | "products"
-  | "telegram"
-  | "delivery"
-  | "notifications";
+export type AdminTab = "telegram" | "products" | "inquiries" | "operations";
 
 export interface AdminProductRow {
   id: string;
