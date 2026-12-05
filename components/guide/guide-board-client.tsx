@@ -37,9 +37,9 @@ function GuideCard({
     <li className="h-full">
       <Link
         href={`/guide/${article.slug}`}
-        className="group flex h-full flex-col overflow-hidden rounded-2xl border border-hb-border bg-white shadow-2xs transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-hb-ink hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
+        className="group flex h-full flex-col overflow-hidden rounded-[20px] border border-hb-border bg-white shadow-2xs transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-hb-ink hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
       >
-        <div className="relative aspect-[16/9] w-full overflow-hidden bg-hb-warm border-b border-hb-border">
+        <div className="relative aspect-[16/9] w-full overflow-hidden bg-hb-surface-muted border-b border-hb-border">
           <GuideThumbnailImage
             src={article.thumbnailSrc}
             alt={article.thumbnailAlt}
@@ -322,10 +322,10 @@ export function GuideBoardClient({
 
   return (
     <div>
-      {/* 단일 카테고리 탭 + 검색 + 정렬 바 */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 mb-6 border-b border-hb-border pb-3">
+      {/* Material Design 3 톤 필터 칩 + 검색 + 정렬 바 */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-6">
         <div
-          className="flex items-center gap-5 sm:gap-6 overflow-x-auto scrollbar-none"
+          className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 scrollbar-none"
           role="tablist"
           aria-label="주제별 분류"
         >
@@ -338,33 +338,27 @@ export function GuideBoardClient({
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleCategoryChange(category)}
-                className={`relative pb-2 text-hb-xs sm:text-hb-sm font-bold whitespace-nowrap transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink rounded-sm [touch-action:manipulation] ${
+                className={`inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-hb-xs sm:text-hb-sm font-bold whitespace-nowrap transition-[background-color,color,border-color,transform] duration-150 active:scale-[0.97] shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
                   active
-                    ? "text-hb-ink"
-                    : "text-hb-text-muted hover:text-hb-ink"
+                    ? "bg-hb-ink text-white shadow-2xs"
+                    : "border border-hb-border bg-white text-hb-text-secondary hover:bg-hb-surface-muted hover:text-hb-ink"
                 }`}
               >
-                {category}
+                <span>{category}</span>
                 <span
-                  className={`ml-1.5 font-mono text-hb-xs tabular-nums ${
-                    active ? "text-hb-brand-text" : "text-hb-text-muted"
+                  className={`font-mono text-hb-xs tabular-nums ${
+                    active ? "text-hb-orange-light" : "text-hb-text-muted"
                   }`}
                 >
                   {categoryCounts[category] ?? 0}
                 </span>
-                <span
-                  aria-hidden="true"
-                  className={`absolute inset-x-0 bottom-0 h-[2px] bg-hb-ink transition-opacity ${
-                    active ? "opacity-100" : "opacity-0"
-                  }`}
-                />
               </button>
             );
           })}
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <div className="relative flex-1 lg:w-[220px]">
+          <div className="relative flex-1 lg:w-[196px]">
             <input
               type="search"
               value={searchQuery}

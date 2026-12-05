@@ -556,7 +556,58 @@ export async function generateGeminiWithFallback(options: {
 }
 
 /**
- * Gemini JSON 응답에서 마크다운 코드펜스와 비이스케이프 제어문자를 보정해 객체로 파싱합니다.
+ * 응답이 토큰 한도로 중간에 끊긴 JSON 객체를 문자열/이스케이프 상태를 추적해
+ * 닫히지 않은 따옴표·배열·객체만 구조적으로 닫아 유효한 JSON으로 복원합니다.
+ */
+function closeTruncatedJsonObject(input: string): string | null {
+  const start = input.indexOf("{");
+  if (start === -1) return null;
+
+  const stack: Array<"{" | "["> = [];
+  let inString = false;
+  let escaped = false;
+  let result = "";
+
+  for (let i = start; i < input.length; i += 1) {
+    const ch = input[i];
+    result += ch;
+
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (ch === "\\") {
+        escaped = true;
+      } else if (ch === '"') {
+        inString = false;
+      }
+      continue;
+    }
+
+    if (ch === '"') {
+      inString = true;
+    } else if (ch === "{" || ch === "[") {
+      stack.push(ch);
+    } else if (ch === "}" || ch === "]") {
+      const expected = ch === "}" ? "{" : "[";
+      if (stack[stack.length - 1] !== expected) return null;
+      stack.pop();
+      if (stack.length === 0) return result;
+    }
+  }
+
+  if (stack.length === 0) return null;
+  if (escaped) result = result.slice(0, -1);
+  if (inString) result += '"';
+
+  result = result.replace(/,\s*$/, "");
+  for (let i = stack.length - 1; i >= 0; i -= 1) {
+    result += stack[i] === "{" ? "}" : "]";
+  }
+  return result;
+}
+
+/**
+ * Gemini JSON 응답에서 마크다운 코드펜스·비이스케이프 제어문자·잘린 끝부분을 보정해 객체로 파싱합니다.
  */
 export function parseGeminiJsonObject(responseText: string): {
   parsed: Record<string, unknown> | null;
@@ -577,25 +628,31 @@ export function parseGeminiJsonObject(responseText: string): {
     cleaned = cleaned.substring(firstBrace, lastBrace + 1);
   }
 
-  try {
-    const parsed = JSON.parse(cleaned);
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-      return { parsed: parsed as Record<string, unknown>, cleaned };
+  const tryParseObject = (candidate: string): Record<string, unknown> | null => {
+    try {
+      const value = JSON.parse(candidate);
+      if (value && typeof value === "object" && !Array.isArray(value)) {
+        return value as Record<string, unknown>;
+      }
+    } catch {
+      return null;
     }
-  } catch {
-    // 문자열 내 제어문자 보정 후 재시도
-  }
+    return null;
+  };
 
-  try {
-    const sanitized = cleaned.replace(/"((?:[^"\\]|\\.)*)"/g, (match) =>
-      match.replace(/(?<!\\)\r?\n/g, "\\n").replace(/(?<!\\)\t/g, "\\t")
-    );
-    const parsed = JSON.parse(sanitized);
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-      return { parsed: parsed as Record<string, unknown>, cleaned };
-    }
-  } catch {
-    // 호출부 폴백 처리에 위임
+  const direct = tryParseObject(cleaned);
+  if (direct) return { parsed: direct, cleaned };
+
+  const sanitized = cleaned.replace(/"((?:[^"\\]|\\.)*)"/g, (match) =>
+    match.replace(/(?<!\\)\r?\n/g, "\\n").replace(/(?<!\\)\t/g, "\\t")
+  );
+  const fromSanitized = tryParseObject(sanitized);
+  if (fromSanitized) return { parsed: fromSanitized, cleaned };
+
+  const closed = closeTruncatedJsonObject(sanitized);
+  if (closed) {
+    const recovered = tryParseObject(closed);
+    if (recovered) return { parsed: recovered, cleaned };
   }
 
   return { parsed: null, cleaned };

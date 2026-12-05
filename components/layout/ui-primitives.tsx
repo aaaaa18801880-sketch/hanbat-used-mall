@@ -112,11 +112,11 @@ export function HanbatBrandLogo({
   dark?: boolean;
   size?: "default" | "compact";
 }) {
-  const primaryInk = dark ? "#FFFFFF" : "#141A23";
-  const accentFill = dark ? "#FF8A50" : "#E8521A";
+  const primaryInk = dark ? "#FFFFFF" : "#191F28";
+  const accentFill = dark ? "#60A5FA" : "#1B64DA";
 
   return (
-    <span className="inline-flex items-center gap-2 sm:gap-2.5 select-none">
+    <span className="inline-flex items-center gap-2 sm:gap-2.5 select-none whitespace-nowrap shrink-0">
       <svg
         viewBox="0 0 40 40"
         fill="none"
@@ -140,7 +140,7 @@ export function HanbatBrandLogo({
             size === "compact"
               ? "text-hb-lg"
               : "text-hb-lg sm:text-hb-xl"
-          } ${dark ? "text-white" : "text-[#141A23]"}`}
+          } ${dark ? "text-white" : "text-hb-ink"}`}
         >
           {STORE.name}
         </span>
@@ -232,14 +232,14 @@ export function SectionHeading({
         {eyebrow && (
           <p
             className={`mb-1.5 text-hb-xs sm:text-hb-sm font-bold tracking-[-0.01em] ${
-              dark ? "text-[#FF8A50]" : "text-hb-brand-text"
+              dark ? "text-hb-orange-light" : "text-hb-brand-text"
             }`}
           >
             {eyebrow}
           </p>
         )}
         <h2
-          className={`text-hb-xl sm:text-hb-2xl font-bold leading-[1.26] tracking-[-0.025em] break-keep [text-wrap:balance] ${
+          className={`text-hb-xl sm:text-hb-2xl font-extrabold leading-[1.24] tracking-[-0.028em] break-keep [text-wrap:balance] ${
             dark ? "text-white" : "text-hb-ink"
           }`}
         >
@@ -247,7 +247,7 @@ export function SectionHeading({
         </h2>
         {desc && (
           <p
-            className={`mt-2 max-w-2xl text-hb-sm sm:text-hb-base leading-[1.65] break-keep [text-wrap:pretty] ${
+            className={`mt-2 max-w-2xl text-hb-sm sm:text-hb-base leading-[1.6] break-keep [text-wrap:pretty] ${
               dark ? "text-white/75" : "text-hb-text-secondary"
             }`}
           >

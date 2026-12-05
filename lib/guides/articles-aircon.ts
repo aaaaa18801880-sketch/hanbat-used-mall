@@ -8,7 +8,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     slug: "new-aircon-repair-delay",
     category: "에어컨 · 냉난방",
     isPinned: true,
-    title: "신형 에어컨 수리 맡기면 3~4주 걸리는 이유",
+    title: "신형 에어컨 수리 3~4주 걸리는 이유",
     summary:
       "신형 인버터 에어컨이 한여름에 멈추면 기사 방문부터 보드(PCB) 수급까지 한 달 가까이 밀리는 경우가 많습니다. 수리 구조가 왜 달라졌는지와 영업장에서 공백을 줄이는 선택 기준을 정리했습니다.",
     readMinutes: 4,
@@ -102,7 +102,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 8,
     slug: "aircon-how-it-works-and-parts",
     category: "에어컨 · 냉난방",
-    title: "에어컨의 작동 방식과 사용하는 부품, 왜 고장까지 연결될까?",
+    title: "에어컨 작동 원리와 주요 고장 부품",
     summary:
       "에어컨은 냉매 순환으로 실내 열을 실외로 옮기는 장치입니다. 핵심 부품의 역할과 작은 관리 소홀이 큰 고장으로 이어지는 원인을 정리했습니다.",
     readMinutes: 5,
@@ -199,7 +199,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 9,
     slug: "why-outdoor-unit-survives-rain-and-shock",
     category: "에어컨 · 냉난방",
-    title: "에어컨 실외기를 비·눈 오는 밖에 두는데도 왜 고장이 안 날까?",
+    title: "에어컨 실외기 비·눈 맞아도 되는 이유",
     summary:
       "에어컨 실외기는 옥외 노출을 전제로 방수·방진 구조를 갖췄지만 특정 조건에서는 쉽게 손상됩니다. 비·바람을 견디는 설계 방식과 실제 현장에서 고장이 나는 예외 조건을 정리했습니다.",
     readMinutes: 4,
@@ -278,7 +278,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 10,
     slug: "what-is-pcb-and-why-it-fails",
     category: "에어컨 · 냉난방",
-    title: "에어컨 PCB란 무엇이며, 왜 고장 나면 전체가 멈출까?",
+    title: "에어컨 PCB 기판 역할과 고장 원인",
     summary:
       "서비스 점검에서 자주 나오는 'PCB(메인보드) 교체'의 뜻과, 기판이 손상되는 주된 현장 원인 및 부품 전체를 바꿔야 하는 이유를 정리했습니다.",
     readMinutes: 4,
@@ -352,7 +352,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 11,
     slug: "why-ceiling-aircon-install-costs-more",
     category: "에어컨 · 냉난방",
-    title: "천장형 에어컨·냉난방기는 왜 스탠드형보다 설치비가 비쌀까?",
+    title: "천장형 vs 스탠드 에어컨 설치비 차이",
     summary:
       "천장형(1Way·4Way) 시스템 에어컨 설치 견적이 스탠드형보다 2~3배가량 높게 나오는 이유를 천장 고정, 드레인 펌프, 분할 방문 공정 기준으로 정리했습니다.",
     readMinutes: 5,
@@ -443,7 +443,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 12,
     slug: "why-no-outdoor-unit-on-walkway-defrost",
     category: "에어컨 · 냉난방",
-    title: "냉난방기 실외기를 사람 다니는 길가에 두면 안 되는 이유 (제상 기능)",
+    title: "냉난방기 실외기 제상수·결빙 주의점",
     summary:
       "겨울철 난방을 가동하면 실외기에서 제상수와 흰 수증기가 쏟아집니다. 보행자 길가 바로 옆에 설치할 때 생기는 결빙·민원 원인과 방지 방법을 정리했습니다.",
     readMinutes: 4,
@@ -529,7 +529,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 13,
     slug: "fixed-speed-vs-inverter-aircon",
     category: "에어컨 · 냉난방",
-    title: "정속형 vs 인버터 에어컨 차이점과 각각의 현실적인 장단점",
+    title: "정속형 vs 인버터 에어컨 차이점",
     summary:
       "정속형과 인버터 에어컨의 압축기 운전 방식 차이에 따른 전기요금, 고장 빈도, 수리비 비교와 본체 명판으로 방식을 구별하는 기준을 정리했습니다.",
     readMinutes: 4,
@@ -624,7 +624,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 20,
     slug: "aircon-refrigerant-annual-recharge-myth",
     category: "에어컨 · 냉난방",
-    title: "에어컨 가스는 매년 충전해야 한다? 냉매 부족의 진짜 원인과 누설 체크포인트",
+    title: "에어컨 가스 매년 충전 오해와 누설 점검",
     summary:
       "에어컨 냉매(가스)는 연료처럼 써서 닳는 소모품이 아닙니다. 폐쇄 회로를 순환하는 냉매가 부족해지는 실제 이유와 배관 누설 확인 방법을 정리했습니다.",
     readMinutes: 4,
@@ -695,7 +695,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 21,
     slug: "aircon-pyeong-sizing-cafe-restaurant",
     category: "에어컨 · 냉난방",
-    title: "같은 20평인데 왜 카페는 1.5배, 고깃집은 3~4배 큰 에어컨을 써야 할까?",
+    title: "카페·식당·고깃집 에어컨 평형 기준",
     summary:
       "실평수 20평이라도 가정·사무실과 달리 통유리 카페는 약 1.5배, 일반 식당은 2배, 불판과 환기통(닥트)이 도는 고깃집은 3~4배(60~80평형)가 필요합니다. 왜 바닥 면적만 보면 한여름에 실패하는지 알기 쉽게 정리했습니다.",
     readMinutes: 5,
@@ -797,7 +797,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 24,
     slug: "inverter-aircon-24h-on-vs-off-electricity",
     category: "에어컨 · 냉난방",
-    title: "인버터 에어컨 24시간 켜두기 vs 껐다 켜기, 전기세 아끼는 진짜 기준 (+ 제습 vs 냉방)",
+    title: "인버터 에어컨 24시간 vs 껐다 켜기",
     summary:
       "인버터 에어컨을 24시간 계속 켜둔다고 무조건 전기세가 적게 나오는 것은 아닙니다. 정속형·인버터 구분에 따른 외출 시간 기준과 제습 모드 전기요금 차이를 정리했습니다.",
     readMinutes: 4,
@@ -877,7 +877,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 25,
     slug: "aircon-indoor-water-leak-causes",
     category: "에어컨 · 냉난방",
-    title: "에어컨 실내기에서 물이 떨어질 때 원인 4가지 (드레인·펌프·결빙 구분법)",
+    title: "에어컨 실내기 물 떨어짐 원인 4가지",
     summary:
       "에어컨 바람은 시원한데 실내기 아래로 물이 샌다면 냉매 부족보다 드레인(물받이) 막힘이나 배수호스 기울기 문제인 경우가 대부분입니다. 증상별 원인과 확인 방법입니다.",
     readMinutes: 4,
@@ -949,7 +949,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 26,
     slug: "aircon-pipe-reuse-aluminum-vs-copper",
     category: "에어컨 · 냉난방",
-    title: "에어컨 이전설치 시 '알루미늄 배관 vs 동배관' 재사용 위험성과 아파트 매립배관 체크법",
+    title: "에어컨 동배관 vs 알루미늄 배관 차이",
     summary:
       "중고 에어컨이나 이사 이전설치에서 배관 자재에 따라 견적 차이가 크게 납니다. 기존 알루미늄·매립 배관을 재사용할 때 냉매가 새기 쉬운 이유와 확인 기준을 정리했습니다.",
     readMinutes: 4,
@@ -1023,7 +1023,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 30,
     slug: "aircon-single-large-vs-multi-split",
     category: "에어컨 · 냉난방",
-    title: "큰 평수 에어컨 1대 vs 작은 평수 여러 대, 어디에 맞춰 설치해야 할까?",
+    title: "대형 에어컨 1대 vs 소형 여러 대 비교",
     summary:
       "총 냉방 용량이 같더라도 대형 1대 단독 설치와 중·소형 2대 분산 배치는 전기 조건, 설치비, 기류 사각지대, 여름 성수기 고장 리스크에서 큰 차이를 만듭니다.",
     readMinutes: 5,
@@ -1108,7 +1108,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 34,
     slug: "aircon-relocation-cost-variables",
     category: "에어컨 · 냉난방",
-    title: "에어컨 이전설치 비용이 제품값보다 커지는 4가지 현장 변수",
+    title: "에어컨 이전설치 비용 결정 변수 4가지",
     summary:
       "중고 에어컨이나 쓰던 에어컨을 옮겨 달 때 '기본설치비'만 보고 계산했다가 배관 연장, 외벽 앵글, 타공, 매립배관 세척 비용이 붙어 예산이 두 배로 불어나는 이유를 정리했습니다.",
     readMinutes: 5,
@@ -1185,8 +1185,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 39,
     slug: "outdoor-unit-louver-ventilation-fire",
     category: "에어컨 · 냉난방",
-    title:
-      "에어컨 실외기실 루버창(갤러리창) 닫아두면 생기는 고압 차단·전기세 폭탄·화재 위험",
+    title: "에어컨 실외기실 루버창 닫으면 생기는 일",
     summary:
       "비 온다고 닫아둔 아파트·상가 실외기실 루버창을 까먹고 에어컨을 켜면 뜨거운 바람이 안에 갇혀 냉방은 안 되고 전기세만 치솟습니다. 소방청 화재 통계에 나오는 실외기 과열 원인과 예방법을 정리했습니다.",
     readMinutes: 4,
@@ -1263,8 +1262,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 40,
     slug: "aircon-removal-pump-down-piping",
     category: "에어컨 · 냉난방",
-    title:
-      "에어컨 철거 전 '냉매 회수(펌프다운)'와 배관 테이핑 — 이사·중고 판매 시 제값 받기 위해 꼭 볼 것",
+    title: "에어컨 철거 펌프다운·배관 마감 기준",
     summary:
       "이삿짐 정리 때 에어컨 배관을 아무렇게나 자르고 가스를 날리면, 재설치 때 가스 충전비가 추가되는 선에서 끝나지 않고 비싼 콤프레샤가 고장 날 수 있습니다. 펌프다운과 끝단 밀폐 테이핑 확인법을 알려드립니다.",
     readMinutes: 5,
@@ -1341,8 +1339,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 44,
     slug: "winter-heating-heatpump-vs-electric-heater",
     category: "에어컨 · 냉난방",
-    title:
-      "겨울 매장 난방: 인버터 냉난방기 vs 전기온풍기·가스히터 — 전기세와 영하 한파 성능 비교",
+    title: "인버터 냉난방기 vs 전기온풍기 전기세",
     summary:
       "매장 겨울 난방을 냉난방기로 돌릴지 전기온풍기를 살지 고민할 때 가장 중요한 기준은 열효율(COP)과 영하 한파 성능입니다. 전기세 차이가 2~3배 이상 벌어지는 원리와 영하 10℃ 이하 한계·제상 운전까지 정리했습니다.",
     readMinutes: 5,
@@ -1419,8 +1416,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 45,
     slug: "aircon-2in1-vs-two-singles-home",
     category: "구매 · 매입 · 창업",
-    title:
-      "가정용 2in1(멀티형) 에어컨 vs 스탠드·벽걸이 단품 2대, 실외기 고장·이사 재설치 기준 비교",
+    title: "2in1 에어컨 vs 스탠드·벽걸이 단품 비교",
     summary:
       "집에 에어컨을 들일 때 실외기 1대에 묶인 2in1 멀티형과 각각 실외기가 따로 있는 단품 2대 중 무엇이 더 유리할까요? 실외기 고장 시 동반 정지 위험부터 이사 배관비, 중고 거래 가치 차이까지 정리했습니다.",
     readMinutes: 5,
@@ -1498,7 +1494,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 54,
     slug: "aircon-refrigerant-r22-r410a-r32-guide",
     category: "에어컨 · 냉난방",
-    title: "에어컨 냉매 R-22 · R-410A · R-32 차이 — 구형 R-22 중고 피해야 하는 이유",
+    title: "에어컨 냉매 R-22·R-410A·R-32 차이",
     summary:
       "중고 에어컨을 저렴하게 샀다가 가스 보충 한 번 하려는데 '이 모델은 구형 냉매라 가스값이 제품값만큼 나온다'는 이야기를 듣는 경우가 있습니다. 오존층보호법 규제와 냉매 3세대별 차이, 신형 R-32 취급 주의점까지 정리했습니다.",
     readMinutes: 5,
@@ -1575,7 +1571,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 58,
     slug: "cooling-only-vs-heat-pump-nameplate",
     category: "구매 · 매입 · 창업",
-    title: "매장·사무실 '냉방전용 에어컨 vs 냉난방기' 구분법 — 명판에서 난방능력 먼저 보세요",
+    title: "냉방전용 vs 냉난방기 명판 구분법",
     summary:
       "중고 에어컨 직거래에서 '사계절 다 되는 냉난방기'인 줄 알고 샀다가 겨울에 리모컨 난방 버튼을 눌러도 찬바람·송풍만 나와 난감해지는 사례가 잦습니다. 겉모양 대신 제품 스티커(명판)로 5초 만에 구별하는 법을 정리했습니다.",
     readMinutes: 4,
@@ -1652,7 +1648,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 61,
     slug: "villa-old-house-drilling-angle-3kw",
     category: "전기 · 시공 · 반입",
-    title: "빌라·구옥·원룸 에어컨·가전 설치 전 3대 함정 — 타공 · 외벽 앵글 · 주택 3kW 전기 한계",
+    title: "빌라·구옥 에어컨 타공·앵글·전기 체크",
     summary:
       "아파트와 달리 빌라·단독주택·원룸은 매립 배관 대신 외벽 타공(구멍), 난간 앵글 제한, 낡은 주택용 3kW 계약전력 때문에 배송 당일 설치를 못 하고 되돌아가는 사례가 많습니다. 이사 전 꼭 볼 3가지를 정리했습니다.",
     readMinutes: 5,
@@ -1728,7 +1724,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 63,
     slug: "aircon-thin-copper-pipe-risks",
     category: "에어컨 · 냉난방",
-    title: "같은 동배관인데 견적이 왜 쌀까? '얇은 동배관(박육관)' 시공 시 생기는 4가지 하자",
+    title: "에어컨 얇은 동배관(박육관) 하자 4가지",
     summary:
       "설치 견적 비교 시 '동배관 시공'이라고 해놓고 실제로는 단가를 낮추기 위해 두께가 얇은 저가 박육 동관(0.5~0.6mm대)을 쓰는 경우가 있습니다. 인버터 고압 냉매 환경에서 얇은 동배관이 꺾임·누설·재사용 불가로 이어지는 이유와 구별법을 정리했습니다.",
     readMinutes: 5,
@@ -1807,7 +1803,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 64,
     slug: "aircon-pipe-length-and-refrigerant",
     category: "에어컨 · 냉난방",
-    title: "에어컨 배관 길이, 무조건 짧다고 좋을까? 최소 길이·5m 초과 연장·냉매 보충 기준",
+    title: "에어컨 배관 최소·연장 길이와 냉매 기준",
     summary:
       "실내기와 실외기가 바로 벽 하나 사이에 있다고 배관을 바짝 잘라 달거나, 반대로 10~20m 이상 길게 빼면서 추가 냉매 보충 없이 설치하면 소음·냉방 저하·압축기 고장이 생깁니다. 배관 길이와 구경(인치)의 정확한 기준을 정리했습니다.",
     readMinutes: 5,
@@ -1886,7 +1882,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 65,
     slug: "aircon-insulation-thickness-condensation",
     category: "에어컨 · 냉난방",
-    title: "에어컨 배관만큼 중요한 '보온재 두께와 마감' — 벽지 곰팡이·물떨어짐 막는 기준",
+    title: "에어컨 배관 보온재 두께와 결로 방지",
     summary:
       "구리 동배관만 정품이면 끝일까요? 두 관을 하나로 뭉쳐 감싸는 '합보온'이나 너무 얇은 저가 보온재, 허술한 외부 테이핑은 장마철 벽지 결로·천장 곰팡이·실외 배관 부식으로 이어집니다. 보온재 기준을 정리했습니다.",
     readMinutes: 4,
@@ -1964,7 +1960,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 66,
     slug: "aircon-refrigerant-r32-r410a-r454b-guide",
     category: "에어컨 · 냉난방",
-    title: "에어컨 냉매 R-410A vs R-32 vs R-454B 차이, 중고 살 때 뭘 봐야 할까",
+    title: "에어컨 냉매 R-410A vs R-32 vs R-454B",
     summary:
       "전 세계 냉매 규제가 강화되면서 R-22, R-410A, R-32, R-454B 등 냉매 이름이 다양해졌습니다. 한국 규제 일정과 중고 에어컨 구매 시 실외기 명판에서 꼭 확인해야 할 냉매 선택 기준을 정리했습니다.",
     readMinutes: 4,
@@ -2037,7 +2033,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 67,
     slug: "aircon-refrigerant-recovery-and-leak-check",
     category: "에어컨 · 냉난방",
-    title: "에어컨 철거·이전 시 냉매 회수(펌프다운)가 돈과 성능을 아끼는 이유",
+    title: "에어컨 이전 시 냉매 회수(펌프다운) 기준",
     summary:
       "에어컨을 철거하거나 이사할 때 배관을 그냥 자르면 냉매가 대기로 날아갈 뿐 아니라 재설치 비용과 콤프레샤 고장 위험이 커집니다. 올바른 냉매 회수와 누설 점검 기준을 안내합니다.",
     readMinutes: 3,
@@ -2098,7 +2094,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 68,
     slug: "aircon-refrigerant-recharge-cost-and-leak-first",
     category: "에어컨 · 냉난방",
-    title: "에어컨 냉매 보충, 매년 넣으면 안 되는 이유와 누설 점검 기준",
+    title: "에어컨 냉매 보충 비용과 누설 점검",
     summary:
       "에어컨 바람이 미지근할 때 냉매만 보충하면 당장은 시원하지만 몇 달 뒤 다시 빠지는 경우가 많습니다. 냉매 가격 상승 흐름 속에서 헛돈 쓰지 않는 누설 점검 우선 원칙을 정리했습니다.",
     readMinutes: 3,
@@ -2158,7 +2154,7 @@ export const AIRCON_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 69,
     slug: "commercial-aircon-refrigerant-management-guide",
     category: "에어컨 · 냉난방",
-    title: "업소용·중대형 에어컨 냉매 관리와 R-32 전환 시 주의점",
+    title: "업소용 에어컨 냉매 관리와 R-32 주의점",
     summary:
       "식당·카페·사무실에서 쓰는 중대형 냉난방기는 가정용보다 냉매 충전량이 많아 규제와 안전 관리가 더 중요합니다. R-32 등 차세대 냉매의 약가연성(A2L) 특성과 매장 관리 요령을 정리했습니다.",
     readMinutes: 4,

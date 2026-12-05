@@ -18,7 +18,7 @@ interface ApplianceCategoryTilesProps {
 }
 
 /** 카테고리별 미니멀 라인아트 가전 일러스트 (1.5px 균일 스트로크, currentColor 연동) */
-function CategoryIllustration({
+export function ApplianceCategoryIllustration({
   category,
   className = "w-10 h-10",
 }: {
@@ -243,7 +243,7 @@ function SubTypeIllustration({
         </svg>
       );
     case "fridge_4door":
-      return <CategoryIllustration category="냉장고" className={className} />;
+      return <ApplianceCategoryIllustration category="냉장고" className={className} />;
     case "fridge_general":
       return (
         <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" className={className}>
@@ -264,7 +264,7 @@ function SubTypeIllustration({
         </svg>
       );
     case "washer_drum":
-      return <CategoryIllustration category="세탁기/건조기" className={className} />;
+      return <ApplianceCategoryIllustration category="세탁기/건조기" className={className} />;
     case "washer_top":
       return (
         <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" className={className}>
@@ -286,7 +286,7 @@ function SubTypeIllustration({
         </svg>
       );
     case "biz_fridge":
-      return <CategoryIllustration category="업소용기기" className={className} />;
+      return <ApplianceCategoryIllustration category="업소용기기" className={className} />;
     case "biz_showcase":
       return (
         <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" className={className}>
@@ -309,7 +309,7 @@ function SubTypeIllustration({
         </svg>
       );
     default:
-      return <CategoryIllustration category="전체" className={className} />;
+      return <ApplianceCategoryIllustration category="전체" className={className} />;
   }
 }
 
@@ -366,7 +366,7 @@ export function ApplianceCategoryTiles({
                   : "bg-transparent text-hb-ink hover:bg-hb-canvas"
               }`}
             >
-              <CategoryIllustration
+              <ApplianceCategoryIllustration
                 category={cat}
                 className={`w-9 h-9 sm:w-11 sm:h-11 transition-colors ${
                   isActive

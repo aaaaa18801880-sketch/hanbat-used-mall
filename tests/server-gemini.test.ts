@@ -9,6 +9,7 @@ import {
   GeminiRateLimitError,
   generateGeminiWithFallback,
   getGeminiErrorStatus,
+  parseGeminiJsonObject,
   resetGeminiRuntimeCachesForTest,
   resolveGeminiDailyLimit,
   resolveGeminiModel,
@@ -309,4 +310,22 @@ test("결제·크레딧 잔액 또는 할당량 부족 오류는 불필요한 �
   );
 
   assert.equal(calls, 1);
+});
+
+test("parseGeminiJsonObject는 코드펜스·줄바꿈·중간 절단 JSON을 정규식 스크래핑 없이 구조적으로 복원한다", () => {
+  const fenced = '```json\n{"category":"냉장고","title":"삼성\n양문형"}\n```';
+  assert.deepEqual(parseGeminiJsonObject(fenced).parsed, {
+    category: "냉장고",
+    title: "삼성\n양문형",
+  });
+
+  const truncated =
+    '{"category":"에어컨/냉난방기","title":"캐리어 스탠드","photoObserved":["실외기 포함","리모컨';
+  assert.deepEqual(parseGeminiJsonObject(truncated).parsed, {
+    category: "에어컨/냉난방기",
+    title: "캐리어 스탠드",
+    photoObserved: ["실외기 포함", "리모컨"],
+  });
+
+  assert.equal(parseGeminiJsonObject("plain non-json text").parsed, null);
 });

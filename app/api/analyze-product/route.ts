@@ -35,109 +35,6 @@ const FALLBACK_GEMINI_MODEL = resolveGeminiModel(
   "gemini-2.5-flash"
 );
 
-function cleanAndParseAIJson(responseText: string): Record<string, unknown> {
-  const { parsed, cleaned } = parseGeminiJsonObject(responseText);
-  if (parsed) return parsed;
-  if (!cleaned) return {};
-
-  // 시도 3: 정규식 필드별 복원 추출 (응답이 일부 잘리거나 구문 오류가 있어도 핵심 필드 살림)
-  const fallback: Record<string, unknown> = {};
-
-  const extractString = (key: string): string => {
-    const regex = new RegExp(`"${key}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`);
-    const match = cleaned.match(regex);
-    if (match && match[1]) {
-      return match[1]
-        .replace(/\\n/g, "\n")
-        .replace(/\\"/g, '"')
-        .replace(/\\\\/g, "\\")
-        .trim();
-    }
-    return "";
-  };
-
-  const extractArray = (key: string): string[] => {
-    const regex = new RegExp(`"${key}"\\s*:\\s*\\[([\\s\\S]*?)\\]`);
-    const match = cleaned.match(regex);
-    if (match && match[1]) {
-      const items: string[] = [];
-      const itemRegex = /"((?:[^"\\]|\\.)*)"/g;
-      let m: RegExpExecArray | null;
-      while ((m = itemRegex.exec(match[1])) !== null) {
-        items.push(
-          m[1]
-            .replace(/\\n/g, "\n")
-            .replace(/\\"/g, '"')
-            .replace(/\\\\/g, "\\")
-            .trim()
-        );
-      }
-      return items;
-    }
-    return [];
-  };
-
-  const cat = extractString("category");
-  if (cat) fallback.category = cat;
-
-  const t = extractString("title");
-  if (t) fallback.title = t;
-
-  const mn = extractString("modelNumber");
-  if (mn) fallback.modelNumber = mn;
-
-  const sd = extractString("specDetails") || extractString("description");
-  if (sd) fallback.specDetails = sd;
-
-  const note = extractString("sourceVerificationNote");
-  if (note) fallback.sourceVerificationNote = note;
-
-  const po = extractArray("photoObserved");
-  if (po.length > 0) fallback.photoObserved = po;
-
-  const sds = extractArray("searchDerivedSpecs");
-  if (sds.length > 0) fallback.searchDerivedSpecs = sds;
-
-  const nr = extractArray("needsReview");
-  if (nr.length > 0) fallback.needsReview = nr;
-
-  // imageRotations 객체 배열 추출
-  const extractObjects = (key: string): Array<Record<string, unknown>> => {
-    const regex = new RegExp(`"${key}"\\s*:\\s*\\[([\\s\\S]*?)\\]`);
-    const match = cleaned.match(regex);
-    if (match && match[1]) {
-      try {
-        const arr = JSON.parse(`[${match[1]}]`);
-        if (Array.isArray(arr)) return arr;
-      } catch {
-        const itemRegex = /\{\s*"index"\s*:\s*(\d+)\s*,\s*"rotate"\s*:\s*(\d+)\s*\}/g;
-        const list: Array<Record<string, unknown>> = [];
-        let m: RegExpExecArray | null;
-        while ((m = itemRegex.exec(match[1])) !== null) {
-          list.push({ index: Number(m[1]), rotate: Number(m[2]) });
-        }
-        return list;
-      }
-    }
-    return [];
-  };
-
-  const ir = extractObjects("imageRotations");
-  if (ir.length > 0) fallback.imageRotations = ir;
-
-  const cropsMatch = cleaned.match(/"imageCrops"\s*:\s*\[([\s\S]*?)\](?=\s*,|\s*\})/);
-  if (cropsMatch && cropsMatch[1]) {
-    try {
-      const parsedCrops = JSON.parse(`[${cropsMatch[1]}]`);
-      if (Array.isArray(parsedCrops)) fallback.imageCrops = parsedCrops;
-    } catch {
-      // ignore partial imageCrops truncation
-    }
-  }
-
-  return fallback;
-}
-
 export async function POST(req: NextRequest) {
   try {
     const adminCheck = await verifyAdminRequest(req);
@@ -257,7 +154,7 @@ export async function POST(req: NextRequest) {
     }
 
     const { text: responseText, modelUsed, response } = geminiResult;
-    const rawParsed = cleanAndParseAIJson(responseText);
+    const rawParsed = parseGeminiJsonObject(responseText).parsed ?? {};
 
     const aiCategory =
       typeof rawParsed.category === "string" ? rawParsed.category.trim() : "";

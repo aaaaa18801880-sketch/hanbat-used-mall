@@ -135,9 +135,20 @@ export async function generateMetadata({
   const resolvedThumb = resolveGuideThumbnail(article);
 
   return {
-    title: `${article.title} — ${article.category}`,
+    title: article.title,
     description: article.summary,
-    keywords: [...article.keywords, STORE.name, "가전 정보 게시판"],
+    keywords: [...article.keywords, STORE.name],
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-snippet": -1,
+        "max-image-preview": "large",
+        "max-video-preview": -1,
+      },
+    },
     alternates: {
       canonical: canonicalUrl,
     },
@@ -253,6 +264,27 @@ export default async function GuideDetailPage({
             name: article.title,
             item: canonicalUrl,
           },
+        ],
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: [
+          {
+            "@type": "Question",
+            name: article.title,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: article.summary,
+            },
+          },
+          ...article.sections.slice(0, 3).map((sec) => ({
+            "@type": "Question",
+            name: sec.heading.replace(/^\d+\.\s*/, ""),
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: sec.paragraphs.slice(0, 2).join(" "),
+            },
+          })),
         ],
       },
     ],

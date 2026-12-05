@@ -68,9 +68,9 @@ function GuideBoardStaticFallback() {
         <Link
           key={article.slug}
           href={`/guide/${article.slug}`}
-          className="group flex flex-col overflow-hidden rounded-2xl border border-[#E6E1D6] bg-white transition-colors hover:border-[#141A23]"
+          className="group flex flex-col overflow-hidden rounded-[20px] border border-hb-border bg-white transition-colors hover:border-hb-ink"
         >
-          <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#F3EFE7] border-b border-[#ECE7DC]">
+          <div className="relative aspect-[16/9] w-full overflow-hidden bg-hb-surface-muted border-b border-hb-border">
             <GuideThumbnailImage
               src={article.thumbnailSrc}
               alt={article.thumbnailAlt}
@@ -81,21 +81,21 @@ function GuideBoardStaticFallback() {
             />
           </div>
           <div className="p-4 sm:p-5">
-            <div className="flex items-center gap-1.5 text-hb-xs text-[#64748B]">
-              <span className="font-semibold text-[#C84312]">
+            <div className="flex items-center gap-1.5 text-hb-xs text-hb-text-muted">
+              <span className="font-semibold text-hb-brand-text">
                 {article.category}
               </span>
-              <span aria-hidden="true" className="text-[#CBD2DC]">
+              <span aria-hidden="true" className="text-hb-border-strong">
                 ·
               </span>
               <span className="font-mono tabular-nums">
                 {article.readMinutes}분
               </span>
             </div>
-            <h2 className="mt-2 text-hb-base font-bold text-[#141A23] group-hover:text-[#C84312] transition-colors break-keep line-clamp-2">
+            <h2 className="mt-2 text-hb-base font-bold text-hb-ink group-hover:text-hb-brand-text transition-colors break-keep line-clamp-2">
               {article.title}
             </h2>
-            <p className="mt-1.5 line-clamp-2 text-hb-xs sm:text-hb-sm text-[#4E5968] leading-[1.6]">
+            <p className="mt-1.5 line-clamp-2 text-hb-xs sm:text-hb-sm text-hb-text-secondary leading-[1.6]">
               {article.summary}
             </p>
           </div>
@@ -149,35 +149,35 @@ export default async function GuideBoardPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#141A23] font-sans">
+    <div className="min-h-screen flex flex-col bg-hb-canvas text-hb-ink font-sans">
       <SiteHeader />
 
       {/* 슬림 마스트헤드 */}
-      <section className="border-b border-[#E6E1D6] bg-white">
-        <div className="hb-container py-5 sm:py-6">
+      <section className="border-b border-hb-border bg-white">
+        <div className="hb-container py-6 sm:py-8">
           <nav
             aria-label="페이지 경로"
-            className="flex items-center gap-1.5 text-hb-xs font-medium text-[#64748B] mb-2.5"
+            className="flex items-center gap-1.5 text-hb-xs font-medium text-hb-text-muted mb-2.5"
           >
-            <Link href="/" className="hover:text-[#141A23] transition-colors">
+            <Link href="/" className="hover:text-hb-ink transition-colors">
               홈
             </Link>
-            <Icon d={ICON.right} className="w-3.5 h-3.5 text-[#94A3B8]" />
-            <span className="font-bold text-[#141A23]" aria-current="page">
+            <Icon d={ICON.right} className="w-3.5 h-3.5 text-hb-border-strong" />
+            <span className="font-bold text-hb-ink" aria-current="page">
               정보 게시판
             </span>
           </nav>
 
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-            <div className="space-y-1 max-w-2xl">
-              <h1 className="text-hb-2xl sm:text-hb-3xl font-bold text-[#141A23] tracking-[-0.03em] leading-[1.2] break-keep [text-wrap:balance]">
+            <div className="space-y-1.5 max-w-2xl">
+              <h1 className="text-hb-2xl sm:text-hb-3xl font-extrabold text-hb-ink tracking-[-0.03em] leading-[1.2] break-keep [text-wrap:balance]">
                 정보 게시판
               </h1>
-              <p className="text-hb-sm sm:text-hb-base text-[#4E5968] leading-relaxed break-keep">
+              <p className="text-hb-sm sm:text-hb-base text-hb-text-secondary leading-relaxed break-keep">
                 에어컨·냉장고·세탁기·업소용 설비 설치와 관리에 필요한 현장 정보를 정리했습니다.
               </p>
             </div>
-            <p className="text-hb-xs sm:text-hb-sm font-mono font-semibold text-[#64748B] tabular-nums shrink-0">
+            <p className="text-hb-xs sm:text-hb-sm font-mono font-semibold text-hb-text-muted tabular-nums shrink-0">
               전체 {INFO_GUIDE_ARTICLES.length}편
             </p>
           </div>

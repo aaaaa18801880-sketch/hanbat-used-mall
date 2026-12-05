@@ -6,37 +6,37 @@
 :root {
   interpolate-size: allow-keywords;
 
-  /* 1. Deep Showroom Navy (LG·다이슨·쇼룸 신뢰 톤) */
-  --hb-navy: #132238;
-  --hb-navy-rgb: 19 34 56;
-  --hb-navy-hover: #1d3352;
-  --hb-navy-hover-rgb: 29 51 82;
-  --hb-navy-subtle: #edf2f7;
-  --hb-navy-subtle-rgb: 237 242 247;
+  /* 1. Deep Graphite Authority (Apple HIG · Toss TDS 기준축) */
+  --hb-navy: #191f28;
+  --hb-navy-rgb: 25 31 40;
+  --hb-navy-hover: #2b3442;
+  --hb-navy-hover-rgb: 43 52 66;
+  --hb-navy-subtle: #eef2f7;
+  --hb-navy-subtle-rgb: 238 242 247;
 
-  /* 2. Adaptive Accent Tokens (Signature Brick Orange — 백마켓·당근식 집중 포인트) */
-  --hb-accent: #c84312;
-  --hb-accent-hover: #a9360d;
-  --hb-accent-text: #b83b0e;
-  --hb-accent-subtle: #fff4ee;
-  --hb-accent-border: #f3ccb8;
+  /* 2. Precision Cobalt Accent (Toss · Samsung 정밀 가전 신뢰 포인트) */
+  --hb-accent: #1b64da;
+  --hb-accent-hover: #1552b8;
+  --hb-accent-text: #1657c0;
+  --hb-accent-subtle: #eef4ff;
+  --hb-accent-border: #c7dcff;
 
-  /* 3. Brand Highlight */
-  --hb-orange: #c84312;
-  --hb-orange-rgb: 200 67 18;
-  --hb-brand-text: #b83b0e;
-  --hb-brand-text-rgb: 184 59 14;
-  --hb-orange-hover: #a9360d;
-  --hb-orange-hover-rgb: 169 54 13;
-  --hb-orange-subtle: #fff4ee;
-  --hb-orange-subtle-rgb: 255 244 238;
-  --hb-orange-soft: #fff4ee;
-  --hb-orange-soft-rgb: 255 244 238;
-  --hb-orange-border: #f3ccb8;
-  --hb-orange-border-rgb: 243 204 184;
-  --hb-orange-light: #ffb085;
-  --hb-orange-light-rgb: 255 176 133;
-  --hb-orange-oklch: oklch(57.2% 0.184 36);
+  /* 3. Brand Highlight (기존 hb-orange/brand 토큰 호환 유지) */
+  --hb-orange: #1b64da;
+  --hb-orange-rgb: 27 100 218;
+  --hb-brand-text: #1657c0;
+  --hb-brand-text-rgb: 22 87 192;
+  --hb-orange-hover: #1552b8;
+  --hb-orange-hover-rgb: 21 82 184;
+  --hb-orange-subtle: #eef4ff;
+  --hb-orange-subtle-rgb: 238 244 255;
+  --hb-orange-soft: #eef4ff;
+  --hb-orange-soft-rgb: 238 244 255;
+  --hb-orange-border: #c7dcff;
+  --hb-orange-border-rgb: 199 220 255;
+  --hb-orange-light: #93c5fd;
+  --hb-orange-light-rgb: 147 197 253;
+  --hb-orange-oklch: oklch(52.5% 0.21 261);
 
   /* 4. Semantic Accents */
   --hb-teal: #0d9488;
@@ -58,8 +58,8 @@
   --hb-cyan-subtle-rgb: 240 249 255;
   --hb-cyan-border: #bae6fd;
 
-  --hb-info: #0369a1;
-  --hb-info-rgb: 3 105 161;
+  --hb-info: #1657c0;
+  --hb-info-rgb: 22 87 192;
   --hb-warning: #b45309;
   --hb-warning-rgb: 180 83 9;
 
@@ -70,39 +70,39 @@
   --hb-kakao-text: #191600;
   --hb-kakao-text-rgb: 25 22 0;
 
-  /* 5. Warm Editorial Stone Surfaces (MUJI·Apple식 갤러리 바탕) */
+  /* 5. Optical White & Cool Studio Tonal Surfaces (Apple HIG · SEED · M3) */
   --hb-surface: #ffffff;
   --hb-surface-rgb: 255 255 255;
-  --hb-canvas: #faf9f6;
-  --hb-canvas-rgb: 250 249 246;
-  --hb-ink: #141a23;
-  --hb-ink-rgb: 20 26 35;
-  --hb-ink-soft: #242d3b;
-  --hb-ink-soft-rgb: 36 45 59;
-  --hb-border-warm: #e2ddd3;
-  --hb-border-warm-rgb: 226 221 211;
-  --hb-stone-canvas: #f8f6f2;
-  --hb-stone-canvas-rgb: 248 246 242;
-  --hb-stone-surface: #f2eee7;
-  --hb-stone-surface-rgb: 242 238 231;
-  --hb-stone-hover: #e9e3d9;
-  --hb-stone-hover-rgb: 233 227 217;
-  --hb-stone-border: #e4ded4;
-  --hb-stone-border-rgb: 228 222 212;
-  --hb-stone-border-strong: #cfc7ba;
-  --hb-stone-border-strong-rgb: 207 199 186;
+  --hb-canvas: #f7f8fa;
+  --hb-canvas-rgb: 247 248 250;
+  --hb-ink: #191f28;
+  --hb-ink-rgb: 25 31 40;
+  --hb-ink-soft: #2c3542;
+  --hb-ink-soft-rgb: 44 53 66;
+  --hb-border-warm: #e5e8eb;
+  --hb-border-warm-rgb: 229 232 235;
+  --hb-stone-canvas: #f4f5f7;
+  --hb-stone-canvas-rgb: 244 245 247;
+  --hb-stone-surface: #eef0f4;
+  --hb-stone-surface-rgb: 238 240 244;
+  --hb-stone-hover: #e5e8ee;
+  --hb-stone-hover-rgb: 229 232 238;
+  --hb-stone-border: #e5e8eb;
+  --hb-stone-border-rgb: 229 232 235;
+  --hb-stone-border-strong: #cdd3dc;
+  --hb-stone-border-strong-rgb: 205 211 220;
 
-  /* 6. Section Surfaces (Hero, Warm Band, Deep Navy Buyback Contrast Band) */
-  --hb-hero-bg: #fbf9f5;
+  /* 6. Section Surfaces (Hero, Cool Band, Obsidian Buyback Band) */
+  --hb-hero-bg: #f7f9fc;
   --hb-hero-bg-image:
-    radial-gradient(circle at 88% 12%, rgba(200, 67, 18, 0.07) 0%, transparent 45%),
-    radial-gradient(circle at 8% 86%, rgba(19, 34, 56, 0.055) 0%, transparent 48%),
-    linear-gradient(180deg var(--in-oklab), #ffffff 0%, #f8f5ef 100%);
-  --hb-band-bg: #f5f2ec;
-  --hb-buyback-bg: #101e33;
+    radial-gradient(circle at 86% 14%, rgba(27, 100, 218, 0.065) 0%, transparent 46%),
+    radial-gradient(circle at 10% 84%, rgba(25, 31, 40, 0.04) 0%, transparent 48%),
+    linear-gradient(180deg var(--in-oklab), #ffffff 0%, #f4f6fa 100%);
+  --hb-band-bg: #f4f5f7;
+  --hb-buyback-bg: #131922;
   --hb-buyback-bg-image:
-    radial-gradient(circle at 85% 18%, rgba(200, 67, 18, 0.16) 0%, transparent 46%),
-    linear-gradient(135deg var(--in-oklab), #0f1c2e 0%, #162944 100%);
+    radial-gradient(circle at 85% 18%, rgba(49, 130, 246, 0.2) 0%, transparent 46%),
+    linear-gradient(135deg var(--in-oklab), #101620 0%, #192434 100%);
 
   /* 호환 별칭 (단일 토큰 참조) */
   --hb-bg-subtle: var(--hb-stone-canvas);
@@ -116,28 +116,28 @@
   --hb-border-strong: var(--hb-stone-border-strong);
   --hb-border-strong-rgb: var(--hb-stone-border-strong-rgb);
 
-  --hb-text-primary: #131c2b;
-  --hb-text-primary-rgb: 19 28 43;
-  --hb-text-secondary: #334155;
-  --hb-text-secondary-rgb: 51 65 85;
-  --hb-text-muted: #4b5563;
-  --hb-text-muted-rgb: 75 85 99;
-  --hb-text-subtle: #64748b;
+  --hb-text-primary: #191f28;
+  --hb-text-primary-rgb: 25 31 40;
+  --hb-text-secondary: #4e5968;
+  --hb-text-secondary-rgb: 78 89 104;
+  --hb-text-muted: #6b7684;
+  --hb-text-muted-rgb: 107 118 132;
+  --hb-text-subtle: #8b95a1;
 
   --hb-surface-muted: var(--hb-stone-canvas);
   --hb-brand: var(--hb-accent);
 
-  /* 경량화된 단일 계층 그림자 */
+  /* 경량화된 단일 계층 그림자 (M3 Tonal 우선, 그림자 최소화) */
   --hb-shadow-card:
-    0 1px 2px rgba(17, 24, 39, 0.03),
-    0 4px 12px -6px rgba(17, 24, 39, 0.05);
+    0 1px 2px rgba(25, 31, 40, 0.03),
+    0 4px 12px -6px rgba(25, 31, 40, 0.05);
   --hb-shadow-card-hover:
-    0 2px 6px rgba(17, 24, 39, 0.04),
-    0 10px 22px -10px rgba(17, 24, 39, 0.09);
+    0 4px 12px -4px rgba(25, 31, 40, 0.07),
+    0 12px 24px -12px rgba(25, 31, 40, 0.1);
   --in-oklab: ;
   --in-oklch: ;
 
-  --hb-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --hb-ease-out: cubic-bezier(0.2, 0, 0, 1);
   --hb-ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -217,11 +217,17 @@ body {
   }
 
   .hb-glass {
-    @apply bg-white/95 backdrop-blur-md border-b border-hb-border;
+    @apply bg-white/85 backdrop-blur-xl border-b border-hb-border/80;
+    backdrop-filter: saturate(180%) blur(18px);
   }
 
   .hb-glass-dark {
-    @apply bg-hb-ink/95 backdrop-blur-md border border-white/10 shadow-floating;
+    @apply bg-hb-ink/95 backdrop-blur-xl border border-white/10 shadow-floating;
+  }
+
+  .hb-focus-block {
+    @apply rounded-[24px] bg-white border border-hb-border/90;
+    box-shadow: var(--hb-shadow-card);
   }
 
   .hb-fluid-h1 {
@@ -776,7 +782,7 @@ body {
   .hb-btn-accent {
     @apply hb-btn text-white;
     background-color: var(--hb-accent);
-    box-shadow: 0 2px 8px -2px rgba(200, 67, 18, 0.34);
+    box-shadow: 0 2px 10px -2px rgba(27, 100, 218, 0.28);
   }
 
   .hb-btn-accent:hover {
@@ -798,12 +804,12 @@ body {
   }
 
   .hb-studio-backdrop {
-    background-color: #f6f6f4;
+    background-color: #f4f5f7;
     background-image: radial-gradient(
       circle at 50% 44%,
       #ffffff 0%,
-      #f6f6f4 72%,
-      #efeee9 100%
+      #f4f5f7 72%,
+      #ebedf2 100%
     );
   }
 
@@ -829,14 +835,14 @@ body {
 
   @media (min-width: 640px) {
     .hb-product-grid {
-      column-gap: 1.25rem;
+      column-gap: 1.5rem;
       row-gap: 2.5rem;
     }
   }
 
   .hb-product-photo-stage {
-    background-color: #f4f3ef;
-    box-shadow: inset 0 0 0 1px rgba(20, 26, 35, 0.04);
+    background-color: #f2f4f6;
+    box-shadow: inset 0 0 0 1px rgba(25, 31, 40, 0.04);
   }
 
   .hb-tab-indicator {
@@ -956,10 +962,10 @@ dialog.hb-dialog[data-variant="lightbox"]:is([open]):where(:not([data-closing]))
 }
 
 dialog.hb-drawer {
-  margin: 0;
+  margin: auto auto 0 auto;
   opacity: 0;
   transition-property: opacity, transform, display, overlay;
-  transition-duration: 220ms;
+  transition-duration: 240ms;
   transition-timing-function: var(--hb-ease-out);
   transition-behavior: allow-discrete;
 }
@@ -969,11 +975,12 @@ dialog.hb-drawer:modal {
 }
 
 dialog.hb-drawer::backdrop {
-  background-color: rgba(20, 26, 35, 0);
+  background-color: rgba(25, 31, 40, 0);
+  backdrop-filter: blur(0px);
   overflow: hidden;
   overscroll-behavior: contain;
-  transition-property: background-color, display, overlay;
-  transition-duration: 220ms;
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 240ms;
   transition-behavior: allow-discrete;
 }
 
@@ -982,7 +989,8 @@ dialog.hb-drawer:is([open]):where(:not([data-closing])) {
 }
 
 dialog.hb-drawer:is([open]):where(:not([data-closing]))::backdrop {
-  background-color: rgba(20, 26, 35, 0.45);
+  background-color: rgba(25, 31, 40, 0.48);
+  backdrop-filter: blur(3px);
 }
 
 @starting-style {
@@ -991,13 +999,14 @@ dialog.hb-drawer:is([open]):where(:not([data-closing]))::backdrop {
   }
 
   dialog.hb-drawer:is([open]):where(:not([data-closing]))::backdrop {
-    background-color: rgba(20, 26, 35, 0);
+    background-color: rgba(25, 31, 40, 0);
+    backdrop-filter: blur(0px);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   dialog.hb-dialog {
-    transform: scale(0.97) translateY(6px);
+    transform: scale(0.97) translateY(8px);
   }
 
   dialog.hb-dialog:is([open]):where(:not([data-closing])) {
@@ -1005,7 +1014,7 @@ dialog.hb-drawer:is([open]):where(:not([data-closing]))::backdrop {
   }
 
   dialog.hb-drawer {
-    transform: translateY(-8px);
+    transform: translateY(32px);
   }
 
   dialog.hb-drawer:is([open]):where(:not([data-closing])) {
@@ -1014,11 +1023,11 @@ dialog.hb-drawer:is([open]):where(:not([data-closing]))::backdrop {
 
   @starting-style {
     dialog.hb-dialog:is([open]):where(:not([data-closing])) {
-      transform: scale(0.97) translateY(6px);
+      transform: scale(0.97) translateY(8px);
     }
 
     dialog.hb-drawer:is([open]):where(:not([data-closing])) {
-      transform: translateY(-8px);
+      transform: translateY(32px);
     }
   }
 }
@@ -1124,10 +1133,10 @@ dialog.hb-drawer:is([open]):where(:not([data-closing]))::backdrop {
 
 @keyframes hbHeaderScrollShadow {
   from {
-    border-bottom-color: rgba(228, 222, 212, 0.85);
+    border-bottom-color: rgba(229, 232, 235, 0.65);
   }
   to {
-    border-bottom-color: #cfc7ba;
+    border-bottom-color: #d6dbe2;
   }
 }
 

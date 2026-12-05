@@ -33,6 +33,7 @@ import {
 import { InquiryPhotoGuideModal } from "./inquiry-photo-guide-modal";
 import { type LinkedProductContext } from "./unified-inquiry-form";
 import { useInquiryAttachments } from "./use-inquiry-attachments";
+import { ApplianceCategoryIllustration } from "../gallery/appliance-category-tiles";
 import {
   WIZARD_OTHER_CATEGORY,
   WIZARD_PRIMARY_CATEGORIES,
@@ -947,33 +948,42 @@ export function V2InquirySectionWithWizard({
                       type="button"
                       aria-pressed={active}
                       onClick={() => toggleCategory(cat)}
-                      className={`group flex min-h-[108px] sm:min-h-[120px] flex-col justify-between rounded-2xl border p-4 sm:p-5 text-left transition-[background-color,border-color,transform] duration-150 active:scale-[0.985] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation] ${
+                      className={`group relative flex min-h-[144px] sm:min-h-[158px] flex-col items-center justify-center rounded-2xl border px-3.5 py-4 sm:px-4 sm:py-5 text-center transition-[background-color,border-color,box-shadow,transform] duration-150 active:scale-[0.985] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation] ${
                         active
-                          ? "border-hb-orange bg-hb-orange/5"
-                          : "border-hb-border bg-white hover:border-hb-ink hover:bg-hb-canvas"
+                          ? "border-hb-ink bg-hb-ink text-white shadow-md"
+                          : "border-hb-border bg-white text-hb-ink hover:border-hb-ink hover:bg-hb-canvas"
                       }`}
                     >
-                      <div className="flex items-start justify-between gap-2">
-                        <span
-                          className={`text-hb-sm sm:text-hb-base font-bold leading-snug break-keep ${
-                            active ? "text-hb-brand-text" : "text-hb-ink"
-                          }`}
-                        >
-                          {meta.label}
-                        </span>
-                        <span
-                          aria-hidden="true"
-                          className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border transition-colors ${
-                            active
-                              ? "border-hb-orange bg-hb-orange text-white"
-                              : "border-hb-border-strong bg-white text-transparent group-hover:border-hb-text-muted"
-                          }`}
-                        >
-                          <Icon d={ICON.check} className="w-3 h-3" />
-                        </span>
-                      </div>
+                      <span
+                        aria-hidden="true"
+                        className={`absolute right-3 top-3 grid h-5 w-5 shrink-0 place-items-center rounded-md border transition-colors ${
+                          active
+                            ? "border-hb-orange bg-hb-orange text-white"
+                            : "border-hb-border-strong bg-white text-transparent group-hover:border-hb-text-muted"
+                        }`}
+                      >
+                        <Icon d={ICON.check} className="w-3 h-3" />
+                      </span>
+
+                      <ApplianceCategoryIllustration
+                        category={cat}
+                        className={`w-11 h-11 sm:w-12 sm:h-12 transition-colors ${
+                          active
+                            ? "text-white"
+                            : "text-hb-text-muted group-hover:text-hb-ink"
+                        }`}
+                      />
+
+                      <span className="mt-2.5 text-hb-sm sm:text-hb-base font-bold tracking-[-0.02em] leading-snug break-keep">
+                        {meta.label}
+                      </span>
+
                       {meta.hint && (
-                        <span className="mt-2.5 block text-hb-xs text-hb-text-muted leading-snug break-keep">
+                        <span
+                          className={`mt-1 block text-hb-xs leading-snug break-keep ${
+                            active ? "text-white/75" : "text-hb-text-muted"
+                          }`}
+                        >
                           {meta.hint}
                         </span>
                       )}
@@ -987,25 +997,37 @@ export function V2InquirySectionWithWizard({
                 type="button"
                 aria-pressed={otherCategoryActive}
                 onClick={() => toggleCategory(WIZARD_OTHER_CATEGORY)}
-                className={`flex min-h-[46px] w-full items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-left transition-[background-color,border-color] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation] ${
+                className={`group flex min-h-[52px] w-full items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-left transition-[background-color,border-color] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation] ${
                   otherCategoryActive
-                    ? "border-hb-orange bg-hb-orange/5"
-                    : "border-dashed border-hb-border-strong bg-hb-canvas/60 hover:border-hb-ink hover:bg-hb-canvas"
+                    ? "border-hb-ink bg-hb-ink text-white shadow-xs"
+                    : "border-dashed border-hb-border-strong bg-hb-canvas/60 text-hb-ink hover:border-hb-ink hover:bg-hb-canvas"
                 }`}
               >
-                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 min-w-0">
-                  <span
-                    className={`text-hb-xs sm:text-hb-sm font-bold ${
-                      otherCategoryActive ? "text-hb-brand-text" : "text-hb-ink"
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <ApplianceCategoryIllustration
+                    category={WIZARD_OTHER_CATEGORY}
+                    className={`w-7 h-7 shrink-0 transition-colors ${
+                      otherCategoryActive
+                        ? "text-white"
+                        : "text-hb-text-muted group-hover:text-hb-ink"
                     }`}
-                  >
-                    {otherCategoryMeta.label}
-                  </span>
-                  {otherCategoryMeta.hint && (
-                    <span className="text-hb-xs text-hb-text-muted">
-                      {otherCategoryMeta.hint}
+                  />
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 min-w-0">
+                    <span className="text-hb-xs sm:text-hb-sm font-bold">
+                      {otherCategoryMeta.label}
                     </span>
-                  )}
+                    {otherCategoryMeta.hint && (
+                      <span
+                        className={`text-hb-xs ${
+                          otherCategoryActive
+                            ? "text-white/75"
+                            : "text-hb-text-muted"
+                        }`}
+                      >
+                        {otherCategoryMeta.hint}
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <span
                   aria-hidden="true"

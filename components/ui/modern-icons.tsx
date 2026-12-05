@@ -38,19 +38,19 @@ export function ModernApplianceIcon({
   const isCyanType = name === "aircon" || name === "fridge" || name === "showcase";
   const isTealType = name === "washer" || name === "kitchen" || name === "sparkle" || name === "shield";
 
-  const primaryStroke = dark ? "#FFFFFF" : "#141A23";
-  const secondaryFill = dark ? "rgba(255,255,255,0.14)" : "#F1F3F6";
+  const primaryStroke = dark ? "#FFFFFF" : "#191F28";
+  const secondaryFill = dark ? "rgba(255,255,255,0.14)" : "#F2F4F6";
   const accentColor = isCyanType
-    ? (dark ? "#38BDF8" : "#0284C7")
+    ? (dark ? "#60A5FA" : "#1B64DA")
     : isTealType
     ? (dark ? "#2DD4BF" : "#0D9488")
-    : (dark ? "#FF8A50" : "#E8521A");
+    : (dark ? "#60A5FA" : "#1B64DA");
 
   const glowClass = isCyanType
-    ? (dark ? "bg-[#0284C7]/25" : "bg-[#0284C7]/15")
+    ? (dark ? "bg-[#1B64DA]/25" : "bg-[#1B64DA]/15")
     : isTealType
     ? (dark ? "bg-[#0D9488]/25" : "bg-[#0D9488]/15")
-    : (dark ? "bg-[#FF8A50]/25" : "bg-[#E8521A]/15");
+    : (dark ? "bg-[#1B64DA]/25" : "bg-[#1B64DA]/15");
 
   return (
     <div
@@ -77,8 +77,8 @@ export function ModernApplianceIcon({
             y2="38"
             gradientUnits="userSpaceOnUse"
           >
-            <stop stopColor="#FF8A50" />
-            <stop offset="1" stopColor="#FF6F0F" />
+            <stop stopColor="#60A5FA" />
+            <stop offset="1" stopColor="#1B64DA" />
           </linearGradient>
           {/* 아이스 시안 → 오션 블루 (냉각·냉기 계열: 에어컨, 냉장고, 쇼케이스) */}
           <linearGradient
@@ -92,7 +92,7 @@ export function ModernApplianceIcon({
             <stop stopColor="#64A8FF" />
             <stop offset="1" stopColor="#3182F6" />
           </linearGradient>
-          {/* 클린 민트 → 에메랄드 틸 (고압 살균·세척·보증 계열: 세탁기, 주방설비, 스파클, 쉴드) */}
+          {/* 클린 민트 → 에메랄드 틸 (세척·보증 계열: 세탁기, 주방설비, 스파클, 쉴드) */}
           <linearGradient
             id={`tealGrad-${uid}`}
             x1="12"
@@ -536,7 +536,7 @@ export function ModernApplianceIcon({
           </>
         )}
 
-        {/* 12. 분해 고압 살균 세척 스파클 */}
+        {/* 12. 고압세척 스파클 */}
         {name === "sparkle" && (
           <>
             <path

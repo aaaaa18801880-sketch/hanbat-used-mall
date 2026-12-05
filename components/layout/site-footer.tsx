@@ -23,7 +23,7 @@ export function SiteFooter({
       <QuoteBasketFloatingBar />
       <FloatingQuickWing />
       <QuickInquiryModal />
-      <footer className="relative bg-[#101E33] text-white/80 mt-auto border-t border-[#1E314D]">
+      <footer className="relative bg-hb-ink text-white/80 mt-auto border-t border-white/10">
         <div className="hb-container py-10 sm:py-14">
           <div className="grid gap-8 lg:grid-cols-12 pb-8 border-b border-white/10">
             {/* 브랜드 및 직통 고객센터 영역 (타이포그래피 중심 절제형) */}
@@ -250,7 +250,7 @@ export function SiteFooter({
             )}
           </div>
         </div>
-        <div className="h-[calc(60px+env(safe-area-inset-bottom))] lg:hidden" aria-hidden="true" />
+        <div className="h-[calc(64px+env(safe-area-inset-bottom))] lg:hidden" aria-hidden="true" />
       </footer>
     </>
   );

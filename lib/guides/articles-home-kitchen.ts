@@ -7,7 +7,7 @@ export const HOME_KITCHEN_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 14,
     slug: "fridge-warm-not-cooling-defrost",
     category: "냉장고 · 세탁기",
-    title: "냉동실은 꽝꽝 어는데 냉장실만 미지근할 때 원인 4가지",
+    title: "냉장고 냉장실만 안 시원할 때 원인 4가지",
     summary:
       "아이스크림은 어는데 위칸 반찬과 우유만 미지근하다면 냉매 부족보다 성에 막힘·송풍팬·댐퍼 이상일 가능성이 큽니다. 원인과 점검 순서를 정리했습니다.",
     readMinutes: 4,
@@ -103,7 +103,7 @@ export const HOME_KITCHEN_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 15,
     slug: "top-load-vs-front-load-washer-used-tips",
     category: "냉장고 · 세탁기",
-    title: "중고 통돌이 vs 드럼 세탁기 고르기: 직거래 전 확인할 고장 부위",
+    title: "중고 통돌이 vs 드럼 세탁기 비교",
     summary:
       "겉만 닦은 세탁기를 들였다가 탈수 소음이나 세탁조 내부 오염으로 추가 비용을 쓰는 경우가 많습니다. 통돌이와 드럼의 차이점과 구매 전 현장에서 손으로 확인해 볼 부위를 정리했습니다.",
     readMinutes: 5,
@@ -190,7 +190,7 @@ export const HOME_KITCHEN_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 16,
     slug: "why-never-lay-fridge-flat-moving",
     category: "냉장고 · 세탁기",
-    title: "냉장고 눕혀서 옮기면 고장 나는 이유와 운반 후 전원 대기 시간",
+    title: "냉장고 눕혀 운반 금지와 전원 대기시간",
     summary:
       "SUV나 승합차에 실으려고 냉장고를 눕혀 옮겼다가 바로 코드를 꽂아 콤프레샤가 손상되는 사례가 잦습니다. 오일 역류 원인과 운반 각도별 전원 대기 시간을 정리했습니다.",
     readMinutes: 3,
@@ -268,7 +268,7 @@ export const HOME_KITCHEN_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 17,
     slug: "commercial-45box-direct-vs-fan-cooling",
     category: "업소용 주방설비",
-    title: "업소용 45박스 냉장고 직냉식 vs 간냉식 차이와 식당 주방 주요 고장 원인",
+    title: "업소용 45박스 직냉식 vs 간냉식 차이",
     summary:
       "같은 스테인리스 45박스·테이블 냉장고라도 직냉식과 간냉식은 성에 관리·식재료 보관성·가격이 다릅니다. 식당 주방에서 콤프레샤가 멈추는 가장 흔한 원인도 함께 정리했습니다.",
     readMinutes: 5,
@@ -354,7 +354,7 @@ export const HOME_KITCHEN_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 18,
     slug: "commercial-icemaker-not-freezing-causes",
     category: "업소용 주방설비",
-    title: "업소용 제빙기 얼음이 얇거나 아예 안 얼 때 점검 순서와 관리 요령",
+    title: "업소용 제빙기 얼음 안 얼 때 점검 순서",
     summary:
       "카페·음식점에서 제빙기 얼음이 얇아지거나 생산이 멈출 때 수리를 부르기 전에 먼저 확인할 급수 필터·통풍구·센서 점검 순서를 정리했습니다.",
     readMinutes: 4,
@@ -448,7 +448,7 @@ export const HOME_KITCHEN_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 19,
     slug: "commercial-dishwasher-3-essentials",
     category: "업소용 주방설비",
-    title: "식당용 업소용 식기세척기 설치 전 필수 체크: 온수기·전용 전기·배수 위치",
+    title: "업소용 식기세척기 온수·전기·배수 기준",
     summary:
       "업소용 식기세척기 본체만 들였다가 현장에서 전용 배선과 온수기 용량이 부족해 추가 공사가 붙는 경우가 많습니다. 설치 전 확인해야 할 온수·전기·배수 조건을 정리했습니다.",
     readMinutes: 4,
@@ -523,7 +523,7 @@ export const HOME_KITCHEN_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 22,
     slug: "heat-pump-vs-heater-dryer-used-tips",
     category: "냉장고 · 세탁기",
-    title: "히트펌프 건조기 vs 히터식 건조기 차이 & 중고 살 때 '콘덴서 막힘' 보는 법",
+    title: "히트펌프 vs 히터식 건조기 차이",
     summary:
       "겉이 깨끗한 중고 건조기도 내부 열교환기(콘덴서)에 보풀이 뭉쳐 있으면 건조 시간이 길어지고 냄새가 납니다. 건조 방식별 차이와 구매 전 확인 부위를 정리했습니다.",
     readMinutes: 4,
@@ -595,7 +595,7 @@ export const HOME_KITCHEN_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 23,
     slug: "kimchi-fridge-lid-vs-stand-used-tips",
     category: "냉장고 · 세탁기",
-    title: "중고 김치냉장고(뚜껑형 vs 스탠드형) 고르기: 냉각판 부식과 패킹 확인법",
+    title: "김치냉장고 뚜껑형 vs 스탠드형 비교",
     summary:
       "김치냉장고는 일반 냉장고보다 오래 쓰는 편이지만 김치 국물 염분으로 내통 모서리가 부식되면 냉매 누설로 폐기해야 합니다. 형태별 특징과 현장에서 확인할 점검 부위를 정리했습니다.",
     readMinutes: 4,
@@ -672,7 +672,7 @@ export const HOME_KITCHEN_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 27,
     slug: "commercial-showcase-and-topping-fridge",
     category: "업소용 주방설비",
-    title: "카페·식당 음료 쇼케이스 & 반찬(토핑) 냉장고 고를 때 꼭 봐야 할 결로·자연증발 체크",
+    title: "음료 쇼케이스·반찬냉장고 결로 체크",
     summary:
       "음료 쇼케이스 유리문에 물방울이 맺히거나 토핑냉장고 밑에 물이 고여 고장으로 착각하는 경우가 많습니다. 카페·식당 창업 전 확인할 결로·증발·환기 기준입니다.",
     readMinutes: 4,
@@ -736,7 +736,7 @@ export const HOME_KITCHEN_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 33,
     slug: "commercial-fridge-repair-vs-replace",
     category: "업소용 주방설비",
-    title: "업소용 냉장고 콤프레샤·가스 수리비 vs 중고 교체, 언제 바꾸는 게 이득일까?",
+    title: "업소용 냉장고 수리 vs 중고 교체 기준",
     summary:
       "영업 중 업소용 냉장고 온도가 오를 때 10만원대 소모품 수리로 살릴 수 있는 경우와, 40~50만원 콤프레샤 교체 대신 검수된 중고 냉장고로 갈아타는 편이 경제적인 손익분기 기준을 짚어드립니다.",
     readMinutes: 5,
@@ -814,8 +814,7 @@ export const HOME_KITCHEN_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 38,
     slug: "commercial-fridge-condenser-cleaning",
     category: "업소용 주방설비",
-    title:
-      "업소용 냉장고·냉동고 수명 2배 늘리는 '기계실 먼지·기름때 방열판(응축기) 청소법'",
+    title: "업소용 냉장고 방열판(응축기) 청소법",
     summary:
       "식당 냉장고 콤프레샤가 여름마다 타버리는 1순위 원인은 기름때와 먼지로 막힌 기계실 방열판(응축기)입니다. 40만 원대 수리비를 막아주는 청소 주기와 핀이 꺾이지 않는 올바른 청소 순서를 정리했습니다.",
     readMinutes: 5,
@@ -893,8 +892,7 @@ export const HOME_KITCHEN_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 41,
     slug: "wash-tower-all-in-one-vs-separate-cleaning",
     category: "냉장고 · 세탁기",
-    title:
-      "중고 워시타워·일체형 세탁건조기 vs 단독 세탁기+건조기 장단점 (+ 분해세척 비용 주의사항)",
+    title: "워시타워 일체형 vs 단독 세탁·건조기",
     summary:
       "한 통에서 끝나는 일체형 콤보와 위아래 2통이 결합된 워시타워·직렬형은 생활 패턴에 따라 만족도가 크게 갈립니다. 중고 구매 시 장단점 비교부터 직렬형 분해세척 때 별도 청구되는 '건조기 내림비' 주의사항까지 정리했습니다.",
     readMinutes: 5,
@@ -973,8 +971,7 @@ export const HOME_KITCHEN_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 46,
     slug: "commercial-gas-vs-induction-kitchen-setup",
     category: "업소용 주방설비",
-    title:
-      "식당 창업할 때 '가스 화구·튀김기 vs 전기 인덕션·튀김기' — 공사비·열기·유지비 비교",
+    title: "식당 주방 가스 vs 전기 인덕션 비교",
     summary:
       "창업할 때 주방을 가스로 깔지 전기 인덕션으로 갈지 결정하려면 도시가스 계량기 등급(G4·G6)과 한전 전기 증설 비용, 그리고 여름 주방 열기·조리 도구 제약까지 함께 비교해야 합니다.",
     readMinutes: 5,
@@ -1051,8 +1048,7 @@ export const HOME_KITCHEN_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 47,
     slug: "commercial-gas-grill-lpg-vs-lng-nozzle",
     category: "업소용 주방설비",
-    title:
-      "업소용 가스 구이기·로스터·렌지 LPG vs LNG(도시가스) 차이 — 노즐·압력·경보기 위치까지",
+    title: "업소용 가스기기 LPG vs LNG 차이",
     summary:
       "중고 가스 구이기나 간텍기를 사 와서 LPG와 LNG(도시가스) 구분 없이 호스만 연결하면 불이 약해 꺼지거나, 거꾸로 거대한 붉은 불꽃과 그을음·일산화탄소 중독 위험까지 생깁니다. 명판 확인부터 노즐 구멍·압력·경보기 설치 위치 차이까지 정리했습니다.",
     readMinutes: 6,
@@ -1131,8 +1127,7 @@ export const HOME_KITCHEN_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 48,
     slug: "winter-freeze-icemaker-dishwasher-heater",
     category: "업소용 주방설비",
-    title:
-      "한파·휴무일 다음 날 터지는 카페·식당 '제빙기·식기세척기·온수기' 동파 예방과 해동 순서",
+    title: "제빙기·식기세척기·온수기 동파 예방",
     summary:
       "기온이 영하로 떨어지는 겨울 밤이나 2~3일 휴무일 사이 주방에 난방을 끄고 퇴근하면 제빙기 물통, 온수기 탱크, 식기세척기 급수 밸브가 얼어 터집니다. 10분 투자하는 퇴수 요령과 안전 해동법을 정리했습니다.",
     readMinutes: 5,
@@ -1208,8 +1203,7 @@ export const HOME_KITCHEN_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 49,
     slug: "freezer-defrost-knife-puncture-risk",
     category: "냉장고 · 세탁기",
-    title:
-      "냉동고·김치냉장고 성에 칼·송곳으로 긁다가 배관 찔려 폐기하는 사고 & 안전한 제상법",
+    title: "냉동고 성에 제거 주의점과 안전 제상법",
     summary:
       "뚜껑형 김치냉장고나 직냉식 냉동고 벽에 두껍게 낀 성에를 빨리 떼려고 칼·송곳으로 찍는 순간, 벽 바로 뒤에 숨은 냉매관이 뚫려 멀쩡한 제품을 통째로 폐기하게 됩니다. 안전하게 성에 녹이는 정석 순서를 정리했습니다.",
     readMinutes: 4,
@@ -1285,8 +1279,7 @@ export const HOME_KITCHEN_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 50,
     slug: "fridge-kitchen-fit-vs-freestanding-clearance",
     category: "냉장고 · 세탁기",
-    title:
-      "2·4도어 냉장고 '키친핏 vs 프리스탠딩' 차이 — 장에 맞췄는데 문 안 열리고 과열되는 이유",
+    title: "냉장고 키친핏 vs 프리스탠딩 설치 간격",
     summary:
       "냉장고장 가로 크기에만 딱 맞춰 중고 4도어·양문형 냉장고를 샀다가 앞이 15cm 툭 튀어나오거나, 문짝이 옆 벽에 걸려 90도도 안 열려 야채서랍이 안 빠지는 실수가 많습니다. 삼성·LG 공식 여유 공간 수치를 정리했습니다.",
     readMinutes: 5,
@@ -1364,7 +1357,7 @@ export const HOME_KITCHEN_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 52,
     slug: "compressor-appliance-clearance-heat-dissipation",
     category: "냉장고 · 세탁기",
-    title: "냉장고·제빙기·실외기 등 컴프레서 기기를 벽·장에 딱 맞춰 넣으면 안 되는 이유",
+    title: "냉장고·제빙기 벽면 방열 간격 기준",
     summary:
       "인테리어 깔끔하게 하려고 냉장고나 업소용 제빙기를 가구장·벽면에 빈틈없이 밀어 넣었다가 한여름에 갑자기 냉기가 죽거나 전기요금·소음이 폭증하는 경우가 많습니다. 컴프레서 방열 원리와 제품별 최소 이격 거리를 정리했습니다.",
     readMinutes: 5,
@@ -1444,7 +1437,7 @@ export const HOME_KITCHEN_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 55,
     slug: "commercial-fryer-gas-vs-electric-k-class",
     category: "업소용 주방설비",
-    title: "업소용 튀김기 '가스식 vs 전기식' 비교 & 음식점 주방 K급 소화기 의무 기준",
+    title: "업소용 튀김기 가스 vs 전기·K급 소화기",
     summary:
       "치킨·분식·돈까스 매장을 열 때 가스 튀김기와 전기 튀김기 선택만큼 중요한 것이 화재 안전입니다. 유온 복원력과 전기 용량(5~10kW+) 차이, 그리고 소방법상 주방 K급 소화기 의무 설치 기준까지 정리했습니다.",
     readMinutes: 5,
@@ -1521,7 +1514,7 @@ export const HOME_KITCHEN_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 56,
     slug: "kitchen-hood-duct-sirocco-vs-inline-fan",
     category: "업소용 주방설비",
-    title: "식당·고깃집 주방 후드·덕트 '시로코팬 vs 인라인팬' 비교 & 기름때 화재 예방",
+    title: "주방 후드 시로코팬 vs 인라인팬 비교",
     summary:
       "후드가 연기를 제대로 못 빨아들여 홀까지 냄새와 열기가 넘치면 손님이 불편한 것은 물론 여름 에어컨까지 시원해지지 않습니다. 배기팬 종류 선택과 덕트 내 기름때(그리스) 화재 예방 기준을 정리했습니다.",
     readMinutes: 5,
@@ -1598,7 +1591,7 @@ export const HOME_KITCHEN_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 57,
     slug: "commercial-icemaker-air-vs-water-cooled",
     category: "업소용 주방설비",
-    title: "업소용 제빙기 · 쇼케이스 '공랭식 vs 수랭식' 선택 기준 — 수도세와 여름 성능 차이",
+    title: "제빙기 공랭식 vs 수랭식 차이",
     summary:
       "한여름 피크타임에 카페·호프집 제빙기 얼음이 부족할 때, 공랭식을 그대로 둘지 수랭식으로 바꿔야 할지 고민하시는 사장님이 많습니다. 두 방식의 냉각 원리와 수도세·배수·전기세 차이를 비교했습니다.",
     readMinutes: 4,
@@ -1674,7 +1667,7 @@ export const HOME_KITCHEN_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 59,
     slug: "commercial-water-heater-instant-vs-storage",
     category: "업소용 주방설비",
-    title: "카페·식당 전기 '순간온수기 vs 저장식(30~100L) 온수기' 비교 — 감압·안전밸브·양극봉 관리",
+    title: "순간온수기 vs 저장식 온수기 비교",
     summary:
       "개수대나 식기세척기용 온수기를 고를 때 크기만 보고 순간온수기를 달았다가 겨울에 물이 미지근하거나 차단기가 계속 떨어져 저장식으로 재공사하는 매장이 많습니다. 소비전력 차이와 3대 필수 안전 부속을 정리했습니다.",
     readMinutes: 5,
@@ -1753,7 +1746,7 @@ export const HOME_KITCHEN_GUIDE_ARTICLES: readonly InfoGuideArticle[] = [
     number: 60,
     slug: "fridge-washer-gasket-mold-cleaning-safety",
     category: "냉장고 · 세탁기",
-    title: "냉장고·세탁기 고무패킹(가스켓) 밀착 점검법 & 곰팡이·냄새 안전 세척 수칙",
+    title: "냉장고·세탁기 고무패킹 점검과 세척법",
     summary:
       "중고 냉장고 성에가 유독 빨리 끼고 전기세가 많이 나온다면 도어 고무패킹 틈으로 냉기가 새고 있을 수 있습니다. 10초 만에 밀착 상태를 확인하는 법과 곰팡이 청소 시 절대 섞으면 안 되는 세제 주의사항을 정리했습니다.",
     readMinutes: 4,

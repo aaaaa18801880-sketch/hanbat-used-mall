@@ -48,7 +48,6 @@ import {
 import { CategoryNoticeGuideBanner } from "../../components/products/notice-guide-banner";
 import { ProductStructuredDescription } from "../../components/products/product-structured-description";
 import { RecentViewedStrip } from "../../components/products/recent-viewed-strip";
-import { V2VisualInspectionViewer } from "../../components/products/v2-visual-inspection-viewer";
 import { V2SpatialFitPlanner } from "../../components/products/v2-spatial-fit-planner";
 import { DetailCollapsibleSection } from "../../components/products/detail-collapsible-section";
 import { getInfoGuidesForProductCategory } from "../../lib/info-guides";
@@ -598,36 +597,20 @@ export default async function ProductDetailPage({
               category={categoryLabel}
             />
 
-            <CategoryNoticeGuideBanner
-              category={categoryLabel}
-              variant="card"
-            />
-          </div>
-        </div>
-
-        {/* 부가 참고 가이드: 품목별 공통 검수 기준 안내 & 설치 공간 시뮬레이터 */}
-        <DetailCollapsibleSection
-          id="spatial-check-section"
-          ariaLabel="출고 전 점검 안내 및 우리 집 설치 환경 체크"
-          badge="설치 전 10초 체크"
-          title="출고 전 점검 안내 & 우리 집 설치 환경 체크"
-          subtitle={`${STORE.name} 직영 매장의 출고 전 점검 기준과 출입문·설치 공간 통과 가능 여부를 미리 확인하세요.`}
-          defaultOpen={isB2B || categoryLabel === "냉장고"}
-          className="mt-8 scroll-mt-24"
-        >
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
-            <V2VisualInspectionViewer
-              category={categoryLabel}
-              conditionGrade={product.condition_grade}
-            />
+            {/* 설치·반입 5초 간단 확인 (2×2 간결 선택형) */}
             <V2SpatialFitPlanner
               productId={String(product.id)}
               title={product.title}
               description={product.description}
               category={categoryLabel}
             />
+
+            <CategoryNoticeGuideBanner
+              category={categoryLabel}
+              variant="card"
+            />
           </div>
-        </DetailCollapsibleSection>
+        </div>
 
         {/* 동일 카테고리 추천 매물 4선 */}
         {relatedProducts.length > 0 && (
