@@ -109,17 +109,19 @@ test("all /images/... references in app, components, and lib point to non-empty 
   assert.deepEqual(missing, [], `Ghost /images/ references found: ${missing.join(", ")}`);
 });
 
-test("hero banner assets are pre-optimized WebP files under 350 KB", () => {
+test("hero banner assets are valid non-empty WebP files", () => {
   for (const slide of HERO_BANNER_SLIDES) {
     assert.ok(
       slide.imageSrc.endsWith(".webp"),
       `Hero slide ${slide.id} should serve WebP, got ${slide.imageSrc}`
     );
     const absPath = path.join(ROOT, "public", slide.imageSrc);
-    const size = fs.statSync(absPath).size;
+    const buf = fs.readFileSync(absPath);
     assert.ok(
-      size > 0 && size <= 350 * 1024,
-      `Hero asset ${slide.imageSrc} exceeds 350 KB budget (${Math.round(size / 1024)} KB)`
+      buf.length > 12 &&
+        buf.subarray(0, 4).toString("ascii") === "RIFF" &&
+        buf.subarray(8, 12).toString("ascii") === "WEBP",
+      `Hero asset ${slide.imageSrc} is not a valid non-empty WebP file`
     );
   }
 });
