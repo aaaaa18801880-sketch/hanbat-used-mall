@@ -478,7 +478,7 @@ body {
       0 10px 24px -10px rgba(11, 25, 44, 0.34);
   }
 
-  .hb-banner-cta:hover {
+  .hb-banner-cta:hover:not(:disabled) {
     background-color: var(--banner-cta-hover);
   }
 
@@ -775,7 +775,7 @@ body {
     box-shadow: 0 1px 2px rgba(17, 24, 39, 0.12);
   }
 
-  .hb-btn-primary:hover {
+  .hb-btn-primary:hover:not(:disabled) {
     background-color: var(--hb-navy-hover);
   }
 
@@ -785,8 +785,12 @@ body {
     box-shadow: 0 2px 10px -2px rgba(27, 100, 218, 0.28);
   }
 
-  .hb-btn-accent:hover {
+  .hb-btn-accent:hover:not(:disabled) {
     background-color: var(--hb-accent-hover);
+  }
+
+  .hb-btn-pill {
+    @apply rounded-full;
   }
 
   .hb-btn-outline {
@@ -841,8 +845,8 @@ body {
   }
 
   .hb-product-photo-stage {
-    background-color: #f2f4f6;
-    box-shadow: inset 0 0 0 1px rgba(25, 31, 40, 0.04);
+    background-color: var(--hb-stone-canvas);
+    box-shadow: inset 0 0 0 1px rgba(25, 31, 40, 0.045);
   }
 
   .hb-tab-indicator {
@@ -1107,6 +1111,8 @@ dialog.hb-drawer:is([open]):where(:not([data-closing]))::backdrop {
 
   .hb-surface-card:hover,
   .hb-product-card:hover,
+  .hb-process-card:hover,
+  .hb-intent-card:hover,
   .hb-btn:hover > svg:last-child {
     transform: none;
   }
@@ -1178,9 +1184,9 @@ dialog.hb-drawer:is([open]):where(:not([data-closing]))::backdrop {
   }
 
   .hb-spec-table tbody tr {
-    border-bottom: 1px solid #e6e1d6;
+    border-bottom: 1px solid var(--hb-border);
     padding: 0.75rem;
-    background-color: #ffffff;
+    background-color: var(--hb-surface);
   }
 
   .hb-spec-table tbody tr:last-child {
@@ -1189,7 +1195,7 @@ dialog.hb-drawer:is([open]):where(:not([data-closing]))::backdrop {
 
   .hb-spec-table tbody th[scope="row"] {
     padding: 0 0 0.625rem 0;
-    border-bottom: 1px solid #f2eee7;
+    border-bottom: 1px solid var(--hb-canvas);
   }
 
   .hb-spec-table tbody td {
@@ -1206,7 +1212,7 @@ dialog.hb-drawer:is([open]):where(:not([data-closing]))::backdrop {
     content: attr(data-label);
     font-size: 0.75rem;
     font-weight: 700;
-    color: #526071;
+    color: var(--hb-text-secondary);
     flex-shrink: 0;
     text-align: left;
   }

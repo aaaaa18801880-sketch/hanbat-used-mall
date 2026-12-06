@@ -207,8 +207,8 @@ export function FeaturedProductsSection({
       aria-labelledby={embedded ? "category-heading" : "featured-heading"}
       className={
         embedded
-          ? "border-t border-hb-border-warm bg-hb-canvas pt-6 pb-12 sm:pt-7 sm:pb-16"
-          : "border-b border-hb-border-warm bg-hb-canvas pt-8 pb-12 sm:pt-11 sm:pb-16"
+          ? "border-t border-hb-border/70 bg-white pt-6 pb-14 sm:pt-8 sm:pb-20"
+          : "border-b border-hb-border bg-white pt-10 pb-14 sm:pt-14 sm:pb-20"
       }
     >
       <div className="hb-container">
@@ -458,7 +458,7 @@ export function FeaturedProductsSection({
             </div>
 
             {/* 하단 더보기 및 전체 갤러리 이동 바 */}
-            <div className="mt-10 pt-6 border-t border-hb-border-warm flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="mt-10 pt-6 border-t border-hb-border flex flex-col sm:flex-row items-center justify-between gap-4">
               <p className="text-hb-xs sm:text-hb-sm text-hb-text-secondary">
                 표시 중:{" "}
                 <strong className="font-mono font-bold text-hb-ink tabular-nums">
@@ -476,7 +476,7 @@ export function FeaturedProductsSection({
                   <button
                     type="button"
                     onClick={() => setVisibleCount((prev) => prev + 10)}
-                    className="hb-btn-outline h-11 px-5 text-hb-sm font-bold cursor-pointer active:scale-[0.96]"
+                    className="hb-btn-outline hb-btn-pill h-11 px-5 text-hb-sm font-bold cursor-pointer active:scale-[0.96]"
                   >
                     <span>이 화면에서 매물 더보기 (+10)</span>
                     <Icon d={ICON.down} className="w-4 h-4" />
@@ -484,7 +484,7 @@ export function FeaturedProductsSection({
                 )}
                 <Link
                   href={galleryHref}
-                  className="hb-btn-primary h-11 px-6 text-hb-sm font-bold active:scale-[0.96]"
+                  className="hb-btn-primary hb-btn-pill h-11 px-6 text-hb-sm font-bold active:scale-[0.96]"
                 >
                   <span>전체 판매 제품 갤러리 ({totalSellingCount}건)</span>
                   <Icon d={ICON.arrow} className="w-4 h-4 text-hb-orange-light" />

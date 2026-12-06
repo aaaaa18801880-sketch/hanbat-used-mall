@@ -360,7 +360,7 @@ export function HeroPromoCarousel({
         onMouseLeave={() => setIsHovered(false)}
         onFocus={() => setIsHovered(true)}
         onBlur={() => setIsHovered(false)}
-        className={`hb-banner-theme group relative w-full overflow-hidden select-none [touch-action:pan-y] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#141A23] transition-colors duration-500 ${
+        className={`hb-banner-theme group relative w-full overflow-hidden select-none [touch-action:pan-y] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-ink transition-colors duration-500 ${
           isDragging ? "cursor-grabbing" : "cursor-grab"
         }`}
       >
@@ -508,7 +508,7 @@ export function HeroPromoCarousel({
                         }
                       )
                     }
-                    className="hb-banner-cta group/cta inline-flex min-h-[48px] sm:min-h-[52px] items-center gap-3 rounded-full pl-6 pr-2.5 py-2 text-hb-sm sm:text-hb-base font-bold transition-[background-color,transform,box-shadow] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#141A23] [touch-action:manipulation]"
+                    className="hb-banner-cta group/cta inline-flex min-h-[48px] sm:min-h-[52px] items-center gap-3 rounded-full pl-6 pr-2.5 py-2 text-hb-sm sm:text-hb-base font-bold transition-[background-color,transform,box-shadow] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-hb-ink [touch-action:manipulation]"
                   >
                     <span>{activeSlide.ctaLabel}</span>
                     <span
@@ -526,7 +526,7 @@ export function HeroPromoCarousel({
                       });
                       onOpenVisitModal();
                     }}
-                    className="hb-banner-cta group/cta inline-flex min-h-[48px] sm:min-h-[52px] items-center gap-3 rounded-full pl-6 pr-2.5 py-2 text-hb-sm sm:text-hb-base font-bold transition-[background-color,transform,box-shadow] duration-200 active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#141A23] [touch-action:manipulation]"
+                    className="hb-banner-cta group/cta inline-flex min-h-[48px] sm:min-h-[52px] items-center gap-3 rounded-full pl-6 pr-2.5 py-2 text-hb-sm sm:text-hb-base font-bold transition-[background-color,transform,box-shadow] duration-200 active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-hb-ink [touch-action:manipulation]"
                   >
                     <span>{activeSlide.ctaLabel}</span>
                     <span
@@ -540,12 +540,12 @@ export function HeroPromoCarousel({
             </div>
           </div>
 
-          {/* 좌우 이전/다음 슬라이드 버튼 (데스크톱 호버/포커스 시 노출) */}
+          {/* 좌우 이전/다음 슬라이드 버튼 (데스크톱 호버·포커스 및 터치 태블릿 노출) */}
           <button
             type="button"
             onClick={() => goStep(-1)}
             aria-label="이전 기획전 배너 보기"
-            className="hidden sm:grid absolute left-5 lg:left-8 top-1/2 -translate-y-1/2 z-20 h-12 w-12 place-items-center rounded-full bg-white/85 text-[#141A23] backdrop-blur-sm border border-black/10 shadow-sm opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141A23] transition-opacity duration-150 cursor-pointer [touch-action:manipulation]"
+            className="hidden sm:grid absolute left-5 lg:left-8 top-1/2 -translate-y-1/2 z-20 h-12 w-12 place-items-center rounded-full bg-white/85 text-hb-ink backdrop-blur-sm border border-black/10 shadow-sm opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-90 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink transition-opacity duration-150 cursor-pointer [touch-action:manipulation]"
           >
             <Icon d={ICON.left} className="w-5 h-5" />
           </button>
@@ -553,7 +553,7 @@ export function HeroPromoCarousel({
             type="button"
             onClick={() => goStep(1)}
             aria-label="다음 기획전 배너 보기"
-            className="hidden sm:grid absolute right-5 lg:right-8 top-1/2 -translate-y-1/2 z-20 h-12 w-12 place-items-center rounded-full bg-white/85 text-[#141A23] backdrop-blur-sm border border-black/10 shadow-sm opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141A23] transition-opacity duration-150 cursor-pointer [touch-action:manipulation]"
+            className="hidden sm:grid absolute right-5 lg:right-8 top-1/2 -translate-y-1/2 z-20 h-12 w-12 place-items-center rounded-full bg-white/85 text-hb-ink backdrop-blur-sm border border-black/10 shadow-sm opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-90 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink transition-opacity duration-150 cursor-pointer [touch-action:manipulation]"
           >
             <Icon d={ICON.right} className="w-5 h-5" />
           </button>
@@ -592,7 +592,7 @@ export function HeroPromoCarousel({
 
               {/* 우측 하단 미니멀 컨트롤 캡슐 (카운터 + 일시정지 + 이전/다음 + 하단 이동) */}
               <div className="pointer-events-auto inline-flex items-center gap-1.5 shrink-0">
-                <div className="inline-flex h-9 items-center gap-2 rounded-full bg-[#141A23]/75 px-3.5 text-hb-xs font-bold text-white backdrop-blur-md tabular-nums">
+                <div className="inline-flex h-9 items-center gap-2 rounded-full bg-hb-ink/75 px-3.5 text-hb-xs font-bold text-white backdrop-blur-md tabular-nums">
                   <span>
                     {activeIndex + 1} / {total}
                   </span>
@@ -607,7 +607,7 @@ export function HeroPromoCarousel({
                   </button>
                 </div>
 
-                <div className="inline-flex h-9 items-center overflow-hidden rounded-full bg-[#141A23]/75 text-white backdrop-blur-md">
+                <div className="inline-flex h-9 items-center overflow-hidden rounded-full bg-hb-ink/75 text-white backdrop-blur-md">
                   <button
                     type="button"
                     onClick={() => goStep(-1)}
@@ -632,7 +632,7 @@ export function HeroPromoCarousel({
                   onClick={handleScrollDown}
                   aria-label="아래 주요 서비스 섹션으로 이동"
                   title="아래 섹션으로 이동"
-                  className="hidden lg:grid h-9 w-9 place-items-center rounded-full bg-[#141A23]/75 text-white/90 hover:text-white hover:bg-[#141A23]/90 backdrop-blur-md transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
+                  className="hidden lg:grid h-9 w-9 place-items-center rounded-full bg-hb-ink/75 text-white/90 hover:text-white hover:bg-hb-ink/90 backdrop-blur-md transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
                 >
                   <Icon d={ICON.down} className="w-3.5 h-3.5" />
                 </button>

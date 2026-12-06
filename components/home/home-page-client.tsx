@@ -561,7 +561,7 @@ export default function Home({
             ════════════════════════════════════════════════════════════ */}
         <section
           aria-labelledby="category-heading"
-          className="border-b border-hb-border-warm bg-hb-canvas"
+          className="border-b border-hb-border bg-white"
         >
           <CategoryPictogramBar
             embedded
@@ -604,12 +604,13 @@ export default function Home({
             ════════════════════════════════════════════════════════════ */}
         <section
           id="reviews-section"
-          className="hb-section-deferred border-b border-hb-border-warm bg-white py-10 sm:py-14"
+          className="hb-section-deferred border-b border-hb-border bg-white py-14 sm:py-20"
           aria-labelledby="review-title"
         >
           <div className="hb-container">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between pb-4 border-b border-hb-border-warm">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between pb-5 border-b border-hb-border">
               <SectionHeading
+                eyebrow="대전 · 세종 · 충청권 직영 출고"
                 title={<span id="review-title" className="[text-wrap:balance]">직영 배송 · 설치 현장 기록</span>}
                 desc={`가정집부터 식당·카페·사무실까지 ${STORE.name}가 직접 배송·설치한 현장 사진입니다.`}
               />
@@ -773,7 +774,7 @@ export default function Home({
                     return (
                       <li
                         key={r.id}
-                        className="group relative flex w-[68vw] max-w-[260px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-hb-border-warm bg-white shadow-2xs hover:border-hb-border-strong hover:shadow-card hover:-translate-y-0.5 transition-[border-color,box-shadow,transform] duration-150 sm:w-auto sm:max-w-none sm:shrink"
+                        className="group relative flex w-[68vw] max-w-[260px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-hb-border bg-white shadow-2xs hover:border-hb-border-strong hover:shadow-card-hover hover:-translate-y-0.5 transition-[border-color,box-shadow,transform] duration-200 sm:w-auto sm:max-w-none sm:shrink"
                       >
                         <button
                           type="button"

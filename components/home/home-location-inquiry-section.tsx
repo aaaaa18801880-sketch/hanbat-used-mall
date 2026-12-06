@@ -59,11 +59,12 @@ export function HomeLocationInquirySection({
   return (
     <section
       id="inquiry-section"
-      className="hb-section-deferred border-b border-hb-border-warm bg-hb-canvas py-10 sm:py-14"
+      className="hb-section-deferred border-b border-hb-border bg-hb-canvas py-14 sm:py-20"
       aria-labelledby="cta-title"
     >
       <div className="hb-container">
         <SectionHeading
+          eyebrow="대전 중구 중촌동 직영 전시장"
           title={
             <span id="cta-title" className="[text-wrap:balance]">
               오프라인 매장 오시는 길 및 실시간 1:1 문의
@@ -129,7 +130,7 @@ export function HomeLocationInquirySection({
                     className="object-cover object-center"
                   />
                   <div
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#141A23]/80 via-[#141A23]/30 to-transparent"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-hb-ink/80 via-hb-ink/30 to-transparent"
                     aria-hidden="true"
                   />
                   <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-2 px-4 py-3.5 text-white">
@@ -166,7 +167,7 @@ export function HomeLocationInquirySection({
                   </div>
                   <div className="px-2">
                     <span className="block text-hb-xs text-hb-text-muted">출고 기준</span>
-                    <strong className="mt-0.5 block text-hb-xs sm:text-hb-sm font-bold text-[#0F766E]">
+                    <strong className="mt-0.5 block text-hb-xs sm:text-hb-sm font-bold text-hb-trust">
                       실물 확인 · 당일 배송
                     </strong>
                   </div>
@@ -211,7 +212,7 @@ export function HomeLocationInquirySection({
                   className="hb-btn-outline h-10 bg-white text-hb-xs font-bold whitespace-nowrap [touch-action:manipulation]"
                 >
                   <span>네이버 지도</span>
-                  <Icon d={ICON.external} className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
+                  <Icon d={ICON.external} className="w-3.5 h-3.5 text-hb-trust shrink-0" />
                 </a>
                 <a
                   href={STORE_NAVIGATION.kakaoTo}
@@ -298,7 +299,7 @@ export function HomeLocationInquirySection({
                             tone === "sell"
                               ? "text-hb-brand-text"
                               : tone === "bulk"
-                              ? "text-[#0F766E]"
+                              ? "text-hb-trust"
                               : "text-hb-text-secondary";
 
                           return (
@@ -340,7 +341,7 @@ export function HomeLocationInquirySection({
                                 <span
                                   className={`text-hb-xs font-bold whitespace-nowrap ${
                                     isDone
-                                      ? "text-[#0F766E]"
+                                      ? "text-hb-trust"
                                       : "text-hb-brand-text"
                                   }`}
                                 >
@@ -384,7 +385,7 @@ export function HomeLocationInquirySection({
                   <span className="font-mono font-semibold tabular-nums">
                     {STORE.tel} · {STORE.mobile}
                   </span>
-                  <span className="font-bold text-[#0F766E]">
+                  <span className="font-bold text-hb-trust">
                     비공개 비밀글 · 사진 첨부 가능
                   </span>
                 </div>

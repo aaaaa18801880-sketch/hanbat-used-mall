@@ -263,10 +263,10 @@ export function SiteHeader({
                   type: isPurchase ? "내 물건 팔기" : "구매 문의",
                 });
               }}
-              className={`hidden lg:inline-flex items-center justify-center gap-1.5 rounded-xl h-10 px-4 text-hb-sm font-bold tracking-[-0.01em] whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.97] transition-[background-color,color,transform,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 [touch-action:manipulation] ${
+              className={`hidden lg:inline-flex items-center justify-center gap-1.5 rounded-full h-10 px-5 text-hb-sm font-bold tracking-[-0.01em] whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.97] transition-[background-color,color,transform,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 [touch-action:manipulation] ${
                 isDarkHeroOverlay
                   ? "bg-white text-hb-ink hover:bg-hb-surface-muted shadow-xs focus-visible:ring-white"
-                  : "hb-btn-accent focus-visible:ring-hb-navy"
+                  : "hb-btn-accent hb-btn-pill focus-visible:ring-hb-navy"
               }`}
             >
               <span>간편 견적</span>

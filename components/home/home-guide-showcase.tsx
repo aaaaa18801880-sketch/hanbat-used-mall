@@ -33,7 +33,7 @@ export function HomeGuideShowcase({
     <section
       id="home-guide-section"
       aria-labelledby="home-guide-heading"
-      className="hb-section-deferred-compact border-b border-hb-border bg-hb-canvas py-10 sm:py-14"
+      className="hb-section-deferred-compact border-b border-hb-border bg-hb-canvas py-14 sm:py-20"
     >
       <div className="hb-container">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -43,7 +43,7 @@ export function HomeGuideShowcase({
             </span>
             <h2
               id="home-guide-heading"
-              className="mt-1 text-hb-xl sm:text-hb-2xl font-bold tracking-[-0.026em] text-hb-ink break-keep [text-wrap:balance]"
+              className="mt-1.5 text-hb-xl sm:text-hb-2xl font-extrabold leading-[1.24] tracking-[-0.028em] text-hb-ink break-keep [text-wrap:balance]"
             >
               구매·창업 전 꼭 확인하는 실전 가이드
             </h2>
@@ -56,7 +56,7 @@ export function HomeGuideShowcase({
                 location: "home_guide_showcase_all",
               })
             }
-            className="hb-btn-primary min-h-[44px] h-11 px-4 text-hb-xs sm:text-hb-sm font-bold shrink-0 self-start sm:self-auto whitespace-nowrap [touch-action:manipulation]"
+            className="hb-btn-primary hb-btn-pill min-h-[44px] h-11 px-5 text-hb-xs sm:text-hb-sm font-bold shrink-0 self-start sm:self-auto whitespace-nowrap [touch-action:manipulation]"
           >
             <span>정보 게시판 전체 보기 ({totalCount}편)</span>
             <Icon d={ICON.arrow} className="h-4 w-4 text-hb-orange-light" />

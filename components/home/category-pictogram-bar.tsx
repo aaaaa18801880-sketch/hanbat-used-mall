@@ -221,18 +221,21 @@ export function CategoryPictogramBar({
       aria-label="취급 품목 및 쇼룸 카테고리"
       className={
         embedded
-          ? "bg-hb-canvas pt-10 pb-5 sm:pt-14 sm:pb-6"
-          : "bg-hb-canvas pt-10 pb-6 sm:pt-14 sm:pb-8"
+          ? "bg-white pt-14 pb-6 sm:pt-20 sm:pb-7"
+          : "bg-white pt-14 pb-8 sm:pt-20 sm:pb-10"
       }
     >
       <div className="hb-container">
         {/* 1. 간결한 쇼룸 헤더 & 갤러리 바로가기 */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
+            <p className="hb-eyebrow mb-1.5">
+              실시간 보유 재고 · 카테고리 쇼룸
+            </p>
             <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
               <h2
                 id={embedded ? "category-heading" : "featured-heading"}
-                className="text-hb-xl sm:text-hb-2xl font-bold text-hb-ink tracking-[-0.028em] leading-tight break-keep"
+                className="text-hb-xl sm:text-hb-2xl font-extrabold text-hb-ink tracking-[-0.028em] leading-[1.24] break-keep [text-wrap:balance]"
               >
                 {selectedItem.key === "all"
                   ? "찾으시는 품목을 선택해 보세요"
@@ -304,7 +307,7 @@ export function CategoryPictogramBar({
                   <span
                     className={`relative grid h-[84px] w-[84px] sm:h-[104px] sm:w-[104px] lg:h-[118px] lg:w-[118px] xl:h-[124px] xl:w-[124px] rounded-full overflow-hidden bg-hb-surface-muted transition-[transform,box-shadow] duration-200 ${
                       isSelected
-                        ? "ring-2 ring-hb-orange ring-offset-2 ring-offset-hb-canvas shadow-xs scale-[1.03]"
+                        ? "ring-2 ring-hb-orange ring-offset-2 ring-offset-white shadow-xs scale-[1.03]"
                         : "ring-1 ring-hb-border group-hover:ring-hb-border-strong group-hover:-translate-y-0.5"
                     }`}
                   >

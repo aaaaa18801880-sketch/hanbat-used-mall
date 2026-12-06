@@ -56,30 +56,30 @@ export function AiRecommendationGuideSection({
   const comparisonBoard = (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-5 items-stretch">
       {/* 좌측 카드: 일반 개인 직거래 (중립·객관적 톤) */}
-      <div className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E2DDD3] bg-[#FAF9F6]">
+      <div className="flex flex-col justify-between overflow-hidden rounded-2xl border border-hb-border bg-hb-canvas">
         <div>
-          <div className="border-b border-[#E2DDD3] bg-[#F2EEE7] px-5 py-3.5 sm:px-6">
-            <span className="block text-hb-xs font-bold text-[#475569]">
+          <div className="border-b border-hb-border bg-hb-warm px-5 py-3.5 sm:px-6">
+            <span className="block text-hb-xs font-bold text-hb-text-secondary">
               일반 중고거래 앱 · 개인 간 거래
             </span>
-            <h3 className="mt-1 text-hb-base sm:text-hb-lg font-bold text-[#334155] tracking-tight">
+            <h3 className="mt-1 text-hb-base sm:text-hb-lg font-bold text-hb-ink-soft tracking-tight">
               개인 직거래 시 자주 생기는 부담
             </h3>
-            <p className="mt-0.5 text-hb-xs text-[#64748B]">
+            <p className="mt-0.5 text-hb-xs text-hb-text-muted">
               초기 가격은 저렴해 보여도 운반·설치·고장 리스크를 직접 감당해야 합니다.
             </p>
           </div>
 
-          <ul className="divide-y divide-[#E2DDD3] px-5 sm:px-6">
+          <ul className="divide-y divide-hb-border px-5 sm:px-6">
             {COMPARISON_ROWS.map((row) => (
               <li key={row.criteria} className="py-2 sm:py-2.5">
-                <span className="block text-hb-xs font-bold text-[#64748B]">
+                <span className="block text-hb-xs font-bold text-hb-text-muted">
                   {row.criteria}
                 </span>
-                <div className="mt-0.5 flex items-start gap-2 text-hb-xs sm:text-hb-sm text-[#475569] leading-snug break-keep">
+                <div className="mt-0.5 flex items-start gap-2 text-hb-xs sm:text-hb-sm text-hb-text-secondary leading-snug break-keep">
                   <Icon
                     d={ICON.close}
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#94A3B8]"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-hb-border-strong"
                   />
                   <span>{row.personal}</span>
                 </div>
@@ -88,19 +88,19 @@ export function AiRecommendationGuideSection({
           </ul>
         </div>
 
-        <div className="border-t border-[#E2DDD3] bg-[#F2EEE7]/70 px-5 py-3 sm:px-6">
-          <p className="text-hb-xs font-medium text-[#64748B]">
+        <div className="border-t border-hb-border bg-hb-warm/70 px-5 py-3 sm:px-6">
+          <p className="text-hb-xs font-medium text-hb-text-muted">
             소형 단품이나 직접 차량 운반이 가능한 경우에만 유리할 수 있습니다.
           </p>
         </div>
       </div>
 
       {/* 우측 카드: 한밭중고전자 직영 매장 (시각적 앵커링 강조 카드) */}
-      <div className="flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#141A23] bg-white shadow-card">
+      <div className="flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-hb-ink bg-white shadow-card">
         <div>
-          <div className="border-b border-[#263040] bg-[#141A23] px-5 py-3.5 sm:px-6 text-white">
+          <div className="border-b border-white/10 bg-hb-ink px-5 py-3.5 sm:px-6 text-white">
             <div className="flex flex-wrap items-center justify-between gap-2 text-hb-xs">
-              <span className="font-bold text-[#FF8A50]">
+              <span className="font-bold text-hb-orange-light">
                 직영 책임 판매 · SINCE {STORE.since}
               </span>
               <span className="font-mono font-semibold text-white/75 tabular-nums">
@@ -115,21 +115,21 @@ export function AiRecommendationGuideSection({
             </p>
           </div>
 
-          <ul className="divide-y divide-[#E2DDD3] px-5 sm:px-6">
+          <ul className="divide-y divide-hb-border px-5 sm:px-6">
             {COMPARISON_ROWS.map((row) => (
               <li
                 key={row.criteria}
                 className={`py-2 sm:py-2.5 ${
-                  row.highlight ? "-mx-5 px-5 sm:-mx-6 sm:px-6 bg-[#FFF9F5]" : ""
+                  row.highlight ? "-mx-5 px-5 sm:-mx-6 sm:px-6 bg-hb-orange-subtle" : ""
                 }`}
               >
-                <span className="block text-hb-xs font-bold text-[#C84312]">
+                <span className="block text-hb-xs font-bold text-hb-brand-text">
                   {row.criteria}
                 </span>
-                <div className="mt-0.5 flex items-start gap-2 text-hb-xs sm:text-hb-sm font-semibold text-[#141A23] leading-snug break-keep">
+                <div className="mt-0.5 flex items-start gap-2 text-hb-xs sm:text-hb-sm font-semibold text-hb-ink leading-snug break-keep">
                   <Icon
                     d={ICON.check}
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E]"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-hb-trust"
                   />
                   <span>{row.hanbat}</span>
                 </div>
@@ -139,14 +139,14 @@ export function AiRecommendationGuideSection({
         </div>
 
         {/* 카드 하단 즉시 전환 액션 바 */}
-        <div className="border-t border-[#E2DDD3] bg-[#FAF9F6] px-5 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="border-t border-hb-border bg-hb-canvas px-5 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/gallery"
-              className="hb-btn-primary min-h-[40px] h-10 px-4 text-hb-xs sm:text-hb-sm font-bold whitespace-nowrap"
+              className="hb-btn-primary hb-btn-pill min-h-[40px] h-10 px-4 text-hb-xs sm:text-hb-sm font-bold whitespace-nowrap"
             >
               <span>전시 실매물 보기</span>
-              <Icon d={ICON.arrow} className="h-3.5 w-3.5 text-[#FF8A50]" />
+              <Icon d={ICON.arrow} className="h-3.5 w-3.5 text-hb-orange-light" />
             </Link>
             <button
               type="button"
@@ -158,16 +158,16 @@ export function AiRecommendationGuideSection({
               }}
               className="hb-btn-outline min-h-[40px] h-10 px-3.5 text-hb-xs sm:text-hb-sm font-bold whitespace-nowrap cursor-pointer"
             >
-              <Icon d={ICON.chat} className="h-3.5 w-3.5 text-[#C84312]" />
+              <Icon d={ICON.chat} className="h-3.5 w-3.5 text-hb-brand-text" />
               <span>1:1 간편 문의</span>
             </button>
           </div>
 
           <a
             href={telHref(STORE.tel)}
-            className="inline-flex items-center gap-1 text-hb-xs font-bold text-[#141A23] hover:text-[#C84312] font-mono tabular-nums whitespace-nowrap"
+            className="inline-flex items-center gap-1 text-hb-xs font-bold text-hb-ink hover:text-hb-brand-text font-mono tabular-nums whitespace-nowrap"
           >
-            <Icon d={ICON.phone} className="h-3.5 w-3.5 text-[#C84312]" />
+            <Icon d={ICON.phone} className="h-3.5 w-3.5 text-hb-brand-text" />
             <span>{STORE.tel}</span>
           </a>
         </div>
@@ -183,7 +183,7 @@ export function AiRecommendationGuideSection({
     <section
       id="buying-guide-section"
       aria-labelledby="buying-guide-title"
-      className="border-b border-[#E2DDD3] bg-white py-6 sm:py-8"
+      className="border-b border-hb-border bg-white py-10 sm:py-14"
     >
       <div className="hb-container">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between mb-5">
@@ -191,11 +191,11 @@ export function AiRecommendationGuideSection({
             <span className="hb-eyebrow">구매 전 안심 비교</span>
             <h2
               id="buying-guide-title"
-              className="mt-1.5 text-hb-xl sm:text-hb-2xl font-bold tracking-[-0.026em] text-[#141A23] break-keep [text-wrap:balance]"
+              className="mt-1.5 text-hb-xl sm:text-hb-2xl font-extrabold leading-[1.24] tracking-[-0.028em] text-hb-ink break-keep [text-wrap:balance]"
             >
               개인 직거래 vs {STORE.name} 직영 매장
             </h2>
-            <p className="mt-1.5 text-hb-sm text-[#475569] break-keep">
+            <p className="mt-1.5 text-hb-sm text-hb-text-secondary break-keep">
               가격표에 보이지 않는 세척·작동 점검, 운반·설치, 무상 A/S 보증 차이를 한눈에 비교해 보세요.
             </p>
           </div>

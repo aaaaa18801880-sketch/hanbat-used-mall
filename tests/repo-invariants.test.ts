@@ -339,3 +339,37 @@ test("every <button> in app/ and components/ declares an explicit type attribute
     `<button> missing explicit type attribute: ${violations.join("; ")}`
   );
 });
+
+test("DESIGN.md stays synced with globals.css tokens and components/home avoids legacy raw hex drift", () => {
+  const designMdPath = path.join(ROOT, "DESIGN.md");
+  assert.ok(fs.existsSync(designMdPath), "Root DESIGN.md must exist");
+  const designMd = fs.readFileSync(designMdPath, "utf8").toLowerCase();
+  const globalsCss = fs.readFileSync(path.join(ROOT, "app/globals.css"), "utf8").toLowerCase();
+
+  for (const hex of ["#1b64da", "#1657c0", "#191f28", "#0f766e", "#f7f8fa", "#e5e8eb"]) {
+    assert.ok(
+      designMd.includes(hex) && globalsCss.includes(hex),
+      `Core token hex ${hex} must stay synchronized between DESIGN.md and app/globals.css`
+    );
+  }
+
+  assert.equal(
+    /#e6e1d6|#f2eee7/.test(globalsCss),
+    false,
+    "app/globals.css should not retain legacy warm-beige spec-table hexes"
+  );
+
+  const homeFiles = walkSourceFiles("components/home");
+  const legacyHexViolations: string[] = [];
+  for (const rel of homeFiles) {
+    const content = fs.readFileSync(path.join(ROOT, rel), "utf8");
+    if (/#141A23|#0F766E/i.test(content)) {
+      legacyHexViolations.push(rel);
+    }
+  }
+  assert.deepEqual(
+    legacyHexViolations,
+    [],
+    `Legacy raw hex drift found in components/home (use hb-ink / hb-trust tokens): ${legacyHexViolations.join(", ")}`
+  );
+});

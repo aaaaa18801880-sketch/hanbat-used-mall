@@ -57,10 +57,10 @@ export function ShowroomTrustShowcase({
           return (
             <li
               key={step.id}
-              className="flex flex-col overflow-hidden rounded-2xl border border-hb-border bg-white shadow-2xs"
+              className="group hb-process-card flex flex-col overflow-hidden rounded-2xl border border-hb-border bg-white shadow-2xs hover:border-hb-border-strong hover:shadow-card-hover hover:-translate-y-0.5 transition-[border-color,box-shadow,transform] duration-200"
             >
               {/* 상단 실물 사진 (사진 위 텍스트·배지 오버레이 제거) */}
-              <div className="relative aspect-[4/3] w-full overflow-hidden bg-hb-warm">
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-hb-surface-muted">
                 <Image
                   src={step.imageSrc}
                   alt={step.imageAlt}
@@ -69,15 +69,17 @@ export function ShowroomTrustShowcase({
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                   quality={85}
                   referrerPolicy="no-referrer"
-                  className="object-cover object-center"
+                  className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                 />
               </div>
 
               {/* 하단 핵심 설명 (단계 + 제목 + 2줄 설명 + 1줄 기준) */}
               <div className="flex flex-1 flex-col justify-between p-5">
                 <div>
-                  <span className="inline-block text-hb-xs font-bold text-hb-brand-text">
-                    {index + 1}단계
+                  <span className="inline-flex items-center gap-1.5 font-mono text-hb-xs font-bold text-hb-brand-text tabular-nums">
+                    <span>{String(index + 1).padStart(2, "0")}</span>
+                    <span className="text-hb-border-strong" aria-hidden="true">·</span>
+                    <span className="font-sans">{index + 1}단계</span>
                   </span>
                   <h3 className="mt-1 text-hb-base sm:text-hb-lg font-bold text-hb-ink tracking-tight leading-snug break-keep">
                     {step.shortTitle}
@@ -134,7 +136,7 @@ export function ShowroomTrustShowcase({
                 location: "home_showroom_trust_showcase",
               })
             }
-            className="hb-btn-primary min-h-[38px] h-9 px-4 text-hb-xs sm:text-hb-sm font-bold whitespace-nowrap"
+            className="hb-btn-primary hb-btn-pill min-h-[40px] h-10 px-5 text-hb-xs sm:text-hb-sm font-bold whitespace-nowrap"
           >
             <span>실매물 보기</span>
             <Icon d={ICON.arrow} className="w-3.5 h-3.5 text-hb-orange-light" />
@@ -152,17 +154,18 @@ export function ShowroomTrustShowcase({
     <section
       id="refurbish-process-section"
       aria-labelledby="refurbish-process-heading"
-      className="border-b border-hb-border-warm bg-hb-warm py-12 sm:py-16"
+      className="border-b border-hb-border bg-hb-canvas py-14 sm:py-20"
     >
       <div className="hb-container">
-        <div className="max-w-2xl mb-6 sm:mb-8">
+        <div className="max-w-2xl mb-7 sm:mb-9">
+          <p className="hb-eyebrow mb-1.5">한밭중고전자 출고 품질 기준</p>
           <h2
             id="refurbish-process-heading"
-            className="text-hb-xl sm:text-hb-2xl font-bold tracking-[-0.026em] text-hb-text-primary break-keep [text-wrap:balance]"
+            className="text-hb-xl sm:text-hb-2xl font-extrabold leading-[1.24] tracking-[-0.028em] text-hb-text-primary break-keep [text-wrap:balance]"
           >
             매입부터 배송·A/S까지, 4단계로 준비합니다
           </h2>
-          <p className="mt-2 text-hb-sm sm:text-hb-base text-hb-text-muted leading-relaxed break-keep [text-wrap:pretty]">
+          <p className="mt-2 text-hb-sm sm:text-hb-base text-hb-text-secondary leading-[1.6] break-keep [text-wrap:pretty]">
             직접 확인한 정상 제품만 들여와 고압세척과 배송 전 작동 점검을 마친 뒤 직영 기사가 설치·보증합니다.
           </p>
         </div>

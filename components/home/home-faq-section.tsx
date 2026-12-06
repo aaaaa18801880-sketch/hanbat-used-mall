@@ -48,7 +48,7 @@ export function HomeFaqSection({
   return (
     <section
       id="faq-section"
-      className="hb-section-deferred border-b border-hb-border-warm bg-hb-warm py-10 sm:py-14"
+      className="hb-section-deferred border-b border-hb-border bg-white py-14 sm:py-20"
       aria-labelledby="faq-title"
     >
       <div className="hb-container">
@@ -67,7 +67,7 @@ export function HomeFaqSection({
             </p>
 
             {/* 바로 물어보기 안내 박스 */}
-            <div className="mt-5 rounded-2xl border border-hb-border-warm bg-white p-4 shadow-2xs">
+            <div className="mt-5 rounded-2xl border border-hb-border bg-hb-canvas p-4 shadow-2xs">
               <p className="text-hb-xs font-bold text-hb-ink">
                 찾으시는 내용이 없으신가요?
               </p>
@@ -96,14 +96,14 @@ export function HomeFaqSection({
 
           {/* 우측 8컬럼: 핵심 5개 아코디언 목록 */}
           <div className="lg:col-span-8">
-            <div className="divide-y divide-hb-border-warm rounded-2xl border border-hb-border-warm bg-white shadow-2xs overflow-hidden">
+            <div className="divide-y divide-hb-border rounded-2xl border border-hb-border bg-white shadow-2xs overflow-hidden">
               {CORE_FAQS.map((f, i) => {
                 const open = openFaq === i;
                 return (
                   <div
                     key={f.q}
                     className={`transition-colors ${
-                      open ? "bg-hb-surface-muted" : "bg-white hover:bg-hb-canvas"
+                      open ? "bg-hb-canvas" : "bg-white hover:bg-hb-canvas/60"
                     }`}
                   >
                     <h3>

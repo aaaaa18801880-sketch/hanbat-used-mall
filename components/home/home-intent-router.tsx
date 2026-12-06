@@ -115,7 +115,7 @@ export function HomeIntentRouter({
       id="buyback-summary-section"
       aria-labelledby="intent-router-heading"
       data-theme={activeBannerTheme}
-      className="hb-intent-theme py-12 sm:py-16"
+      className="hb-intent-theme py-14 sm:py-20"
     >
       <div className="hb-container">
         <h2
