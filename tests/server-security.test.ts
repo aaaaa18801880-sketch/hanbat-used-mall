@@ -146,7 +146,16 @@ describe("lib/server-security 보안 모듈 단위 테스트", () => {
     assert.equal(validateInquiryUploadSlotRequest([]).ok, false);
     assert.equal(
       validateInquiryUploadSlotRequest(
-        Array.from({ length: 6 }, () => ({
+        Array.from({ length: 10 }, () => ({
+          mimeType: "image/jpeg",
+          sizeBytes: 1024,
+        }))
+      ).ok,
+      true
+    );
+    assert.equal(
+      validateInquiryUploadSlotRequest(
+        Array.from({ length: 11 }, () => ({
           mimeType: "image/jpeg",
           sizeBytes: 1024,
         }))

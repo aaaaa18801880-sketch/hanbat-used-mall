@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { STORAGE_BUCKETS } from "./site";
 
 const SIGNED_URL_TTL_SECONDS = 60 * 60;
-const MAX_IMAGES_PER_INQUIRY = 5;
+const MAX_IMAGES_PER_INQUIRY = 10;
 
 function getPublicStorageBase(): string {
   const base = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/+$/, "");

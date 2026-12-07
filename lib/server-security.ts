@@ -598,7 +598,7 @@ const ALLOWED_SIGNED_UPLOAD_MIMES: Record<
   "image/png": "png",
   "image/webp": "webp",
 };
-const MAX_SIGNED_UPLOAD_FILES = 5;
+const MAX_SIGNED_UPLOAD_FILES = 10;
 const MAX_SIGNED_UPLOAD_FILE_BYTES = 6 * 1024 * 1024;
 
 export function validateInquiryUploadSlotRequest(rawFiles: unknown): {

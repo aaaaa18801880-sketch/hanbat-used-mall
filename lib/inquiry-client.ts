@@ -1,12 +1,15 @@
 import {
   compressImage,
-  MAX_PHOTOS,
   STORAGE_BUCKETS,
   validateImageFiles,
   type AnalyzeInquiryResponse,
   type InquiryTypeValue,
 } from "./site";
 import { supabase } from "./supabase";
+
+export const MAX_INQUIRY_PHOTOS = 10;
+const MAX_AI_ANALYZE_PHOTOS = 3;
+const UPLOAD_BATCH_CONCURRENCY = 3;
 
 export interface InquiryPhotoGuide {
   subtitle: string;
@@ -145,7 +148,12 @@ export async function analyzeInquiryPhotos({
   if (userElectrical) formData.append("userElectrical", userElectrical);
   if (userVoltageUpgrade) formData.append("userVoltageUpgrade", userVoltageUpgrade);
 
-  for (const file of files.slice(0, MAX_PHOTOS)) {
+  const aiTargetFiles =
+    files.length <= MAX_AI_ANALYZE_PHOTOS
+      ? files
+      : [files[0], ...files.slice(-(MAX_AI_ANALYZE_PHOTOS - 1))];
+
+  for (const file of aiTargetFiles) {
     const compressedBlob = await compressImage(file, 1280, 0.8);
     const baseName = file.name.replace(/\.[^.]+$/, "");
     const optimizedFile = new File([compressedBlob], `${baseName}.jpg`, {
@@ -194,12 +202,12 @@ export function prepareInquiryFileAdditions(
   currentCount: number
 ): { files: File[]; previews: string[]; error?: string } {
   if (!picked.length) return { files: [], previews: [] };
-  const remaining = MAX_PHOTOS - currentCount;
+  const remaining = MAX_INQUIRY_PHOTOS - currentCount;
   if (remaining <= 0) {
     return {
       files: [],
       previews: [],
-      error: `사진은 최대 ${MAX_PHOTOS}장까지 첨부할 수 있습니다.`,
+      error: `사진은 최대 ${MAX_INQUIRY_PHOTOS}장까지 첨부할 수 있습니다.`,
     };
   }
   const { ok, error } = validateImageFiles(picked, remaining);
@@ -256,12 +264,17 @@ export async function postInquirySubmission(params: {
 export async function uploadInquiryAttachmentsViaSignedUrl(
   files: File[]
 ): Promise<string[]> {
-  const targetFiles = files.slice(0, MAX_PHOTOS);
+  const targetFiles = files.slice(0, MAX_INQUIRY_PHOTOS);
   if (targetFiles.length === 0) return [];
 
-  const compressedBlobs = await Promise.all(
-    targetFiles.map((file) => compressImage(file, 1400, 0.8))
-  );
+  const compressedBlobs: Blob[] = [];
+  for (let i = 0; i < targetFiles.length; i += UPLOAD_BATCH_CONCURRENCY) {
+    const batch = targetFiles.slice(i, i + UPLOAD_BATCH_CONCURRENCY);
+    const batchBlobs = await Promise.all(
+      batch.map((file) => compressImage(file, 1400, 0.8))
+    );
+    compressedBlobs.push(...batchBlobs);
+  }
 
   const slotRes = await fetch("/api/inquiries/upload-url", {
     method: "POST",
@@ -297,21 +310,27 @@ export async function uploadInquiryAttachmentsViaSignedUrl(
     );
   }
 
-  const uploadedUrls: string[] = [];
-  for (let i = 0; i < compressedBlobs.length; i++) {
-    const slot = slotJson.uploads[i];
-    const { error: uploadErr } = await supabase.storage
-      .from(STORAGE_BUCKETS.inquiryAttachments)
-      .uploadToSignedUrl(slot.path, slot.token, compressedBlobs[i], {
-        contentType: "image/jpeg",
-      });
+  const uploadedUrls: string[] = new Array(compressedBlobs.length);
+  for (let i = 0; i < compressedBlobs.length; i += UPLOAD_BATCH_CONCURRENCY) {
+    const end = Math.min(i + UPLOAD_BATCH_CONCURRENCY, compressedBlobs.length);
+    const indices = Array.from({ length: end - i }, (_, offset) => i + offset);
+    await Promise.all(
+      indices.map(async (idx) => {
+        const slot = slotJson.uploads![idx];
+        const { error: uploadErr } = await supabase.storage
+          .from(STORAGE_BUCKETS.inquiryAttachments)
+          .uploadToSignedUrl(slot.path, slot.token, compressedBlobs[idx], {
+            contentType: "image/jpeg",
+          });
 
-    if (uploadErr) {
-      throw new Error(
-        "첨부 사진 업로드 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."
-      );
-    }
-    uploadedUrls.push(slot.publicUrl);
+        if (uploadErr) {
+          throw new Error(
+            "첨부 사진 업로드 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."
+          );
+        }
+        uploadedUrls[idx] = slot.publicUrl;
+      })
+    );
   }
 
   return uploadedUrls;

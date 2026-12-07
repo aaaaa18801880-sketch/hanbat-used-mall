@@ -5,7 +5,9 @@ import { PRODUCT_STATUS, sanitizeOldManufactureYear } from "../../../../../lib/s
 import { resolveAnalyzedProductCategory } from "../../../../../lib/product-category-audit";
 import { parseAnalyzedImageCrops } from "../../../../../lib/image-smart-crop";
 import {
+  buildProductAnalysisGeminiConfig,
   buildProductAnalysisPrompt,
+  extractPhotoMismatchNotice,
   sanitizeProductDraftArray,
   sanitizeProductDraftText,
 } from "../../../../../lib/product-ai-prompt";
@@ -195,13 +197,10 @@ export async function POST(req: NextRequest) {
       fallbackModel: FALLBACK_GEMINI_MODEL,
       prompt,
       imageParts,
-      config: {
-        responseMimeType: "application/json",
-        temperature: 0.1,
-        maxOutputTokens: 2048,
-        thinkingConfig: { thinkingBudget: 0 },
-      },
-      timeoutMs: 20000,
+      config: buildProductAnalysisGeminiConfig({
+        photoCount: ordered.length,
+      }),
+      timeoutMs: 25000,
     });
 
     const { parsed } = parseGeminiJsonObject(aiText);
@@ -278,6 +277,11 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    const mismatchNotice = extractPhotoMismatchNotice(rawParsed);
+    const mergedNeedsReview = mismatchNotice
+      ? [mismatchNotice, ...(yearCleaned.needsReview ?? [])]
+      : yearCleaned.needsReview ?? [];
+
     const draft: TelegramInboxDraft = {
       title: yearCleaned.title || baseTitle,
       category: yearCleaned.category || finalCategory,
@@ -286,7 +290,7 @@ export async function POST(req: NextRequest) {
       description: yearCleaned.specDetails || rawSpecDetails,
       targetStatus: PRODUCT_STATUS.SELLING,
       photoObserved: yearCleaned.photoObserved ?? [],
-      needsReview: yearCleaned.needsReview ?? [],
+      needsReview: mergedNeedsReview,
       imageRotations,
       imageCrops,
       modelUsed,

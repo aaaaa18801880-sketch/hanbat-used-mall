@@ -18,7 +18,6 @@ import {
   isSellInquiry,
   isBulkBizInquiry,
   isValidPhone,
-  MAX_PHOTOS,
   PRODUCT_CATEGORIES,
   type QuoteBasketItem,
   removeQuoteBasketItem,
@@ -34,6 +33,7 @@ import {
   analyzeInquiryPhotos,
   dispatchTelegramFallback,
   INQUIRY_PHOTO_GUIDES,
+  MAX_INQUIRY_PHOTOS,
   postInquirySubmission,
   uploadInquiryAttachmentsViaSignedUrl,
 } from "../../lib/inquiry-client";
@@ -1088,12 +1088,12 @@ export function UnifiedInquiryForm({
         </div>
       )}
 
-      {/* 4. 사진 첨부(최대 3장, 선택) 및 사진 판독 자동입력 */}
+      {/* 4. 사진 첨부(최대 10장, 선택) 및 사진 판독 자동입력 */}
       <div className="rounded-2xl border border-hb-border bg-hb-canvas p-4 sm:p-5 space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="inline-flex items-center gap-1.5 rounded-lg bg-hb-ink px-2.5 py-1 text-hb-xs font-bold text-white tabular-nums">
-              사진 첨부 ({selectedFiles.length}/{MAX_PHOTOS}장 · 선택)
+              사진 첨부 ({selectedFiles.length}/{MAX_INQUIRY_PHOTOS}장 · 선택)
             </span>
             {!isNotice && !isOther && (
               <button
@@ -1158,7 +1158,7 @@ export function UnifiedInquiryForm({
             </div>
           ))}
 
-          {selectedFiles.length < MAX_PHOTOS && (
+          {selectedFiles.length < MAX_INQUIRY_PHOTOS && (
             <label className="flex h-16 w-28 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-hb-border-strong bg-white text-hb-xs font-bold text-hb-ink hover:border-hb-ink hover:bg-hb-warm transition-colors shrink-0 focus-within:ring-2 focus-within:ring-hb-ink [touch-action:manipulation]">
               <Icon d={ICON.camera} className="h-4 w-4 text-hb-brand-text" />
               <span>+ 사진 추가</span>
@@ -1179,31 +1179,14 @@ export function UnifiedInquiryForm({
           </p>
         </div>
 
-        {/* 접이식 권장 촬영 가이드 */}
+        {/* 권장 촬영 가이드 (이미지 단독 노출) */}
         {!isNotice && !isOther && showPhotoGuide && (
-          <div className="overflow-hidden rounded-xl border border-hb-border bg-white shadow-2xs">
-            <div className="relative w-full overflow-hidden bg-hb-canvas border-b border-hb-border">
-              <SafeImg
-                src={photoGuide.image}
-                alt={`${inquiryType} 권장 촬영 가이드`}
-                className="w-full max-h-[220px] object-contain block mx-auto"
-              />
-            </div>
-            <ol className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-hb-border bg-white text-hb-xs">
-              {photoGuide.steps.map((g) => (
-                <li key={g.step} className="flex items-start gap-2 p-3.5">
-                  <span className="shrink-0 rounded-md bg-hb-ink px-1.5 py-0.5 text-hb-xs font-bold text-white tabular-nums">
-                    {g.step}
-                  </span>
-                  <div>
-                    <strong className="font-bold text-hb-ink block">
-                      {g.title}
-                    </strong>
-                    <span className="text-hb-text-secondary">{g.desc}</span>
-                  </div>
-                </li>
-              ))}
-            </ol>
+          <div className="overflow-hidden rounded-2xl border border-hb-border bg-white shadow-2xs">
+            <SafeImg
+              src={photoGuide.image}
+              alt={`${inquiryType} 권장 촬영 가이드`}
+              className="w-full h-auto block"
+            />
           </div>
         )}
 

@@ -1,7 +1,7 @@
 // 파일 경로: components/inquiry/v2-wizard-quick-inquiry.tsx
 "use client";
 
-import React, { useEffect, useId, useState } from "react";
+import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import {
@@ -13,7 +13,6 @@ import {
   type ExtractedFactItem,
   INQUIRY_TYPES,
   isValidPhone,
-  MAX_PHOTOS,
   PRODUCT_CATEGORIES,
   smsHref,
   STORE,
@@ -27,20 +26,24 @@ import {
   analyzeInquiryPhotos,
   dispatchTelegramFallback,
   INQUIRY_PHOTO_GUIDES,
+  MAX_INQUIRY_PHOTOS,
   postInquirySubmission,
   uploadInquiryAttachmentsViaSignedUrl,
 } from "../../lib/inquiry-client";
 import { InquiryPhotoGuideModal } from "./inquiry-photo-guide-modal";
 import { type LinkedProductContext } from "./unified-inquiry-form";
 import { useInquiryAttachments } from "./use-inquiry-attachments";
-import { ApplianceCategoryIllustration } from "../gallery/appliance-category-tiles";
 import {
+  SELL_MANUFACTURE_YEAR_CHIPS,
   WIZARD_OTHER_CATEGORY,
   WIZARD_PRIMARY_CATEGORIES,
   WIZARD_QUICK_REGIONS,
   applyQuickRegion,
+  buildSellModelYearSummaryLines,
+  evaluateSellNameplateStatus,
   getCategoryMeta,
   getInquiryTypeMeta,
+  getNameplateLocationGuide,
   getStep1PrimaryCta,
   getStep3Readiness,
   getWizardDisplayStep,
@@ -72,6 +75,71 @@ const WIZARD_ENV_CHIPS: Record<InquiryTypeValue, readonly string[]> = {
   ],
   "기타 문의": ["A/S 보증 문의", "배송 일정 문의", "세금계산서·결제 문의"],
 };
+
+const INQUIRY_TYPE_JELLY_ICON: Record<InquiryTypeValue, string> = {
+  "구매 문의": "/images/icons/inquiry-jelly-buy.webp",
+  "내 물건 팔기": "/images/icons/inquiry-jelly-sell.webp",
+  "대량·업소용 상담": "/images/icons/inquiry-jelly-bulk.webp",
+  "기타 문의": "/images/icons/inquiry-jelly-etc.webp",
+};
+
+function InquiryTypeTileIcon({ type }: { type: InquiryTypeValue }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="relative flex h-16 w-16 sm:h-[72px] sm:w-[72px] shrink-0 items-center justify-center transition-transform duration-200 ease-out group-hover:scale-110 group-hover:-translate-y-0.5"
+    >
+      <img
+        src={INQUIRY_TYPE_JELLY_ICON[type]}
+        alt=""
+        width={72}
+        height={72}
+        decoding="async"
+        referrerPolicy="no-referrer"
+        className="h-full w-full object-contain drop-shadow-sm select-none pointer-events-none"
+      />
+    </span>
+  );
+}
+
+const CATEGORY_JELLY_ICON: Record<string, string> = {
+  "에어컨/냉난방기": "/images/icons/cat-jelly-aircon.webp",
+  냉장고: "/images/icons/cat-jelly-fridge.webp",
+  "세탁기/건조기": "/images/icons/cat-jelly-washer.webp",
+  업소용기기: "/images/icons/cat-jelly-commercial.webp",
+  기타: "/images/icons/cat-jelly-etc.webp",
+};
+
+function CategoryJellyIcon({
+  category,
+  size = "lg",
+}: {
+  category: string;
+  size?: "sm" | "lg";
+}) {
+  const src = CATEGORY_JELLY_ICON[category] || CATEGORY_JELLY_ICON["기타"];
+  const dim =
+    size === "sm"
+      ? "h-10 w-10 sm:h-11 sm:w-11"
+      : "h-16 w-16 sm:h-[72px] sm:w-[72px]";
+  const px = size === "sm" ? 44 : 72;
+  return (
+    <span
+      aria-hidden="true"
+      className={`relative flex ${dim} shrink-0 items-center justify-center transition-transform duration-200 ease-out group-hover:scale-110 group-hover:-translate-y-0.5`}
+    >
+      <img
+        src={src}
+        alt=""
+        width={px}
+        height={px}
+        decoding="async"
+        referrerPolicy="no-referrer"
+        className="h-full w-full object-contain drop-shadow-sm select-none pointer-events-none"
+      />
+    </span>
+  );
+}
 
 export function V2InquirySectionWithWizard({
   defaultType = "구매 문의",
@@ -124,12 +192,19 @@ export function V2InquirySectionWithWizard({
     applianceCategory?: string;
     title?: string;
     modelNumber?: string;
+    manufacturingDate?: string;
+    safetyLabelReadability?: string;
     conditionGrade?: string;
     summaryNote?: string;
     extractedFacts?: ExtractedFactItem[];
     missingInfo?: string[];
     followUpQuestions?: string[];
   } | null>(null);
+  const [manualYear, setManualYear] = useState("");
+  const [manualModel, setManualModel] = useState("");
+  const [showManualYearFallback, setShowManualYearFallback] = useState(false);
+  const lastAnalyzedFilesKeyRef = useRef("");
+  const sellExtraPhotoInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (!linkedProduct) return;
@@ -191,7 +266,7 @@ export function V2InquirySectionWithWizard({
     });
   }, [linkedProduct]);
 
-  /* 사진 첨부 상태 (최대 3장) */
+  /* 사진 첨부 상태 (최대 10장) */
   const {
     selectedFiles,
     filePreviews,
@@ -202,7 +277,10 @@ export function V2InquirySectionWithWizard({
     clearAttachments,
   } = useInquiryAttachments({
     onFilesAdded: () => setStep1Hint(null),
-    onEmptyAfterRemove: () => setAiResult(null),
+    onEmptyAfterRemove: () => {
+      setAiResult(null);
+      lastAnalyzedFilesKeyRef.current = "";
+    },
   });
 
   /* 3단계 연락처 상태 */
@@ -210,14 +288,14 @@ export function V2InquirySectionWithWizard({
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [showStep3Extras, setShowStep3Extras] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submittedSuccess, setSubmittedSuccess] = useState(false);
   const [createdInquiryId, setCreatedInquiryId] = useState<string | null>(null);
   const [submittedTitle, setSubmittedTitle] = useState<string>("");
 
-  /* 촬영 참고 가이드 토글 및 확대 보기 상태 */
-  const [showGuide, setShowGuide] = useState(false);
+  /* 촬영 참고 가이드 확대 보기 상태 */
   const [zoomGuide, setZoomGuide] = useState(false);
   const guideInfo =
     INQUIRY_PHOTO_GUIDES[inquiryType] || INQUIRY_PHOTO_GUIDES["내 물건 팔기"];
@@ -229,6 +307,16 @@ export function V2InquirySectionWithWizard({
     setSelectedCategories((prev) =>
       prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
     );
+  };
+
+  const wizardFormRef = useRef<HTMLFormElement | null>(null);
+
+  const navigateStep = (next: 0 | 1 | 2 | 3) => {
+    setStep(next);
+    const scroller = wizardFormRef.current?.closest(".overflow-y-auto");
+    if (scroller instanceof HTMLElement) {
+      scroller.scrollTop = 0;
+    }
   };
 
   const goToPhotoStep = () => {
@@ -243,12 +331,12 @@ export function V2InquirySectionWithWizard({
         ) {
           setSelectedCategories([aiResult.applianceCategory]);
           setStep1Hint(null);
-          setStep(targetStep);
+          navigateStep(targetStep);
           return;
         }
         if (selectedFiles.length > 0) {
           setStep1Hint(null);
-          setStep(targetStep);
+          navigateStep(targetStep);
           return;
         }
       }
@@ -261,7 +349,7 @@ export function V2InquirySectionWithWizard({
       return;
     }
     setStep1Hint(null);
-    setStep(targetStep);
+    navigateStep(targetStep);
   };
 
   const toggleChip = (chip: string) => {
@@ -270,66 +358,105 @@ export function V2InquirySectionWithWizard({
     );
   };
 
-  const handleAiPhotoAnalyze = async () => {
-    if (selectedFiles.length === 0 || analyzingAi) return;
-    setAnalyzingAi(true);
-    const toastId = toast.loading(
-      "첨부된 사진을 AI가 분석하여 품목과 모델명을 추출 중입니다..."
-    );
-    try {
-      const data = await analyzeInquiryPhotos({
-        files: selectedFiles,
-        inquiryType,
-        userTitle: memo,
-        userDescription: memo,
-        userRegion: region,
-        fallbackError: "AI 사진 분석에 실패했습니다.",
-      });
+  const runAiPhotoAnalyze = useCallback(
+    async (options?: { silent?: boolean }) => {
+      const silent = Boolean(options?.silent);
+      if (selectedFiles.length === 0 || analyzingAi) return;
+      setAnalyzingAi(true);
+      const toastId = silent
+        ? undefined
+        : toast.loading(
+            "첨부된 사진을 AI가 분석하여 품목과 모델명을 추출 중입니다..."
+          );
+      try {
+        const data = await analyzeInquiryPhotos({
+          files: selectedFiles,
+          inquiryType,
+          userTitle: memo,
+          userModel: manualModel.trim() || undefined,
+          userDescription: memo,
+          userRegion: region,
+          fallbackError: "AI 사진 분석에 실패했습니다.",
+        });
 
-      setAiResult({
-        applianceCategory: data.applianceCategory,
-        title: data.title,
-        modelNumber: data.modelNumber,
-        conditionGrade: data.conditionGrade ?? undefined,
-        summaryNote: data.summaryNote ?? undefined,
-        extractedFacts: Array.isArray(data.extractedFacts) ? data.extractedFacts : [],
-        missingInfo: Array.isArray(data.missingInfo) ? data.missingInfo : [],
-        followUpQuestions: Array.isArray(data.followUpQuestions) ? data.followUpQuestions : [],
-      });
+        setAiResult({
+          applianceCategory: data.applianceCategory,
+          title: data.title,
+          modelNumber: data.modelNumber,
+          manufacturingDate: data.sellAnalysis?.manufacturingDate ?? undefined,
+          safetyLabelReadability:
+            data.sellAnalysis?.safetyLabelReadability ?? undefined,
+          conditionGrade: data.conditionGrade ?? undefined,
+          summaryNote: data.summaryNote ?? undefined,
+          extractedFacts: Array.isArray(data.extractedFacts)
+            ? data.extractedFacts
+            : [],
+          missingInfo: Array.isArray(data.missingInfo) ? data.missingInfo : [],
+          followUpQuestions: Array.isArray(data.followUpQuestions)
+            ? data.followUpQuestions
+            : [],
+        });
 
-      if (
-        data.applianceCategory &&
-        (PRODUCT_CATEGORIES as readonly string[]).includes(data.applianceCategory)
-      ) {
-        setSelectedCategories((prev) =>
-          prev.includes(data.applianceCategory)
-            ? prev
-            : [data.applianceCategory, ...prev]
-        );
+        if (
+          data.applianceCategory &&
+          (PRODUCT_CATEGORIES as readonly string[]).includes(
+            data.applianceCategory
+          )
+        ) {
+          setSelectedCategories((prev) =>
+            prev.includes(data.applianceCategory)
+              ? prev
+              : [data.applianceCategory, ...prev]
+          );
+        }
+
+        if (!silent) {
+          const aiDetails: string[] = [];
+          if (data.title) aiDetails.push(data.title);
+          if (data.modelNumber) aiDetails.push(`모델명: ${data.modelNumber}`);
+          if (data.summaryNote) aiDetails.push(data.summaryNote);
+          if (aiDetails.length > 0) {
+            const aiText = `[AI 사진 판독: ${aiDetails.join(" / ")}]`;
+            setMemo((prev) => (prev ? `${aiText}\n${prev}` : aiText));
+          }
+          toast.success(
+            "AI 사진 판독 완료! 품목과 상세 정보가 자동으로 채워졌습니다.",
+            { id: toastId }
+          );
+        }
+      } catch (err: unknown) {
+        if (!silent) {
+          toast.error(
+            err instanceof Error ? err.message : "AI 사진 분석에 실패했습니다.",
+            { id: toastId }
+          );
+        }
+      } finally {
+        setAnalyzingAi(false);
       }
+    },
+    [analyzingAi, inquiryType, manualModel, memo, region, selectedFiles]
+  );
 
-      const aiDetails: string[] = [];
-      if (data.title) aiDetails.push(data.title);
-      if (data.modelNumber) aiDetails.push(`모델명: ${data.modelNumber}`);
-      if (data.summaryNote) aiDetails.push(data.summaryNote);
-      if (aiDetails.length > 0) {
-        const aiText = `[AI 사진 판독: ${aiDetails.join(" / ")}]`;
-        setMemo((prev) => (prev ? `${aiText}\n${prev}` : aiText));
-      }
-
-      toast.success(
-        "AI 사진 판독 완료! 품목과 상세 정보가 자동으로 채워졌습니다.",
-        { id: toastId }
-      );
-    } catch (err: unknown) {
-      toast.error(
-        err instanceof Error ? err.message : "AI 사진 분석에 실패했습니다.",
-        { id: toastId }
-      );
-    } finally {
-      setAnalyzingAi(false);
-    }
+  const handleAiPhotoAnalyze = () => {
+    void runAiPhotoAnalyze({ silent: false });
   };
+
+  useEffect(() => {
+    if (
+      inquiryType !== "내 물건 팔기" ||
+      selectedFiles.length === 0 ||
+      analyzingAi
+    ) {
+      return;
+    }
+    const filesKey = selectedFiles
+      .map((f) => `${f.name}:${f.size}:${f.lastModified}`)
+      .join("|");
+    if (filesKey === lastAnalyzedFilesKeyRef.current) return;
+    lastAnalyzedFilesKeyRef.current = filesKey;
+    void runAiPhotoAnalyze({ silent: true });
+  }, [analyzingAi, inquiryType, selectedFiles, runAiPhotoAnalyze]);
 
   const handleWizardSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -381,13 +508,37 @@ export function V2InquirySectionWithWizard({
         selectedChips.length > 0
           ? `• 선택 조건: ${selectedChips.join(", ")}`
           : "";
+      const modelYearSummary =
+        inquiryType === "내 물건 팔기"
+          ? buildSellModelYearSummaryLines({
+              modelNumber: aiResult?.modelNumber,
+              manufacturingDate: aiResult?.manufacturingDate,
+              manualModel,
+              manualYear,
+              safetyLabelReadability: aiResult?.safetyLabelReadability,
+              hasPhotos: selectedFiles.length > 0,
+            })
+          : {
+              effectiveModel:
+                aiResult?.modelNumber || linkedProduct?.modelName || "",
+              effectiveYear: "",
+              lines: [] as string[],
+            };
+
       const bodyContent = [
         `• 선택 품목: ${catSummary}`,
+        ...modelYearSummary.lines,
         chipLine,
         memo.trim() ? `• 상세 메모: ${memo.trim()}` : "",
       ]
         .filter(Boolean)
         .join("\n");
+
+      const effectiveModelForInquiry =
+        modelYearSummary.effectiveModel ||
+        aiResult?.modelNumber ||
+        linkedProduct?.modelName ||
+        undefined;
 
       const structuredDescription = formatStructuredInquiryDescription({
         inquiryType,
@@ -397,7 +548,7 @@ export function V2InquirySectionWithWizard({
         linkedProductUrl: linkedProduct?.productId
           ? `${STORE.url}/${linkedProduct.productId}`
           : undefined,
-        modelNumber: aiResult?.modelNumber || linkedProduct?.modelName || undefined,
+        modelNumber: effectiveModelForInquiry,
         aiReference: aiResult
           ? {
               summaryNote:
@@ -419,7 +570,7 @@ export function V2InquirySectionWithWizard({
           category: autoTitle,
           region: region.trim() || "대전/충청",
           description: structuredDescription,
-          model: aiResult?.modelNumber || linkedProduct?.modelName || null,
+          model: effectiveModelForInquiry || null,
           condition_grade: aiResult?.conditionGrade || null,
           images: uploadedUrls,
           is_notice: false,
@@ -458,6 +609,10 @@ export function V2InquirySectionWithWizard({
           : "견적 상담 접수가 정상 완료되었습니다!"
       );
       setMemo("");
+      setManualYear("");
+      setManualModel("");
+      setShowManualYearFallback(false);
+      lastAnalyzedFilesKeyRef.current = "";
       setPassword("");
       setAgreed(false);
       setCreatedInquiryId(newId ? String(newId) : null);
@@ -503,6 +658,24 @@ export function V2InquirySectionWithWizard({
     agreed,
     requireRegion: isSell,
     region,
+  });
+  const nameplateGuide = getNameplateLocationGuide(selectedCategories);
+  const sellNameplateStatus = evaluateSellNameplateStatus({
+    hasPhotos: selectedFiles.length > 0,
+    analyzing: analyzingAi,
+    safetyLabelReadability: aiResult?.safetyLabelReadability,
+    modelNumber: aiResult?.modelNumber,
+    manufacturingDate: aiResult?.manufacturingDate,
+    manualYear,
+    manualModel,
+  });
+  const sellModelYearPreview = buildSellModelYearSummaryLines({
+    modelNumber: aiResult?.modelNumber,
+    manufacturingDate: aiResult?.manufacturingDate,
+    manualModel,
+    manualYear,
+    safetyLabelReadability: aiResult?.safetyLabelReadability,
+    hasPhotos: selectedFiles.length > 0,
   });
 
   if (submittedSuccess) {
@@ -615,6 +788,7 @@ export function V2InquirySectionWithWizard({
   return (
     <div className={variant === "embedded" ? "" : "space-y-4"}>
       <form
+        ref={wizardFormRef}
         onSubmit={handleWizardSubmit}
         className={
           variant === "embedded"
@@ -628,7 +802,7 @@ export function V2InquirySectionWithWizard({
             {previousStep !== null ? (
               <button
                 type="button"
-                onClick={() => setStep(previousStep)}
+                onClick={() => navigateStep(previousStep)}
                 className="inline-flex items-center gap-1.5 -ml-1.5 rounded-lg px-2 py-1 text-hb-xs sm:text-hb-sm font-semibold text-hb-text-secondary hover:bg-hb-warm hover:text-hb-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
               >
                 <Icon d={ICON.left} className="w-4 h-4" />
@@ -662,32 +836,32 @@ export function V2InquirySectionWithWizard({
             aria-valuenow={progressPercent}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="h-1 w-full overflow-hidden rounded-full bg-hb-warm"
+            className="h-1.5 w-full overflow-hidden rounded-full bg-hb-warm"
           >
             <div
-              className="h-full w-full origin-left rounded-full bg-hb-ink transition-transform duration-300 ease-out"
+              className="h-full w-full origin-left rounded-full bg-hb-orange transition-transform duration-300 ease-out"
               style={{ transform: `scaleX(${progressPercent / 100})` }}
             />
           </div>
         </div>
 
-        {/* STEP 0: 큰 2×2 십자형 상담 유형 선택 (클릭 즉시 다음 단계로 이동) */}
+        {/* STEP 0: 토스·증권사 스타일 2×2 큰 타일 상담 유형 선택 (클릭 즉시 다음 단계로 이동) */}
         {step === 0 && (
-          <div className="space-y-5">
-            <div className="space-y-1">
-              <h3 className="text-hb-lg sm:text-hb-xl font-bold tracking-[-0.025em] leading-[1.3] text-hb-ink break-keep [text-wrap:balance]">
+          <div className="space-y-6 pt-1">
+            <div className="space-y-1.5">
+              <h3 className="text-hb-2xl sm:text-hb-3xl font-bold tracking-[-0.03em] leading-[1.28] text-hb-ink break-keep [text-wrap:balance]">
                 어떤 상담이 필요하신가요?
               </h3>
               <p className="text-hb-sm text-hb-text-muted leading-relaxed break-keep">
-                원하시는 항목을 누르면 바로 다음 선택으로 이어집니다.
+                원하시는 항목을 누르면 바로 다음 단계로 이어집니다.
               </p>
             </div>
 
             {basketItems.length > 0 && (
-              <div className="rounded-xl border border-hb-border-strong bg-hb-canvas px-4 py-3 text-hb-xs sm:text-hb-sm text-hb-ink flex flex-wrap items-center justify-between gap-2.5">
+              <div className="rounded-2xl bg-hb-orange-subtle px-4 py-3.5 text-hb-xs sm:text-hb-sm text-hb-ink flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2">
                   <Icon d={ICON.bag} className="w-4 h-4 text-hb-brand-text shrink-0" />
-                  <span className="font-semibold">
+                  <span className="font-bold">
                     견적함 관심 매물 {basketItems.length}건
                   </span>
                 </div>
@@ -720,7 +894,7 @@ export function V2InquirySectionWithWizard({
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3.5">
               {INQUIRY_TYPES.map((t) => {
                 const meta = getInquiryTypeMeta(t);
                 return (
@@ -733,19 +907,17 @@ export function V2InquirySectionWithWizard({
                       setStep1Hint(null);
                       setStep(1);
                     }}
-                    className="group flex min-h-[116px] sm:min-h-[128px] flex-col justify-between rounded-2xl border border-hb-border bg-white p-4 sm:p-5 text-left transition-[background-color,border-color,transform] duration-150 hover:border-hb-ink hover:bg-hb-canvas active:scale-[0.985] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation]"
+                    className="group flex min-h-[144px] sm:min-h-[160px] flex-col justify-between rounded-2xl border border-transparent bg-hb-canvas p-5 sm:p-6 text-left transition-[background-color,border-color,transform] duration-150 hover:border-hb-orange-border hover:bg-hb-orange-subtle/70 active:scale-[0.975] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-orange focus-visible:ring-offset-1 [touch-action:manipulation]"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="text-hb-base sm:text-hb-lg font-bold tracking-[-0.02em] leading-snug text-hb-ink break-keep">
-                        {meta.label}
-                      </span>
+                    <div className="flex w-full items-start justify-between gap-2">
+                      <InquiryTypeTileIcon type={t} />
                       <Icon
                         d={ICON.arrow}
-                        className="w-4 h-4 shrink-0 text-hb-text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-hb-ink"
+                        className="mt-1.5 w-4 h-4 shrink-0 text-hb-text-muted/70 transition-[transform,color] duration-150 group-hover:translate-x-0.5 group-hover:text-hb-brand-text"
                       />
                     </div>
-                    <span className="mt-3 block text-hb-xs text-hb-text-muted leading-snug break-keep">
-                      {meta.hint}
+                    <span className="mt-3.5 block text-hb-xl sm:text-hb-2xl font-bold tracking-[-0.025em] leading-snug text-hb-ink break-keep">
+                      {meta.label}
                     </span>
                   </button>
                 );
@@ -806,48 +978,116 @@ export function V2InquirySectionWithWizard({
               </div>
             )}
 
-            {/* 매입 모드 전용: 전체 너비 사진 첨부 영역 */}
+            {/* 매입 모드 전용: 정면 + 모델명·제조년월 스티커 2슬롯 가이드 & 자동 확인 */}
             {isSell && (
               <div className="space-y-3">
+                <input
+                  ref={sellExtraPhotoInputRef}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="hidden"
+                  onChange={handleFileChange}
+                />
+
                 {selectedFiles.length === 0 ? (
-                  <label className="group flex w-full cursor-pointer items-center justify-between gap-3.5 rounded-xl border border-dashed border-hb-border-strong bg-hb-canvas px-4 py-4 sm:px-5 hover:border-hb-ink hover:bg-hb-warm transition-colors focus-within:ring-2 focus-within:ring-hb-ink [touch-action:manipulation]">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <Icon
-                        d={ICON.camera}
-                        className="w-5 h-5 shrink-0 text-hb-brand-text"
-                      />
-                      <div className="min-w-0">
-                        <p className="text-hb-sm font-bold text-hb-ink leading-snug">
-                          사진 올리기 (선택 · 최대 {MAX_PHOTOS}장)
-                        </p>
-                        <p className="mt-0.5 text-hb-xs text-hb-text-muted leading-relaxed break-keep">
-                          정면과 모델명 스티커를 올리면 더 정확히 안내해 드립니다
-                        </p>
-                      </div>
+                  <div className="space-y-2.5">
+                    <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                      <label className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-dashed border-hb-border-strong bg-hb-canvas p-2.5 sm:p-3 hover:border-hb-ink hover:bg-hb-warm transition-all focus-within:ring-2 focus-within:ring-hb-ink [touch-action:manipulation]">
+                        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-white">
+                          <SafeImg
+                            src="/images/guide-slot-front.webp"
+                            alt="제품 정면 사진 촬영 예시"
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                          <span className="absolute left-2 top-2 inline-flex items-center rounded-full bg-white/95 px-2 py-0.5 font-mono text-hb-xs font-bold text-hb-ink shadow-xs tabular-nums">
+                            01
+                          </span>
+                          <span className="absolute bottom-2 right-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-hb-ink shadow-sm">
+                            <Icon d={ICON.camera} className="w-3.5 h-3.5" />
+                          </span>
+                        </div>
+                        <div className="mt-2.5 px-0.5">
+                          <p className="text-hb-xs sm:text-hb-sm font-bold text-hb-ink leading-snug break-keep">
+                            제품 정면 사진
+                          </p>
+                          <p className="mt-0.5 text-hb-xs text-hb-text-muted leading-snug break-keep">
+                            외관 전체 1장 · 눌러서 올리기
+                          </p>
+                        </div>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          className="hidden"
+                          onChange={handleFileChange}
+                        />
+                      </label>
+
+                      <label className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-dashed border-hb-orange-border bg-hb-orange-subtle p-2.5 sm:p-3 hover:border-hb-orange transition-all focus-within:ring-2 focus-within:ring-hb-ink [touch-action:manipulation]">
+                        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-white">
+                          <SafeImg
+                            src="/images/guide-slot-sticker.webp"
+                            alt="모델명·연식 스티커 촬영 예시"
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                          <span className="absolute left-2 top-2 inline-flex items-center rounded-full bg-hb-orange px-2 py-0.5 text-hb-xs font-bold text-white shadow-xs leading-none">
+                            견적 핵심
+                          </span>
+                          <span className="absolute bottom-2 right-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-hb-orange text-white shadow-sm">
+                            <Icon d={ICON.camera} className="w-3.5 h-3.5" />
+                          </span>
+                        </div>
+                        <div className="mt-2.5 px-0.5">
+                          <p className="text-hb-xs sm:text-hb-sm font-bold text-hb-ink leading-snug break-keep">
+                            모델명·연식 스티커
+                          </p>
+                          <p className="mt-0.5 text-hb-xs text-hb-text-secondary leading-snug break-keep">
+                            명판 가까이 1장 · 눌러서 올리기
+                          </p>
+                        </div>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          className="hidden"
+                          onChange={handleFileChange}
+                        />
+                      </label>
                     </div>
-                    <span className="hidden sm:inline-flex shrink-0 items-center justify-center rounded-lg border border-hb-border-warm bg-white px-3 py-1.5 text-hb-xs font-semibold text-hb-ink group-hover:border-hb-ink transition-colors whitespace-nowrap">
-                      사진 선택
-                    </span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      multiple
-                      className="hidden"
-                      onChange={handleFileChange}
-                    />
-                  </label>
+
+                    <div className="flex items-center justify-between gap-2 rounded-xl border border-hb-border bg-white px-3.5 py-2.5 text-hb-xs">
+                      <p className="min-w-0 text-hb-text-secondary leading-snug break-keep">
+                        <strong className="font-bold text-hb-ink">
+                          {nameplateGuide.title}:
+                        </strong>{" "}
+                        {nameplateGuide.where}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setZoomGuide(true)}
+                        className="shrink-0 font-bold text-hb-brand-text hover:underline cursor-pointer whitespace-nowrap rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                      >
+                        예시 사진
+                      </button>
+                    </div>
+                  </div>
                 ) : (
-                  <div className="rounded-xl border border-hb-border bg-hb-canvas p-4 space-y-3.5">
+                  <div className="rounded-xl border border-hb-border bg-hb-canvas p-4 space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-hb-sm font-bold text-hb-ink">
                         첨부 사진
                         <span className="ml-1.5 font-mono text-hb-xs font-bold text-hb-brand-text tabular-nums">
-                          {selectedFiles.length} / {MAX_PHOTOS}장
+                          {selectedFiles.length} / {MAX_INQUIRY_PHOTOS}장
                         </span>
                       </p>
-                      <span className="text-hb-xs font-medium text-hb-trust">
-                        바로 연락처 단계로 진행 가능
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setZoomGuide(true)}
+                        className="text-hb-xs font-semibold text-hb-brand-text hover:underline cursor-pointer whitespace-nowrap rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                      >
+                        스티커 예시 보기
+                      </button>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2.5">
@@ -874,10 +1114,10 @@ export function V2InquirySectionWithWizard({
                         </div>
                       ))}
 
-                      {selectedFiles.length < MAX_PHOTOS && (
+                      {selectedFiles.length < MAX_INQUIRY_PHOTOS && (
                         <label className="flex aspect-square w-20 cursor-pointer flex-col items-center justify-center rounded-xl bg-white text-hb-xs font-semibold text-hb-text-secondary border border-dashed border-hb-border-strong hover:text-hb-brand-text hover:border-hb-orange transition-colors shrink-0 focus-within:ring-2 focus-within:ring-hb-ink [touch-action:manipulation]">
                           <Icon d={ICON.plus} className="w-4 h-4" />
-                          <span className="mt-1">추가</span>
+                          <span className="mt-1">사진 추가</span>
                           <input
                             type="file"
                             accept="image/*"
@@ -889,35 +1129,165 @@ export function V2InquirySectionWithWizard({
                       )}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={handleAiPhotoAnalyze}
-                      disabled={analyzingAi}
-                      className="hb-btn-primary h-10 w-full sm:w-auto px-4 text-hb-xs sm:text-hb-sm disabled:opacity-50 whitespace-nowrap [touch-action:manipulation]"
-                    >
-                      <Icon
-                        d={ICON.camera}
-                        className="w-4 h-4 shrink-0 text-hb-orange-light"
-                      />
-                      <span>
-                        {analyzingAi
-                          ? "사진에서 품목과 모델명을 읽는 중..."
-                          : "사진에서 품목·모델명 자동 채우기"}
-                      </span>
-                    </button>
+                    {/* 자동 스티커 판독 상태 배너 */}
+                    {sellNameplateStatus === "checking" && (
+                      <div
+                        role="status"
+                        className="rounded-xl border border-hb-border bg-white px-3.5 py-2.5 text-hb-xs font-medium text-hb-text-secondary"
+                      >
+                        모델명·제조년월 스티커가 포함됐는지 확인하고 있어요...
+                      </div>
+                    )}
 
-                    {aiResult && (
-                      <div className="border-t border-hb-border pt-2.5 text-hb-xs text-hb-trust leading-relaxed">
+                    {(sellNameplateStatus === "missing_label" ||
+                      sellNameplateStatus === "unreadable_label") && (
+                      <div
+                        role="status"
+                        className="rounded-xl border border-amber-300 bg-amber-50 p-3.5 space-y-2.5"
+                      >
+                        <div className="space-y-1">
+                          <p className="text-hb-xs sm:text-hb-sm font-bold text-amber-900 leading-snug break-keep">
+                            {sellNameplateStatus === "missing_label"
+                              ? "전면 사진만 올라왔어요 · 모델명·연식 스티커를 추가해 주세요"
+                              : "스티커 글자가 흐려요 · 가까이서 한 장 더 찍어주세요"}
+                          </p>
+                          <p className="text-hb-xs text-amber-800 leading-snug break-keep">
+                            {nameplateGuide.title}: {nameplateGuide.where}
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {selectedFiles.length < MAX_INQUIRY_PHOTOS && (
+                            <button
+                              type="button"
+                              onClick={() => sellExtraPhotoInputRef.current?.click()}
+                              className="hb-btn-primary h-9 px-3.5 text-hb-xs whitespace-nowrap [touch-action:manipulation]"
+                            >
+                              <Icon d={ICON.camera} className="w-3.5 h-3.5 shrink-0" />
+                              <span>스티커 사진 추가하기</span>
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setShowManualYearFallback((prev) => !prev)
+                            }
+                            className="h-9 rounded-lg border border-amber-300 bg-white px-3 text-hb-xs font-semibold text-amber-900 hover:bg-amber-100 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                          >
+                            {showManualYearFallback
+                              ? "연식 선택 닫기"
+                              : "못 찍겠어요 · 연식 직접 선택"}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {sellNameplateStatus === "label_verified" && (
+                      <div className="rounded-xl border border-hb-trust/30 bg-hb-trust-soft px-3.5 py-2.5 text-hb-xs text-hb-trust leading-relaxed">
                         <strong className="font-bold text-hb-ink">
-                          자동 입력 완료 ·
+                          명판 확인 완료 ·
                         </strong>{" "}
                         {[
-                          aiResult.applianceCategory,
-                          aiResult.title,
-                          aiResult.modelNumber,
+                          aiResult?.applianceCategory,
+                          sellModelYearPreview.effectiveModel &&
+                            `모델명 ${sellModelYearPreview.effectiveModel}`,
+                          sellModelYearPreview.effectiveYear &&
+                            `연식 ${sellModelYearPreview.effectiveYear}`,
                         ]
                           .filter(Boolean)
-                          .join(" · ")}
+                          .join(" · ") || "스티커 사진이 정상 확인되었습니다"}
+                      </div>
+                    )}
+
+                    {sellNameplateStatus === "manual_provided" && (
+                      <div className="flex items-center justify-between gap-2 rounded-xl border border-hb-trust/30 bg-hb-trust-soft px-3.5 py-2.5 text-hb-xs text-hb-trust">
+                        <span className="break-keep">
+                          <strong className="font-bold text-hb-ink">
+                            연식·모델 정보 입력됨 ·
+                          </strong>{" "}
+                          {[manualYear, manualModel.trim()]
+                            .filter(Boolean)
+                            .join(" / ")}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setShowManualYearFallback((prev) => !prev)
+                          }
+                          className="shrink-0 font-bold text-hb-ink hover:underline cursor-pointer"
+                        >
+                          수정
+                        </button>
+                      </div>
+                    )}
+
+                    {sellNameplateStatus === "unchecked" && (
+                      <div className="rounded-xl border border-hb-border bg-white px-3.5 py-2.5 space-y-2 text-hb-xs">
+                        <p className="text-hb-text-secondary leading-snug break-keep">
+                          <strong className="font-bold text-hb-ink">
+                            모델명·제조년월 스티커
+                          </strong>{" "}
+                          사진이 함께 있으면 매입가 안내가 훨씬 빨라집니다. ({nameplateGuide.where})
+                        </p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {selectedFiles.length < MAX_INQUIRY_PHOTOS && (
+                            <button
+                              type="button"
+                              onClick={() => sellExtraPhotoInputRef.current?.click()}
+                              className="h-8 rounded-lg border border-hb-border-strong bg-hb-canvas px-2.5 text-hb-xs font-semibold text-hb-ink hover:border-hb-ink cursor-pointer whitespace-nowrap"
+                            >
+                              스티커 사진 추가
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setShowManualYearFallback((prev) => !prev)
+                            }
+                            className="h-8 rounded-lg border border-hb-border bg-white px-2.5 text-hb-xs font-semibold text-hb-text-secondary hover:text-hb-ink cursor-pointer whitespace-nowrap"
+                          >
+                            연식·모델명 직접 선택
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {showManualYearFallback && (
+                      <div className="rounded-xl border border-hb-border bg-white p-3.5 space-y-2.5">
+                        <span className="block text-hb-xs font-bold text-hb-ink">
+                          대략적인 제조 연식 선택
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {SELL_MANUFACTURE_YEAR_CHIPS.map((chip) => {
+                            const active = manualYear === chip;
+                            return (
+                              <button
+                                key={chip}
+                                type="button"
+                                aria-pressed={active}
+                                onClick={() =>
+                                  setManualYear((prev) =>
+                                    prev === chip ? "" : chip
+                                  )
+                                }
+                                className={`h-8 rounded-lg border px-2.5 text-hb-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
+                                  active
+                                    ? "border-hb-ink bg-hb-ink text-white"
+                                    : "border-hb-border bg-hb-canvas text-hb-text-secondary hover:border-hb-ink"
+                                }`}
+                              >
+                                {chip}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <input
+                          type="text"
+                          value={manualModel}
+                          onChange={(e) => setManualModel(e.target.value)}
+                          placeholder="모델명 (아실 때만 입력 · 예: WF21T6000KP)"
+                          aria-label="모델명 직접 입력"
+                          className="w-full h-10 rounded-lg border border-hb-border-warm bg-white px-3 text-hb-xs sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted focus:border-hb-ink focus:outline-none"
+                        />
                       </div>
                     )}
                   </div>
@@ -938,7 +1308,7 @@ export function V2InquirySectionWithWizard({
                 )}
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3.5">
                 {WIZARD_PRIMARY_CATEGORIES.map((cat) => {
                   const active = selectedCategories.includes(cat);
                   const meta = getCategoryMeta(cat);
@@ -948,42 +1318,31 @@ export function V2InquirySectionWithWizard({
                       type="button"
                       aria-pressed={active}
                       onClick={() => toggleCategory(cat)}
-                      className={`group relative flex min-h-[144px] sm:min-h-[158px] flex-col items-center justify-center rounded-2xl border px-3.5 py-4 sm:px-4 sm:py-5 text-center transition-[background-color,border-color,box-shadow,transform] duration-150 active:scale-[0.985] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation] ${
+                      className={`group relative flex min-h-[156px] sm:min-h-[172px] flex-col items-center justify-center rounded-2xl border px-3.5 py-5 sm:px-4 sm:py-5 text-center transition-[background-color,border-color,box-shadow,transform] duration-150 active:scale-[0.975] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-orange focus-visible:ring-offset-1 [touch-action:manipulation] ${
                         active
-                          ? "border-hb-ink bg-hb-ink text-white shadow-md"
-                          : "border-hb-border bg-white text-hb-ink hover:border-hb-ink hover:bg-hb-canvas"
+                          ? "border-hb-orange bg-hb-orange-subtle/80 text-hb-ink shadow-xs ring-1 ring-hb-orange/20"
+                          : "border-transparent bg-hb-canvas text-hb-ink hover:border-hb-orange-border hover:bg-hb-orange-subtle/50"
                       }`}
                     >
                       <span
                         aria-hidden="true"
-                        className={`absolute right-3 top-3 grid h-5 w-5 shrink-0 place-items-center rounded-md border transition-colors ${
+                        className={`absolute right-3 top-3 grid h-6 w-6 shrink-0 place-items-center rounded-full border transition-colors ${
                           active
                             ? "border-hb-orange bg-hb-orange text-white"
-                            : "border-hb-border-strong bg-white text-transparent group-hover:border-hb-text-muted"
+                            : "border-hb-border-strong/80 bg-white text-transparent group-hover:border-hb-orange/60"
                         }`}
                       >
-                        <Icon d={ICON.check} className="w-3 h-3" />
+                        <Icon d={ICON.check} className="w-3.5 h-3.5" />
                       </span>
 
-                      <ApplianceCategoryIllustration
-                        category={cat}
-                        className={`w-11 h-11 sm:w-12 sm:h-12 transition-colors ${
-                          active
-                            ? "text-white"
-                            : "text-hb-text-muted group-hover:text-hb-ink"
-                        }`}
-                      />
+                      <CategoryJellyIcon category={cat} size="lg" />
 
-                      <span className="mt-2.5 text-hb-sm sm:text-hb-base font-bold tracking-[-0.02em] leading-snug break-keep">
+                      <span className="mt-3 text-hb-base sm:text-hb-lg font-bold tracking-[-0.025em] leading-snug text-hb-ink break-keep">
                         {meta.label}
                       </span>
 
                       {meta.hint && (
-                        <span
-                          className={`mt-1 block text-hb-xs leading-snug break-keep ${
-                            active ? "text-white/75" : "text-hb-text-muted"
-                          }`}
-                        >
+                        <span className="mt-1 block text-hb-xs leading-snug text-hb-text-muted break-keep">
                           {meta.hint}
                         </span>
                       )}
@@ -997,33 +1356,20 @@ export function V2InquirySectionWithWizard({
                 type="button"
                 aria-pressed={otherCategoryActive}
                 onClick={() => toggleCategory(WIZARD_OTHER_CATEGORY)}
-                className={`group flex min-h-[52px] w-full items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-left transition-[background-color,border-color] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation] ${
+                className={`group flex min-h-[60px] w-full items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 text-left transition-[background-color,border-color,transform] duration-150 active:scale-[0.985] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-orange focus-visible:ring-offset-1 [touch-action:manipulation] ${
                   otherCategoryActive
-                    ? "border-hb-ink bg-hb-ink text-white shadow-xs"
-                    : "border-dashed border-hb-border-strong bg-hb-canvas/60 text-hb-ink hover:border-hb-ink hover:bg-hb-canvas"
+                    ? "border-hb-orange bg-hb-orange-subtle/80 text-hb-ink ring-1 ring-hb-orange/20"
+                    : "border-transparent bg-hb-canvas text-hb-ink hover:border-hb-orange-border hover:bg-hb-orange-subtle/50"
                 }`}
               >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <ApplianceCategoryIllustration
-                    category={WIZARD_OTHER_CATEGORY}
-                    className={`w-7 h-7 shrink-0 transition-colors ${
-                      otherCategoryActive
-                        ? "text-white"
-                        : "text-hb-text-muted group-hover:text-hb-ink"
-                    }`}
-                  />
+                <div className="flex items-center gap-3 min-w-0">
+                  <CategoryJellyIcon category={WIZARD_OTHER_CATEGORY} size="sm" />
                   <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 min-w-0">
-                    <span className="text-hb-xs sm:text-hb-sm font-bold">
+                    <span className="text-hb-sm sm:text-hb-base font-bold text-hb-ink">
                       {otherCategoryMeta.label}
                     </span>
                     {otherCategoryMeta.hint && (
-                      <span
-                        className={`text-hb-xs ${
-                          otherCategoryActive
-                            ? "text-white/75"
-                            : "text-hb-text-muted"
-                        }`}
-                      >
+                      <span className="text-hb-xs text-hb-text-muted">
                         {otherCategoryMeta.hint}
                       </span>
                     )}
@@ -1031,13 +1377,13 @@ export function V2InquirySectionWithWizard({
                 </div>
                 <span
                   aria-hidden="true"
-                  className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border transition-colors ${
+                  className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border transition-colors ${
                     otherCategoryActive
                       ? "border-hb-orange bg-hb-orange text-white"
-                      : "border-hb-border-strong bg-white text-transparent"
+                      : "border-hb-border-strong/80 bg-white text-transparent group-hover:border-hb-orange/60"
                   }`}
                 >
-                  <Icon d={ICON.check} className="w-3 h-3" />
+                  <Icon d={ICON.check} className="w-3.5 h-3.5" />
                 </span>
               </button>
             </div>
@@ -1056,10 +1402,10 @@ export function V2InquirySectionWithWizard({
               <button
                 type="button"
                 onClick={goToPhotoStep}
-                className={`flex h-12 w-full items-center justify-center gap-2 rounded-xl px-6 text-hb-sm sm:text-hb-base font-bold transition-[background-color,color,transform] duration-150 active:scale-[0.985] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation] ${
+                className={`flex h-12 sm:h-14 w-full items-center justify-center gap-2 rounded-2xl px-6 text-hb-sm sm:text-hb-base font-bold transition-[background-color,color,transform] duration-150 active:scale-[0.985] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-orange focus-visible:ring-offset-2 [touch-action:manipulation] ${
                   step1Cta.ready
-                    ? "bg-hb-ink text-white hover:bg-hb-ink/90"
-                    : "bg-hb-warm text-hb-text-secondary hover:bg-hb-border"
+                    ? "bg-hb-orange text-white hover:bg-hb-orange-hover"
+                    : "bg-hb-canvas text-hb-text-muted hover:bg-hb-warm"
                 }`}
               >
                 <span>{step1Cta.label}</span>
@@ -1091,7 +1437,7 @@ export function V2InquirySectionWithWizard({
                       여기를 눌러 사진 선택하기
                     </p>
                     <p className="text-hb-xs text-hb-text-muted">
-                      최대 {MAX_PHOTOS}장까지 한 번에 올릴 수 있습니다
+                      최대 {MAX_INQUIRY_PHOTOS}장까지 한 번에 올릴 수 있습니다
                     </p>
                   </div>
                   <input
@@ -1109,7 +1455,7 @@ export function V2InquirySectionWithWizard({
                       첨부된 사진
                     </span>
                     <span className="font-mono text-hb-xs font-bold text-hb-brand-text tabular-nums">
-                      {selectedFiles.length} / {MAX_PHOTOS}장
+                      {selectedFiles.length} / {MAX_INQUIRY_PHOTOS}장
                     </span>
                   </div>
 
@@ -1137,7 +1483,7 @@ export function V2InquirySectionWithWizard({
                       </div>
                     ))}
 
-                    {selectedFiles.length < MAX_PHOTOS && (
+                    {selectedFiles.length < MAX_INQUIRY_PHOTOS && (
                       <label className="flex aspect-square w-20 sm:w-24 cursor-pointer flex-col items-center justify-center rounded-xl bg-white text-hb-xs font-semibold text-hb-text-secondary border border-dashed border-hb-border-strong hover:text-hb-brand-text hover:border-hb-orange transition-colors shrink-0 focus-within:ring-2 focus-within:ring-hb-ink [touch-action:manipulation]">
                         <Icon d={ICON.plus} className="w-5 h-5" />
                         <span className="mt-1">추가</span>
@@ -1187,71 +1533,40 @@ export function V2InquirySectionWithWizard({
                 </div>
               )}
 
-              {/* 접이식 촬영 도움말 (필요할 때만 펼침) */}
-              <div className="overflow-hidden rounded-xl border border-hb-border bg-white">
-                <div className="flex items-center justify-between gap-2 px-4 py-3">
-                  <button
-                    type="button"
-                    onClick={() => setShowGuide((prev) => !prev)}
-                    aria-expanded={showGuide}
-                    className="flex flex-1 items-center gap-2 text-left text-hb-xs sm:text-hb-sm font-semibold text-hb-text-secondary hover:text-hb-ink cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
-                  >
-                    <Icon
-                      d={ICON.camera}
-                      className="w-4 h-4 text-hb-brand-text shrink-0"
-                    />
-                    <span>어떻게 찍으면 견적이 잘 나오나요?</span>
-                    <Icon
-                      d={showGuide ? ICON.up : ICON.down}
-                      className="w-4 h-4 text-hb-text-muted ml-auto"
-                    />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setZoomGuide(true)}
-                    className="text-hb-xs font-semibold text-hb-brand-text hover:text-hb-ink transition-colors shrink-0 cursor-pointer whitespace-nowrap rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
-                  >
-                    예시 보기
-                  </button>
-                </div>
-
-                {showGuide && (
-                  <div className="border-t border-hb-border">
+              {/* 촬영 참고 가이드 (팔기 제외 항상 펼침 · 이미지 단독 노출) */}
+              {!isSell && (
+                <div className="overflow-hidden rounded-2xl border border-hb-border bg-white">
+                  <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-hb-border">
+                    <div className="flex items-center gap-2 text-hb-xs sm:text-hb-sm font-semibold text-hb-ink">
+                      <Icon
+                        d={ICON.camera}
+                        className="w-4 h-4 text-hb-brand-text shrink-0"
+                      />
+                      <span>어떻게 찍으면 견적이 잘 나오나요?</span>
+                    </div>
                     <button
                       type="button"
                       onClick={() => setZoomGuide(true)}
-                      className="group relative block w-full overflow-hidden bg-hb-canvas text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-ink cursor-zoom-in border-b border-hb-border"
-                      aria-label="권장 촬영 예시 사진 원본 크게 보기"
+                      className="text-hb-xs font-semibold text-hb-brand-text hover:text-hb-ink transition-colors shrink-0 cursor-pointer whitespace-nowrap rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                     >
-                      <SafeImg
-                        src={guideInfo.image}
-                        alt="권장 촬영 예시 사진 가이드"
-                        className="w-full max-h-[180px] object-contain mx-auto transition-transform duration-200 group-hover:scale-[1.01]"
-                      />
+                      크게 보기
                     </button>
-                    <ol className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-hb-border text-hb-xs">
-                      {guideInfo.steps.map((g) => (
-                        <li
-                          key={g.step}
-                          className="flex items-start gap-2.5 p-3.5"
-                        >
-                          <span className="shrink-0 font-mono text-hb-xs font-bold text-hb-brand-text tabular-nums">
-                            {g.step}
-                          </span>
-                          <div className="min-w-0 flex-1">
-                            <strong className="font-bold text-hb-ink block">
-                              {g.title}
-                            </strong>
-                            <span className="text-hb-text-muted leading-relaxed block mt-0.5">
-                              {g.desc}
-                            </span>
-                          </div>
-                        </li>
-                      ))}
-                    </ol>
                   </div>
-                )}
-              </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setZoomGuide(true)}
+                    className="group relative block w-full overflow-hidden bg-hb-canvas text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-ink cursor-zoom-in"
+                    aria-label="권장 촬영 예시 사진 원본 크게 보기"
+                  >
+                    <SafeImg
+                      src={guideInfo.image}
+                      alt="권장 촬영 예시 사진 가이드"
+                      className="w-full h-auto block transition-transform duration-200 group-hover:scale-[1.01]"
+                    />
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="pt-1 space-y-2">
@@ -1271,52 +1586,99 @@ export function V2InquirySectionWithWizard({
           </div>
         )}
 
-        {/* STEP 3: 방문 지역 · 현장 조건 · 연락처 입력 (마지막 단계) */}
+        {/* STEP 3: 핵심 정보만 간결하게 입력 (마지막 단계) */}
         {step === 3 && (
           <div className="space-y-5">
-            <div className="space-y-1">
-              <h3 className="text-hb-lg sm:text-hb-xl font-bold tracking-[-0.025em] leading-[1.3] text-hb-ink break-keep [text-wrap:balance]">
+            <div className="flex items-end justify-between gap-3">
+              <h3 className="text-hb-xl sm:text-hb-2xl font-bold tracking-[-0.03em] leading-[1.25] text-hb-ink break-keep">
                 {isSell
-                  ? "방문 지역과 연락처를 알려주세요"
-                  : "연락받으실 정보를 알려주세요"}
+                  ? "어디로 연락드릴까요?"
+                  : "연락받으실 정보를 남겨주세요"}
               </h3>
-              <p className="text-hb-sm text-hb-text-muted leading-relaxed break-keep">
-                입력하신 정보는 견적 안내에만 쓰이며 비밀글로 보호됩니다.
-              </p>
-            </div>
-
-            {/* 선택한 항목 요약 바 (무박스 헤어라인) */}
-            <div className="border-y border-hb-border py-3 text-hb-xs sm:text-hb-sm text-hb-text-secondary flex flex-wrap items-center justify-between gap-2">
-              <div className="min-w-0">
-                <span className="font-bold text-hb-ink">
-                  {selectedCategories.join(" · ") ||
-                    (selectedFiles.length > 0 ? "사진 참고(미선택)" : "품목 미지정")}
-                </span>
-                <span className="mx-1.5 text-hb-border-strong" aria-hidden="true">
-                  ·
-                </span>
-                <span className="text-hb-text-muted">
-                  {selectedFiles.length > 0
-                    ? `사진 ${selectedFiles.length}장 첨부`
-                    : "사진 없음"}
-                </span>
-              </div>
               <button
                 type="button"
                 onClick={() => setStep(isSell ? 1 : 2)}
-                className="text-hb-xs font-bold text-hb-brand-text hover:underline shrink-0 cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                className="text-hb-xs font-semibold text-hb-brand-text hover:underline shrink-0 cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-orange [touch-action:manipulation]"
               >
-                수정하기
+                품목 변경
               </button>
             </div>
 
-            {/* 1. 1-tap 빠른 지역 선택 + 상세 지역 입력 */}
+            {/* 선택한 항목 1줄 요약 칩 */}
+            <div className="flex flex-wrap items-center gap-1.5 text-hb-xs text-hb-text-secondary">
+              <span className="inline-flex items-center rounded-full bg-hb-canvas px-3 py-1 font-semibold text-hb-ink">
+                {selectedCategories.join(" · ") ||
+                  (selectedFiles.length > 0 ? "사진 참고" : "품목 미지정")}
+              </span>
+              {selectedFiles.length > 0 && (
+                <span className="inline-flex items-center rounded-full bg-hb-canvas px-3 py-1 font-medium text-hb-text-secondary">
+                  사진 {selectedFiles.length}장
+                </span>
+              )}
+              {isSell &&
+                (sellModelYearPreview.effectiveYear ||
+                  sellModelYearPreview.effectiveModel) && (
+                  <span className="inline-flex items-center rounded-full bg-hb-trust-soft px-3 py-1 font-semibold text-hb-trust">
+                    {[
+                      sellModelYearPreview.effectiveYear,
+                      sellModelYearPreview.effectiveModel,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </span>
+                )}
+            </div>
+
+            {/* 매입 모드: 연식 미확인 시에만 슬림 1줄 선택 */}
+            {isSell &&
+              sellNameplateStatus !== "label_verified" &&
+              !sellModelYearPreview.effectiveYear &&
+              !sellModelYearPreview.effectiveModel && (
+                <div className="rounded-2xl bg-hb-canvas px-4 py-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-hb-xs font-bold text-hb-ink">
+                      제조 연식 <span className="font-normal text-hb-text-muted">(선택)</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setStep(1)}
+                      className="text-hb-xs font-semibold text-hb-brand-text hover:underline cursor-pointer whitespace-nowrap"
+                    >
+                      스티커 사진 올리기
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {SELL_MANUFACTURE_YEAR_CHIPS.map((chip) => {
+                      const active = manualYear === chip;
+                      return (
+                        <button
+                          key={chip}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() =>
+                            setManualYear((prev) => (prev === chip ? "" : chip))
+                          }
+                          className={`h-8 rounded-full px-3 text-hb-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-orange [touch-action:manipulation] ${
+                            active
+                              ? "bg-hb-orange text-white"
+                              : "bg-white text-hb-text-secondary hover:text-hb-ink"
+                          }`}
+                        >
+                          {chip}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+            {/* 1. 지역 선택 */}
             <div className="space-y-2.5">
               <label
                 htmlFor={`${uid}-region`}
-                className="block text-hb-xs font-bold text-hb-text-muted"
+                className="block text-hb-xs font-bold text-hb-text-secondary"
               >
-                {isSell ? "방문 지역 (필수)" : "배송 · 설치 지역"}
+                {isSell ? "방문 지역" : "배송 · 설치 지역"}
               </label>
               <div className="flex flex-wrap gap-1.5">
                 {WIZARD_QUICK_REGIONS.map((preset) => {
@@ -1331,10 +1693,10 @@ export function V2InquirySectionWithWizard({
                       onClick={() =>
                         setRegion((prev) => applyQuickRegion(prev, preset))
                       }
-                      className={`h-9 rounded-lg border px-3 text-hb-xs font-semibold transition-[background-color,border-color,color] duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
+                      className={`h-9 rounded-full px-3.5 text-hb-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-orange [touch-action:manipulation] ${
                         selected
-                          ? "border-hb-ink bg-hb-ink text-white"
-                          : "border-hb-border bg-white text-hb-text-secondary hover:border-hb-border-strong hover:bg-hb-canvas"
+                          ? "bg-hb-orange text-white"
+                          : "bg-hb-canvas text-hb-text-secondary hover:bg-hb-warm hover:text-hb-ink"
                       }`}
                     >
                       {preset}
@@ -1347,58 +1709,20 @@ export function V2InquirySectionWithWizard({
                 type="text"
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
-                placeholder="동 이름까지 적어주시면 더 빠릅니다 (예: 대전 중구 중촌동)"
-                className="w-full h-11 rounded-xl border border-hb-border-warm bg-white px-3.5 text-hb-base sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted transition-colors focus:border-hb-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink/20"
+                placeholder="동 이름 입력 (예: 대전 중구 중촌동)"
+                className="w-full h-12 rounded-2xl border border-transparent bg-hb-canvas px-4 text-hb-base sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted transition-colors focus:border-hb-orange focus:bg-white focus:outline-none"
               />
             </div>
 
-            {/* 2. 해당되는 현장 조건 (선택) */}
-            <div className="space-y-2">
-              <span className="block text-hb-xs font-bold text-hb-text-muted">
-                {isSell
-                  ? "현장 상황 (선택)"
-                  : "배송 · 설치 조건 (선택)"}
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {WIZARD_ENV_CHIPS[inquiryType].map((chip) => {
-                  const active = selectedChips.includes(chip);
-                  return (
-                    <button
-                      key={chip}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => toggleChip(chip)}
-                      className={`h-9 inline-flex items-center gap-1.5 rounded-lg border px-3 text-hb-xs font-semibold transition-[background-color,border-color,color] duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
-                        active
-                          ? "border-hb-orange bg-hb-orange/5 text-hb-brand-text"
-                          : "border-hb-border bg-white text-hb-text-secondary hover:border-hb-border-strong hover:bg-hb-canvas"
-                      }`}
-                    >
-                      {active && (
-                        <Icon
-                          d={ICON.check}
-                          className="w-3.5 h-3.5 shrink-0"
-                        />
-                      )}
-                      <span>{chip}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* 3. 신청자 성함 & 연락처 (필수) */}
-            <div className="space-y-3 pt-4 border-t border-hb-border">
-              <span className="block text-hb-xs font-bold text-hb-text-muted">
-                연락처 정보 (필수)
-              </span>
+            {/* 2. 필수 연락처 3칸 (이름 · 연락처 · 비밀번호) */}
+            <div className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label
                     htmlFor={`${uid}-name`}
-                    className="block text-hb-xs font-semibold text-hb-text-secondary"
+                    className="block text-hb-xs font-bold text-hb-text-secondary"
                   >
-                    성함 또는 상호명
+                    이름
                   </label>
                   <input
                     id={`${uid}-name`}
@@ -1408,15 +1732,15 @@ export function V2InquirySectionWithWizard({
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="홍길동 / 한밭식당"
-                    className="w-full h-11 rounded-xl border border-hb-border-warm bg-white px-3.5 text-hb-base sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted transition-colors focus:border-hb-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink/20"
+                    placeholder="홍길동"
+                    className="w-full h-12 rounded-2xl border border-transparent bg-hb-canvas px-4 text-hb-base sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted transition-colors focus:border-hb-orange focus:bg-white focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <label
                       htmlFor={`${uid}-phone`}
-                      className="block text-hb-xs font-semibold text-hb-text-secondary"
+                      className="block text-hb-xs font-bold text-hb-text-secondary"
                     >
                       연락처
                     </label>
@@ -1435,134 +1759,168 @@ export function V2InquirySectionWithWizard({
                     value={phone}
                     onChange={(e) => setPhone(formatPhone(e.target.value))}
                     placeholder="010-0000-0000"
-                    className="w-full h-11 rounded-xl border border-hb-border-warm bg-white px-3.5 text-hb-base sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted transition-colors focus:border-hb-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink/20 tabular-nums"
+                    className="w-full h-12 rounded-2xl border border-transparent bg-hb-canvas px-4 text-hb-base sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted transition-colors focus:border-hb-orange focus:bg-white focus:outline-none tabular-nums"
                   />
                 </div>
               </div>
 
-              {/* 선택 입력: 간단 메모 & 조회 비밀번호 */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1.5">
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
                   <label
-                    htmlFor={`${uid}-memo`}
-                    className="block text-hb-xs font-semibold text-hb-text-muted"
+                    htmlFor={`${uid}-password`}
+                    className="block text-hb-xs font-bold text-hb-text-secondary"
                   >
-                    간단 메모 (선택)
+                    비밀번호
                   </label>
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="text-hb-xs font-semibold text-hb-text-muted hover:text-hb-ink cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-orange [touch-action:manipulation]"
+                  >
+                    {showPassword ? "숨기기" : "표시"}
+                  </button>
+                </div>
+                <input
+                  id={`${uid}-password`}
+                  name="new_password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
+                  required
+                  minLength={4}
+                  maxLength={32}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="내 글 확인용 4자리 이상"
+                  className="w-full h-12 rounded-2xl border border-transparent bg-hb-canvas px-4 text-hb-base sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted transition-colors focus:border-hb-orange focus:bg-white focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {/* 3. 선택 항목 (현장 상황 · 간단 메모) 접기/펼치기 */}
+            <div className="rounded-2xl bg-hb-canvas/70 px-4 py-3">
+              <button
+                type="button"
+                aria-expanded={showStep3Extras}
+                onClick={() => setShowStep3Extras((prev) => !prev)}
+                className="flex w-full items-center justify-between gap-2 text-left text-hb-xs font-semibold text-hb-text-secondary hover:text-hb-ink cursor-pointer [touch-action:manipulation]"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <Icon
+                    d={ICON.plus}
+                    className={`w-3.5 h-3.5 text-hb-text-muted transition-transform duration-150 ${
+                      showStep3Extras ? "rotate-45" : ""
+                    }`}
+                  />
+                  <span>
+                    {isSell
+                      ? "현장 상황 · 메모 추가 (선택)"
+                      : "설치 조건 · 메모 추가 (선택)"}
+                  </span>
+                </span>
+                {(selectedChips.length > 0 || memo.trim()) && (
+                  <span className="font-bold text-hb-brand-text">
+                    {selectedChips.length + (memo.trim() ? 1 : 0)}개 입력됨
+                  </span>
+                )}
+              </button>
+
+              {showStep3Extras && (
+                <div className="mt-3 space-y-3 pt-3 border-t border-hb-border">
+                  <div className="flex flex-wrap gap-1.5">
+                    {WIZARD_ENV_CHIPS[inquiryType].map((chip) => {
+                      const active = selectedChips.includes(chip);
+                      return (
+                        <button
+                          key={chip}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => toggleChip(chip)}
+                          className={`h-8 inline-flex items-center gap-1 rounded-full px-3 text-hb-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-orange [touch-action:manipulation] ${
+                            active
+                              ? "bg-hb-orange text-white"
+                              : "bg-white text-hb-text-secondary hover:text-hb-ink"
+                          }`}
+                        >
+                          {active && (
+                            <Icon
+                              d={ICON.check}
+                              className="w-3 h-3 shrink-0"
+                            />
+                          )}
+                          <span>{chip}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                   <input
                     id={`${uid}-memo`}
                     type="text"
                     value={memo}
                     onChange={(e) => setMemo(e.target.value)}
-                    placeholder="희망 날짜, 모델명 등 편하게 적어주세요"
-                    className="w-full h-11 rounded-xl border border-hb-border-warm bg-white px-3.5 text-hb-base sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted transition-colors focus:border-hb-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink/20"
+                    placeholder="희망 날짜, 모델명 등 메모"
+                    aria-label="간단 메모"
+                    className="w-full h-11 rounded-xl border border-transparent bg-white px-3.5 text-hb-sm text-hb-ink placeholder:text-hb-text-muted transition-colors focus:border-hb-orange focus:outline-none"
                   />
                 </div>
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <label
-                      htmlFor={`${uid}-password`}
-                      className="block text-hb-xs font-semibold text-hb-text-secondary"
-                    >
-                      비밀번호 (4자 이상 · 내 글 확인용)
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((v) => !v)}
-                      className="text-hb-xs font-semibold text-hb-text-muted hover:text-hb-ink cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
-                    >
-                      {showPassword ? "숨기기" : "표시"}
-                    </button>
-                  </div>
-                  <input
-                    id={`${uid}-password`}
-                    name="new_password"
-                    type={showPassword ? "text" : "password"}
-                    autoComplete="new-password"
-                    required
-                    minLength={4}
-                    maxLength={32}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="숫자·영문 4자리 이상"
-                    className="w-full h-11 rounded-xl border border-hb-border-warm bg-white px-3.5 text-hb-base sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted transition-colors focus:border-hb-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink/20"
-                  />
-                </div>
-              </div>
+              )}
             </div>
 
-            {/* 개인정보 동의 행 */}
-            <div
-              className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3.5 transition-colors ${
-                agreed
-                  ? "border-hb-trust/40 bg-hb-trust/5"
-                  : "border-hb-border bg-hb-canvas hover:border-hb-border-strong"
-              }`}
-            >
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0 flex-1">
-                <label
-                  htmlFor={`${uid}-agreed`}
-                  className="inline-flex items-center gap-2.5 cursor-pointer select-none min-w-0 [touch-action:manipulation]"
+            {/* 개인정보 동의 (컴팩트 1줄) */}
+            <div className="flex items-center justify-between gap-3 px-1">
+              <label
+                htmlFor={`${uid}-agreed`}
+                className="inline-flex items-center gap-2.5 cursor-pointer select-none min-w-0 [touch-action:manipulation]"
+              >
+                <input
+                  id={`${uid}-agreed`}
+                  type="checkbox"
+                  checked={agreed}
+                  onChange={(e) => setAgreed(e.target.checked)}
+                  className="peer sr-only"
+                />
+                <span
+                  aria-hidden="true"
+                  className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-hb-orange peer-focus-visible:ring-offset-2 ${
+                    agreed
+                      ? "border-hb-orange bg-hb-orange text-white"
+                      : "border-hb-border-strong bg-white text-transparent"
+                  }`}
                 >
-                  <input
-                    id={`${uid}-agreed`}
-                    type="checkbox"
-                    checked={agreed}
-                    onChange={(e) => setAgreed(e.target.checked)}
-                    className="peer sr-only"
-                  />
-                  <span
-                    aria-hidden="true"
-                    className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-hb-ink peer-focus-visible:ring-offset-2 ${
-                      agreed
-                        ? "border-hb-trust bg-hb-trust text-white"
-                        : "border-hb-border-strong bg-white text-transparent"
-                    }`}
-                  >
-                    <Icon d={ICON.check} className="w-3.5 h-3.5" />
-                  </span>
-                  <span className="text-hb-xs sm:text-hb-sm font-semibold text-hb-ink break-keep">
-                    개인정보 수집·이용 동의
-                  </span>
-                </label>
-                <Link
-                  href="/privacy"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-hb-xs font-semibold text-hb-trust underline underline-offset-2 hover:text-hb-ink shrink-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
-                >
-                  내용 보기
-                </Link>
-              </div>
-              <span className="text-hb-xs font-semibold text-hb-text-muted shrink-0">
-                필수
-              </span>
+                  <Icon d={ICON.check} className="w-3 h-3" />
+                </span>
+                <span className="text-hb-xs sm:text-hb-sm font-semibold text-hb-ink break-keep">
+                  개인정보 수집·이용 동의
+                </span>
+              </label>
+              <Link
+                href="/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-hb-xs font-semibold text-hb-text-muted underline underline-offset-2 hover:text-hb-ink shrink-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-orange"
+              >
+                보기
+              </Link>
             </div>
 
-            {/* 최종 제출 CTA + 문자 전송 대안 */}
-            <div className="space-y-2.5 pt-1">
+            {/* 최종 제출 CTA + 문자 대안 */}
+            <div className="space-y-2.5">
               <button
                 type="submit"
                 disabled={submitting}
-                className="hb-btn-accent h-12 w-full px-6 text-hb-sm sm:text-hb-base disabled:opacity-50 [touch-action:manipulation]"
+                className="hb-btn-accent h-12 sm:h-14 w-full rounded-2xl px-6 text-hb-base font-bold disabled:opacity-50 [touch-action:manipulation]"
               >
                 <span>
                   {submitting
-                    ? "접수하는 중입니다..."
+                    ? "접수하는 중..."
                     : isSell
-                    ? "무료 매입 견적 신청하기"
-                    : "견적 문의 완료하기"}
+                    ? "무료 매입 견적 신청"
+                    : "견적 문의 보내기"}
                 </span>
               </button>
 
-              <p className="px-1 text-center text-hb-xs font-medium text-hb-text-secondary break-keep">
-                영업시간(월~토 09:00~19:00) 확인 후 순차 연락드립니다
-              </p>
-
               <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-hb-xs text-hb-text-muted">
                 <span>
-                  {step3Readiness.missingHint ||
-                    "입력 완료 · 버튼을 누르면 바로 접수됩니다."}
+                  {step3Readiness.missingHint || "비밀글로 안전하게 접수됩니다"}
                 </span>
                 <a
                   href={smsHref(
@@ -1577,10 +1935,10 @@ export function V2InquirySectionWithWizard({
                       inquiry_type: inquiryType,
                     })
                   }
-                  className="inline-flex items-center gap-1 font-semibold text-hb-text-secondary hover:text-hb-brand-text transition-colors shrink-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                  className="inline-flex items-center gap-1 font-semibold text-hb-text-secondary hover:text-hb-brand-text transition-colors shrink-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-orange [touch-action:manipulation]"
                 >
                   <Icon d={ICON.chat} className="w-3.5 h-3.5 text-hb-brand-text" />
-                  <span>문자로 바로 보내기</span>
+                  <span>문자로 보내기</span>
                 </a>
               </div>
             </div>

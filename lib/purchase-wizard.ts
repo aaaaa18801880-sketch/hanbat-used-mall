@@ -241,3 +241,160 @@ export function getInquiryTypeMeta(type: InquiryTypeValue): {
 } {
   return WIZARD_INQUIRY_TYPE_META[type];
 }
+
+export const SELL_MANUFACTURE_YEAR_CHIPS = [
+  "2024년 이후",
+  "2021~2023년",
+  "2018~2020년",
+  "2017년 이전",
+  "잘 모름",
+] as const;
+
+export const NAMEPLATE_LOCATION_BY_CATEGORY: Record<
+  ProductCategoryValue,
+  { label: string; where: string }
+> = {
+  "세탁기/건조기": {
+    label: "세탁기·건조기",
+    where: "문 테두리 안쪽 또는 본체 옆면 스티커",
+  },
+  냉장고: {
+    label: "냉장고·김치냉장고",
+    where: "냉장실 안쪽 오른쪽 벽면 또는 옆면 스티커",
+  },
+  "에어컨/냉난방기": {
+    label: "에어컨·냉난방기",
+    where: "실내기 오른쪽 옆면 또는 아래쪽 스티커",
+  },
+  업소용기기: {
+    label: "업소용 주방·냉장",
+    where: "본체 옆면·뒷면 은색 명판 또는 에너지 라벨",
+  },
+  기타: {
+    label: "TV·기타 가전",
+    where: "제품 뒷면 또는 바닥면 모델명·제조년월 스티커",
+  },
+};
+
+export function getNameplateLocationGuide(categories: readonly string[]): {
+  title: string;
+  where: string;
+} {
+  for (const cat of categories) {
+    if ((PRODUCT_CATEGORIES as readonly string[]).includes(cat)) {
+      const found = NAMEPLATE_LOCATION_BY_CATEGORY[cat as ProductCategoryValue];
+      return {
+        title: `${found.label} 스티커 위치`,
+        where: found.where,
+      };
+    }
+  }
+  return {
+    title: "모델명·제조년월 스티커 위치",
+    where: "문 안쪽·옆면·뒷면의 에너지효율 라벨 또는 은색 명판",
+  };
+}
+
+export type SellNameplateStatus =
+  | "no_photos"
+  | "checking"
+  | "label_verified"
+  | "manual_provided"
+  | "missing_label"
+  | "unreadable_label"
+  | "unchecked";
+
+function isConfirmedValue(raw?: string | null): boolean {
+  if (!raw) return false;
+  const trimmed = raw.trim();
+  if (!trimmed) return false;
+  return !/^(미확인|알\s*수\s*없음|판독\s*불가|확인\s*불가|없음)/i.test(trimmed);
+}
+
+export function evaluateSellNameplateStatus(params: {
+  hasPhotos: boolean;
+  analyzing: boolean;
+  safetyLabelReadability?: string | null;
+  modelNumber?: string | null;
+  manufacturingDate?: string | null;
+  manualYear?: string;
+  manualModel?: string;
+}): SellNameplateStatus {
+  if (!params.hasPhotos) {
+    return params.manualYear?.trim() || params.manualModel?.trim()
+      ? "manual_provided"
+      : "no_photos";
+  }
+  if (params.analyzing) return "checking";
+
+  const readability = (params.safetyLabelReadability || "").trim();
+  const hasAiFact =
+    isConfirmedValue(params.modelNumber) ||
+    isConfirmedValue(params.manufacturingDate);
+
+  if (
+    readability === "선명함" ||
+    (readability === "일부만 보임" && hasAiFact)
+  ) {
+    return "label_verified";
+  }
+
+  if (params.manualYear?.trim() || params.manualModel?.trim()) {
+    return "manual_provided";
+  }
+
+  if (readability === "라벨 사진 없음") {
+    return "missing_label";
+  }
+  if (readability === "판독 불가" || readability === "일부만 보임") {
+    return "unreadable_label";
+  }
+  return hasAiFact ? "label_verified" : "unchecked";
+}
+
+export function buildSellModelYearSummaryLines(params: {
+  modelNumber?: string | null;
+  manufacturingDate?: string | null;
+  manualModel?: string;
+  manualYear?: string;
+  safetyLabelReadability?: string | null;
+  hasPhotos: boolean;
+}): {
+  effectiveModel: string;
+  effectiveYear: string;
+  lines: string[];
+} {
+  const manualModel = (params.manualModel || "").trim();
+  const aiModel = isConfirmedValue(params.modelNumber)
+    ? (params.modelNumber || "").trim()
+    : "";
+  const effectiveModel = manualModel || aiModel;
+
+  const manualYear = (params.manualYear || "").trim();
+  const aiYear = isConfirmedValue(params.manufacturingDate)
+    ? (params.manufacturingDate || "").trim()
+    : "";
+  const effectiveYear = manualYear || aiYear;
+
+  const lines: string[] = [];
+  if (effectiveModel) {
+    lines.push(`• 모델명: ${effectiveModel}`);
+  }
+  if (effectiveYear) {
+    lines.push(`• 제조 연식: ${effectiveYear}`);
+  }
+  if (params.safetyLabelReadability === "선명함") {
+    lines.push("• 명판 스티커: 첨부 확인됨");
+  } else if (
+    params.hasPhotos &&
+    !effectiveModel &&
+    !effectiveYear &&
+    (params.safetyLabelReadability === "라벨 사진 없음" ||
+      params.safetyLabelReadability === "판독 불가")
+  ) {
+    lines.push("• 명판 스티커: 전면 사진 위주(모델명·연식 추가 확인 필요)");
+  }
+
+  return { effectiveModel, effectiveYear, lines };
+}
+

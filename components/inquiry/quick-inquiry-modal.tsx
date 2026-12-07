@@ -81,29 +81,24 @@ export function QuickInquiryModal() {
       panelClassName="max-w-2xl w-full"
       closeOnOverlayClick={false}
     >
-      <div className="relative rounded-2xl bg-white border border-hb-border shadow-floating overflow-hidden flex flex-col max-h-[90vh]">
-        {/* 모달 상단 헤더 */}
-        <div className="bg-hb-ink text-white px-5 py-4 sm:px-6 sm:py-5 flex items-start justify-between gap-3 shrink-0">
-          <div>
-            <p className="text-hb-xs font-medium text-white/70 tabular-nums">
-              직영 매장 직통 · 대표전화 {STORE.tel} · {STORE.hours}
-            </p>
-            <h2 className="mt-1 text-hb-lg font-bold text-white tracking-tight">
-              견적 문의
-            </h2>
-          </div>
+      <div className="relative rounded-3xl bg-white border border-hb-border/80 shadow-floating overflow-hidden flex flex-col max-h-[90vh]">
+        {/* 토스/증권사 스타일 여백 중심 라이트 헤더 */}
+        <div className="bg-white px-6 pt-5 pb-2 sm:px-7 sm:pt-6 flex items-center justify-between gap-3 shrink-0">
+          <h2 className="text-hb-sm font-bold text-hb-text-secondary tracking-[-0.015em]">
+            견적 문의
+          </h2>
           <button
             type="button"
             onClick={closeModal}
             aria-label="닫기"
-            className="rounded-lg p-1.5 text-white/70 hover:bg-white/10 hover:text-white active:scale-[0.96] transition-[background-color,color,transform] duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
+            className="grid h-10 w-10 place-items-center rounded-full bg-hb-canvas text-hb-text-secondary hover:bg-hb-warm hover:text-hb-ink active:scale-[0.95] transition-[background-color,color,transform] duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
           >
             <Icon d={ICON.close} className="w-5 h-5" />
           </button>
         </div>
 
         {/* 폼 본문 (스크롤 영역) */}
-        <div className="p-5 sm:p-6 overflow-y-auto flex-1 bg-white">
+        <div className="px-6 pt-2 pb-6 sm:px-7 sm:pb-7 overflow-y-auto flex-1 bg-white">
           <V2InquirySectionWithWizard
             key={`${openSession}_${inquiryType}_${linkedProduct?.useBundle ? "bundle" : "single"}_${linkedProduct?.productTitle || ""}`}
             defaultType={inquiryType}
@@ -124,6 +119,17 @@ export function QuickInquiryModal() {
               </button>
             </div>
           )}
+        </div>
+
+        {/* 하단 조용한 직통 안내 바 */}
+        <div className="border-t border-hb-border bg-hb-canvas/70 px-6 py-3 sm:px-7 flex flex-wrap items-center justify-between gap-2 text-hb-xs text-hb-text-muted shrink-0">
+          <span className="font-medium">직영 매장 직통 · {STORE.hours}</span>
+          <a
+            href={`tel:${STORE.tel.replace(/[^0-9]/g, "")}`}
+            className="font-bold text-hb-ink hover:text-hb-brand-text tabular-nums transition-colors"
+          >
+            {STORE.tel}
+          </a>
         </div>
       </div>
     </Modal>

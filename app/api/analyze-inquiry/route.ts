@@ -1,5 +1,6 @@
 // 파일 경로: app/api/analyze-inquiry/route.ts
 import { NextRequest, NextResponse } from "next/server";
+import { Type, type Schema } from "@google/genai";
 import {
   PRODUCT_CATEGORIES,
   normalizeProductCategory,
@@ -40,6 +41,98 @@ const ALLOWED_INQUIRY_TYPES: readonly InquiryTypeValue[] = [
   "대량·업소용 상담",
   "기타 문의",
 ];
+
+const SELL_ANALYSIS_RESPONSE_SCHEMA: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    applianceCategory: {
+      type: Type.STRING,
+      enum: [...PRODUCT_CATEGORIES],
+    },
+    title: { type: Type.STRING },
+    modelNumber: { type: Type.STRING },
+    summaryNote: { type: Type.STRING },
+    photoBreakdown: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          photoIndex: { type: Type.INTEGER },
+          role: { type: Type.STRING },
+          summary: { type: Type.STRING },
+        },
+        required: ["photoIndex", "role", "summary"],
+      },
+    },
+    extractedFacts: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          label: { type: Type.STRING },
+          value: { type: Type.STRING },
+          source: { type: Type.STRING, enum: ["사진 판독", "고객 직접 입력"] },
+          status: {
+            type: Type.STRING,
+            enum: ["확인됨", "일부 판독(재확인 필요)", "미확인"],
+          },
+        },
+        required: ["label", "value", "source", "status"],
+      },
+    },
+    missingInfo: { type: Type.ARRAY, items: { type: Type.STRING } },
+    followUpQuestions: { type: Type.ARRAY, items: { type: Type.STRING } },
+    sellAnalysis: {
+      type: Type.OBJECT,
+      properties: {
+        manufacturer: { type: Type.STRING },
+        manufacturingDate: { type: Type.STRING },
+        safetyLabelReadability: {
+          type: Type.STRING,
+          enum: ["선명함", "일부만 보임", "판독 불가", "라벨 사진 없음"],
+        },
+        safetyLabelDetails: { type: Type.ARRAY, items: { type: Type.STRING } },
+        visibleConditionNotes: {
+          type: Type.ARRAY,
+          items: { type: Type.STRING },
+        },
+        photoLabelConsistency: {
+          type: Type.STRING,
+          enum: [
+            "일치 확인",
+            "단일 사진/비교 대상 없음",
+            "불일치 의심 — 확인 필요",
+          ],
+        },
+        operatingStatusNote: { type: Type.STRING },
+        confirmedQuantity: { type: Type.STRING },
+      },
+      required: [
+        "manufacturer",
+        "manufacturingDate",
+        "safetyLabelReadability",
+        "safetyLabelDetails",
+        "visibleConditionNotes",
+        "photoLabelConsistency",
+        "operatingStatusNote",
+        "confirmedQuantity",
+      ],
+    },
+    descriptionDraft: { type: Type.STRING },
+  },
+  required: [
+    "applianceCategory",
+    "title",
+    "modelNumber",
+    "summaryNote",
+    "photoBreakdown",
+    "extractedFacts",
+    "missingInfo",
+    "followUpQuestions",
+    "sellAnalysis",
+    "descriptionDraft",
+  ],
+};
 
 function normalizeInquiryType(raw: string): InquiryTypeValue {
   const trimmed = raw.trim();
@@ -156,8 +249,9 @@ ${buildUserContextBlock(ctx)}
 
 [내 물건 팔기(매입) 전용 분석 지침]
 - 가전제품 종류와 사진에서 확인 가능한 제조사, 모델명(명판 식별 정보)을 추출하세요.
-- 제조년월(연식)이 명판에서 실제로 선명하게 읽히는 경우에만 기록하고, 읽히지 않으면 절대 추정하지 말고 "미확인"으로 반환하세요.
-- 전기용품 및 생활용품 안전관리법 관련 표시사항(정격전압, 소비전력, 인증번호 등 해당 품목 적용 라벨)의 가독성을 "선명함", "일부만 보임", "판독 불가", "라벨 사진 없음" 중 하나로 평가하세요. 모든 제품에 동일한 인증 표시가 있다고 단정하지 마세요.
+- 제조년월(연식)이 명판이나 에너지효율등급 스티커에서 실제로 선명하게 읽히는 경우에만 기록하고(예: "2022년 5월" 또는 "2022년식"), 읽히지 않으면 절대 추정하지 말고 "미확인"으로 반환하세요.
+- **전면/외관 사진만 있고 모델명·제조년월 명판(또는 에너지효율등급 라벨) 근접 사진이 없다면 반드시 safetyLabelReadability를 "라벨 사진 없음"으로, modelNumber를 ""로, manufacturingDate를 "미확인"으로 반환하세요.** 외관 디자인만으로 모델명이나 연식을 절대 추측하지 마세요.
+- 명판·에너지효율 스티커 사진이 포함되어 있으나 흐리거나 반사되어 글자를 못 읽겠으면 safetyLabelReadability를 "판독 불가"로, 일부만 읽히면 "일부만 보임"으로, 모델명과 제조년월이 선명하면 "선명함"으로 반환하세요.
 - 외관 사진에서 관찰되는 긁힘, 찌그러짐, 변색, 부식, 파손 등은 있는 그대로의 관찰 사실("visibleConditionNotes")로만 작성하세요.
 - 외관 사진만으로 "정상 작동함", "냉방/냉동 잘됨", "소음 없음"이라고 절대 단정하지 마세요. 작동 상태는 반드시 "작동 상태 미확인 — 고객 확인 필요"로 구분하세요.
 - 제품 전체 사진과 명판 라벨 사진이 함께 있다면 두 사진이 같은 제품인지("일치 확인", "단일 사진/비교 대상 없음", "불일치 의심 — 확인 필요") 확인하세요.
@@ -801,6 +895,16 @@ export async function POST(req: NextRequest) {
         ? buildOtherPrompt(ctx)
         : buildSellPrompt(ctx);
 
+    const geminiConfig: Record<string, unknown> = {
+      responseMimeType: "application/json",
+      temperature: 0.1,
+      maxOutputTokens: 2048,
+      thinkingConfig: { thinkingBudget: 0 },
+    };
+    if (inquiryType === "내 물건 팔기") {
+      geminiConfig.responseSchema = SELL_ANALYSIS_RESPONSE_SCHEMA;
+    }
+
     const { text: responseText } = await generateGeminiWithFallback({
       apiKey,
       defaultModel: DEFAULT_GEMINI_MODEL,
@@ -808,12 +912,7 @@ export async function POST(req: NextRequest) {
       budgetScope: "public",
       prompt,
       imageParts: imgResult.imageParts,
-      config: {
-        responseMimeType: "application/json",
-        temperature: 0.1,
-        maxOutputTokens: 2048,
-        thinkingConfig: { thinkingBudget: 0 },
-      },
+      config: geminiConfig,
     });
 
     const { parsed } = parseGeminiJsonObject(responseText);

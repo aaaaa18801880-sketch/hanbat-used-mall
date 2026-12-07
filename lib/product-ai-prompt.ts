@@ -1,7 +1,113 @@
 // 파일 경로: lib/product-ai-prompt.ts
 // 상품 사진 AI 초안 작성 프롬프트 및 홈페이지 정책·카피 SSOT 정합성 정제 모듈
 
-import { STORE, getCategoryWarrantyInfo } from "./site";
+import { Type, type Schema } from "@google/genai";
+import { PRODUCT_CATEGORIES, STORE, getCategoryWarrantyInfo } from "./site";
+
+export const PRODUCT_ANALYSIS_RESPONSE_SCHEMA: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    category: {
+      type: Type.STRING,
+      enum: [...PRODUCT_CATEGORIES],
+    },
+    title: { type: Type.STRING },
+    modelNumber: { type: Type.STRING },
+    photoMismatch: { type: Type.BOOLEAN },
+    photoMismatchReason: { type: Type.STRING },
+    imageRotations: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          index: { type: Type.INTEGER },
+          rotate: { type: Type.INTEGER },
+          brightness: { type: Type.NUMBER },
+          contrast: { type: Type.NUMBER },
+        },
+        required: ["index", "rotate", "brightness", "contrast"],
+      },
+    },
+    imageCrops: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          index: { type: Type.INTEGER },
+          role: {
+            type: Type.STRING,
+            enum: ["product", "nameplate", "other"],
+          },
+          box_2d: {
+            type: Type.ARRAY,
+            items: { type: Type.INTEGER },
+          },
+        },
+        required: ["index", "role", "box_2d"],
+      },
+    },
+    photoObserved: { type: Type.ARRAY, items: { type: Type.STRING } },
+    searchDerivedSpecs: { type: Type.ARRAY, items: { type: Type.STRING } },
+    sourceVerificationNote: { type: Type.STRING },
+    specDetails: { type: Type.STRING },
+    needsReview: { type: Type.ARRAY, items: { type: Type.STRING } },
+  },
+  required: [
+    "category",
+    "title",
+    "modelNumber",
+    "photoMismatch",
+    "photoMismatchReason",
+    "imageRotations",
+    "imageCrops",
+    "photoObserved",
+    "searchDerivedSpecs",
+    "sourceVerificationNote",
+    "specDetails",
+    "needsReview",
+  ],
+};
+
+/**
+ * 사진 장수·작업 난이도에 따라 Gemini Structured Output 및 Thinking 예산을 차등 구성합니다.
+ * - 다중 사진(2~3장) 교차 검증(명판 일치·사진 섞임 판별) 시 소량 Thinking 예산(512) 부여
+ * - 단일 사진 경량 판독 시 thinkingBudget: 0으로 빠른 응답 유지
+ */
+export function buildProductAnalysisGeminiConfig(options?: {
+  photoCount?: number;
+  useSearch?: boolean;
+}): Record<string, unknown> {
+  const photoCount = Math.max(1, options?.photoCount ?? 1);
+  const useSearch = Boolean(options?.useSearch);
+  const config: Record<string, unknown> = {
+    responseMimeType: "application/json",
+    temperature: 0.1,
+    maxOutputTokens: 2048,
+    thinkingConfig: {
+      thinkingBudget: photoCount >= 2 ? 512 : 0,
+    },
+  };
+  if (!useSearch) {
+    config.responseSchema = PRODUCT_ANALYSIS_RESPONSE_SCHEMA;
+  }
+  return config;
+}
+
+/**
+ * AI 응답에서 서로 다른 제품 사진이 섞였는지(photoMismatch) 판별해 관리자 경고 문구를 반환합니다.
+ */
+export function extractPhotoMismatchNotice(
+  rawParsed: Record<string, unknown>
+): string | null {
+  if (rawParsed.photoMismatch !== true) return null;
+  const reason =
+    typeof rawParsed.photoMismatchReason === "string"
+      ? sanitizeProductDraftText(rawParsed.photoMismatchReason).slice(0, 160)
+      : "";
+  return reason
+    ? `사진 섞임 의심: ${reason} (묶음 사진을 확인하고 필요 시 [여기서 나누기]로 분리해 주세요)`
+    : "사진 섞임 의심: 첨부된 사진들이 서로 다른 제품일 가능성이 높습니다. 묶음을 확인한 뒤 분리해 주세요.";
+}
 
 export interface ProductPromptContext {
   currentYear: number;
@@ -136,6 +242,11 @@ export function buildProductAnalysisPrompt({
    - **${oldYearThreshold}년 및 그 이전 연도(${oldYearThreshold}년, ${oldYearThreshold - 1}년, ...) 제조 제품**은 \`title\`, \`specDetails\`, \`photoObserved\`, \`searchDerivedSpecs\`, \`needsReview\` 등 어떠한 항목에도 제조년월/연식 숫자나 '제조년월' 항목을 절대 쓰지 마세요.
    - **${oldYearThreshold + 1}년~${currentYear}년 최신 제품**만 제조년월/연식을 표기할 수 있습니다.
 
+7. [필수] 다중 사진 동일 제품 일치 검증 (\`photoMismatch\`)
+   - 사진이 2장 이상 첨부된 경우, 외관 사진과 명판(또는 다른 각도) 사진의 브랜드·품목·도어/형태가 같은 제품인지 반드시 교차 대조하세요.
+   - 예: 1번은 세탁기인데 2번은 냉장고 명판이거나, 외관 브랜드와 명판 브랜드·품목이 명확히 다르면 \`photoMismatch: true\`와 짧은 한국어 사유(\`photoMismatchReason\`)를 반환하세요.
+   - 사진이 1장이거나 같은 제품의 외관·명판이면 \`photoMismatch: false\`, \`photoMismatchReason: ""\`으로 반환합니다.
+
 ## 5대 표준 카테고리 판별 기준 (오분류 엄격 차단)
 관리자 선택값("${categoryHint || "미지정"}")과 무관하게 사진 속 실물과 명판을 보고 정확히 아래 5개 중 하나만 반환:
 - "에어컨/냉난방기": 벽걸이·스탠드·천장형 에어컨 및 시스템 냉난방기 (※ TV·전자레인지·냉장고 오분류 금지)
@@ -149,6 +260,8 @@ export function buildProductAnalysisPrompt({
   "category": "업소용기기",
   "title": "우성 45박스 업소용 4도어 직냉식 냉장냉동고 (냉동 1칸 / 냉장 3칸, CWS-1243RF)",
   "modelNumber": "CWS-1243RF",
+  "photoMismatch": false,
+  "photoMismatchReason": "",
   "imageRotations": [
     { "index": 1, "rotate": 0, "brightness": 1.12, "contrast": 1.08 },
     { "index": 2, "rotate": 90, "brightness": 1.05, "contrast": 1.05 }
