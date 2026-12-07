@@ -698,10 +698,10 @@ export function buildKakaoSkillNonSearchResponse(
             basicCard: {
               title: "가전·폐업 설비 직영 방문 매입 안내",
               description:
-                "제품 정면·명판 스티커 사진을 이 채팅창에 보내주시면 확인 후 예상 시세와 일정을 안내해 드립니다.",
+                "정면·명판 스티커 사진과 지역(동)·연락처를 남겨주시면 예상 시세와 일정을 안내해 드립니다.",
               thumbnail: {
-                imageUrl: `${origin}/og-image.jpg`,
-                fixedRatio: true,
+                imageUrl: `${origin}/images/ai-photo-guide.png`,
+                fixedRatio: false,
               },
               buttons: [
                 {
