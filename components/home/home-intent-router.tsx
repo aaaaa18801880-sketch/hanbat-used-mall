@@ -178,7 +178,7 @@ export function HomeIntentRouter({
             className="hb-intent-meta-link inline-flex min-h-[36px] items-center gap-1.5 rounded px-1 font-semibold hover:underline underline-offset-4 whitespace-nowrap [touch-action:manipulation]"
           >
             <Icon d={ICON.chat} className="w-3.5 h-3.5 opacity-85" />
-            <span>카톡 사진 1장 견적</span>
+            <span>카카오톡 간편 견적</span>
           </a>
 
           <span className="hb-intent-meta-dot" aria-hidden="true">

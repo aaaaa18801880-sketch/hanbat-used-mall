@@ -89,13 +89,12 @@ function InquiryTypeTileIcon({ type }: { type: InquiryTypeValue }) {
       aria-hidden="true"
       className="relative flex h-16 w-16 sm:h-[72px] sm:w-[72px] shrink-0 items-center justify-center transition-transform duration-200 ease-out group-hover:scale-110 group-hover:-translate-y-0.5"
     >
-      <img
+      <SafeImg
         src={INQUIRY_TYPE_JELLY_ICON[type]}
         alt=""
         width={72}
         height={72}
         decoding="async"
-        referrerPolicy="no-referrer"
         className="h-full w-full object-contain drop-shadow-sm select-none pointer-events-none"
       />
     </span>
@@ -128,13 +127,12 @@ function CategoryJellyIcon({
       aria-hidden="true"
       className={`relative flex ${dim} shrink-0 items-center justify-center transition-transform duration-200 ease-out group-hover:scale-110 group-hover:-translate-y-0.5`}
     >
-      <img
+      <SafeImg
         src={src}
         alt=""
         width={px}
         height={px}
         decoding="async"
-        referrerPolicy="no-referrer"
         className="h-full w-full object-contain drop-shadow-sm select-none pointer-events-none"
       />
     </span>

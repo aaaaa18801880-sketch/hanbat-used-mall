@@ -69,17 +69,31 @@ import {
   SiteHeader,
   SiteFooter,
   MobileCtaBar,
-  AdminLoginModal,
 } from "../../lib/ui";
 import {
   ProductCard,
   type ProductItem,
 } from "../../components/products/product-card";
-import { GallerySpecTable } from "../../components/products/gallery-spec-table";
 import { RecentViewedStrip } from "../../components/products/recent-viewed-strip";
 import { CategoryNoticeGuideBanner } from "../../components/products/notice-guide-banner";
 import { useGalleryInitialProducts } from "../../components/gallery/gallery-initial-data";
 import { ApplianceCategoryTiles } from "../../components/gallery/appliance-category-tiles";
+
+const GallerySpecTable = dynamic(
+  () =>
+    import("../../components/products/gallery-spec-table").then(
+      (m) => m.GallerySpecTable
+    ),
+  { ssr: false }
+);
+
+const AdminLoginModal = dynamic(
+  () =>
+    import("../../components/layout/admin-login-modal").then(
+      (m) => m.AdminLoginModal
+    ),
+  { ssr: false }
+);
 
 const ProductDetailModal = dynamic(
   () =>
@@ -1693,11 +1707,13 @@ function GalleryPageContent() {
         />
       )}
 
-      {/* 관리자 로그인 모달 */}
-      <AdminLoginModal
-        open={isAdminAuthModalOpen}
-        onClose={() => setIsAdminAuthModalOpen(false)}
-      />
+      {/* 관리자 로그인 모달 (클릭 시 지연 로드) */}
+      {isAdminAuthModalOpen && (
+        <AdminLoginModal
+          open={isAdminAuthModalOpen}
+          onClose={() => setIsAdminAuthModalOpen(false)}
+        />
+      )}
 
       {/* 모바일 상세 필터 바텀시트 (Native Top-Layer <dialog sheet>) */}
       <Modal

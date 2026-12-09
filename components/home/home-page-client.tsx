@@ -14,7 +14,6 @@ import {
   SiteFooter,
   MobileCtaBar,
   SectionHeading,
-  AdminLoginModal,
 } from "../../lib/ui";
 import { Icon, ICON } from "../../lib/icons";
 import {
@@ -69,6 +68,12 @@ const ShowroomVisitModal = dynamic(
     import("../showroom/showroom-visit-modal").then(
       (m) => m.ShowroomVisitModal
     ),
+  { ssr: false }
+);
+
+const AdminLoginModal = dynamic(
+  () =>
+    import("../layout/admin-login-modal").then((m) => m.AdminLoginModal),
   { ssr: false }
 );
 
@@ -182,11 +187,13 @@ export default function Home({
     const { supabase } = await import("../../lib/supabase");
     const { data, error } = await supabase
       .from("products")
-      .select("*")
+      .select(
+        "id, title, category, description, image_url, price, status, condition_grade, views, created_at"
+      )
       .neq("category", "배송인증")
       .neq("status", PRODUCT_STATUS.PENDING_REVIEW)
       .order("created_at", { ascending: false })
-      .limit(300);
+      .limit(96);
 
     if (error) throw error;
     const rows = ((data ?? []) as ProductItem[]).filter(
@@ -1006,11 +1013,13 @@ export default function Home({
         </Modal>
       )}
 
-      {/* ── 관리자 로그인 모달 ── */}
-      <AdminLoginModal
-        open={loginOpen}
-        onClose={() => setLoginOpen(false)}
-      />
+      {/* ── 관리자 로그인 모달 (클릭 시 지연 로드) ── */}
+      {loginOpen && (
+        <AdminLoginModal
+          open={loginOpen}
+          onClose={() => setLoginOpen(false)}
+        />
+      )}
 
       {/* ── 배송·설치 인증사진 등록 모달 (관리자) ── */}
       {reviewModalOpen && (

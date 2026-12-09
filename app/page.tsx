@@ -53,7 +53,7 @@ export default async function Page() {
         .neq("category", "배송인증")
         .neq("status", PRODUCT_STATUS.PENDING_REVIEW)
         .order("created_at", { ascending: false })
-        .limit(300),
+        .limit(96),
       supabase
         .from("products")
         .select("id, title, image_url, created_at")

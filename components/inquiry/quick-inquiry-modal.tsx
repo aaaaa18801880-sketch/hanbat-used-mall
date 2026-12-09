@@ -97,17 +97,19 @@ export function QuickInquiryModal() {
           </button>
         </div>
 
-        {/* 폼 본문 (스크롤 영역) */}
+        {/* 폼 본문 (스크롤 영역) — 모달이 열릴 때만 위저드 청크 지연 마운트 */}
         <div className="px-6 pt-2 pb-6 sm:px-7 sm:pb-7 overflow-y-auto flex-1 bg-white">
-          <V2InquirySectionWithWizard
-            key={`${openSession}_${inquiryType}_${linkedProduct?.useBundle ? "bundle" : "single"}_${linkedProduct?.productTitle || ""}`}
-            defaultType={inquiryType}
-            linkedProduct={linkedProduct}
-            variant="embedded"
-            onSuccess={() => {
-              setSubmittedDone(true);
-            }}
-          />
+          {isOpen && (
+            <V2InquirySectionWithWizard
+              key={`${openSession}_${inquiryType}_${linkedProduct?.useBundle ? "bundle" : "single"}_${linkedProduct?.productTitle || ""}`}
+              defaultType={inquiryType}
+              linkedProduct={linkedProduct}
+              variant="embedded"
+              onSuccess={() => {
+                setSubmittedDone(true);
+              }}
+            />
+          )}
           {submittedDone && (
             <div className="mt-4 flex justify-end border-t border-hb-border pt-3">
               <button

@@ -64,7 +64,7 @@ export function ProductDetailGallery({
   const [lightboxZoomed, setLightboxZoomed] = useState(false);
   const [failedUrls, setFailedUrls] = useState<Record<string, true>>({});
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
-  const suppressClickRef = useRef(false);
+  const suppressClickUntilRef = useRef(0);
   const sold = isProductSold(status);
   const markFailedUrl = useCallback((url: string) => {
     setFailedUrls((prev) => (prev[url] ? prev : { ...prev, [url]: true }));
@@ -142,8 +142,8 @@ export function ProductDetailGallery({
   );
 
   const openLightbox = useCallback(() => {
-    if (suppressClickRef.current) {
-      suppressClickRef.current = false;
+    if (performance.now() < suppressClickUntilRef.current) {
+      suppressClickUntilRef.current = 0;
       return;
     }
     setLightboxZoomed(false);
@@ -175,11 +175,8 @@ export function ProductDetailGallery({
         touch.clientY - start.y
       );
       if (dir !== 0) {
-        suppressClickRef.current = true;
+        suppressClickUntilRef.current = performance.now() + 250;
         go(dir);
-        window.setTimeout(() => {
-          suppressClickRef.current = false;
-        }, 250);
       }
     },
     [go]
@@ -414,8 +411,8 @@ export function ProductDetailGallery({
           <div
             onClick={(e) => {
               e.stopPropagation();
-              if (suppressClickRef.current) {
-                suppressClickRef.current = false;
+              if (performance.now() < suppressClickUntilRef.current) {
+                suppressClickUntilRef.current = 0;
                 return;
               }
               setLightboxZoomed((z) => !z);

@@ -17,6 +17,17 @@ export type HeroBannerTheme =
 
 export type HeroHeaderTone = "light" | "dark";
 
+export const HERO_BANNER_MIPMAP_WIDTHS = [1600, 2560, 3840] as const;
+export const HERO_BANNER_MASTER_WIDTH = 10880;
+
+export function buildHeroBannerSrcSet(masterSrc: string): string {
+  const base = masterSrc.replace(/\.webp$/i, "");
+  const mipmaps = HERO_BANNER_MIPMAP_WIDTHS.map(
+    (w) => `${base}-${w}w.webp ${w}w`
+  );
+  return [...mipmaps, `${masterSrc} ${HERO_BANNER_MASTER_WIDTH}w`].join(", ");
+}
+
 export interface HeroBannerSlide {
   id: string;
   /** 하단 글래스 스텝 바용 짧은 단계 라벨 */
@@ -26,6 +37,8 @@ export interface HeroBannerSlide {
   ctaLabel: string;
   action: HeroBannerAction;
   imageSrc: string;
+  /** 8K 마스터(10880w) 포함 Lanczos3 반응형 Mipmap srcSet */
+  imageSrcSet: string;
   imageAlt: string;
   /** 배너 바탕 및 좌측 텍스트 보호 그라데이션 톤 */
   theme: HeroBannerTheme;
@@ -44,7 +57,8 @@ export const HERO_BANNER_SLIDES: readonly HeroBannerSlide[] = [
       kind: "link",
       href: "/gallery?category=%EC%97%90%EC%96%B4%EC%BB%A8%2F%EB%83%89%EB%82%9C%EB%B0%A9%EA%B8%B0",
     },
-    imageSrc: "/images/banners/hero-aircon-v5.webp",
+    imageSrc: "/images/banners/hero-aircon-v6.webp",
+    imageSrcSet: buildHeroBannerSrcSet("/images/banners/hero-aircon-v6.webp"),
     imageAlt:
       "아이스블루 링 조명 스튜디오 포디움 위에 스탠드 에어컨, 벽걸이 에어컨, 공기청정기, 제습기가 전시된 프로모션 배너",
     theme: "glacial-blue",
@@ -60,7 +74,8 @@ export const HERO_BANNER_SLIDES: readonly HeroBannerSlide[] = [
       kind: "link",
       href: "/gallery",
     },
-    imageSrc: "/images/banners/hero-home-v5.webp",
+    imageSrc: "/images/banners/hero-home-v6.webp",
+    imageSrcSet: buildHeroBannerSrcSet("/images/banners/hero-home-v6.webp"),
     imageAlt:
       "샴페인 골드 아치 스튜디오 포디움에 4도어 냉장고, 워시타워, 김치냉장고, 전자레인지가 배치된 생활가전 프로모션 배너",
     theme: "champagne-gold",
@@ -76,7 +91,8 @@ export const HERO_BANNER_SLIDES: readonly HeroBannerSlide[] = [
       kind: "link",
       href: "/purchase",
     },
-    imageSrc: "/images/banners/hero-commercial-v5.webp",
+    imageSrc: "/images/banners/hero-commercial-v6.webp",
+    imageSrcSet: buildHeroBannerSrcSet("/images/banners/hero-commercial-v6.webp"),
     imageAlt:
       "미드나잇 네이비 스포트라이트 아래 45박스 스텐 냉장고, 유리 쇼케이스, 제빙기, 테이블냉장고가 배치된 업소용 설비 배너",
     theme: "midnight-navy",
@@ -92,7 +108,8 @@ export const HERO_BANNER_SLIDES: readonly HeroBannerSlide[] = [
       kind: "link",
       href: "/gallery?category=%EC%97%85%EC%86%8C%EC%9A%A9%EA%B8%B0%EA%B8%B0",
     },
-    imageSrc: "/images/banners/hero-cafe-v5.webp",
+    imageSrc: "/images/banners/hero-cafe-v6.webp",
+    imageSrcSet: buildHeroBannerSrcSet("/images/banners/hero-cafe-v6.webp"),
     imageAlt:
       "세이지 미스트 스튜디오 포디움 위에 유리 음료 쇼케이스, 테이블 냉장고, 제빙기가 배치된 카페·업소용 설비 배너",
     theme: "sage-mist",
@@ -108,7 +125,8 @@ export const HERO_BANNER_SLIDES: readonly HeroBannerSlide[] = [
       kind: "link",
       href: "/quote",
     },
-    imageSrc: "/images/banners/hero-bundle-v5.webp",
+    imageSrc: "/images/banners/hero-bundle-v6.webp",
+    imageSrcSet: buildHeroBannerSrcSet("/images/banners/hero-bundle-v6.webp"),
     imageAlt:
       "차콜 브론즈 링 조명 아래 4도어 냉장고, 워시타워, 스탠드 에어컨이 함께 배치된 가전 풀세트 프로모션 배너",
     theme: "charcoal-bronze",
@@ -123,8 +141,9 @@ export const HERO_BANNER_SLIDES: readonly HeroBannerSlide[] = [
     action: {
       kind: "visitModal",
     },
-    imageSrc: "/images/store-exterior-front.webp",
-    imageAlt: `${STORE.roadAddress}(${STORE.jibunAddress}) ${STORE.name} 1·2층 직영 대형 전시장 및 전용 주차장 외관 전경`,
+    imageSrc: "/images/banners/hero-showroom-v6.webp",
+    imageSrcSet: buildHeroBannerSrcSet("/images/banners/hero-showroom-v6.webp"),
+    imageAlt: `${STORE.roadAddress}(${STORE.jibunAddress}) ${STORE.name} 1·2층 직영 대형 전시장 및 전용 주차장 전경`,
     theme: "store-photo",
     headerTone: "dark",
   },

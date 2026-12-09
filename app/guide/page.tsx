@@ -14,7 +14,7 @@ import { GuideBoardClient } from "../../components/guide/guide-board-client";
 import { GuideThumbnailImage } from "../../components/guide/guide-thumbnail-image";
 import { fetchGuideStatsMap } from "../../lib/guide-stats";
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "가전 · 전기 · 설치 정보 게시판",

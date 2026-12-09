@@ -1,9 +1,14 @@
 // 파일 경로: components/home/hero-promo-carousel.tsx
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 import Link from "next/link";
-import Image from "next/image";
 import {
   HERO_BANNER_SLIDES,
   clampBannerDragOffset,
@@ -16,6 +21,20 @@ import { trackEvent } from "../../lib/site";
 
 const AUTOPLAY_INTERVAL_MS = 5500;
 const DRAG_ACTIVATION_PX = 8;
+
+function subscribeDocumentVisibility(onChange: () => void): () => void {
+  if (typeof document === "undefined") return () => {};
+  document.addEventListener("visibilitychange", onChange);
+  return () => document.removeEventListener("visibilitychange", onChange);
+}
+
+function getDocumentHiddenSnapshot(): boolean {
+  return typeof document !== "undefined" ? document.hidden : false;
+}
+
+function getDocumentHiddenServerSnapshot(): boolean {
+  return false;
+}
 
 interface SlideScrims {
   mobileBackdropStyle: React.CSSProperties;
@@ -129,9 +148,6 @@ export function HeroPromoCarousel({
   const [dragOffsetX, setDragOffsetX] = useState(0);
   const [liveStatus, setLiveStatus] = useState("");
   const [readyForNeighbors, setReadyForNeighbors] = useState(false);
-  const [directFallbackById, setDirectFallbackById] = useState<
-    Record<string, boolean>
-  >({});
 
   const dragStateRef = useRef<{
     pointerId: number | null;
@@ -156,8 +172,15 @@ export function HeroPromoCarousel({
   const scrims = getSlideScrims(activeSlide.theme);
   const ctaBadgeClass = getCtaBadgeClass(activeSlide.theme);
 
+  const isDocumentHidden = useSyncExternalStore(
+    subscribeDocumentVisibility,
+    getDocumentHiddenSnapshot,
+    getDocumentHiddenServerSnapshot
+  );
+
   const commitIndex = useCallback(
     (nextIndex: number) => {
+      setReadyForNeighbors(true);
       if (onActiveIndexChange) {
         onActiveIndexChange(nextIndex);
       } else {
@@ -197,7 +220,7 @@ export function HeroPromoCarousel({
   };
 
   useEffect(() => {
-    if (isPaused || isHovered || isDragging) return;
+    if (isPaused || isHovered || isDragging || isDocumentHidden) return;
     if (
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -208,21 +231,15 @@ export function HeroPromoCarousel({
       commitIndex(getWrappedBannerIndex(activeIndex, 1, total));
     }, AUTOPLAY_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [activeIndex, commitIndex, isPaused, isHovered, isDragging, total]);
-
-  useEffect(() => {
-    if (readyForNeighbors) return;
-    const fallbackTimer = window.setTimeout(() => {
-      setReadyForNeighbors(true);
-    }, 1200);
-    return () => window.clearTimeout(fallbackTimer);
-  }, [readyForNeighbors]);
-
-  const handleSlideImageError = useCallback((slideId: string) => {
-    setDirectFallbackById((prev) =>
-      prev[slideId] ? prev : { ...prev, [slideId]: true }
-    );
-  }, []);
+  }, [
+    activeIndex,
+    commitIndex,
+    isPaused,
+    isHovered,
+    isDragging,
+    isDocumentHidden,
+    total,
+  ]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
     const tag = (e.target as HTMLElement | null)?.tagName;
@@ -261,6 +278,7 @@ export function HeroPromoCarousel({
     if (e.pointerType === "mouse" && e.button !== 0) return;
     if (isInteractiveDragTarget(e.target)) return;
 
+    if (!readyForNeighbors) setReadyForNeighbors(true);
     suppressClickRef.current = false;
     dragStateRef.current = {
       pointerId: e.pointerId,
@@ -376,16 +394,16 @@ export function HeroPromoCarousel({
                 const isNeighbor = idx === prevIdx || idx === nextIdx;
                 const shouldMountImage =
                   isCurrent || isPeeking || (readyForNeighbors && isNeighbor);
-                const useDirectFallback = Boolean(directFallbackById[slide.id]);
                 const imgObjectClass =
                   slide.theme === "store-photo"
                     ? "object-cover object-center"
                     : "object-cover object-right";
-                const slideTransform = isCurrent
-                  ? `translate3d(${dragOffsetX * 0.55}px, 0, 0)`
-                  : isPeeking
-                    ? `translate3d(${(dragOffsetX < 0 ? 72 : -72) + dragOffsetX * 0.4}px, 0, 0)`
-                    : "translate3d(0, 0, 0)";
+                const slideTransform =
+                  isDragging && isCurrent
+                    ? `translate3d(${dragOffsetX * 0.55}px, 0, 0)`
+                    : isPeeking
+                      ? `translate3d(${(dragOffsetX < 0 ? 72 : -72) + dragOffsetX * 0.4}px, 0, 0)`
+                      : undefined;
                 const slideOpacity = isCurrent
                   ? Math.max(0.65, 1 - dragProgress * 0.35)
                   : isPeeking
@@ -411,42 +429,24 @@ export function HeroPromoCarousel({
                   >
                     <div className="hb-hero-media-frame">
                       {shouldMountImage ? (
-                        useDirectFallback ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={slide.imageSrc}
-                            alt={slide.imageAlt}
-                            loading={idx === 0 ? "eager" : "lazy"}
-                            fetchPriority={idx === 0 ? "high" : "low"}
-                            draggable={false}
-                            referrerPolicy="no-referrer"
-                            onLoad={
-                              idx === 0
-                                ? () => setReadyForNeighbors(true)
-                                : undefined
-                            }
-                            className={`absolute inset-0 h-full w-full ${imgObjectClass}`}
-                          />
-                        ) : (
-                          <Image
-                            src={slide.imageSrc}
-                            alt={slide.imageAlt}
-                            fill
-                            sizes="(max-width: 639px) 100vw, (max-width: 1023px) 1120px, (max-width: 1279px) 1320px, (max-width: 1535px) 1520px, 1680px"
-                            loading={idx === 0 ? "eager" : "lazy"}
-                            fetchPriority={idx === 0 ? "high" : "low"}
-                            quality={95}
-                            draggable={false}
-                            referrerPolicy="no-referrer"
-                            onLoad={
-                              idx === 0
-                                ? () => setReadyForNeighbors(true)
-                                : undefined
-                            }
-                            onError={() => handleSlideImageError(slide.id)}
-                            className={imgObjectClass}
-                          />
-                        )
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={slide.imageSrc}
+                          srcSet={slide.imageSrcSet}
+                          sizes="(max-width: 639px) 100vw, (max-width: 1023px) 1120px, (max-width: 1279px) 1320px, (max-width: 1535px) 1520px, 1680px"
+                          alt={slide.imageAlt}
+                          loading={idx === 0 ? "eager" : "lazy"}
+                          decoding="async"
+                          fetchPriority={idx === 0 ? "high" : "low"}
+                          draggable={false}
+                          referrerPolicy="no-referrer"
+                          onLoad={
+                            idx === 0
+                              ? () => setReadyForNeighbors(true)
+                              : undefined
+                          }
+                          className={`absolute inset-0 h-full w-full ${imgObjectClass}`}
+                        />
                       ) : null}
                     </div>
                   </div>
@@ -472,7 +472,9 @@ export function HeroPromoCarousel({
           <div className="hb-container relative z-10 pt-24 pb-28 sm:pt-28 sm:pb-32 lg:pt-32 lg:pb-32">
             <div
               style={{
-                transform: `translate3d(${dragOffsetX * 0.32}px, 0, 0)`,
+                transform: isDragging
+                  ? `translate3d(${dragOffsetX * 0.32}px, 0, 0)`
+                  : undefined,
                 opacity: Math.max(0.7, 1 - dragProgress * 0.3),
               }}
               className={`max-w-full sm:max-w-[60%] lg:max-w-[54%] ${
