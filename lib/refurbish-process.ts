@@ -89,7 +89,7 @@ export const REFURBISH_STEPS: readonly RefurbishStep[] = [
     headline: "내·외부 먼지와 물때를 고압세척으로 깔끔하게 정리해 준비합니다",
     summary:
       "받으신 뒤 별도로 청소하실 부담이 없도록 에어컨 필터·열교환기 먼지, 세탁기 내부와 거름망, 냉장고 선반과 도어 패킹, 업소용 주방설비의 기름때를 고압세척과 꼼꼼한 클리닝으로 정리합니다.",
-    imageSrc: "/images/guide/washer-inspection-parts.jpg",
+    imageSrc: "/images/high-pressure-wash.jpg",
     imageAlt: `${STORE.name} 세탁기 및 가전 내·외부 고압세척 및 위생 정리`,
     imageCaption: "가정용·업소용 가전 내·외부 고압세척 및 클리닝 정리",
     focusTag: "고압세척 · 내·외부 오염 제거",
