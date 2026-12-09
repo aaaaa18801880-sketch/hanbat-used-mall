@@ -5,7 +5,6 @@ import React from "react";
 import {
   CATEGORIES_WITH_ALL,
   getApplianceSubTypeOptions,
-  type ApplianceSubTypeOption,
 } from "../../lib/gallery-filter";
 
 interface ApplianceCategoryTilesProps {
@@ -184,148 +183,46 @@ export function ApplianceCategoryIllustration({
   }
 }
 
-/** 세부 유형별 라인아트 가전 일러스트 */
-function SubTypeIllustration({
-  iconKey,
-  className = "w-9 h-9",
-}: {
-  iconKey: ApplianceSubTypeOption["iconKey"];
-  className?: string;
-}) {
-  switch (iconKey) {
-    case "ac_cooling":
-      return (
-        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" className={className}>
-          <rect x="17" y="6" width="14" height="33" rx="2" stroke="currentColor" strokeWidth="1.6" />
-          <circle cx="24" cy="13.5" r="3" stroke="currentColor" strokeWidth="1.4" />
-          <circle cx="24" cy="21" r="3" stroke="currentColor" strokeWidth="1.4" />
-          <circle cx="24" cy="28.5" r="3" stroke="currentColor" strokeWidth="1.4" />
-          <path d="M14 39.5H34" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        </svg>
-      );
-    case "ac_heat_cool":
-      return (
-        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" className={className}>
-          {/* 상부 그릴형 업소/가정용 냉난방기 */}
-          <rect x="15" y="6" width="18" height="34" rx="2.5" stroke="currentColor" strokeWidth="1.6" />
-          <path d="M19 11H29M19 14H29M19 17H29" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-          <rect x="20.5" y="22" width="7" height="2.8" rx="0.8" stroke="currentColor" strokeWidth="1.3" />
-          <path d="M19 31.5H29M19 35H29" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-          <path d="M13 40.5H35" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        </svg>
-      );
-    case "ac_stand":
-      return (
-        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" className={className}>
-          <rect x="16" y="7" width="16" height="33" rx="3" stroke="currentColor" strokeWidth="1.6" />
-          <circle cx="24" cy="16" r="4.2" stroke="currentColor" strokeWidth="1.4" />
-          <path d="M20 27H28" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          <path d="M22 31H26" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
-      );
-    case "ac_wall":
-      return (
-        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" className={className}>
-          {/* 벽걸이 실내기 + 바람 흐름 */}
-          <rect x="7" y="13" width="34" height="13" rx="2.5" stroke="currentColor" strokeWidth="1.6" />
-          <path d="M11 22H37" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-          <path d="M31 17.5H36" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-          <path d="M16 30.5L14 35M24 30.5V35.5M32 30.5L34 35" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-        </svg>
-      );
-    case "ac_ceiling":
-      return (
-        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" className={className}>
-          {/* 4-Way 천장형 카세트 */}
-          <rect x="9" y="9" width="30" height="30" rx="3" stroke="currentColor" strokeWidth="1.6" />
-          <rect x="16" y="16" width="16" height="16" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
-          <path d="M16 12.5H32M16 35.5H32M12.5 16V32M35.5 16V32" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-        </svg>
-      );
-    case "fridge_4door":
-      return <ApplianceCategoryIllustration category="냉장고" className={className} />;
-    case "fridge_general":
-      return (
-        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" className={className}>
-          {/* 2도어 일반/원룸 냉장고 */}
-          <rect x="15" y="7" width="18" height="34" rx="2.5" stroke="currentColor" strokeWidth="1.6" />
-          <path d="M15 19H33" stroke="currentColor" strokeWidth="1.5" />
-          <path d="M19 12V15.5M19 23V29" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-        </svg>
-      );
-    case "fridge_kimchi":
-      return (
-        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" className={className}>
-          {/* 3단 스탠드 김치냉장고 */}
-          <rect x="13" y="6" width="22" height="35" rx="2.5" stroke="currentColor" strokeWidth="1.6" />
-          <path d="M13 21H35M13 31H35" stroke="currentColor" strokeWidth="1.5" />
-          <path d="M24 6V21" stroke="currentColor" strokeWidth="1.4" />
-          <path d="M20 26H28M20 36H28" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
-      );
-    case "washer_drum":
-      return <ApplianceCategoryIllustration category="세탁기/건조기" className={className} />;
-    case "washer_top":
-      return (
-        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" className={className}>
-          {/* 통돌이 일반세탁기 */}
-          <rect x="12" y="10" width="24" height="31" rx="2.5" stroke="currentColor" strokeWidth="1.6" />
-          <path d="M12 16H36" stroke="currentColor" strokeWidth="1.5" />
-          <path d="M15 10L17 7H31L33 10" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-          <rect x="17" y="21" width="14" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.3" />
-        </svg>
-      );
-    case "washer_dryer":
-      return (
-        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" className={className}>
-          {/* 건조기 / 워시타워 */}
-          <rect x="13" y="5.5" width="22" height="37" rx="2.5" stroke="currentColor" strokeWidth="1.6" />
-          <path d="M13 24H35" stroke="currentColor" strokeWidth="1.5" />
-          <circle cx="24" cy="14.8" r="5.3" stroke="currentColor" strokeWidth="1.5" />
-          <circle cx="24" cy="33.2" r="5.3" stroke="currentColor" strokeWidth="1.5" />
-        </svg>
-      );
-    case "biz_fridge":
-      return <ApplianceCategoryIllustration category="업소용기기" className={className} />;
-    case "biz_showcase":
-      return (
-        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" className={className}>
-          {/* 유리 도어 쇼케이스 */}
-          <rect x="11" y="7" width="26" height="33" rx="2.2" stroke="currentColor" strokeWidth="1.6" />
-          <rect x="14.5" y="10.5" width="19" height="22" rx="1.2" stroke="currentColor" strokeWidth="1.3" />
-          <path d="M15 18H33M15 25H33" stroke="currentColor" strokeWidth="1.3" />
-          <path d="M14 40V42M34 40V42" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        </svg>
-      );
-    case "biz_kitchen":
-      return (
-        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" className={className}>
-          {/* 제빙기 / 업소용 주방 기기 */}
-          <rect x="12" y="8" width="24" height="31" rx="2.2" stroke="currentColor" strokeWidth="1.6" />
-          <path d="M12 19H36" stroke="currentColor" strokeWidth="1.5" />
-          <path d="M16 13.5H28" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          <rect x="17" y="24" width="14" height="9" rx="1.5" stroke="currentColor" strokeWidth="1.3" />
-          <path d="M15 39V41.5M33 39V41.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        </svg>
-      );
-    default:
-      return <ApplianceCategoryIllustration category="전체" className={className} />;
-  }
-}
-
 const SHORT_CATEGORY_LABELS: Record<string, string> = {
-  전체: "전체",
+  전체: "전체 실매물",
   "에어컨/냉난방기": "에어컨·냉난방",
-  냉장고: "냉장고",
+  냉장고: "냉장고·김치",
   "세탁기/건조기": "세탁기·건조기",
-  업소용기기: "업소용 기기",
-  기타: "기타 가전",
+  업소용기기: "업소용 설비",
+  기타: "TV·소형가전",
+};
+
+const CATEGORY_STUDIO_THUMBNAILS: Record<string, { src: string; alt: string }> = {
+  전체: {
+    src: "/images/showroom/all.jpg",
+    alt: "에어컨·냉장고·세탁기 전 품목 스튜디오 대표 이미지",
+  },
+  "에어컨/냉난방기": {
+    src: "/images/showroom/aircon.jpg",
+    alt: "스탠드 및 벽걸이 인버터 에어컨 스튜디오 이미지",
+  },
+  냉장고: {
+    src: "/images/showroom/fridge.jpg",
+    alt: "4도어 프렌치 냉장고 스튜디오 이미지",
+  },
+  "세탁기/건조기": {
+    src: "/images/showroom/washer.jpg",
+    alt: "드럼 세탁기 스튜디오 이미지",
+  },
+  업소용기기: {
+    src: "/images/showroom/biz-fridge.jpg",
+    alt: "업소용 45박스 스텐 4도어 냉장고 스튜디오 이미지",
+  },
+  기타: {
+    src: "/images/showroom/small.jpg",
+    alt: "TV와 전자레인지 소형가전 스튜디오 이미지",
+  },
 };
 
 /**
- * 판매 제품 상단 가전 라인아트 이미지 타일 탐색 바.
- * - 1단: 주요 품목(전체/에어컨·냉난방/냉장고/세탁기·건조기/업소용/기타)을 직관적인 아이콘 카드로 선택
- * - 2단: 품목 선택 시 세부 유형(예: 냉방기·냉난방기·스탠드·벽걸이·천장형)을 이미지 카드로 즉시 필터링
+ * 판매 제품 상단 쇼룸 스튜디오 썸네일 카테고리 셸프.
+ * - 1단: 주요 품목을 원형 스튜디오 실사 썸네일로 직관 탐색 (메인 S3 쇼룸과 시각 톤 통일)
+ * - 2단: 품목 선택 시 세부 유형(냉방기·냉난방기·스탠드·벽걸이·천장형 등)을 깔끔한 세그먼트 버튼으로 즉시 필터링
  */
 export function ApplianceCategoryTiles({
   activeCategory,
@@ -340,18 +237,19 @@ export function ApplianceCategoryTiles({
   return (
     <section
       aria-label="가전 품목별 시각 탐색"
-      className="mb-5 sm:mb-7 rounded-2xl border border-hb-border-warm bg-white px-3.5 py-4 sm:px-6 sm:py-5 shadow-2xs"
+      className="mb-6 sm:mb-8 pb-5 sm:pb-6 border-b border-hb-border"
     >
-      {/* 1단: 주요 품목 이미지 타일 */}
+      {/* 1단: 스튜디오 원형 썸네일 품목 셸프 */}
       <div
         role="tablist"
         aria-label="주요 가전 품목 선택"
-        className="flex items-stretch justify-start sm:justify-center gap-2 sm:gap-3 overflow-x-auto scrollbar-none pb-0.5"
+        className="flex items-start justify-start sm:justify-center gap-4 sm:gap-7 lg:gap-9 overflow-x-auto scrollbar-none py-1.5 px-1"
       >
         {CATEGORIES_WITH_ALL.map((cat) => {
           const isActive = activeCategory === cat;
           const count = categoryCounts[cat] ?? 0;
           const shortLabel = SHORT_CATEGORY_LABELS[cat] ?? cat;
+          const thumb = CATEGORY_STUDIO_THUMBNAILS[cat];
 
           return (
             <button
@@ -360,28 +258,46 @@ export function ApplianceCategoryTiles({
               role="tab"
               aria-selected={isActive}
               onClick={() => onSelectCategory(cat)}
-              className={`group flex flex-col items-center justify-center min-w-[84px] sm:min-w-[116px] rounded-2xl px-3 py-3 sm:px-4 sm:py-3.5 transition-all duration-150 shrink-0 cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 ${
-                isActive
-                  ? "bg-hb-ink text-white shadow-md"
-                  : "bg-transparent text-hb-ink hover:bg-hb-canvas"
-              }`}
+              className="group flex flex-col items-center shrink-0 min-w-[74px] sm:min-w-[88px] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-brand focus-visible:ring-offset-2 rounded-2xl"
             >
-              <ApplianceCategoryIllustration
-                category={cat}
-                className={`w-9 h-9 sm:w-11 sm:h-11 transition-colors ${
-                  isActive
-                    ? "text-white"
-                    : "text-hb-text-muted group-hover:text-hb-ink"
-                }`}
-              />
-              <span className="mt-2 text-hb-xs sm:text-hb-sm font-bold tracking-[-0.02em] whitespace-nowrap leading-tight">
-                {shortLabel}
-              </span>
               <span
-                className={`mt-0.5 font-mono text-hb-xs tabular-nums leading-none ${
-                  isActive ? "text-white/75" : "text-hb-text-muted"
+                className={`relative block w-16 h-16 sm:w-[76px] sm:h-[76px] rounded-full overflow-hidden bg-hb-canvas transition-all duration-200 ${
+                  isActive
+                    ? "ring-2 ring-hb-brand ring-offset-2 ring-offset-white shadow-sm"
+                    : "ring-1 ring-hb-border group-hover:ring-hb-border-strong"
                 }`}
               >
+                {thumb ? (
+                  <img
+                    src={thumb.src}
+                    alt={thumb.alt}
+                    width={152}
+                    height={152}
+                    loading="eager"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.05]"
+                  />
+                ) : (
+                  <span className="flex w-full h-full items-center justify-center">
+                    <ApplianceCategoryIllustration
+                      category={cat}
+                      className="w-8 h-8 text-hb-text-muted"
+                    />
+                  </span>
+                )}
+              </span>
+
+              <span
+                className={`mt-2.5 text-hb-xs sm:text-hb-sm font-bold tracking-[-0.02em] whitespace-nowrap leading-tight transition-colors ${
+                  isActive
+                    ? "text-hb-brand-text"
+                    : "text-hb-ink group-hover:text-hb-brand-text"
+                }`}
+              >
+                {shortLabel}
+              </span>
+              <span className="mt-0.5 font-mono text-hb-xs text-hb-text-muted tabular-nums leading-none">
                 {count}건
               </span>
             </button>
@@ -389,13 +305,13 @@ export function ApplianceCategoryTiles({
         })}
       </div>
 
-      {/* 2단: 세부 유형 이미지 타일 (품목 선택 시 노출 — 냉방기 / 냉난방기 등) */}
+      {/* 2단: 세부 유형 필터 바 (품목 선택 시 깔끔한 단일 행 세그먼트 버튼 노출) */}
       {subTypeOptions.length > 0 && (
-        <div className="mt-4 border-t border-hb-border-warm pt-4">
+        <div className="mt-4 pt-4 border-t border-hb-border">
           <div
             role="tablist"
             aria-label={`${activeCategory} 세부 유형 선택`}
-            className="flex items-stretch justify-start sm:justify-center gap-2 sm:gap-3 overflow-x-auto scrollbar-none pb-0.5"
+            className="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto scrollbar-none pb-0.5"
           >
             {subTypeOptions.map((opt) => {
               const isSelected = activeSubType === opt.value;
@@ -408,25 +324,15 @@ export function ApplianceCategoryTiles({
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => onSelectSubType(opt.value)}
-                  className={`group flex flex-col items-center justify-center min-w-[78px] sm:min-w-[104px] rounded-2xl px-3 py-2.5 sm:px-3.5 sm:py-3 transition-all duration-150 shrink-0 cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 ${
+                  className={`inline-flex items-center gap-1.5 min-h-[38px] rounded-full px-4 py-1.5 text-hb-xs sm:text-hb-sm font-semibold whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 active:scale-[0.97] ${
                     isSelected
-                      ? "bg-hb-ink text-white shadow-sm"
-                      : "bg-hb-canvas/70 text-hb-ink hover:bg-hb-warm"
+                      ? "bg-hb-ink text-white shadow-2xs"
+                      : "bg-hb-canvas text-hb-text-secondary border border-hb-border hover:border-hb-border-strong hover:text-hb-ink"
                   }`}
                 >
-                  <SubTypeIllustration
-                    iconKey={opt.iconKey}
-                    className={`w-8 h-8 sm:w-9 sm:h-9 transition-colors ${
-                      isSelected
-                        ? "text-white"
-                        : "text-hb-text-muted group-hover:text-hb-ink"
-                    }`}
-                  />
-                  <span className="mt-1.5 text-hb-xs font-bold tracking-[-0.02em] whitespace-nowrap leading-tight">
-                    {opt.label}
-                  </span>
+                  <span>{opt.label}</span>
                   <span
-                    className={`mt-0.5 font-mono text-hb-xs tabular-nums leading-none ${
+                    className={`font-mono text-hb-xs tabular-nums ${
                       isSelected ? "text-white/75" : "text-hb-text-muted"
                     }`}
                   >

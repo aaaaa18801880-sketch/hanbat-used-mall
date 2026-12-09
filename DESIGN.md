@@ -78,6 +78,7 @@ components:
 - **Showroom, not bargain bin:** Used home & commercial appliances earn trust through crisp photography, transparent specs, and physical store proof—never cluttered sale badges, flashy banners, or decorative gradients.
 - **UI chrome recedes:** Borders stay 1px hairline (`hb-border`), shadows stay whisper-soft, and every section breathes generously so real appliances and delivery records command attention.
 - **Authentic copy only:** All store facts, warranty terms, and refurbishment steps follow SSOT in `lib/site.ts` and `lib/refurbish-process.ts` (enforced by `tests/anti-slop-guard.test.ts`).
+- **Redesign-friendly separation:** Treat this document as two layers—**(A) Immutable Core** (truthful real-item proof, SSOT copy, AA contrast, touch/keyboard accessibility, clean image scaling) and **(B) Current Theme Preset** (colors, radii, surface rhythm, studio tone). When the user requests a bold visual overhaul or style pivot, replace Layer B freely and update the tokens (`app/globals.css`, `tailwind.config.js`) and `DESIGN.md` together instead of resisting the redesign.
 
 ## 2. Color Palette & Roles
 
@@ -153,9 +154,29 @@ Alternate surface lightness cleanly so the surface change itself marks each chap
 - **Product grid:** `2 cols` (mobile) → `3 cols` (`md`) → `4 cols` (`lg`), adapting price/warranty stacking via `@container product-card`.
 - **Spec tables:** Sticky table headers `>= 680px`, stacked key-value cards `< 680px` via `.hb-spec-table-wrap` container query.
 
-## 9. Agent Prompt Guide & Verification
+## 9. Visual & AI Media Judgment
+
+- **Real photos only (never AI-replace):** Live inventory (`ProductCard` via Supabase), real store exterior proof (`/images/store-exterior-front.webp`), real alley directions (`/images/directions/*`), and real delivery/install field proof photos.
+- **AI-assisted studio/editorial slots:** Hero promo slides (`public/images/banners/`), S2 intent cards (`public/images/intent/`), S3 category thumbnails (`public/images/showroom/`), `/purchase` comparison/FAQ visuals (`public/images/purchase/`), and S4 4-step process scenes (`lib/refurbish-process.ts`).
+- **Current art direction (swappable on redesign):** Spotless Korean appliances with zero garbled logos/text; standing air conditioners use clean smooth front panels (no mottled perforations); technicians wear uniform plain dark-navy polo shirts in bright natural daylight.
+- **Scaling rule (`images: { unoptimized: true }`):** Because Next.js runtime image optimization is disabled in `next.config.ts`, always pre-size assets with Lanczos3 (`sharp`) to display-appropriate dimensions (or responsive `srcSet` mipmaps for 8K hero masters) to avoid browser downscale aliasing. Reference generators: `scripts/generate-hero-banners-8k.mjs`, `scripts/generate-site-assets-nb3.mjs`.
+
+## 10. Core UI Primitives Map
+
+Reuse existing primitives before inventing new ad-hoc markup (swap their internals freely during a full redesign):
+
+| Primitive / Pattern | Source Path | Role |
+| :--- | :--- | :--- |
+| `SiteHeader`, `SiteFooter`, `MobileCtaBar` | `lib/ui.tsx` | Global chrome, sticky mobile CTA, bottom-sheet nav |
+| `SectionHeading`, `Modal`, `SafeImg`, `Icon` | `lib/ui.tsx` (`components/layout/ui-primitives.tsx`) | Section headers, native `<dialog>` modals, fallback-safe media, SVG icons |
+| `ProductCard` | `components/products/product-card.tsx` | Subgrid 4:5 catalog card for live inventory |
+| `HeroPromoCarousel` | `components/home/hero-promo-carousel.tsx` | Full-bleed hero slider with responsive `srcSet` mipmaps |
+| `.hb-btn-primary`, `.hb-btn-accent`, `.hb-btn-outline`, `.hb-btn-kakao` | `app/globals.css` | Shared button tokens (`rounded-full` flagship CTA vs `rounded-xl` utility) |
+| `STORE`, `REFURBISH_STEPS`, `HERO_BANNERS` | `lib/site.ts`, `lib/refurbish-process.ts`, `lib/hero-banners.ts` | Single-source-of-truth business facts, warranty, and hero metadata |
+
+## 11. Agent Prompt Guide & Verification
 
 When adding or editing UI in `hanbat-mall`:
-1. Match the surrounding band's `bg-white` ↔ `bg-hb-canvas` alternation and `<SectionHeading>` rhythm.
-2. Pick pill (`rounded-full`) for flagship conversion CTAs, `rounded-xl` for utility buttons/inputs, and `rounded-2xl` for cards.
-3. Run `node scripts/check-design-tokens.mjs`, `npm run typecheck`, and `npm test` before finishing.
+1. For **incremental edits**, follow the current theme preset (surface alternation, primitives above, and `hb-*` tokens).
+2. For **major redesigns**, keep the Immutable Core (real-item honesty, SSOT data, accessibility, sharp image sizing) while boldly updating the theme tokens, component styling, and `DESIGN.md` together.
+3. Run `node scripts/check-design-tokens.mjs`, `npm run typecheck`, and `npm test` when code or tokens change.

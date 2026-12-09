@@ -9,7 +9,6 @@ import {
 } from "../../lib/info-guides";
 import { serializeJsonLd } from "../../lib/json-ld";
 import { SiteHeader, SiteFooter, MobileCtaBar } from "../../lib/ui";
-import { Icon, ICON } from "../../lib/icons";
 import { GuideBoardClient } from "../../components/guide/guide-board-client";
 import { GuideThumbnailImage } from "../../components/guide/guide-thumbnail-image";
 import { fetchGuideStatsMap } from "../../lib/guide-stats";
@@ -149,37 +148,39 @@ export default async function GuideBoardPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-hb-canvas text-hb-ink font-sans">
+    <div className="min-h-screen flex flex-col bg-white text-hb-ink font-sans">
       <SiteHeader />
 
-      {/* 슬림 마스트헤드 */}
-      <section className="border-b border-hb-border bg-white">
-        <div className="hb-container py-6 sm:py-8">
+      {/* 상단 에디토리얼 헤더 밴드 (갤러리·셀프견적·문의와 톤 통일) */}
+      <section className="border-b border-hb-border bg-hb-canvas pt-7 pb-7 sm:pt-10 sm:pb-9">
+        <div className="hb-container">
           <nav
             aria-label="페이지 경로"
-            className="flex items-center gap-1.5 text-hb-xs font-medium text-hb-text-muted mb-2.5"
+            className="flex items-center gap-1.5 text-hb-xs text-hb-text-muted mb-3"
           >
             <Link href="/" className="hover:text-hb-ink transition-colors">
               홈
             </Link>
-            <Icon d={ICON.right} className="w-3.5 h-3.5 text-hb-border-strong" />
-            <span className="font-bold text-hb-ink" aria-current="page">
+            <span aria-hidden="true">/</span>
+            <span className="font-medium text-hb-text-secondary" aria-current="page">
               정보 게시판
             </span>
           </nav>
 
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-            <div className="space-y-1.5 max-w-2xl">
-              <h1 className="text-hb-2xl sm:text-hb-3xl font-extrabold text-hb-ink tracking-[-0.03em] leading-[1.2] break-keep [text-wrap:balance]">
-                정보 게시판
-              </h1>
-              <p className="text-hb-sm sm:text-hb-base text-hb-text-secondary leading-relaxed break-keep">
+            <div className="min-w-0 max-w-2xl">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h1 className="text-hb-2xl sm:text-hb-3xl font-extrabold text-hb-ink tracking-tight leading-[1.2] break-keep [text-wrap:balance]">
+                  정보 게시판
+                </h1>
+                <span className="text-hb-sm text-hb-text-muted tabular-nums">
+                  전체 {INFO_GUIDE_ARTICLES.length}편
+                </span>
+              </div>
+              <p className="mt-1.5 text-hb-sm sm:text-hb-base text-hb-text-secondary leading-relaxed break-keep">
                 에어컨·냉장고·세탁기·업소용 설비 설치와 관리에 필요한 현장 정보를 정리했습니다.
               </p>
             </div>
-            <p className="text-hb-xs sm:text-hb-sm font-mono font-semibold text-hb-text-muted tabular-nums shrink-0">
-              전체 {INFO_GUIDE_ARTICLES.length}편
-            </p>
           </div>
         </div>
       </section>
@@ -187,7 +188,7 @@ export default async function GuideBoardPage() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="hb-container py-6 sm:py-8 flex-1 w-full focus:outline-none"
+        className="hb-container py-7 sm:py-10 pb-16 sm:pb-20 flex-1 w-full focus:outline-none"
       >
         <script
           type="application/ld+json"

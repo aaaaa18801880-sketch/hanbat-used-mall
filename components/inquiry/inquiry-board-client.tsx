@@ -83,14 +83,16 @@ function StatusText({
 }) {
   if (notice) return <span className="text-hb-text-muted">-</span>;
   const label = status || "접수";
-  const colorClass = label.includes("완료")
-    ? "text-hb-trust"
+  const badgeClass = label.includes("완료")
+    ? "bg-hb-trust-soft text-hb-trust"
     : label.includes("상담") || label.includes("진행")
-      ? "text-hb-brand-text"
-      : "text-hb-text-muted";
+      ? "bg-hb-orange-subtle text-hb-brand-text"
+      : "bg-hb-warm text-hb-text-secondary";
 
   return (
-    <span className={`text-hb-xs font-semibold whitespace-nowrap ${colorClass}`}>
+    <span
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-hb-xs font-semibold whitespace-nowrap ${badgeClass}`}
+    >
       {label}
     </span>
   );
@@ -478,24 +480,24 @@ export function InquiryBoardClient({
     (!showNotices || noticeList.length === 0);
 
   return (
-    <div className="min-h-screen bg-hb-canvas text-hb-ink font-sans flex flex-col">
+    <div className="min-h-screen bg-white text-hb-ink font-sans flex flex-col">
       <SiteHeader>
         {isAdmin && (
           <Link
             href="/admin"
-            className="hidden sm:inline-flex items-center rounded-lg border border-hb-border bg-hb-canvas px-3 h-9 text-hb-sm font-bold text-hb-ink hover:border-hb-ink whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+            className="hidden sm:inline-flex items-center rounded-full border border-hb-border bg-hb-canvas px-3.5 h-9 text-hb-sm font-bold text-hb-ink hover:border-hb-ink whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
           >
             관리자 대시보드
           </Link>
         )}
       </SiteHeader>
 
-      {/* 슬림 마스트헤드 */}
-      <section className="bg-white border-b border-hb-border">
-        <div className="hb-container py-5 sm:py-6">
+      {/* 상단 에디토리얼 헤더 밴드 (갤러리·셀프견적과 톤 통일) */}
+      <section className="bg-hb-canvas border-b border-hb-border pt-7 pb-7 sm:pt-10 sm:pb-9">
+        <div className="hb-container">
           <nav
             aria-label="페이지 경로"
-            className="flex items-center gap-1.5 text-hb-xs font-medium text-hb-text-muted mb-2.5"
+            className="flex items-center gap-1.5 text-hb-xs text-hb-text-muted mb-3"
           >
             <Link
               href="/"
@@ -503,16 +505,21 @@ export function InquiryBoardClient({
             >
               홈
             </Link>
-            <Icon d={ICON.right} className="w-3.5 h-3.5 text-hb-border-strong" />
-            <span className="font-bold text-hb-ink">문의 게시판</span>
+            <span aria-hidden="true">/</span>
+            <span className="font-medium text-hb-text-secondary">문의 게시판</span>
           </nav>
 
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-1 max-w-2xl">
-              <h1 className="text-hb-2xl sm:text-hb-3xl font-bold text-hb-ink tracking-[-0.03em] leading-[1.2] break-keep [text-wrap:balance]">
-                문의 게시판
-              </h1>
-              <p className="text-hb-sm sm:text-hb-base text-hb-text-secondary leading-relaxed break-keep">
+            <div className="min-w-0 max-w-2xl">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h1 className="text-hb-2xl sm:text-hb-3xl font-extrabold text-hb-ink tracking-tight leading-[1.2] break-keep [text-wrap:balance]">
+                  문의 게시판
+                </h1>
+                <span className="text-hb-sm text-hb-text-muted tabular-nums">
+                  전체 {regularList.length}건
+                </span>
+              </div>
+              <p className="mt-1.5 text-hb-sm sm:text-hb-base text-hb-text-secondary leading-relaxed break-keep">
                 구매·매입·업소용 문의를 남겨주시면 확인 후 답변드립니다. 작성 글은 비밀번호로 보호됩니다.
               </p>
             </div>
@@ -520,7 +527,7 @@ export function InquiryBoardClient({
             <button
               type="button"
               onClick={handleOpenWrite}
-              className="hb-btn-primary h-11 px-5 text-hb-sm shrink-0 whitespace-nowrap self-start sm:self-auto [touch-action:manipulation]"
+              className="hb-btn-accent rounded-full h-11 px-6 text-hb-sm font-bold shrink-0 whitespace-nowrap self-start sm:self-auto [touch-action:manipulation]"
             >
               <Icon d={ICON.plus} className="w-4 h-4" />
               <span>문의하기</span>
@@ -532,12 +539,12 @@ export function InquiryBoardClient({
       <main
         id="main-content"
         tabIndex={-1}
-        className="hb-container py-6 sm:py-8 flex-1 w-full focus:outline-none"
+        className="hb-container py-7 sm:py-10 pb-16 sm:pb-20 flex-1 w-full focus:outline-none"
       >
-        {/* 카테고리 탭 + 검색 바 */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5 mb-5 border-b border-hb-border pb-3">
+        {/* 필 카테고리 탭 + 필 검색 바 */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5 mb-6">
           <div
-            className="flex items-center gap-5 sm:gap-6 overflow-x-auto scrollbar-none"
+            className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 md:pb-0 scrollbar-none"
             role="tablist"
             aria-label="문의 구분 필터"
           >
@@ -553,32 +560,26 @@ export function InquiryBoardClient({
                     setActiveTab(tab);
                     setCurrentPage(1);
                   }}
-                  className={`relative pb-2 text-hb-xs sm:text-hb-sm font-bold whitespace-nowrap transition-colors shrink-0 cursor-pointer rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
+                  className={`inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-hb-xs sm:text-hb-sm whitespace-nowrap transition-colors duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
                     active
-                      ? "text-hb-ink"
-                      : "text-hb-text-muted hover:text-hb-ink"
+                      ? "border-hb-ink bg-hb-ink text-white font-semibold"
+                      : "border-hb-border bg-white text-hb-text-secondary font-medium hover:border-hb-ink/35 hover:text-hb-ink"
                   }`}
                 >
-                  {tab}
+                  <span>{tab}</span>
                   <span
-                    className={`ml-1.5 font-mono text-hb-xs tabular-nums ${
-                      active ? "text-hb-brand-text" : "text-hb-text-muted"
+                    className={`font-mono text-hb-xs tabular-nums ${
+                      active ? "text-white/75" : "text-hb-text-muted"
                     }`}
                   >
                     {tabCounts[tab] || 0}
                   </span>
-                  <span
-                    aria-hidden="true"
-                    className={`absolute inset-x-0 bottom-0 h-[2px] bg-hb-ink transition-opacity ${
-                      active ? "opacity-100" : "opacity-0"
-                    }`}
-                  />
                 </button>
               );
             })}
           </div>
 
-          <div className="relative w-full md:w-[240px] shrink-0">
+          <div className="relative w-full md:w-[260px] shrink-0">
             <input
               type="search"
               value={keyword}
@@ -588,9 +589,9 @@ export function InquiryBoardClient({
               }}
               placeholder="제목·품목 검색"
               aria-label="제목 검색"
-              className="h-10 w-full rounded-xl border border-hb-border-warm bg-white pl-9 pr-8 text-hb-sm text-hb-ink placeholder:text-hb-text-muted focus:border-hb-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink/20 transition-colors"
+              className="h-10 w-full rounded-full border border-hb-border bg-hb-canvas/70 pl-10 pr-9 text-hb-sm text-hb-ink placeholder:text-hb-text-muted focus:border-hb-ink/40 focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink/15 transition-colors"
             />
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-hb-text-muted pointer-events-none">
+            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-hb-text-muted pointer-events-none">
               <Icon d={ICON.search} className="w-4 h-4" />
             </span>
             {keyword.trim() !== "" && (
@@ -601,7 +602,7 @@ export function InquiryBoardClient({
                   setCurrentPage(1);
                 }}
                 aria-label="검색어 지우기"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-hb-text-muted hover:text-hb-ink rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                className="absolute right-2 top-1/2 -translate-y-1/2 grid h-7 w-7 place-items-center rounded-full text-hb-text-muted hover:bg-hb-warm hover:text-hb-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
               >
                 <Icon d={ICON.close} className="w-3.5 h-3.5" />
               </button>
@@ -611,31 +612,31 @@ export function InquiryBoardClient({
 
         {/* 데스크톱 게시판 목록 */}
         {!loadError && !isEmpty && (
-          <div className="hidden md:block overflow-hidden rounded-2xl border border-hb-border bg-white shadow-2xs">
+          <div className="hidden md:block overflow-hidden rounded-2xl border border-hb-border bg-white shadow-card">
             <table className="w-full text-hb-sm text-center text-hb-ink">
-              <thead className="bg-hb-canvas text-hb-text-muted text-hb-xs font-semibold border-b border-hb-border">
-                <tr className="h-11">
-                  <th scope="col" className="w-32 px-4">
+              <thead className="bg-hb-canvas/80 text-hb-text-muted text-hb-xs font-semibold border-b border-hb-border">
+                <tr className="h-12">
+                  <th scope="col" className="w-36 px-4">
                     구분
                   </th>
                   <th scope="col" className="text-left px-5">
                     제목
                   </th>
-                  <th scope="col" className="w-24">
+                  <th scope="col" className="w-28">
                     상태
                   </th>
                   <th scope="col" className="w-28">
                     작성자
                   </th>
-                  <th scope="col" className="w-28 pr-4">
+                  <th scope="col" className="w-28 pr-5">
                     등록일
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-hb-border">
+              <tbody className="divide-y divide-hb-border-warm">
                 {isLoading ? (
                   Array.from({ length: 5 }).map((_, i) => (
-                    <tr key={`sk-${i}`} className="h-14 animate-pulse">
+                    <tr key={`sk-${i}`} className="h-[60px] animate-pulse">
                       <td colSpan={5} className="px-5">
                         <div className="h-4 bg-hb-warm rounded w-full" />
                       </td>
@@ -648,10 +649,10 @@ export function InquiryBoardClient({
                         <tr
                           key={notice.id}
                           onClick={() => handleItemClick(notice)}
-                          className="bg-hb-orange/5 hover:bg-hb-orange/10 transition-colors h-14 cursor-pointer"
+                          className="bg-hb-orange-subtle/45 hover:bg-hb-orange-subtle/75 transition-colors h-[60px] cursor-pointer"
                         >
                           <td className="px-4">
-                            <span className="text-hb-xs font-bold text-hb-brand-text whitespace-nowrap">
+                            <span className="inline-flex items-center rounded-full bg-hb-orange-subtle border border-hb-orange-border px-2.5 py-0.5 text-hb-xs font-bold text-hb-brand-text whitespace-nowrap">
                               공지
                             </span>
                           </td>
@@ -681,7 +682,7 @@ export function InquiryBoardClient({
                           <td className="font-semibold text-hb-brand-text whitespace-nowrap">
                             {notice.name}
                           </td>
-                          <td className="pr-4 text-hb-text-muted text-hb-xs tabular-nums whitespace-nowrap">
+                          <td className="pr-5 text-hb-text-muted text-hb-xs tabular-nums whitespace-nowrap">
                             {formatDate(notice.created_at)}
                           </td>
                         </tr>
@@ -690,7 +691,7 @@ export function InquiryBoardClient({
                       <tr
                         key={item.id}
                         onClick={() => handleItemClick(item)}
-                        className="hover:bg-hb-canvas transition-colors h-14 cursor-pointer"
+                        className="hover:bg-hb-canvas/70 transition-colors h-[60px] cursor-pointer"
                       >
                         <td className="px-4">
                           <span
@@ -731,7 +732,7 @@ export function InquiryBoardClient({
                         <td className="text-hb-text-secondary whitespace-nowrap">
                           {item.masked_name || maskName(item.name)}
                         </td>
-                        <td className="pr-4 text-hb-text-muted text-hb-xs tabular-nums whitespace-nowrap">
+                        <td className="pr-5 text-hb-text-muted text-hb-xs tabular-nums whitespace-nowrap">
                           {formatDate(item.created_at)}
                         </td>
                       </tr>
@@ -895,7 +896,7 @@ export function InquiryBoardClient({
         {/* 페이지네이션 */}
         {totalPages > 1 && !isLoading && !loadError && (
           <nav
-            className="flex justify-center items-center gap-1.5 mt-7"
+            className="flex justify-center items-center gap-1.5 mt-8"
             aria-label="페이지 이동"
           >
             <button
@@ -903,7 +904,7 @@ export function InquiryBoardClient({
               onClick={() => goPage(Math.max(safePage - 1, 1))}
               disabled={safePage === 1}
               aria-label="이전 페이지"
-              className="w-9 h-9 flex items-center justify-center rounded-lg border border-hb-border bg-white text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink disabled:opacity-30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation]"
+              className="w-9 h-9 flex items-center justify-center rounded-full border border-hb-border bg-white text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink disabled:opacity-30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation]"
             >
               <Icon d={ICON.left} className="w-4 h-4" />
             </button>
@@ -918,7 +919,7 @@ export function InquiryBoardClient({
                   type="button"
                   onClick={() => goPage(p)}
                   aria-current={safePage === p ? "page" : undefined}
-                  className={`w-9 h-9 rounded-lg text-hb-sm font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation] ${
+                  className={`w-9 h-9 rounded-full text-hb-sm font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation] ${
                     safePage === p
                       ? "bg-hb-ink text-white"
                       : "border border-hb-border bg-white text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink"
@@ -933,7 +934,7 @@ export function InquiryBoardClient({
               onClick={() => goPage(Math.min(safePage + 1, totalPages))}
               disabled={safePage === totalPages}
               aria-label="다음 페이지"
-              className="w-9 h-9 flex items-center justify-center rounded-lg border border-hb-border bg-white text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink disabled:opacity-30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation]"
+              className="w-9 h-9 flex items-center justify-center rounded-full border border-hb-border bg-white text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink disabled:opacity-30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation]"
             >
               <Icon d={ICON.right} className="w-4 h-4" />
             </button>

@@ -43,7 +43,6 @@ import {
   buildGalleryQueryUrl,
   CATEGORIES_WITH_ALL,
   computeCategoryCounts,
-  computeSituationPresetCounts,
   computeStatusFacetCounts,
   computeSubTypeFacetCounts,
   computeVoltageFacetCounts,
@@ -52,7 +51,6 @@ import {
   PAGE_STEP,
   parseGalleryQueryParams,
   PRICE_RANGE_OPTIONS,
-  SITUATION_PRESETS,
   SORT_OPTION_LABELS,
   VOLTAGE_FILTER_OPTIONS,
   type ActiveGalleryFilterChipKey,
@@ -367,11 +365,6 @@ function GalleryPageContent() {
       effectivePriceRange,
       search,
     ]
-  );
-
-  const presetCounts = useMemo(
-    () => computeSituationPresetCounts(products),
-    [products]
   );
 
   const sellingCount = useMemo(
@@ -821,11 +814,11 @@ function GalleryPageContent() {
       </SiteHeader>
 
       {/* 상단 에디토리얼 갤러리 헤더 (와이드 1440px, 단일 깔끔한 헤더 라인) */}
-      <section className="bg-white">
-        <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12 pt-5 pb-4 sm:pt-8 sm:pb-6 lg:pt-11 lg:pb-7 border-b-2 border-hb-ink">
+      <section className="bg-hb-canvas border-b border-hb-border">
+        <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12 pt-5 pb-5 sm:pt-8 sm:pb-7 lg:pt-10 lg:pb-8">
           <nav
             aria-label="페이지 경로"
-            className="flex items-center gap-1.5 text-hb-xs font-medium text-hb-text-muted mb-2.5 sm:mb-4"
+            className="flex items-center gap-1.5 text-hb-xs font-medium text-hb-text-muted mb-2.5 sm:mb-3.5"
           >
             <Link
               href="/"
@@ -854,20 +847,20 @@ function GalleryPageContent() {
                   {activeCategory === "전체" ? "판매 제품" : activeCategory}
                 </h1>
                 {!isLoading && (
-                  <span className="font-mono text-hb-sm sm:text-hb-base font-semibold text-hb-text-muted tabular-nums">
+                  <span className="font-mono text-hb-sm sm:text-hb-base font-semibold text-hb-brand-text tabular-nums">
                     전시중 {activeCategory === "전체" ? sellingCount : statusCounts.selling}건
                   </span>
                 )}
               </div>
-              <p className="hidden sm:block mt-2 text-hb-sm text-hb-text-muted break-keep">
+              <p className="hidden sm:block mt-2 text-hb-sm text-hb-text-secondary break-keep">
                 {STORE.name} 중촌동 직영 전시장 실매물 · 고압세척 및 배송 전 작동 점검 완료
               </p>
             </div>
 
             {/* 미니멀 통합 검색바 + 모바일 상세필터 트리거 */}
             <div className="flex items-center gap-2.5 w-full lg:w-auto shrink-0">
-              <div className="relative flex-1 lg:w-[340px]">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-hb-text-muted pointer-events-none">
+              <div className="relative flex-1 lg:w-[360px]">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-hb-text-muted pointer-events-none">
                   <Icon d={ICON.search} className="w-4 h-4" />
                 </span>
                 <input
@@ -891,7 +884,7 @@ function GalleryPageContent() {
                   }}
                   placeholder="브랜드, 제품명, 모델명 검색"
                   aria-label="브랜드, 제품명 또는 모델명 검색"
-                  className="w-full h-11 pl-10 pr-9 rounded-xl border border-hb-border-strong bg-hb-canvas text-hb-base sm:text-hb-sm font-medium text-hb-ink placeholder:text-hb-text-muted focus:border-hb-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-hb-ink/10 transition-[border-color,background-color,box-shadow] duration-150"
+                  className="w-full h-11 pl-11 pr-9 rounded-full border border-hb-border-strong bg-white text-hb-base sm:text-hb-sm font-medium text-hb-ink placeholder:text-hb-text-muted shadow-2xs focus:border-hb-brand focus:outline-none focus:ring-2 focus:ring-hb-brand/15 transition-[border-color,box-shadow] duration-150"
                 />
                 {search.trim() !== "" && (
                   <button
@@ -997,54 +990,6 @@ function GalleryPageContent() {
           onSelectSubType={handleSelectSubType}
         />
 
-        {/* 모바일 전용 상황별 맞춤 큐레이션 가로 칩 */}
-        <div className="lg:hidden mb-3.5 flex items-center gap-2 overflow-x-auto scrollbar-none pb-0.5">
-          {SITUATION_PRESETS.map((preset) => {
-            const active =
-              activeCategory === preset.category &&
-              (!preset.keyword || search === preset.keyword);
-            const count = presetCounts[preset.label] ?? 0;
-            return (
-              <button
-                key={preset.label}
-                type="button"
-                onClick={() => {
-                  setActiveCategory(preset.category);
-                  setSubTypeFilter("all");
-                  setSearch(preset.keyword);
-                  setVisibleLimit(PAGE_STEP);
-                  announceGalleryUpdate({
-                    activeCategory: preset.category,
-                    subType: "all",
-                    search: preset.keyword,
-                    prefix: `맞춤 탐색: ${preset.label}`,
-                  });
-                  trackEvent("click_situation_preset", {
-                    preset: preset.label,
-                    category: preset.category,
-                    keyword: preset.keyword,
-                  });
-                }}
-                className={`min-h-[32px] inline-flex items-center gap-1.5 rounded-lg px-2.5 text-hb-xs font-semibold transition-colors shrink-0 cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
-                  active
-                    ? "bg-hb-ink text-white"
-                    : "bg-hb-warm text-hb-text-secondary hover:bg-hb-border-warm"
-                }`}
-                title={preset.desc}
-              >
-                <span>{preset.label}</span>
-                <span
-                  className={`font-mono text-hb-xs tabular-nums ${
-                    active ? "text-white/75" : "text-hb-text-muted"
-                  }`}
-                >
-                  {count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
         <div className="lg:grid lg:grid-cols-[224px_minmax(0,1fr)] xl:grid-cols-[248px_minmax(0,1fr)] lg:gap-10 xl:gap-14 items-start">
           {/* 데스크톱 좌측 에디토리얼 필터 사이드바 */}
           <aside
@@ -1112,61 +1057,7 @@ function GalleryPageContent() {
               </ul>
             </div>
 
-            {/* 2. 상황별 맞춤 탐색 */}
-            <div>
-              <h2 className="text-hb-xs font-extrabold tracking-[0.04em] text-hb-text-muted pb-3 border-b border-hb-border-warm">
-                맞춤 탐색
-              </h2>
-              <ul className="mt-2.5 space-y-1">
-                {SITUATION_PRESETS.map((preset) => {
-                  const active =
-                    activeCategory === preset.category &&
-                    (!preset.keyword || search === preset.keyword);
-                  const count = presetCounts[preset.label] ?? 0;
-                  return (
-                    <li key={preset.label}>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setActiveCategory(preset.category);
-                          setSubTypeFilter("all");
-                          setSearch(preset.keyword);
-                          setVisibleLimit(PAGE_STEP);
-                          announceGalleryUpdate({
-                            activeCategory: preset.category,
-                            subType: "all",
-                            search: preset.keyword,
-                            prefix: `맞춤 탐색: ${preset.label}`,
-                          });
-                          trackEvent("click_situation_preset", {
-                            preset: preset.label,
-                            category: preset.category,
-                            keyword: preset.keyword,
-                          });
-                        }}
-                        title={preset.desc}
-                        className={`flex w-full items-center justify-between py-1.5 px-2.5 rounded-lg text-hb-sm transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
-                          active
-                            ? "bg-hb-ink text-white font-bold"
-                            : "text-hb-text-secondary hover:bg-hb-warm hover:text-hb-ink font-medium"
-                        }`}
-                      >
-                        <span className="truncate">{preset.label}</span>
-                        <span
-                          className={`font-mono text-hb-xs tabular-nums ${
-                            active ? "text-white/80" : "text-hb-text-muted"
-                          }`}
-                        >
-                          {count}
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-
-            {/* 3. 판매 상태 */}
+            {/* 2. 판매 상태 */}
             <div>
               <h2 className="text-hb-xs font-extrabold tracking-[0.04em] text-hb-text-muted pb-3 border-b border-hb-border-warm">
                 판매 상태

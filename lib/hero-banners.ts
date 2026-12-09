@@ -125,12 +125,12 @@ export const HERO_BANNER_SLIDES: readonly HeroBannerSlide[] = [
       kind: "link",
       href: "/quote",
     },
-    imageSrc: "/images/banners/hero-bundle-v6.webp",
-    imageSrcSet: buildHeroBannerSrcSet("/images/banners/hero-bundle-v6.webp"),
+    imageSrc: "/images/banners/hero-bundle-v8.webp",
+    imageSrcSet: buildHeroBannerSrcSet("/images/banners/hero-bundle-v8.webp"),
     imageAlt:
-      "차콜 브론즈 링 조명 아래 4도어 냉장고, 워시타워, 스탠드 에어컨이 함께 배치된 가전 풀세트 프로모션 배너",
-    theme: "charcoal-bronze",
-    headerTone: "dark",
+      "햇살이 들어오는 실제 한국 아파트 거실·주방·다용도실에 스탠드 에어컨, 4도어 냉장고, 워시타워가 자연스럽게 배치된 가전 풀세트 프로모션 배너",
+    theme: "champagne-gold",
+    headerTone: "light",
   },
   {
     id: "direct-showroom",
