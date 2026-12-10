@@ -73,26 +73,21 @@ export function ShowroomTrustShowcase({
                 />
               </div>
 
-              {/* 하단 핵심 설명 (단계 + 제목 + 2줄 설명 + 1줄 기준) */}
-              <div className="flex flex-1 flex-col justify-between p-5">
+              {/* 하단 핵심 요약 (번호 + 큰 제목 + 핵심 1줄 기준) */}
+              <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 font-mono text-hb-xs font-bold text-hb-brand-text tabular-nums">
-                    <span>{String(index + 1).padStart(2, "0")}</span>
-                    <span className="text-hb-border-strong" aria-hidden="true">·</span>
-                    <span className="font-sans">{index + 1}단계</span>
+                  <span className="inline-block font-mono text-hb-sm font-extrabold tracking-tight text-hb-brand-text tabular-nums">
+                    {String(index + 1).padStart(2, "0")}
                   </span>
-                  <h3 className="mt-1 text-hb-base sm:text-hb-lg font-bold text-hb-ink tracking-tight leading-snug break-keep">
+                  <h3 className="mt-1.5 text-hb-lg sm:text-hb-xl font-extrabold text-hb-ink tracking-[-0.022em] leading-[1.3] break-keep">
                     {step.shortTitle}
                   </h3>
-                  <p className="mt-2 text-hb-sm text-hb-text-muted leading-relaxed break-keep [text-wrap:pretty]">
-                    {copy.desc}
-                  </p>
                 </div>
 
-                <div className="mt-4 pt-3.5 border-t border-hb-border flex items-center gap-1.5 text-hb-xs font-semibold text-hb-trust">
+                <div className="mt-5 pt-3.5 border-t border-hb-border flex items-center gap-2 text-hb-sm font-bold text-hb-trust">
                   <Icon
                     d={ICON.check}
-                    className="w-3.5 h-3.5 shrink-0 text-hb-trust"
+                    className="w-4 h-4 shrink-0 text-hb-trust"
                   />
                   <span className="break-keep">{copy.highlight}</span>
                 </div>

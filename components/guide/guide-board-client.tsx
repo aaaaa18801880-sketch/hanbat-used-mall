@@ -24,6 +24,21 @@ import { ICON, Icon } from "../../lib/icons";
 
 const PAGE_SIZE = 12;
 
+function resolveGuideBoardThumbUrls(thumbnailSrc: string): {
+  src400: string;
+  src760: string;
+} | null {
+  const match = thumbnailSrc.match(
+    /^\/images\/guide\/photos\/([^/?#]+)\.(?:jpg|jpeg|png|webp)$/i
+  );
+  if (!match?.[1]) return null;
+  const base = match[1];
+  return {
+    src400: `/images/guide/thumbs/${base}-400w.webp`,
+    src760: `/images/guide/thumbs/${base}-760w.webp`,
+  };
+}
+
 function GuideCard({
   article,
   eager = false,
@@ -32,6 +47,7 @@ function GuideCard({
   eager?: boolean;
 }) {
   const hasTool = hasGuideInteractiveTool(article.slug);
+  const preScaled = resolveGuideBoardThumbUrls(article.thumbnailSrc);
 
   return (
     <li className="h-full">
@@ -40,15 +56,38 @@ function GuideCard({
         className="group flex h-full flex-col overflow-hidden rounded-2xl border border-hb-border bg-white shadow-card transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-hb-border-strong hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
       >
         <div className="relative aspect-[16/9] w-full overflow-hidden bg-hb-canvas border-b border-hb-border-warm">
-          <GuideThumbnailImage
-            src={article.thumbnailSrc}
-            alt={article.thumbnailAlt}
-            fill
-            loading={eager ? "eager" : "lazy"}
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"
-            baseQuality={85}
-            className="object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
-          />
+          {preScaled ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={preScaled.src760}
+              srcSet={`${preScaled.src400} 400w, ${preScaled.src760} 760w`}
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"
+              alt={article.thumbnailAlt}
+              width={760}
+              height={428}
+              loading={eager ? "eager" : "lazy"}
+              decoding="async"
+              referrerPolicy="no-referrer"
+              onError={(e) => {
+                const img = e.currentTarget;
+                if (img.dataset.fallbackApplied) return;
+                img.dataset.fallbackApplied = "1";
+                img.removeAttribute("srcset");
+                img.src = article.thumbnailSrc;
+              }}
+              className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+            />
+          ) : (
+            <GuideThumbnailImage
+              src={article.thumbnailSrc}
+              alt={article.thumbnailAlt}
+              fill
+              loading={eager ? "eager" : "lazy"}
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"
+              baseQuality={85}
+              className="object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+            />
+          )}
         </div>
 
         <div className="flex flex-1 flex-col p-5">

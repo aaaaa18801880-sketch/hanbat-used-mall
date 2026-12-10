@@ -371,7 +371,7 @@ export function SelfQuoteClient({
                 <div
                   role="tablist"
                   aria-label="제품 품목 필터"
-                  className="bg-hb-canvas/75 border-b border-hb-border px-3 py-4 sm:px-5 sm:py-5"
+                  className="bg-hb-canvas/75 border-b border-hb-border px-3 py-5 sm:px-5 sm:py-6"
                 >
                   <div className="grid grid-cols-3 sm:grid-cols-6 gap-x-2 gap-y-4 sm:gap-3">
                     {categoryTabs.map((tab) => {
@@ -387,7 +387,7 @@ export function SelfQuoteClient({
                           className="group flex flex-col items-center text-center cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-brand focus-visible:ring-offset-2 rounded-2xl py-0.5"
                         >
                           <span
-                            className={`relative block w-14 h-14 sm:w-[62px] sm:h-[62px] rounded-full overflow-hidden bg-white transition-all duration-200 ${
+                            className={`relative block w-[72px] h-[72px] sm:w-[84px] sm:h-[84px] rounded-full overflow-hidden bg-white transition-all duration-200 ${
                               active
                                 ? "ring-2 ring-hb-brand ring-offset-2 ring-offset-hb-canvas shadow-sm"
                                 : "ring-1 ring-hb-border group-hover:ring-hb-border-strong"
@@ -397,15 +397,15 @@ export function SelfQuoteClient({
                               <Image
                                 src={thumb.src}
                                 alt={thumb.alt}
-                                width={128}
-                                height={128}
+                                width={168}
+                                height={168}
                                 loading="eager"
                                 className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.06]"
                               />
                             )}
                           </span>
                           <span
-                            className={`mt-2 text-hb-xs font-bold tracking-[-0.02em] whitespace-nowrap leading-tight transition-colors ${
+                            className={`mt-2.5 text-hb-xs sm:text-hb-sm font-bold tracking-[-0.02em] whitespace-nowrap leading-tight transition-colors ${
                               active
                                 ? "text-hb-brand-text"
                                 : "text-hb-ink group-hover:text-hb-brand-text"
@@ -413,7 +413,7 @@ export function SelfQuoteClient({
                           >
                             {tab.label}
                           </span>
-                          <span className="mt-0.5 font-mono text-hb-xs text-hb-text-muted tabular-nums leading-none">
+                          <span className="mt-1 font-mono text-hb-xs text-hb-text-muted tabular-nums leading-none">
                             {tab.count}
                           </span>
                         </button>

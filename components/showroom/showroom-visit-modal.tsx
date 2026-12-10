@@ -45,7 +45,6 @@ export function ShowroomVisitModal({
   const [selectedDay, setSelectedDay] = useState<VisitDayId>("today");
   const [selectedSlot, setSelectedSlot] =
     useState<VisitTimeSlotId>("afternoon");
-  const [copiedAddress, setCopiedAddress] = useState(false);
   const scheduleSectionRef = useRef<HTMLElement | null>(null);
 
   const cat = product ? normalizeProductCategory(product.category) : "";
@@ -64,20 +63,6 @@ export function ShowroomVisitModal({
       : undefined,
     visitTime: scheduleLabel,
   });
-
-  const handleCopyAddress = async () => {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(STORE.roadAddress);
-        trackEvent("click_copy_address");
-        setCopiedAddress(true);
-        window.setTimeout(() => setCopiedAddress(false), 2000);
-        toast.success("매장 도로명 주소가 복사되었습니다.");
-      }
-    } catch {
-      toast.error("주소 복사에 실패했습니다.");
-    }
-  };
 
   const handleKakaoVisit = async () => {
     try {
@@ -109,12 +94,12 @@ export function ShowroomVisitModal({
       open={open}
       onClose={onClose}
       label="오시는 길 안내 및 매장 방문 예약"
-      panelClassName="max-w-3xl"
+      panelClassName="max-w-4xl"
       closeOnOverlayClick
     >
-      <div className="flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-2xl border border-hb-border bg-hb-canvas shadow-floating">
+      <div className="flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-2xl border border-hb-border bg-hb-canvas shadow-floating">
         {/* 상단 헤더 */}
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-hb-ink px-4 py-3.5 text-white sm:px-6 sm:py-4">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-hb-ink px-4 py-3 text-white sm:px-5 sm:py-3.5">
           <div className="flex min-w-0 items-center gap-3">
             <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-hb-orange/25 text-hb-orange-light">
               <Icon d={ICON.pin} className="h-5 w-5" />
@@ -150,125 +135,42 @@ export function ShowroomVisitModal({
         </div>
 
         {/* 본문 스크롤 영역 */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
-          {/* STEP 01. 1순위: 약도 및 오시는 길 안내 */}
-          <section aria-labelledby="visit-directions-heading" className="space-y-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-hb-orange px-1.5 font-mono text-hb-xs font-extrabold text-white tabular-nums">
-                  01
-                </span>
-                <h3
-                  id="visit-directions-heading"
-                  className="text-hb-base font-extrabold text-hb-ink sm:text-hb-lg"
-                >
-                  약도 · 오시는 길 안내
-                </h3>
-              </div>
-              <span className="text-hb-xs font-semibold text-hb-text-muted">
-                주공하나마트 옆 골목 끝까지 직진 (약 2분)
-              </span>
-            </div>
-
-            {/* 정밀 약도 + 방면별 3단계 순서 + 실제 골목 진입 사진 */}
+        <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-5">
+          {/* STEP 01. 1순위: 고시인성 약도 + 즉시 내비게이션 + 실제 골목 진입 사진 */}
+          <section aria-label="약도 및 오시는 길 안내" className="space-y-3">
             <div className="overflow-hidden rounded-2xl border border-hb-border bg-white shadow-2xs">
               <StoreDirectionsMap variant="modal" />
             </div>
 
-            {/* 도로명 주소 복사 + 내비게이션 3사 + 전용 주차·영업시간 */}
-            <div className="rounded-2xl border border-hb-border bg-white p-4 sm:p-5 shadow-2xs space-y-4">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="min-w-0 space-y-0.5">
-                  <span className="text-hb-xs font-bold text-hb-brand-text">
-                    도로명 · 지번 주소
-                  </span>
-                  <p className="text-hb-base font-extrabold text-hb-ink break-keep">
-                    {STORE_NAVIGATION.roadAddress}
+            {/* 전용 주차 및 영업시간 핵심 요약 */}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="flex items-start gap-2.5 rounded-xl border border-hb-border bg-white px-3.5 py-2.5 shadow-2xs">
+                <Icon
+                  d={ICON.truck}
+                  className="mt-0.5 h-4 w-4 shrink-0 text-hb-brand-text"
+                />
+                <div className="min-w-0 text-hb-xs leading-snug">
+                  <p className="font-bold text-hb-ink">
+                    {STORE_NAVIGATION.parking}
                   </p>
-                  <p className="text-hb-xs text-hb-text-muted break-keep">
-                    지번 {STORE_NAVIGATION.jibunAddress} ({STORE_NAVIGATION.addressNote})
+                  <p className="mt-0.5 text-hb-text-muted">
+                    전용 8대 무료 주차 · 1톤 화물 상차 가능
                   </p>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={handleCopyAddress}
-                  className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-hb-xs font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
-                    copiedAddress
-                      ? "border-hb-trust/35 bg-hb-trust/10 text-hb-trust"
-                      : "border-hb-border-strong bg-hb-canvas text-hb-ink hover:border-hb-ink hover:bg-white"
-                  }`}
-                >
-                  <Icon
-                    d={copiedAddress ? ICON.check : ICON.copy}
-                    className="h-3.5 w-3.5"
-                  />
-                  <span>{copiedAddress ? "주소 복사됨" : "도로명 주소 복사"}</span>
-                </button>
               </div>
 
-              {/* 내비게이션 3사 바로 길찾기 */}
-              <div className="grid grid-cols-3 gap-2">
-                <a
-                  href={STORE_NAVIGATION.naverMap}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackEvent("click_nav_naver")}
-                  className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-[#03C75A]/30 bg-[#027A3B]/10 px-2 py-2 text-hb-xs font-bold text-[#027A3B] transition-[background-color,transform] duration-150 hover:bg-[#027A3B]/15 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
-                >
-                  <span>네이버 지도</span>
-                  <Icon d={ICON.external} className="h-3 w-3 shrink-0" />
-                </a>
-                <a
-                  href={STORE_NAVIGATION.kakaoTo}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackEvent("click_nav_kakao")}
-                  className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-[#E6CA00]/60 bg-[#FEE500]/25 px-2 py-2 text-hb-xs font-bold text-[#191600] transition-[background-color,transform] duration-150 hover:bg-[#FEE500]/40 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
-                >
-                  <span>카카오맵</span>
-                  <Icon d={ICON.external} className="h-3 w-3 shrink-0" />
-                </a>
-                <a
-                  href={STORE_NAVIGATION.tmapUrl}
-                  onClick={() => trackEvent("click_nav_tmap")}
-                  className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-hb-border-strong bg-hb-canvas px-2 py-2 text-hb-xs font-bold text-hb-ink transition-[background-color,transform] duration-150 hover:bg-hb-warm active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
-                >
-                  <span>티맵 길안내</span>
-                  <Icon d={ICON.external} className="h-3 w-3 shrink-0" />
-                </a>
-              </div>
-
-              {/* 전용 주차 및 영업시간 핵심 요약 */}
-              <div className="grid grid-cols-1 gap-2 border-t border-hb-border pt-3.5 sm:grid-cols-2">
-                <div className="flex items-start gap-2 rounded-xl bg-hb-canvas px-3 py-2.5">
-                  <Icon
-                    d={ICON.truck}
-                    className="mt-0.5 h-4 w-4 shrink-0 text-hb-brand-text"
-                  />
-                  <div className="min-w-0 text-hb-xs leading-snug">
-                    <p className="font-bold text-hb-ink">
-                      {STORE_NAVIGATION.parking}
-                    </p>
-                    <p className="mt-0.5 text-hb-text-muted">
-                      전용 8대 무료 주차 · 1톤 화물 상차 가능
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-2 rounded-xl bg-hb-canvas px-3 py-2.5">
-                  <Icon
-                    d={ICON.building}
-                    className="mt-0.5 h-4 w-4 shrink-0 text-hb-ink"
-                  />
-                  <div className="min-w-0 text-hb-xs leading-snug">
-                    <p className="font-bold text-hb-ink tabular-nums">
-                      영업시간 {STORE_NAVIGATION.hours}
-                    </p>
-                    <p className="mt-0.5 text-hb-text-muted">
-                      {STORE_NAVIGATION.closed} · 방문 전 전화 확인 가능
-                    </p>
-                  </div>
+              <div className="flex items-start gap-2.5 rounded-xl border border-hb-border bg-white px-3.5 py-2.5 shadow-2xs">
+                <Icon
+                  d={ICON.building}
+                  className="mt-0.5 h-4 w-4 shrink-0 text-hb-ink"
+                />
+                <div className="min-w-0 text-hb-xs leading-snug">
+                  <p className="font-bold text-hb-ink tabular-nums">
+                    영업시간 {STORE_NAVIGATION.hours}
+                  </p>
+                  <p className="mt-0.5 text-hb-text-muted">
+                    {STORE_NAVIGATION.closed} · 방문 전 전화 확인 가능
+                  </p>
                 </div>
               </div>
             </div>

@@ -3,7 +3,6 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import toast from "react-hot-toast";
 import { SectionHeading } from "../../lib/ui";
 import { Icon, ICON } from "../../lib/icons";
@@ -11,6 +10,7 @@ import {
   STORE,
   STORE_NAVIGATION,
   INQUIRY_STATUS,
+  isMobileNavigationDevice,
   maskName,
   getInquiryTypeLabel,
   type InquiryTypeValue,
@@ -20,7 +20,6 @@ import {
   getInquiryTypeTone,
   isInquiryAnswered,
 } from "../../lib/inquiry-feed";
-import { SERVICE_DELIVERY_REGIONS } from "../../lib/home-showroom-filter";
 import { StoreDirectionsMap } from "../showroom/store-directions-map";
 
 export type HomeInquiryRow = {
@@ -44,7 +43,7 @@ export function HomeLocationInquirySection({
   totalInquiryCount?: number | null;
   onOpenInquiry: (type?: InquiryTypeValue, productTitle?: string) => void;
 }) {
-  const [mapMode, setMapMode] = useState<"exterior" | "schematic">("exterior");
+  const [mapMode, setMapMode] = useState<"schematic" | "exterior">("schematic");
   const [showAllRecent, setShowAllRecent] = useState(false);
 
   const handleCopyAddress = async () => {
@@ -56,6 +55,23 @@ export function HomeLocationInquirySection({
     }
   };
 
+  const handleTmapClick = async (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (isMobileNavigationDevice()) return;
+    e.preventDefault();
+    try {
+      await navigator.clipboard.writeText(STORE.roadAddress);
+      toast(
+        "티맵 길안내는 스마트폰 앱 전용입니다. 도로명 주소를 복사했으니 모바일에서 실행하거나 네이버·카카오맵을 이용해 주세요.",
+        { duration: 4000 }
+      );
+    } catch {
+      toast(
+        "티맵 길안내는 스마트폰 앱에서 바로 실행됩니다. PC에서는 네이버 지도·카카오맵을 이용해 주세요.",
+        { duration: 4000 }
+      );
+    }
+  };
+
   return (
     <section
       id="inquiry-section"
@@ -64,13 +80,12 @@ export function HomeLocationInquirySection({
     >
       <div className="hb-container">
         <SectionHeading
-          eyebrow="대전 중구 중촌동 직영 전시장"
+          eyebrow="대전 중촌동 오프라인 전시장"
           title={
             <span id="cta-title" className="[text-wrap:balance]">
-              오프라인 매장 오시는 길 및 실시간 1:1 문의
+              매장 오시는 길 · 실시간 문의
             </span>
           }
-          desc="대전·세종·충청권 직배송은 물론, 매장에 직접 방문해 실물 확인 후 상차하실 수 있습니다."
         />
 
         <div className="mt-5 grid gap-5 lg:grid-cols-12 items-stretch">
@@ -81,7 +96,7 @@ export function HomeLocationInquirySection({
             className="scroll-mt-24 lg:col-span-7 min-w-0 flex flex-col overflow-hidden rounded-2xl border border-hb-border-warm bg-white shadow-2xs"
           >
             {/* 상단 통합 뷰 전환 탭바 */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hb-border-warm bg-hb-canvas px-3.5 py-2.5 sm:px-4">
+            <div className="flex items-center justify-between gap-2 border-b border-hb-border-warm bg-hb-canvas px-3.5 py-2.5 sm:px-4">
               <div
                 role="tablist"
                 aria-label="매장 안내 보기 방식"
@@ -89,8 +104,8 @@ export function HomeLocationInquirySection({
               >
                 {(
                   [
-                    { id: "exterior", label: "전시장 외관" },
                     { id: "schematic", label: "오시는 길 약도" },
+                    { id: "exterior", label: "전시장 외관" },
                   ] as const
                 ).map((tab) => {
                   const active = mapMode === tab.id;
@@ -101,9 +116,9 @@ export function HomeLocationInquirySection({
                       role="tab"
                       aria-selected={active}
                       onClick={() => setMapMode(tab.id)}
-                      className={`min-h-[34px] sm:min-h-0 rounded-lg px-2.5 sm:px-3 py-1.5 text-hb-xs font-bold whitespace-nowrap transition-colors cursor-pointer text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation] ${
+                      className={`min-h-[34px] sm:min-h-0 rounded-lg px-3 py-1.5 text-hb-xs font-bold whitespace-nowrap transition-colors cursor-pointer text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation] ${
                         active
-                          ? "bg-hb-ink text-white"
+                          ? "bg-hb-brand text-white shadow-2xs"
                           : "text-hb-text-secondary hover:text-hb-ink"
                       }`}
                     >
@@ -112,95 +127,61 @@ export function HomeLocationInquirySection({
                   );
                 })}
               </div>
-              <span className="hidden sm:inline text-hb-xs font-semibold text-hb-text-muted">
-                1·2층 직영 전시장 · 전용 주차 8대
+              <span className="hidden sm:inline-flex items-center gap-1.5 text-hb-xs font-bold text-hb-brand-text">
+                <span className="h-1.5 w-1.5 rounded-full bg-hb-brand" aria-hidden="true" />
+                1·2층 직영 전시장
               </span>
             </div>
 
-            {mapMode === "exterior" ? (
-              <div className="flex flex-col flex-1 bg-white">
-                <div className="relative aspect-[16/9] w-full overflow-hidden bg-hb-ink">
-                  <Image
-                    src="/images/store-exterior-front.webp"
-                    alt={`${STORE.name} ${STORE.roadAddress} 1·2층 직영 전시장 및 전용 주차장 외관 전경`}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 760px"
-                    quality={85}
-                    referrerPolicy="no-referrer"
-                    className="object-cover object-center"
-                  />
-                  <div
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-hb-ink/80 via-hb-ink/30 to-transparent"
-                    aria-hidden="true"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-2 px-4 py-3.5 text-white">
-                    <div className="min-w-0">
-                      <p className="text-hb-xs font-semibold text-white/80">
-                        SINCE {STORE.since} · 중촌동 1·2층 직영 전시장
-                      </p>
-                      <p className="mt-0.5 text-hb-sm sm:text-hb-base font-extrabold tracking-tight break-keep">
-                        {STORE.roadAddress}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setMapMode("schematic")}
-                      className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-white/95 px-3 py-1.5 text-hb-xs font-bold text-hb-ink hover:bg-white transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
-                    >
-                      <Icon d={ICON.pin} className="w-3.5 h-3.5 text-hb-brand-text" />
-                      <span>진입 약도 보기</span>
-                    </button>
-                  </div>
-                </div>
-                <div className="grid grid-cols-3 divide-x divide-hb-border-warm border-t border-hb-border-warm bg-white px-2 py-3 text-center">
-                  <div className="px-2">
-                    <span className="block text-hb-xs text-hb-text-muted">매장 규모</span>
-                    <strong className="mt-0.5 block text-hb-xs sm:text-hb-sm font-bold text-hb-ink">
-                      1·2층 상시 전시
-                    </strong>
-                  </div>
-                  <div className="px-2">
-                    <span className="block text-hb-xs text-hb-text-muted">주차 · 상차</span>
-                    <strong className="mt-0.5 block text-hb-xs sm:text-hb-sm font-bold text-hb-ink">
-                      전용 8대 · 1톤 진입
-                    </strong>
-                  </div>
-                  <div className="px-2">
-                    <span className="block text-hb-xs text-hb-text-muted">출고 기준</span>
-                    <strong className="mt-0.5 block text-hb-xs sm:text-hb-sm font-bold text-hb-trust">
-                      실물 확인 · 당일 배송
-                    </strong>
-                  </div>
-                </div>
+            {mapMode === "schematic" ? (
+              <div className="sm:h-[410px] w-full">
+                <StoreDirectionsMap hideAddressBar fitHeight hidePhotos />
               </div>
             ) : (
-              <StoreDirectionsMap />
+              <div className="relative aspect-[16/10] sm:aspect-auto sm:h-[410px] w-full overflow-hidden bg-hb-ink">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/store-exterior-front-760w.webp"
+                  srcSet="/images/store-exterior-front-760w.webp 760w, /images/store-exterior-front-1520w.webp 1520w"
+                  sizes="(max-width: 1024px) 100vw, 720px"
+                  alt={`${STORE.name} ${STORE.roadAddress} 1·2층 직영 전시장 외관 전경`}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover object-center"
+                />
+              </div>
             )}
 
-            <div className="px-4 sm:px-5 pb-4 pt-3 flex-1 flex flex-col justify-between border-t border-hb-border-warm bg-hb-canvas space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-hb-xs sm:text-hb-sm text-hb-text-secondary">
-                <div className="min-w-0 space-y-0.5">
-                  <p id="location-title" className="break-keep">
-                    <strong className="font-semibold text-hb-ink">
-                      영업시간
-                    </strong>{" "}
-                    · {STORE.hours} ({STORE.closed}) · 지번 {STORE.jibunAddress}
-                  </p>
-                  <p className="break-keep">
-                    <strong className="font-semibold text-hb-ink">
-                      직영 배차 권역
-                    </strong>{" "}
-                    · {SERVICE_DELIVERY_REGIONS.join(" · ")}
-                  </p>
+            <div className="px-4 sm:px-5 py-4 flex-1 flex flex-col justify-between border-t border-hb-border-warm bg-white space-y-3.5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-start gap-3 min-w-0">
+                  <span
+                    className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-hb-orange-border bg-hb-orange-subtle text-hb-brand-text"
+                    aria-hidden="true"
+                  >
+                    <Icon d={ICON.pin} className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0 space-y-0.5">
+                    <p
+                      id="location-title"
+                      className="text-hb-base font-extrabold text-hb-ink tracking-tight break-keep"
+                    >
+                      {STORE.roadAddress}
+                    </p>
+                    <p className="text-hb-xs text-hb-text-muted break-keep">
+                      {STORE.hours} ({STORE.closed})
+                    </p>
+                  </div>
                 </div>
 
                 <button
                   type="button"
                   onClick={handleCopyAddress}
-                  className="hb-btn-outline h-10 sm:h-9 px-3.5 text-hb-xs font-bold shrink-0 w-full sm:w-auto active:scale-[0.96] cursor-pointer bg-white [touch-action:manipulation]"
+                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-hb-orange-border bg-hb-orange-subtle px-3.5 text-hb-xs font-bold text-hb-brand-text transition-colors hover:border-hb-brand hover:bg-hb-brand hover:text-white active:scale-[0.96] cursor-pointer w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-brand [touch-action:manipulation]"
                 >
-                  <Icon d={ICON.copy} className="w-3.5 h-3.5 text-hb-navy" />
-                  <span>도로명 주소 복사</span>
+                  <Icon d={ICON.copy} className="w-3.5 h-3.5 shrink-0" />
+                  <span>주소 복사</span>
                 </button>
               </div>
 
@@ -209,35 +190,36 @@ export function HomeLocationInquirySection({
                   href={STORE.naverMap}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hb-btn-outline h-10 bg-white text-hb-xs font-bold whitespace-nowrap [touch-action:manipulation]"
+                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-hb-trust/25 bg-hb-trust-soft px-3 text-hb-xs font-bold text-hb-trust whitespace-nowrap transition-colors hover:border-hb-trust hover:bg-hb-trust hover:text-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-trust [touch-action:manipulation]"
                 >
                   <span>네이버 지도</span>
-                  <Icon d={ICON.external} className="w-3.5 h-3.5 text-hb-trust shrink-0" />
+                  <Icon d={ICON.external} className="w-3.5 h-3.5 shrink-0" />
                 </a>
                 <a
                   href={STORE_NAVIGATION.kakaoTo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hb-btn-outline h-10 bg-white text-hb-xs font-bold whitespace-nowrap [touch-action:manipulation]"
+                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-hb-kakao bg-hb-kakao/30 px-3 text-hb-xs font-bold text-hb-kakao-text whitespace-nowrap transition-colors hover:bg-hb-kakao active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
                 >
                   <span>카카오맵</span>
-                  <Icon d={ICON.external} className="w-3.5 h-3.5 text-hb-text-muted shrink-0" />
+                  <Icon d={ICON.external} className="w-3.5 h-3.5 shrink-0" />
                 </a>
                 <a
                   href={STORE_NAVIGATION.tmapUrl}
-                  className="hb-btn-outline h-10 bg-white text-hb-xs font-bold whitespace-nowrap [touch-action:manipulation]"
+                  onClick={handleTmapClick}
+                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-hb-orange-border bg-hb-orange-subtle px-3 text-hb-xs font-bold text-hb-brand-text whitespace-nowrap transition-colors hover:border-hb-brand hover:bg-hb-brand hover:text-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-brand [touch-action:manipulation]"
                 >
                   <span>티맵 길안내</span>
-                  <Icon d={ICON.external} className="w-3.5 h-3.5 text-hb-text-muted shrink-0" />
+                  <Icon d={ICON.external} className="w-3.5 h-3.5 shrink-0" />
                 </a>
                 <a
                   href={STORE.daangnLocalProfile}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hb-btn-outline h-10 bg-white text-hb-xs font-bold whitespace-nowrap [touch-action:manipulation]"
+                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#FF6F0F]/30 bg-[#FFF4EC] px-3 text-hb-xs font-bold text-[#C84312] whitespace-nowrap transition-colors hover:border-[#FF6F0F] hover:bg-[#FF6F0F] hover:text-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
                 >
                   <span>당근 비즈</span>
-                  <Icon d={ICON.external} className="w-3.5 h-3.5 text-hb-brand-text shrink-0" />
+                  <Icon d={ICON.external} className="w-3.5 h-3.5 shrink-0" />
                 </a>
               </div>
             </div>
@@ -250,10 +232,12 @@ export function HomeLocationInquirySection({
                 <div className="bg-hb-canvas border-b border-hb-border-warm px-4 py-3 sm:px-5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="inline-flex items-center gap-2 min-w-0">
-                      <Icon
-                        d={ICON.chat}
-                        className="h-4 w-4 text-hb-brand-text shrink-0"
-                      />
+                      <span
+                        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-hb-orange-border bg-hb-orange-subtle text-hb-brand-text"
+                        aria-hidden="true"
+                      >
+                        <Icon d={ICON.chat} className="h-3.5 w-3.5" />
+                      </span>
                       <h3 className="text-hb-sm sm:text-hb-base font-bold text-hb-ink truncate">
                         실시간 접수된 문의 현황
                       </h3>

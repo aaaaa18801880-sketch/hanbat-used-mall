@@ -24,7 +24,9 @@ export const STORE = {
   kakaoChat: "https://pf.kakao.com/_XmyrX/chat",
   cafe: "https://cafe.naver.com/hanbatmall",
   naverMap: "https://naver.me/F5DkWQ4z",
-  geo: { lat: 36.335503, lng: 127.406981 },
+  kakaoPlaceId: "2085879720",
+  // 매장 앞 진입 골목 끝 도착 좌표 (푸르지오 단지·중촌고가교 오인식 방지 · 주공하나마트 옆 철길 북측 골목 323m 직진 기준)
+  geo: { lat: 36.34328, lng: 127.40808 },
   daangnLocalProfile:
     "https://www.daangn.com/kr/local-profile/%ED%95%9C%EB%B0%AD%EC%A4%91%EA%B3%A0%EC%A0%84%EC%9E%90-gqg3ov17usci/",
 } as const;
@@ -1649,7 +1651,7 @@ export async function copyQuoteBasketText(
  */
 export const STORE_NAVIGATION = {
   naverMap: STORE.naverMap,
-  kakaoMap: `https://map.kakao.com/link/search/${encodeURIComponent(STORE.name)}`,
+  kakaoMap: `https://map.kakao.com/link/map/${STORE.kakaoPlaceId}`,
   kakaoTo: `https://map.kakao.com/link/to/${encodeURIComponent(STORE.name)},${STORE.geo.lat},${STORE.geo.lng}`,
   tmapUrl: `tmap://route?rGoName=${encodeURIComponent(STORE.name)}&rGoX=${STORE.geo.lng}&rGoY=${STORE.geo.lat}`,
   roadAddress: STORE.roadAddress,
@@ -1659,6 +1661,11 @@ export const STORE_NAVIGATION = {
   hours: STORE.hours,
   closed: STORE.closed,
 } as const;
+
+export function isMobileNavigationDevice(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+}
 
 /**
  * 쇼룸 방문 예약 & 실물 찜 문자(SMS) 표준 본문 생성기 (SSOT)

@@ -243,7 +243,7 @@ export function ApplianceCategoryTiles({
       <div
         role="tablist"
         aria-label="주요 가전 품목 선택"
-        className="flex items-start justify-start sm:justify-center gap-4 sm:gap-7 lg:gap-9 overflow-x-auto scrollbar-none py-1.5 px-1"
+        className="flex items-start justify-start sm:justify-center gap-4 sm:gap-6 lg:gap-9 overflow-x-auto scrollbar-none py-2 px-1"
       >
         {CATEGORIES_WITH_ALL.map((cat) => {
           const isActive = activeCategory === cat;
@@ -258,10 +258,10 @@ export function ApplianceCategoryTiles({
               role="tab"
               aria-selected={isActive}
               onClick={() => onSelectCategory(cat)}
-              className="group flex flex-col items-center shrink-0 min-w-[74px] sm:min-w-[88px] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-brand focus-visible:ring-offset-2 rounded-2xl"
+              className="group flex flex-col items-center shrink-0 min-w-[88px] sm:min-w-[108px] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-brand focus-visible:ring-offset-2 rounded-2xl"
             >
               <span
-                className={`relative block w-16 h-16 sm:w-[76px] sm:h-[76px] rounded-full overflow-hidden bg-hb-canvas transition-all duration-200 ${
+                className={`relative block w-20 h-20 sm:w-[96px] sm:h-[96px] rounded-full overflow-hidden bg-hb-canvas transition-all duration-200 ${
                   isActive
                     ? "ring-2 ring-hb-brand ring-offset-2 ring-offset-white shadow-sm"
                     : "ring-1 ring-hb-border group-hover:ring-hb-border-strong"
@@ -271,8 +271,8 @@ export function ApplianceCategoryTiles({
                   <img
                     src={thumb.src}
                     alt={thumb.alt}
-                    width={152}
-                    height={152}
+                    width={192}
+                    height={192}
                     loading="eager"
                     decoding="async"
                     referrerPolicy="no-referrer"
@@ -282,14 +282,14 @@ export function ApplianceCategoryTiles({
                   <span className="flex w-full h-full items-center justify-center">
                     <ApplianceCategoryIllustration
                       category={cat}
-                      className="w-8 h-8 text-hb-text-muted"
+                      className="w-10 h-10 text-hb-text-muted"
                     />
                   </span>
                 )}
               </span>
 
               <span
-                className={`mt-2.5 text-hb-xs sm:text-hb-sm font-bold tracking-[-0.02em] whitespace-nowrap leading-tight transition-colors ${
+                className={`mt-2.5 text-hb-sm sm:text-hb-base font-bold tracking-[-0.02em] whitespace-nowrap leading-tight transition-colors ${
                   isActive
                     ? "text-hb-brand-text"
                     : "text-hb-ink group-hover:text-hb-brand-text"
@@ -297,7 +297,7 @@ export function ApplianceCategoryTiles({
               >
                 {shortLabel}
               </span>
-              <span className="mt-0.5 font-mono text-hb-xs text-hb-text-muted tabular-nums leading-none">
+              <span className="mt-1 font-mono text-hb-xs text-hb-text-muted tabular-nums leading-none">
                 {count}건
               </span>
             </button>

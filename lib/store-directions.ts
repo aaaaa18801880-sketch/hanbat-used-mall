@@ -44,26 +44,26 @@ export const STORE_DIRECTION_ROUTES: readonly StoreDirectionRoute[] = [
   {
     id: "south",
     shortLabel: "선화동 · 중앙로",
-    originLabel: "선화동 · 중앙로 방면 (대전천서로 북상 · 좌회전 진입)",
+    originLabel: "선화동 · 중앙로 방면 (중촌지하차도 앞 유턴 → 우회전 진입)",
     summary:
-      "대전천서로를 따라 북쪽으로 올라오다 중촌동거리미술관을 지나 주공하나마트 직전 골목 입구에서 좌회전 후 중촌고가교 밑 끝까지 쭉 직진해 주세요.",
+      "대전천서로 북상 시 4.5m 철교 앞 좌회전이 금지돼 있어, 중촌지하차도 앞에서 유턴한 뒤 주공하나마트 옆 골목으로 우회전해 끝까지 쭉 직진해 주세요.",
     steps: [
-      "선화동·중앙로 방면에서 대전천서로 진입 후 북쪽(한남로 방향) 직진",
-      "중촌동거리미술관 직후, 주공하나마트 앞 골목 입구에서 좌회전",
-      "중촌사회복지관·대전선 옆 골목 끝까지 직진 → 중촌고가교 밑 전용 주차장 도착",
+      "선화동·중앙로 방면에서 대전천서로를 따라 북쪽(한남대교 방향) 직진",
+      "4.5m 철교와 한남대교 사거리를 지나 중촌지하차도 앞에서 유턴",
+      "대전천서로 남행 후 주공하나마트 직후 오른쪽 골목 우회전 → 끝까지 직진",
     ],
-    entryCaution: "중촌동거리미술관·주공하나마트 사이 골목 좌회전 후 직진",
+    entryCaution: "4.5m 철교 앞 좌회전 금지 · 중촌지하차도 앞 유턴 후 우회전 진입",
   },
 ] as const;
 
 export const STORE_DIRECTION_LANDMARKS = [
   {
     label: "핵심 진입 지점",
-    value: "주공하나마트 옆 골목 입구 (끝까지 직진 약 2분)",
+    value: "주공하나마트 옆 골목 우회전 (끝까지 직진 약 2분)",
   },
   {
-    label: "전용 주차 · 상차",
-    value: "중촌고가교 밑 매장 앞 8대 · 1톤 화물 상차",
+    label: "전용 주차",
+    value: "중촌고가교 밑 매장 앞 전용 주차장 이용 가능",
   },
   {
     label: "영업시간",
@@ -89,7 +89,7 @@ export const STORE_DIRECTION_PHOTO_STEPS: readonly StoreDirectionPhotoStep[] = [
     title: "철교(4.5m) 직전 골목 진입",
     shortCaption: "통과제한높이(4.5m) 다리 바로 앞 횡단보도 우측 진입",
     detailCaption:
-      "대전천서로 주공하나마트를 지나 '통과 제한 높이 4.5m' 철교 밑으로 들어가기 바로 직전, 횡단보도 옆 골목길로 우회전(선화동 방면은 좌회전)해 들어오세요.",
+      "대전천서로 주공하나마트를 지나 '통과 제한 높이 4.5m' 철교 밑으로 들어가기 바로 직전, 횡단보도 옆 골목길로 우회전해 들어오세요. (선화동·중앙로 방면에서 북상 시 중촌지하차도 앞에서 유턴 후 우회전)",
     imageSrc: "/images/directions/step-1-alley-entrance-3d.jpg",
     imageAlt:
       "대전천서로 통과 제한 높이 4.5m 철교 직전 한밭중고전자 방향 골목 진입 입구 실사 사진",
@@ -109,7 +109,7 @@ export const STORE_DIRECTION_PHOTO_STEPS: readonly StoreDirectionPhotoStep[] = [
     title: "중촌고가교 밑 매장 도착",
     shortCaption: "고가교 바로 옆 1·2층 직영 전시장 · 전용 주차장",
     detailCaption:
-      "골목 끝에 다다르면 초록색 중촌고가교 바로 옆에 1·2층 한밭중고전자 직영 전시장과 넓은 전용 주차장(8대 · 1톤 화물 상차 가능)이 바로 나옵니다.",
+      "골목 끝에 다다르면 초록색 중촌고가교 바로 옆에 1·2층 한밭중고전자 직영 전시장과 매장 앞 전용 주차장이 바로 나옵니다.",
     imageSrc: "/images/directions/step-3-store-arrival-3d.jpg",
     imageAlt:
       "중촌고가교 바로 밑 한밭중고전자 1·2층 직영 전시장과 매장 앞 전용 주차장 도착 실사 사진",
@@ -133,7 +133,7 @@ export function buildStoreDirectionsShareText(): string {
     `[${STORE.name} 오시는 길 안내]`,
     `도로명: ${STORE.roadAddress}`,
     `지번: ${STORE.jibunAddress} (${STORE.addressNote})`,
-    `진입 팁: 대전천서로 주공하나마트(중촌주공2단지) 옆 골목 입구로 들어오신 뒤 중촌사회복지관·백제타운 앞 골목 끝까지 쭉 직진(약 2분)하시면 중촌고가교 밑 매장이 나옵니다. (전용 주차 8대 · 1톤 화물 상차 가능)`,
+    `진입 팁: 대전천서로 주공하나마트(중촌주공2단지) 옆 골목으로 우회전한 뒤 끝까지 직진(약 2분)하시면 중촌고가교 밑 매장이 나옵니다. (선화동·중앙로 방면은 중촌지하차도 앞 유턴 후 우회전)`,
     `영업시간: ${STORE.hours} (${STORE.closed})`,
     `대표전화: ${STORE.tel} / 직통: ${STORE.mobile}`,
     `네이버 지도: ${STORE_NAVIGATION.naverMap}`,

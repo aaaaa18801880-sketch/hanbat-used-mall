@@ -5,7 +5,11 @@ import React, { useRef, useState } from "react";
 import NextImage from "next/image";
 import toast from "react-hot-toast";
 import { Icon, ICON, Modal } from "../../lib/ui";
-import { STORE, STORE_NAVIGATION } from "../../lib/site";
+import {
+  STORE,
+  STORE_NAVIGATION,
+  isMobileNavigationDevice,
+} from "../../lib/site";
 import {
   STORE_DIRECTION_ROUTES,
   STORE_DIRECTION_PHOTO_STEPS,
@@ -16,34 +20,123 @@ import {
 import { DirectionsVectorSvg } from "./directions-vector-svg";
 import { downloadBrandedDirectionsPng } from "./directions-png-export";
 
+async function handleTmapLinkClick(e: React.MouseEvent<HTMLAnchorElement>) {
+  if (isMobileNavigationDevice()) return;
+  e.preventDefault();
+  try {
+    await navigator.clipboard.writeText(STORE.roadAddress);
+    toast(
+      "티맵 길안내는 스마트폰 앱 전용입니다. 도로명 주소를 복사했으니 모바일에서 실행하거나 네이버·카카오맵을 이용해 주세요.",
+      { duration: 4000 }
+    );
+  } catch {
+    toast(
+      "티맵 길안내는 스마트폰 앱에서 바로 실행됩니다. PC에서는 네이버 지도·카카오맵을 이용해 주세요.",
+      { duration: 4000 }
+    );
+  }
+}
+
 const MOBILE_STEP_SHORT_LABELS = ["01. 진입", "02. 직진", "03. 도착"] as const;
+
+const STEP_BADGE_LABELS = ["01 진입", "02 직진", "03 도착"] as const;
+
+function MapQuickAddressBar({
+  darkBgClass = "bg-[#132238]",
+  copiedAddress,
+  onCopyAddress,
+  showNavLinks = false,
+}: {
+  darkBgClass?: string;
+  copiedAddress: boolean;
+  onCopyAddress: () => void;
+  showNavLinks?: boolean;
+}) {
+  return (
+    <div
+      className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 ${darkBgClass} px-3.5 sm:px-4 py-2 sm:py-2.5 text-white`}
+    >
+      <div className="min-w-0">
+        <p className="text-hb-xs sm:text-hb-sm font-extrabold tracking-tight leading-snug break-keep">
+          {STORE.roadAddress}
+        </p>
+        <p className="text-hb-xs font-medium text-[#CBD5E1] leading-snug truncate">
+          {STORE.addressNote}
+        </p>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          onClick={onCopyAddress}
+          className={`inline-flex h-7 items-center gap-1 rounded-lg border px-2.5 text-hb-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
+            copiedAddress
+              ? "border-[#34D399]/50 bg-[#059669]/25 text-[#A7F3D0]"
+              : "border-white/25 bg-white/15 text-white hover:bg-white/25"
+          }`}
+        >
+          <Icon
+            d={copiedAddress ? ICON.check : ICON.copy}
+            className="w-3 h-3 shrink-0"
+          />
+          <span>{copiedAddress ? "복사됨" : "주소 복사"}</span>
+        </button>
+        {showNavLinks && (
+          <>
+            <a
+              href={STORE_NAVIGATION.naverMap}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#03C75A]/50 bg-[#03C75A]/20 px-2.5 text-hb-xs font-bold text-[#86EFAC] hover:bg-[#03C75A]/30 transition-colors whitespace-nowrap"
+            >
+              <span>네이버지도</span>
+              <Icon d={ICON.external} className="w-3 h-3 shrink-0" />
+            </a>
+            <a
+              href={STORE_NAVIGATION.kakaoTo}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#FEE500]/50 bg-[#FEE500]/20 px-2.5 text-hb-xs font-bold text-[#FEF08A] hover:bg-[#FEE500]/30 transition-colors whitespace-nowrap"
+            >
+              <span>카카오맵</span>
+              <Icon d={ICON.external} className="w-3 h-3 shrink-0" />
+            </a>
+            <a
+              href={STORE_NAVIGATION.tmapUrl}
+              onClick={handleTmapLinkClick}
+              className="inline-flex h-7 items-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2.5 text-hb-xs font-bold text-[#E2E8F0] hover:bg-white/20 transition-colors whitespace-nowrap"
+            >
+              <span>티맵</span>
+              <Icon d={ICON.external} className="w-3 h-3 shrink-0" />
+            </a>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
 
 function AlleyPhotoGuideStrip({
   highlightedStep,
   onHoverStep,
   onSelectPhoto,
+  compact = false,
 }: {
   highlightedStep: number | null;
   onHoverStep: (index: number | null) => void;
   onSelectPhoto: (index: number) => void;
+  compact?: boolean;
 }) {
   return (
-    <div className="pt-3.5 sm:pt-4">
-      <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <span className="text-hb-xs sm:text-hb-sm font-bold text-[#141A23]">
-            실제 골목 진입 사진 안내
-          </span>
-          <span className="text-hb-xs text-[#64748B]">
-            지도 01 · 02 · 03 핀과 같은 순서
-          </span>
-        </div>
-        <span className="text-hb-xs text-[#64748B]">
-          터치 시 크게 보기
+    <div className={compact ? "shrink-0" : "pt-2"}>
+      <div className={`${compact ? "mb-1" : "mb-1.5"} flex items-center justify-between gap-2`}>
+        <span className="text-hb-xs sm:text-hb-sm font-extrabold text-[#141A23]">
+          실제 골목 진입 사진
         </span>
+        <span className="text-hb-xs text-[#64748B]">클릭 시 확대</span>
       </div>
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-2.5">
+      <div className={`grid grid-cols-1 gap-2 sm:grid-cols-3 ${compact ? "sm:gap-2" : "sm:gap-2.5"}`}>
         {STORE_DIRECTION_PHOTO_STEPS.map((step, index) => {
           const isArrival = index === STORE_DIRECTION_PHOTO_STEPS.length - 1;
           const isHighlighted = highlightedStep === index;
@@ -57,43 +150,48 @@ function AlleyPhotoGuideStrip({
               onBlur={() => onHoverStep(null)}
               onClick={() => onSelectPhoto(index)}
               aria-label={`STEP ${step.stepNumber} 실제 사진 크게 보기: ${step.title}`}
-              className={`group flex flex-row sm:flex-col overflow-hidden rounded-xl border bg-white text-left transition-[border-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141A23] cursor-pointer ${
+              className={`group flex flex-row sm:flex-col overflow-hidden rounded-xl border bg-white text-left transition-[border-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141A23] cursor-pointer ${
                 isHighlighted
                   ? isArrival
-                    ? "border-[#C84312]"
-                    : "border-[#2563EB]"
-                  : "border-[#E5E3DC] hover:border-[#141A23]"
+                    ? "border-[#C84312] ring-2 ring-[#C84312]/20"
+                    : "border-[#2563EB] ring-2 ring-[#2563EB]/20"
+                  : "border-[#E5E3DC] hover:border-[#94A3B8]"
               }`}
             >
-              <div className="relative w-[124px] shrink-0 aspect-[16/10] sm:w-full overflow-hidden bg-[#ECEBE6]">
+              <div
+                className={`relative w-[112px] shrink-0 overflow-hidden bg-[#ECEBE6] sm:w-full ${
+                  compact
+                    ? "aspect-[16/9] sm:aspect-auto sm:h-[64px]"
+                    : "aspect-[16/9] sm:aspect-[2/1]"
+                }`}
+              >
                 <NextImage
-                  src={step.imageSrc}
+                  src={`/images/directions/step-${index + 1}-thumb.webp`}
                   alt={step.imageAlt}
                   fill
-                  sizes="(max-width: 640px) 124px, 240px"
+                  sizes="(max-width: 640px) 112px, 280px"
                   referrerPolicy="no-referrer"
                   className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                 />
                 <span
-                  className={`absolute left-1.5 top-1.5 sm:left-2 sm:top-2 rounded-md px-1.5 py-0.5 font-mono text-hb-xs font-extrabold text-white tabular-nums ${
+                  className={`absolute left-1.5 top-1.5 rounded-md px-1.5 py-0.5 text-hb-xs font-extrabold text-white shadow-sm tabular-nums ${
                     isArrival ? "bg-[#C84312]" : "bg-[#2563EB]"
                   }`}
                 >
-                  {step.stepNumber}
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="hidden sm:grid absolute bottom-2 right-2 h-6 w-6 place-items-center rounded-md bg-[#141A23]/70 text-white opacity-85 transition-opacity group-hover:opacity-100"
-                >
-                  <Icon d={ICON.search} className="w-3.5 h-3.5" />
+                  {STEP_BADGE_LABELS[index] ?? step.stepNumber}
                 </span>
               </div>
-              <div className="flex flex-1 min-w-0 flex-col justify-center sm:justify-start gap-0.5 px-3 py-2 sm:px-2.5 sm:py-2">
-                <span className="text-hb-xs font-bold text-[#141A23] group-hover:text-[#C84312] transition-colors break-keep">
+              <div
+                className={`flex flex-1 min-w-0 items-center sm:items-start ${
+                  compact ? "px-2.5 py-1.5" : "px-3 py-2"
+                }`}
+              >
+                <span
+                  className={`${
+                    compact ? "text-hb-xs" : "text-hb-xs sm:text-hb-sm"
+                  } font-bold text-[#141A23] group-hover:text-[#C84312] transition-colors truncate`}
+                >
                   {step.title}
-                </span>
-                <span className="text-hb-xs text-[#64748B] leading-snug break-keep line-clamp-2">
-                  {step.shortCaption}
                 </span>
               </div>
             </button>
@@ -171,7 +269,7 @@ function AlleyPhotoLightboxModal({
             sizes="(max-width: 768px) 100vw, 672px"
             referrerPolicy="no-referrer"
             className="object-contain"
-            priority
+            loading="eager"
           />
           <button
             type="button"
@@ -234,10 +332,16 @@ function AlleyPhotoLightboxModal({
 export function StoreDirectionsMap({
   compact = false,
   variant,
+  hideAddressBar = false,
+  fitHeight = false,
+  hidePhotos = false,
   onOpenGoogleMap,
 }: {
   compact?: boolean;
   variant?: "default" | "compact" | "modal";
+  hideAddressBar?: boolean;
+  fitHeight?: boolean;
+  hidePhotos?: boolean;
   onOpenGoogleMap?: () => void;
 }) {
   const resolvedVariant = variant ?? (compact ? "compact" : "default");
@@ -249,9 +353,21 @@ export function StoreDirectionsMap({
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedPhotoIdx, setSelectedPhotoIdx] = useState<number | null>(null);
   const [copiedDirections, setCopiedDirections] = useState(false);
+  const [copiedAddress, setCopiedAddress] = useState(false);
   const svgRef = useRef<SVGSVGElement | null>(null);
 
   const currentRoute = getStoreDirectionRoute(activeRoute);
+
+  const handleCopyAddress = async () => {
+    try {
+      await navigator.clipboard.writeText(STORE.roadAddress);
+      setCopiedAddress(true);
+      window.setTimeout(() => setCopiedAddress(false), 2000);
+      toast.success("매장 도로명 주소가 복사되었습니다.");
+    } catch {
+      toast.error("주소 복사에 실패했습니다.");
+    }
+  };
 
   const handleCopyDirections = async () => {
     try {
@@ -268,9 +384,13 @@ export function StoreDirectionsMap({
 
   return (
     <>
-      <div className="flex flex-col bg-white">
+      <div className={`flex flex-col bg-white ${fitHeight ? "sm:h-full" : ""}`}>
         {/* 상단 방면 선택 세그먼트 + 유틸리티 툴바 */}
-        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 border-b border-[#E5E3DC] bg-[#FAFAF8] px-3.5 py-2.5 sm:px-4">
+        <div
+          className={`flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 border-b border-[#E5E3DC] bg-[#FAFAF8] ${
+            fitHeight ? "px-3 py-1.5 sm:px-3.5 shrink-0" : "px-3 py-2 sm:px-4"
+          }`}
+        >
           <div
             role="tablist"
             aria-label="방면별 진입 동선 선택"
@@ -323,9 +443,9 @@ export function StoreDirectionsMap({
               <button
                 type="button"
                 onClick={() => setModalOpen(true)}
-                className="inline-flex min-h-[36px] sm:min-h-0 items-center gap-1 rounded-lg border border-[#D4D1C7] bg-white px-2.5 py-1.5 text-hb-xs font-bold text-[#141A23] hover:border-[#141A23] transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex min-h-[36px] sm:min-h-0 items-center gap-1 rounded-lg border border-hb-orange-border bg-hb-orange-subtle px-2.5 py-1.5 text-hb-xs font-bold text-hb-brand-text hover:border-hb-brand hover:bg-hb-brand hover:text-white transition-colors whitespace-nowrap cursor-pointer"
               >
-                <Icon d={ICON.search} className="w-3.5 h-3.5 text-[#141A23]" />
+                <Icon d={ICON.search} className="w-3.5 h-3.5 shrink-0" />
                 <span>크게 보기</span>
               </button>
             </div>
@@ -333,10 +453,24 @@ export function StoreDirectionsMap({
         </div>
 
         {/* 일체형 정밀 약도 + 하단 딥 네이비 주소바 */}
-        <div className={isCompact ? "p-3" : "p-3.5 sm:p-4 pb-0"}>
-          <div className="overflow-hidden rounded-xl border border-[#D4D1C7] bg-[#F3F1EC]">
+        <div
+          className={
+            fitHeight
+              ? "flex flex-1 min-h-0 flex-col gap-2 p-2.5 sm:p-3"
+              : isCompact
+              ? "p-3"
+              : "p-3 sm:p-3.5"
+          }
+        >
+          <div
+            className={`overflow-hidden rounded-xl border border-[#D4D1C7] bg-[#F5F4EF] ${
+              fitHeight ? "flex flex-1 min-h-0 flex-col" : ""
+            }`}
+          >
             <div
-              className="relative cursor-pointer"
+              className={`relative cursor-pointer ${
+                fitHeight ? "flex flex-1 min-h-0 items-center justify-center" : ""
+              }`}
               onClick={() => setModalOpen(true)}
             >
               <DirectionsVectorSvg
@@ -344,32 +478,77 @@ export function StoreDirectionsMap({
                 highlightedStep={highlightedStep}
                 onSelectStep={(idx) => setSelectedPhotoIdx(idx)}
                 svgRef={svgRef}
-                className={`w-full block ${
-                  isCompact ? "max-h-[250px] object-contain" : "h-auto"
+                className={`block ${
+                  fitHeight
+                    ? "w-full h-auto sm:h-full"
+                    : isCompact
+                    ? "w-full max-h-[250px] object-contain"
+                    : "w-full h-auto"
                 }`}
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5 bg-[#132238] px-3.5 sm:px-4 py-2.5 text-white">
-              <p className="text-hb-xs sm:text-hb-sm font-bold tracking-tight break-keep">
-                {STORE.roadAddress}
-              </p>
-              <span className="text-hb-xs font-medium text-[#CBD5E1] whitespace-nowrap">
-                {STORE.addressNote} · 전용 주차 8대
-              </span>
-            </div>
+            {!hideAddressBar && (
+              <MapQuickAddressBar
+                darkBgClass="bg-[#132238]"
+                copiedAddress={copiedAddress}
+                onCopyAddress={handleCopyAddress}
+                showNavLinks={isModal}
+              />
+            )}
+
+            {hidePhotos && fitHeight && (
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hb-orange-border bg-hb-orange-subtle px-3 py-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 text-hb-xs font-extrabold text-hb-brand-text hover:underline cursor-pointer"
+                >
+                  <Icon d={ICON.image} className="w-3.5 h-3.5 shrink-0" />
+                  <span>약도 · 핀 클릭 시 실제 골목 진입 사진 보기</span>
+                </button>
+                <div className="flex items-center gap-1">
+                  {STORE_DIRECTION_PHOTO_STEPS.map((step, idx) => {
+                    const isArrival =
+                      idx === STORE_DIRECTION_PHOTO_STEPS.length - 1;
+                    const isHot = highlightedStep === idx;
+                    return (
+                      <button
+                        key={step.stepNumber}
+                        type="button"
+                        onMouseEnter={() => setHighlightedStep(idx)}
+                        onMouseLeave={() => setHighlightedStep(null)}
+                        onFocus={() => setHighlightedStep(idx)}
+                        onBlur={() => setHighlightedStep(null)}
+                        onClick={() => setSelectedPhotoIdx(idx)}
+                        className={`rounded-md px-2 py-0.5 text-hb-xs font-bold transition-colors cursor-pointer tabular-nums ${
+                          isHot
+                            ? isArrival
+                              ? "bg-[#C84312] text-white"
+                              : "bg-hb-brand text-white"
+                            : "bg-white border border-hb-orange-border text-hb-ink hover:border-hb-brand hover:text-hb-brand-text"
+                        }`}
+                      >
+                        {STEP_BADGE_LABELS[idx] ?? step.stepNumber}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
-          {!isCompact && (
+          {!isCompact && !hidePhotos && (
             <AlleyPhotoGuideStrip
               highlightedStep={highlightedStep}
               onHoverStep={setHighlightedStep}
               onSelectPhoto={(index) => setSelectedPhotoIdx(index)}
+              compact={fitHeight}
             />
           )}
         </div>
 
-        {/* 에디토리얼 방면별 진입 안내 */}
+        {/* 모달/컴팩트 진입 안내 */}
         {isModal ? (
           <div className="mt-4 border-t border-[#ECEBE6] bg-[#FAF9F6] px-4 py-4 sm:px-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -412,62 +591,14 @@ export function StoreDirectionsMap({
               ))}
             </ol>
           </div>
-        ) : !isCompact ? (
-          <div className="mt-4 border-t border-[#ECEBE6] px-4 sm:px-5 py-4 bg-white space-y-3.5">
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <div className="flex flex-wrap items-baseline gap-2">
-                  <span className="text-hb-sm font-extrabold text-[#141A23]">
-                    오시는 길
-                  </span>
-                  <span className="text-hb-xs font-medium text-[#64748B]">
-                    · {currentRoute.shortLabel} 기준
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleCopyDirections}
-                  className="inline-flex items-center gap-1 text-hb-xs font-bold text-[#475569] hover:text-[#141A23] underline underline-offset-4 whitespace-nowrap cursor-pointer"
-                >
-                  <Icon
-                    d={copiedDirections ? ICON.check : ICON.copy}
-                    className="w-3.5 h-3.5 text-[#141A23]"
-                  />
-                  <span>{copiedDirections ? "복사됨" : "약도 안내 복사"}</span>
-                </button>
-              </div>
-              <p className="text-hb-xs sm:text-hb-sm text-[#334155] leading-relaxed break-keep">
-                {currentRoute.summary}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-[#F1F0EB] pt-3">
-              <div className="flex flex-wrap items-baseline gap-2">
-                <span className="text-hb-sm font-extrabold text-[#141A23]">
-                  전용 주차 · 상차
-                </span>
-                <span className="text-hb-xs sm:text-hb-sm text-[#334155] break-keep">
-                  매장 앞 전용 주차장{" "}
-                  <strong className="font-bold text-[#141A23] tabular-nums">
-                    8대
-                  </strong>{" "}
-                  무료 이용 ·{" "}
-                  <strong className="font-bold text-[#141A23] tabular-nums">
-                    1톤
-                  </strong>{" "}
-                  화물 상차 가능
-                </span>
-              </div>
-            </div>
-          </div>
-        ) : (
+        ) : isCompact ? (
           <div className="px-3.5 pb-3 text-hb-xs text-[#334155] leading-relaxed break-keep">
             <strong className="font-bold text-[#141A23]">
               {currentRoute.shortLabel} 진입 안내
             </strong>{" "}
             · {currentRoute.summary}
           </div>
-        )}
+        ) : null}
       </div>
 
       {modalOpen && (
@@ -501,20 +632,19 @@ export function StoreDirectionsModal({
   const [highlightedStep, setHighlightedStep] = useState<number | null>(null);
   const [selectedPhotoIdx, setSelectedPhotoIdx] = useState<number | null>(null);
   const [mobileZoomed, setMobileZoomed] = useState(false);
+  const [copiedAddress, setCopiedAddress] = useState(false);
   const modalSvgRef = useRef<SVGSVGElement | null>(null);
 
   if (!open) return null;
 
-  const currentRoute = getStoreDirectionRoute(activeRoute);
-
-  const handleCopyDirections = async () => {
+  const handleCopyAddress = async () => {
     try {
-      await navigator.clipboard.writeText(buildStoreDirectionsShareText());
-      toast.success(
-        "오시는 길 안내 문구(주소·진입 팁·지도 링크)가 복사되었습니다."
-      );
+      await navigator.clipboard.writeText(STORE.roadAddress);
+      setCopiedAddress(true);
+      window.setTimeout(() => setCopiedAddress(false), 2000);
+      toast.success("매장 도로명 주소가 복사되었습니다.");
     } catch {
-      toast.error("안내 문구 복사에 실패했습니다.");
+      toast.error("주소 복사에 실패했습니다.");
     }
   };
 
@@ -527,29 +657,24 @@ export function StoreDirectionsModal({
     >
       <div className="flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border border-[#E5E3DC] bg-white shadow-2xl">
         {/* 모달 헤더 */}
-        <div className="flex items-center justify-between gap-3 border-b border-[#E5E3DC] bg-[#FAFAF8] px-4 py-3 sm:px-5 sm:py-3.5">
-          <div className="min-w-0">
-            <h2 className="text-hb-base sm:text-hb-lg font-extrabold text-[#141A23] truncate">
-              {STORE.name} 오시는 길 약도
-            </h2>
-            <p className="mt-0.5 text-hb-xs text-[#64748B] truncate">
-              {STORE.roadAddress} · {STORE.jibunAddress} ({STORE.addressNote})
-            </p>
-          </div>
+        <div className="flex items-center justify-between gap-3 border-b border-[#E5E3DC] bg-[#FAFAF8] px-4 py-3 sm:px-5">
+          <h2 className="text-hb-base sm:text-hb-lg font-extrabold text-[#141A23] truncate">
+            {STORE.name} 오시는 길
+          </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="약도 크게 보기 닫기"
-            className="grid h-10 w-10 sm:h-9 sm:w-9 shrink-0 place-items-center rounded-xl border border-[#E5E3DC] bg-white text-[#475569] hover:border-[#141A23] hover:text-[#141A23] transition-colors cursor-pointer"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#E5E3DC] bg-white text-[#475569] hover:border-[#141A23] hover:text-[#141A23] transition-colors cursor-pointer"
           >
             <Icon d={ICON.close} className="w-5 h-5" />
           </button>
         </div>
 
         {/* 모달 본문 */}
-        <div className="flex-1 overflow-y-auto px-4 py-3.5 sm:px-5 sm:py-4 space-y-4">
-          {/* 방면 선택 + 공유/PNG 저장 */}
-          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5">
+        <div className="flex-1 overflow-y-auto px-4 py-3 sm:px-5 sm:py-3.5 space-y-2.5">
+          {/* 방면 선택 + 약도 저장 */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div
               role="tablist"
               aria-label="방면별 진입 동선 선택"
@@ -564,7 +689,7 @@ export function StoreDirectionsModal({
                     role="tab"
                     aria-selected={selected}
                     onClick={() => setActiveRoute(route.id)}
-                    className={`min-h-[36px] sm:min-h-0 rounded-lg px-2 sm:px-3 py-1.5 text-hb-xs font-bold whitespace-nowrap transition-colors cursor-pointer text-center ${
+                    className={`min-h-[34px] sm:min-h-0 rounded-lg px-2 sm:px-3 py-1.5 text-hb-xs font-bold whitespace-nowrap transition-colors cursor-pointer text-center ${
                       selected
                         ? "bg-[#141A23] text-white"
                         : "text-[#475569] hover:text-[#141A23]"
@@ -576,30 +701,20 @@ export function StoreDirectionsModal({
               })}
             </div>
 
-            <div className="grid grid-cols-2 sm:flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleCopyDirections}
-                className="hb-btn-outline h-10 sm:h-9 px-3 text-hb-xs font-bold whitespace-nowrap cursor-pointer"
-              >
-                <Icon d={ICON.copy} className="w-3.5 h-3.5 text-[#141A23]" />
-                <span>안내 문구 복사</span>
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  downloadBrandedDirectionsPng(modalSvgRef.current, activeRoute)
-                }
-                className="hb-btn-primary h-10 sm:h-9 px-3.5 text-hb-xs font-bold whitespace-nowrap cursor-pointer"
-              >
-                <Icon d={ICON.download} className="w-3.5 h-3.5" />
-                <span>약도 저장 (PNG)</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() =>
+                downloadBrandedDirectionsPng(modalSvgRef.current, activeRoute)
+              }
+              className="hb-btn-outline h-9 px-3.5 text-hb-xs font-bold whitespace-nowrap cursor-pointer self-end sm:self-auto"
+            >
+              <Icon d={ICON.download} className="w-3.5 h-3.5" />
+              <span>약도 저장</span>
+            </button>
           </div>
 
           {/* 대형 일체형 약도 (모바일 좌우 확대·스크롤 지원) */}
-          <div className="mx-auto w-full max-w-[820px] overflow-hidden rounded-xl border border-[#D4D1C7] bg-[#F3F1EC]">
+          <div className="mx-auto w-full max-w-[820px] overflow-hidden rounded-xl border border-[#D4D1C7] bg-[#F5F4EF]">
             <div className="flex sm:hidden items-center justify-between gap-2 border-b border-[#E2DDD3] bg-[#FAFAF8] px-3 py-1.5">
               <span className="text-hb-xs text-[#64748B]">
                 {mobileZoomed
@@ -625,101 +740,66 @@ export function StoreDirectionsModal({
                 />
               </div>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5 bg-[#141A23] px-3.5 sm:px-4 py-2.5 text-white">
-              <p className="text-hb-xs sm:text-hb-sm font-bold tracking-tight break-keep">
-                {STORE.roadAddress}
-              </p>
-              <span className="text-hb-xs font-medium text-[#CBD5E1] whitespace-nowrap">
-                {STORE.addressNote} · 전용 주차 8대
-              </span>
-            </div>
+            <MapQuickAddressBar
+              darkBgClass="bg-[#141A23]"
+              copiedAddress={copiedAddress}
+              onCopyAddress={handleCopyAddress}
+              showNavLinks={false}
+            />
           </div>
 
           {/* 실제 골목 진입 3단계 실사 사진 안내 */}
-          <div className="mx-auto w-full max-w-[820px]">
+          <div className="mx-auto w-full max-w-[820px] space-y-2.5">
             <AlleyPhotoGuideStrip
               highlightedStep={highlightedStep}
               onHoverStep={setHighlightedStep}
               onSelectPhoto={(index) => setSelectedPhotoIdx(index)}
             />
-          </div>
 
-          {/* 2단 상세 단계별 안내 */}
-          <div className="mx-auto w-full max-w-[820px] grid gap-4 border-t border-[#ECEBE6] pt-4 sm:grid-cols-2">
-            <div>
-              <div className="flex flex-wrap items-baseline gap-2">
-                <span className="text-hb-sm font-extrabold text-[#141A23]">
-                  방면별 진입 순서
-                </span>
-                <span className="text-hb-xs text-[#64748B]">
-                  · {currentRoute.originLabel}
-                </span>
-              </div>
-              <ol className="mt-2 space-y-1.5 text-hb-xs sm:text-hb-sm text-[#334155]">
-                {currentRoute.steps.map((step, idx) => (
-                  <li key={step} className="flex items-start gap-2 break-keep">
-                    <span className="font-mono font-bold text-[#C84312] tabular-nums shrink-0">
-                      0{idx + 1}.
-                    </span>
-                    <span>{step}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-
-            <div className="sm:border-l sm:border-[#ECEBE6] sm:pl-5 space-y-2">
-              <span className="block text-hb-sm font-extrabold text-[#141A23]">
-                전용 주차 및 방문 안내
-              </span>
-              <p className="text-hb-xs sm:text-hb-sm text-[#334155] leading-relaxed break-keep">
-                <strong className="font-bold text-[#141A23]">
-                  매장 앞 전용 주차장(8대 · 1톤 화물 상차 가능)
-                </strong>
-                을 무료로 이용하실 수 있습니다.
-              </p>
-              <p className="text-hb-xs text-[#475569] leading-relaxed break-keep">
-                영업시간 {STORE.hours} ({STORE.closed}) · 대표전화{" "}
-                <span className="font-mono font-semibold text-[#141A23] tabular-nums">
-                  {STORE.tel}
-                </span>
-              </p>
+            {/* 실제 골목 진입 사진 3칸과 동일한 너비의 내비게이션 3사 버튼 */}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-2.5 pt-1">
+              <a
+                href={STORE_NAVIGATION.naverMap}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-hb-trust/25 bg-hb-trust-soft px-3 text-hb-xs sm:text-hb-sm font-bold text-hb-trust whitespace-nowrap transition-colors hover:border-hb-trust hover:bg-hb-trust hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-trust [touch-action:manipulation]"
+              >
+                <span>네이버 지도</span>
+                <Icon d={ICON.external} className="w-3.5 h-3.5 shrink-0" />
+              </a>
+              <a
+                href={STORE_NAVIGATION.kakaoTo}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-hb-kakao bg-hb-kakao/30 px-3 text-hb-xs sm:text-hb-sm font-bold text-hb-kakao-text whitespace-nowrap transition-colors hover:bg-hb-kakao active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
+              >
+                <span>카카오맵</span>
+                <Icon d={ICON.external} className="w-3.5 h-3.5 shrink-0" />
+              </a>
+              <a
+                href={STORE_NAVIGATION.tmapUrl}
+                onClick={handleTmapLinkClick}
+                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-hb-orange-border bg-hb-orange-subtle px-3 text-hb-xs sm:text-hb-sm font-bold text-hb-brand-text whitespace-nowrap transition-colors hover:border-hb-brand hover:bg-hb-brand hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-brand [touch-action:manipulation]"
+              >
+                <span>티맵 길안내</span>
+                <Icon d={ICON.external} className="w-3.5 h-3.5 shrink-0" />
+              </a>
             </div>
           </div>
         </div>
 
-        {/* 모달 푸터: 내비게이션 3사 연결 */}
-        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 border-t border-[#E5E3DC] bg-[#FAFAF8] px-4 py-3 sm:px-5 sm:py-3.5">
-          <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2">
-            <a
-              href={STORE_NAVIGATION.naverMap}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hb-btn-outline h-10 sm:h-9 px-2.5 sm:px-3.5 text-hb-xs font-bold whitespace-nowrap"
-            >
-              <span>네이버 지도</span>
-              <Icon d={ICON.external} className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
-            </a>
-            <a
-              href={STORE_NAVIGATION.kakaoTo}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hb-btn-outline h-10 sm:h-9 px-2.5 sm:px-3.5 text-hb-xs font-bold whitespace-nowrap"
-            >
-              <span>카카오맵</span>
-              <Icon d={ICON.external} className="w-3.5 h-3.5 text-[#64748B] shrink-0" />
-            </a>
-            <a
-              href={STORE_NAVIGATION.tmapUrl}
-              className="hb-btn-outline h-10 sm:h-9 px-2.5 sm:px-3.5 text-hb-xs font-bold whitespace-nowrap"
-            >
-              <span>티맵</span>
-              <Icon d={ICON.external} className="w-3.5 h-3.5 text-[#64748B] shrink-0" />
-            </a>
-          </div>
+        {/* 모달 푸터 */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-[#E5E3DC] bg-[#FAFAF8] px-4 py-2.5 sm:px-5">
+          <p className="text-hb-xs text-[#475569] break-keep">
+            영업시간 {STORE.hours} ({STORE.closed}) ·{" "}
+            <span className="font-mono font-bold text-[#141A23] tabular-nums">
+              {STORE.tel}
+            </span>
+          </p>
           <button
             type="button"
             onClick={onClose}
-            className="hb-btn-outline h-10 sm:h-9 px-4 text-hb-xs font-bold cursor-pointer w-full sm:w-auto"
+            className="hb-btn-outline h-9 px-4 text-hb-xs font-bold cursor-pointer w-full sm:w-auto"
           >
             닫기
           </button>
