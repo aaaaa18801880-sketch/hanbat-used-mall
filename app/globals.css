@@ -872,17 +872,196 @@ body {
   }
 
   .hb-faq-panel {
-    height: 0;
+    display: grid;
+    grid-template-rows: 0fr;
     opacity: 0;
-    overflow: clip;
     transition:
-      height 240ms var(--hb-ease-out),
-      opacity 180ms ease-out;
+      grid-template-rows 300ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 220ms ease-out;
   }
 
   .hb-faq-panel[data-open="true"] {
-    height: auto;
+    grid-template-rows: 1fr;
     opacity: 1;
+  }
+
+  .hb-faq-panel-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* ── Precision Motion Primitives (GPU transform/opacity + reduced-motion safe) ── */
+  .hb-reveal {
+    transition:
+      opacity 580ms cubic-bezier(0.22, 1, 0.36, 1) var(--hb-reveal-delay, 0ms),
+      transform 640ms cubic-bezier(0.22, 1, 0.36, 1) var(--hb-reveal-delay, 0ms);
+  }
+
+  .hb-reveal[data-reveal="hidden"][data-reveal-variant="up"] {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+
+  .hb-reveal[data-reveal="hidden"][data-reveal-variant="fade"] {
+    opacity: 0;
+  }
+
+  .hb-reveal[data-reveal="hidden"][data-reveal-variant="scale"] {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.975);
+  }
+
+  .hb-reveal[data-reveal="visible"],
+  .hb-reveal[data-reveal="idle"] {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  @keyframes hbHeroTextRise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .hb-hero-enter {
+    animation: hbHeroTextRise 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .hb-hero-enter-delay {
+    animation: hbHeroTextRise 560ms cubic-bezier(0.22, 1, 0.36, 1) 75ms both;
+  }
+
+  @keyframes hbRouteDraw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes hbRouteBadgePop {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 5px, 0) scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  .hb-route-draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: hbRouteDraw 880ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .hb-route-draw-delayed {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: hbRouteDraw 920ms cubic-bezier(0.22, 1, 0.36, 1) 240ms forwards;
+  }
+
+  .hb-route-dash-flow {
+    animation: hbHeroTextRise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .hb-route-badge-pop {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: hbRouteBadgePop 420ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+  }
+
+  @keyframes hbElasticPop {
+    0% {
+      transform: scale(1);
+    }
+    38% {
+      transform: scale(1.18);
+    }
+    68% {
+      transform: scale(0.95);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  .hb-elastic-pop {
+    animation: hbElasticPop 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes hbStepProgressBar {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .hb-step-progress {
+    transform-origin: left center;
+    animation: hbStepProgressBar 5000ms linear forwards;
+  }
+
+  .hb-step-showcase:hover .hb-step-progress,
+  .hb-step-showcase:focus-within .hb-step-progress,
+  .hb-step-showcase[data-paused="true"] .hb-step-progress {
+    animation-play-state: paused;
+  }
+
+  .hb-slide-runway {
+    position: relative;
+    height: 240vh;
+  }
+
+  .hb-slide-sticky {
+    position: sticky;
+    top: 76px;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    height: clamp(540px, calc(100dvh - 92px), 780px);
+  }
+
+  .hb-slide-viewport {
+    position: relative;
+    flex: 1 1 0%;
+    min-height: 360px;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 1rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hb-reveal,
+    .hb-reveal[data-reveal="hidden"][data-reveal-variant="up"],
+    .hb-reveal[data-reveal="hidden"][data-reveal-variant="fade"],
+    .hb-reveal[data-reveal="hidden"][data-reveal-variant="scale"] {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+
+    .hb-hero-enter,
+    .hb-hero-enter-delay,
+    .hb-route-draw,
+    .hb-route-draw-delayed,
+    .hb-route-dash-flow,
+    .hb-route-badge-pop,
+    .hb-elastic-pop,
+    .hb-step-progress {
+      animation: none !important;
+      stroke-dashoffset: 0 !important;
+      transform: none !important;
+    }
   }
 
   .scrollbar-none {

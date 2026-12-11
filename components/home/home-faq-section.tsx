@@ -4,6 +4,7 @@
 import React, { useState } from "react";
 import { Icon, ICON } from "../../lib/icons";
 import { STORE, telHref, type InquiryTypeValue } from "../../lib/site";
+import { ScrollReveal } from "../motion/showroom-motion";
 
 const CORE_FAQS: ReadonlyArray<{
   q: string;
@@ -51,7 +52,8 @@ export function HomeFaqSection({
     >
       <div className="hb-container">
         {/* 상단 헤더: 타이틀 + 빠른 상담 버튼 */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <ScrollReveal>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
             <p className="hb-eyebrow">자주 확인하시는 질문</p>
             <h2
@@ -79,10 +81,12 @@ export function HomeFaqSection({
               <span>{STORE.tel}</span>
             </a>
           </div>
-        </div>
+          </div>
+        </ScrollReveal>
 
         {/* 풀와이드 큼지막한 Q/A 아코디언 리스트 */}
-        <div className="mt-7 sm:mt-8 border-t-2 border-hb-ink">
+        <ScrollReveal delayMs={80}>
+          <div className="mt-7 sm:mt-8 border-t-2 border-hb-ink">
           {CORE_FAQS.map((f, i) => {
             const open = openFaq === i;
             return (
@@ -135,7 +139,8 @@ export function HomeFaqSection({
                   inert={!open}
                   className="hb-faq-panel"
                 >
-                  <div className="px-2 pb-6 sm:px-4 sm:pb-7">
+                  <div className="hb-faq-panel-inner">
+                    <div className="px-2 pb-6 sm:px-4 sm:pb-7">
                     <div className="flex items-start gap-3.5 sm:gap-5 sm:pr-12">
                       <span
                         className="grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-full bg-hb-orange-subtle text-hb-brand-text text-hb-sm sm:text-hb-base font-extrabold"
@@ -165,12 +170,14 @@ export function HomeFaqSection({
                         )}
                       </p>
                     </div>
+                    </div>
                   </div>
                 </div>
               </div>
             );
           })}
-        </div>
+          </div>
+        </ScrollReveal>
       </div>
     </section>
   );

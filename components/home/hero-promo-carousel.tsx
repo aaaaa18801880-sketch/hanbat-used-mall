@@ -17,6 +17,7 @@ import {
   type HeroBannerSlide,
 } from "../../lib/hero-banners";
 import { Icon, ICON } from "../../lib/icons";
+import { computeScrollParallaxOffset } from "../../lib/motion-math";
 import { trackEvent } from "../../lib/site";
 
 const AUTOPLAY_INTERVAL_MS = 5500;
@@ -165,6 +166,8 @@ export function HeroPromoCarousel({
     lockedAxis: null,
   });
   const suppressClickRef = useRef(false);
+  const heroSectionRef = useRef<HTMLElement | null>(null);
+  const parallaxLayerRef = useRef<HTMLDivElement | null>(null);
 
   const total = HERO_BANNER_SLIDES.length;
   const activeIndex = controlledIndex ?? uncontrolledIndex;
@@ -218,6 +221,39 @@ export function HeroPromoCarousel({
       nextSection.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
+
+  // GPU 스크롤 패럴랙스 (React 리렌더 없이 rAF로 transform 직접 갱신)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let rafId = 0;
+
+    const updateParallax = () => {
+      rafId = 0;
+      const section = heroSectionRef.current;
+      const layer = parallaxLayerRef.current;
+      if (!section || !layer) return;
+      const offset = computeScrollParallaxOffset(
+        window.scrollY,
+        section.offsetHeight || 680,
+        48
+      );
+      layer.style.transform = `translate3d(0, ${offset}px, 0)`;
+    };
+
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(updateParallax);
+    };
+
+    updateParallax();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   useEffect(() => {
     if (isPaused || isHovered || isDragging || isDocumentHidden) return;
@@ -357,6 +393,7 @@ export function HeroPromoCarousel({
 
   return (
     <section
+      ref={heroSectionRef}
       id="hero-section"
       aria-labelledby="hero-title"
       className="w-full"
@@ -385,7 +422,10 @@ export function HeroPromoCarousel({
         <div className="hb-hero-stage relative w-full flex flex-col justify-center">
           {/* 배경 비주얼 레이어: 100vw 풀블리드 배경 위에 대형 16:9 스튜디오 비주얼을 우측 배치 */}
           <div className="pointer-events-none absolute inset-0 flex justify-center overflow-hidden">
-            <div className="relative h-full w-full max-w-[1800px]">
+            <div
+              ref={parallaxLayerRef}
+              className="relative h-full w-full max-w-[1800px] will-change-transform"
+            >
               {HERO_BANNER_SLIDES.map((slide, idx) => {
                 const isCurrent = idx === activeIndex;
                 const isPeeking = idx === peekNeighborIndex;
@@ -483,8 +523,12 @@ export function HeroPromoCarousel({
                   : "transition-[opacity,transform] duration-300 ease-out"
               }`}
             >
-              {/* 1. 강약 대비 2줄 메인 헤드라인 (접근성·SEO H1 유지) */}
-              <h1 id="hero-title" className="hb-banner-h1">
+              {/* 1. 강약 대비 2줄 메인 헤드라인 (접근성·SEO H1 유지, 슬라이드 전환 시 부드러운 리프트 모션) */}
+              <h1
+                key={`headline-${activeSlide.id}`}
+                id="hero-title"
+                className="hb-banner-h1 hb-hero-enter"
+              >
                 <span className="hb-banner-h1-top block font-bold opacity-90 md:whitespace-nowrap">
                   {activeSlide.headlineTop}
                 </span>
@@ -494,7 +538,10 @@ export function HeroPromoCarousel({
               </h1>
 
               {/* 2. 원형 화살표 배지가 결합된 정갈한 캡슐형 CTA */}
-              <div className="mt-7 sm:mt-9 flex items-center gap-3">
+              <div
+                key={`cta-${activeSlide.id}`}
+                className="mt-7 sm:mt-9 flex items-center gap-3 hb-hero-enter-delay"
+              >
                 {activeSlide.action.kind === "link" ? (
                   <Link
                     href={activeSlide.action.href}

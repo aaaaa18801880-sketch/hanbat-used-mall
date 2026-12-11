@@ -12,6 +12,7 @@ import {
   telHref,
   trackEvent,
 } from "../../lib/site";
+import { CountUpNumber, ScrollReveal } from "../motion/showroom-motion";
 
 interface IntentShowcaseCard {
   id: string;
@@ -68,7 +69,11 @@ export function HomeIntentRouter({
           <span className="block">
             전시장 보유{" "}
             <span className="hb-intent-card-accent-center tabular-nums">
-              {sellingCount > 0 ? `${sellingCount}대` : "실매물"}
+              {sellingCount > 0 ? (
+                <CountUpNumber value={sellingCount} suffix="대" />
+              ) : (
+                "실매물"
+              )}
             </span>
           </span>
           <span className="block hb-intent-card-accent-center">
@@ -118,48 +123,70 @@ export function HomeIntentRouter({
       className="hb-intent-theme py-14 sm:py-20"
     >
       <div className="hb-container">
-        <h2
-          id="intent-router-heading"
-          className="text-center hb-intent-display"
-        >
-          구매부터 매입·창업까지{" "}
-          <span className="hb-intent-heading-accent">한 번에 해결하세요</span>
-        </h2>
+        <ScrollReveal>
+          <h2
+            id="intent-router-heading"
+            className="text-center hb-intent-display"
+          >
+            구매부터 매입·창업까지{" "}
+            <span className="hb-intent-heading-accent">한 번에 해결하세요</span>
+          </h2>
+        </ScrollReveal>
 
         <div className="mt-8 sm:mt-10 mx-auto max-w-[1000px] grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 items-stretch">
-          {cards.map((card) => (
-            <Link
+          {cards.map((card, index) => (
+            <ScrollReveal
               key={card.id}
-              href={card.href}
-              onClick={card.onTrack}
-              className={`hb-intent-card group block rounded-[22px] ${card.surfaceClass} hover:-translate-y-1.5 active:scale-[0.98] transition-[transform,box-shadow,border-color] duration-200`}
+              delayMs={index * 85}
+              variant="scale"
+              className="flex"
             >
-              <article className="flex h-full min-h-[360px] md:min-h-[416px] flex-col justify-between px-6 pt-7 pb-6 text-left">
-                <div>
-                  <h3 className="hb-intent-card-title text-hb-ink">
-                    {card.titleNode}
-                  </h3>
-                  <p className="mt-3 hb-intent-card-desc text-hb-text-secondary">
-                    <span className="block">{card.descLine1}</span>
-                    <span className="block">{card.descLine2}</span>
-                  </p>
-                </div>
-
-                <div className="mt-6">
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-hb-canvas ring-1 ring-hb-border-warm">
-                    <Image
-                      src={card.imageSrc}
-                      alt={card.imageAlt}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 310px"
-                      quality={90}
-                      referrerPolicy="no-referrer"
-                      className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-                    />
+              <Link
+                href={card.href}
+                onClick={card.onTrack}
+                className={`hb-intent-card group block w-full rounded-[22px] ${card.surfaceClass} hover:-translate-y-1.5 active:scale-[0.98] transition-[transform,box-shadow,border-color] duration-200`}
+              >
+                <article className="flex h-full min-h-[360px] md:min-h-[416px] flex-col justify-between px-6 pt-7 pb-6 text-left">
+                  <div>
+                    <h3 className="hb-intent-card-title text-hb-ink">
+                      {card.titleNode}
+                    </h3>
+                    <p className="mt-3 hb-intent-card-desc text-hb-text-secondary">
+                      <span className="block">
+                        {card.id === "commercial" && bizCount > 0 ? (
+                          <>
+                            45박스·쇼케이스·제빙기{" "}
+                            <CountUpNumber
+                              value={bizCount}
+                              suffix="대"
+                              className="font-bold text-hb-ink"
+                            />{" "}
+                            전시
+                          </>
+                        ) : (
+                          card.descLine1
+                        )}
+                      </span>
+                      <span className="block">{card.descLine2}</span>
+                    </p>
                   </div>
-                </div>
-              </article>
-            </Link>
+
+                  <div className="mt-6">
+                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-hb-canvas ring-1 ring-hb-border-warm">
+                      <Image
+                        src={card.imageSrc}
+                        alt={card.imageAlt}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 310px"
+                        quality={90}
+                        referrerPolicy="no-referrer"
+                        className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                      />
+                    </div>
+                  </div>
+                </article>
+              </Link>
+            </ScrollReveal>
           ))}
         </div>
 

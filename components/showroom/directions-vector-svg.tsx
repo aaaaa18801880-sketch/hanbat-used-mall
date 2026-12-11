@@ -415,8 +415,13 @@ export function DirectionsVectorSvg({
         />
       </g>
 
-      {/* 6. 주행 동선 (코발트 블루 핵심 경로) */}
-      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      {/* 6. 주행 동선 (코발트 블루 핵심 경로 · 방면 전환 시 부드러운 경로 드로잉 애니메이션) */}
+      <g
+        key={`route-${activeRoute}`}
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
         {isAll && (
           <>
             <path d="M 570 184 L 296 262" stroke="#FFFFFF" strokeWidth="13" />
@@ -424,6 +429,8 @@ export function DirectionsVectorSvg({
               d="M 570 184 L 296 262"
               stroke={`url(#${routeGradId})`}
               strokeWidth="7.5"
+              pathLength={1}
+              className="hb-route-draw"
               markerEnd={`url(#${arrowId})`}
             />
           </>
@@ -440,6 +447,8 @@ export function DirectionsVectorSvg({
               d="M 678 14 L 552 69 Q 542 74 545 86 L 566 171 Q 570 184 556 188 L 296 262"
               stroke={`url(#${routeGradId})`}
               strokeWidth="7.5"
+              pathLength={1}
+              className="hb-route-draw"
               markerEnd={`url(#${arrowId})`}
             />
           </>
@@ -459,16 +468,19 @@ export function DirectionsVectorSvg({
               stroke="#3B82F6"
               strokeWidth="5.5"
               strokeDasharray="10 6"
+              className="hb-route-dash-flow"
             />
             {/* 유턴 후 남행 → 골목 우회전 직진 구간 */}
             <path
               d="M 517 27 L 534 76 L 560 172 Q 564 185 550 189 L 296 262"
               stroke={`url(#${routeGradId})`}
               strokeWidth="7"
+              pathLength={1}
+              className="hb-route-draw-delayed"
               markerEnd={`url(#${arrowId})`}
             />
             {/* 중촌지하차도 앞 유턴 강조 배지 */}
-            <g>
+            <g className="hb-route-badge-pop">
               <rect
                 x="356"
                 y="10"

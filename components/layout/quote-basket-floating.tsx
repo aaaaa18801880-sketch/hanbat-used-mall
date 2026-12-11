@@ -299,7 +299,10 @@ export function QuoteBasketFloatingBar() {
               aria-expanded={expanded}
               className="flex min-h-[38px] min-w-0 flex-1 items-center gap-2 text-left text-hb-xs font-bold text-white cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
             >
-              <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-hb-orange px-1.5 font-mono text-hb-xs font-extrabold text-white tabular-nums">
+              <span
+                key={`mobile-badge-${items.length}-${totalUnits}`}
+                className="hb-elastic-pop inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-hb-orange px-1.5 font-mono text-hb-xs font-extrabold text-white tabular-nums"
+              >
                 {items.length}
               </span>
               <span className="truncate">
@@ -328,7 +331,10 @@ export function QuoteBasketFloatingBar() {
               aria-expanded={expanded}
               className="inline-flex min-h-[36px] items-center gap-2 text-left text-hb-sm font-bold text-white hover:text-hb-orange-light transition-colors shrink-0 cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
             >
-              <span className="inline-flex h-6 min-w-[24px] items-center justify-center rounded-full bg-hb-orange px-1.5 font-mono text-hb-xs font-extrabold text-white tabular-nums">
+              <span
+                key={`desktop-badge-${items.length}-${totalUnits}`}
+                className="hb-elastic-pop inline-flex h-6 min-w-[24px] items-center justify-center rounded-full bg-hb-orange px-1.5 font-mono text-hb-xs font-extrabold text-white tabular-nums"
+              >
                 {items.length}
               </span>
               <span className="whitespace-nowrap">
