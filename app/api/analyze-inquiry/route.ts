@@ -42,46 +42,63 @@ const ALLOWED_INQUIRY_TYPES: readonly InquiryTypeValue[] = [
   "기타 문의",
 ];
 
+const COMMON_ANALYSIS_PROPERTIES: Record<string, Schema> = {
+  applianceCategory: {
+    type: Type.STRING,
+    enum: [...PRODUCT_CATEGORIES],
+  },
+  title: { type: Type.STRING },
+  modelNumber: { type: Type.STRING },
+  summaryNote: { type: Type.STRING },
+  photoBreakdown: {
+    type: Type.ARRAY,
+    items: {
+      type: Type.OBJECT,
+      properties: {
+        photoIndex: { type: Type.INTEGER },
+        role: { type: Type.STRING },
+        summary: { type: Type.STRING },
+      },
+      required: ["photoIndex", "role", "summary"],
+    },
+  },
+  extractedFacts: {
+    type: Type.ARRAY,
+    items: {
+      type: Type.OBJECT,
+      properties: {
+        label: { type: Type.STRING },
+        value: { type: Type.STRING },
+        source: { type: Type.STRING, enum: ["사진 판독", "고객 직접 입력"] },
+        status: {
+          type: Type.STRING,
+          enum: ["확인됨", "일부 판독(재확인 필요)", "미확인"],
+        },
+      },
+      required: ["label", "value", "source", "status"],
+    },
+  },
+  missingInfo: { type: Type.ARRAY, items: { type: Type.STRING } },
+  followUpQuestions: { type: Type.ARRAY, items: { type: Type.STRING } },
+  descriptionDraft: { type: Type.STRING },
+};
+
+const COMMON_REQUIRED_FIELDS = [
+  "applianceCategory",
+  "title",
+  "modelNumber",
+  "summaryNote",
+  "photoBreakdown",
+  "extractedFacts",
+  "missingInfo",
+  "followUpQuestions",
+  "descriptionDraft",
+] as const;
+
 const SELL_ANALYSIS_RESPONSE_SCHEMA: Schema = {
   type: Type.OBJECT,
   properties: {
-    applianceCategory: {
-      type: Type.STRING,
-      enum: [...PRODUCT_CATEGORIES],
-    },
-    title: { type: Type.STRING },
-    modelNumber: { type: Type.STRING },
-    summaryNote: { type: Type.STRING },
-    photoBreakdown: {
-      type: Type.ARRAY,
-      items: {
-        type: Type.OBJECT,
-        properties: {
-          photoIndex: { type: Type.INTEGER },
-          role: { type: Type.STRING },
-          summary: { type: Type.STRING },
-        },
-        required: ["photoIndex", "role", "summary"],
-      },
-    },
-    extractedFacts: {
-      type: Type.ARRAY,
-      items: {
-        type: Type.OBJECT,
-        properties: {
-          label: { type: Type.STRING },
-          value: { type: Type.STRING },
-          source: { type: Type.STRING, enum: ["사진 판독", "고객 직접 입력"] },
-          status: {
-            type: Type.STRING,
-            enum: ["확인됨", "일부 판독(재확인 필요)", "미확인"],
-          },
-        },
-        required: ["label", "value", "source", "status"],
-      },
-    },
-    missingInfo: { type: Type.ARRAY, items: { type: Type.STRING } },
-    followUpQuestions: { type: Type.ARRAY, items: { type: Type.STRING } },
+    ...COMMON_ANALYSIS_PROPERTIES,
     sellAnalysis: {
       type: Type.OBJECT,
       properties: {
@@ -118,20 +135,117 @@ const SELL_ANALYSIS_RESPONSE_SCHEMA: Schema = {
         "confirmedQuantity",
       ],
     },
-    descriptionDraft: { type: Type.STRING },
   },
-  required: [
-    "applianceCategory",
-    "title",
-    "modelNumber",
-    "summaryNote",
-    "photoBreakdown",
-    "extractedFacts",
-    "missingInfo",
-    "followUpQuestions",
-    "sellAnalysis",
-    "descriptionDraft",
-  ],
+  required: [...COMMON_REQUIRED_FIELDS, "sellAnalysis"],
+};
+
+const PURCHASE_ANALYSIS_RESPONSE_SCHEMA: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    ...COMMON_ANALYSIS_PROPERTIES,
+    purchaseAnalysis: {
+      type: Type.OBJECT,
+      properties: {
+        photoTypes: { type: Type.ARRAY, items: { type: Type.STRING } },
+        requestedProduct: { type: Type.STRING },
+        confirmedSpecs: { type: Type.ARRAY, items: { type: Type.STRING } },
+        installationObservations: {
+          type: Type.ARRAY,
+          items: { type: Type.STRING },
+        },
+        purchaseRequirements: {
+          type: Type.ARRAY,
+          items: { type: Type.STRING },
+        },
+      },
+      required: [
+        "photoTypes",
+        "requestedProduct",
+        "confirmedSpecs",
+        "installationObservations",
+        "purchaseRequirements",
+      ],
+    },
+  },
+  required: [...COMMON_REQUIRED_FIELDS, "purchaseAnalysis"],
+};
+
+const BULK_ANALYSIS_RESPONSE_SCHEMA: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    ...COMMON_ANALYSIS_PROPERTIES,
+    bulkAnalysis: {
+      type: Type.OBJECT,
+      properties: {
+        businessType: { type: Type.STRING },
+        requestedItems: {
+          type: Type.ARRAY,
+          items: {
+            type: Type.OBJECT,
+            properties: {
+              category: { type: Type.STRING },
+              observedInPhotoCount: { type: Type.INTEGER },
+              requestedQuantity: { type: Type.STRING },
+              modelNumber: { type: Type.STRING },
+              specs: { type: Type.STRING },
+            },
+            required: ["category", "requestedQuantity", "modelNumber", "specs"],
+          },
+        },
+        electricalInfo: {
+          type: Type.OBJECT,
+          properties: {
+            phaseType: { type: Type.STRING },
+            observedVoltage: { type: Type.STRING },
+            contractPower: { type: Type.STRING },
+            readability: { type: Type.STRING },
+            notes: { type: Type.STRING },
+          },
+          required: ["phaseType", "observedVoltage", "contractPower", "readability", "notes"],
+        },
+        installationInfo: {
+          type: Type.OBJECT,
+          properties: {
+            spaceLayout: { type: Type.STRING },
+            utilities: { type: Type.STRING },
+            accessRoute: { type: Type.STRING },
+            removalAndExtra: { type: Type.STRING },
+            targetRegionAndSchedule: { type: Type.STRING },
+          },
+          required: [
+            "spaceLayout",
+            "utilities",
+            "accessRoute",
+            "removalAndExtra",
+            "targetRegionAndSchedule",
+          ],
+        },
+      },
+      required: [
+        "businessType",
+        "requestedItems",
+        "electricalInfo",
+        "installationInfo",
+      ],
+    },
+  },
+  required: [...COMMON_REQUIRED_FIELDS, "bulkAnalysis"],
+};
+
+const OTHER_ANALYSIS_RESPONSE_SCHEMA: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    ...COMMON_ANALYSIS_PROPERTIES,
+    otherAnalysis: {
+      type: Type.OBJECT,
+      properties: {
+        inquirySummary: { type: Type.STRING },
+        observedItems: { type: Type.ARRAY, items: { type: Type.STRING } },
+      },
+      required: ["inquirySummary", "observedItems"],
+    },
+  },
+  required: [...COMMON_REQUIRED_FIELDS, "otherAnalysis"],
 };
 
 function normalizeInquiryType(raw: string): InquiryTypeValue {
@@ -811,9 +925,14 @@ export async function POST(req: NextRequest) {
     }
 
     const ip = getClientIp(req);
-    const rate = await checkRateLimit(`analyze_inquiry:${ip}`, 8, 60 * 1000, {
-      failureMode: "fail-closed",
-    });
+    const [rate, dailyRate] = await Promise.all([
+      checkRateLimit(`analyze_inquiry:${ip}`, 8, 60 * 1000, {
+        failureMode: "fail-closed",
+      }),
+      checkRateLimit(`analyze_inquiry_daily:${ip}`, 25, 24 * 60 * 60 * 1000, {
+        failureMode: "fail-closed",
+      }),
+    ]);
     if (!rate.allowed) {
       return NextResponse.json(
         {
@@ -822,13 +941,6 @@ export async function POST(req: NextRequest) {
         { status: 429 }
       );
     }
-
-    const dailyRate = await checkRateLimit(
-      `analyze_inquiry_daily:${ip}`,
-      25,
-      24 * 60 * 60 * 1000,
-      { failureMode: "fail-closed" }
-    );
     if (!dailyRate.allowed) {
       return NextResponse.json(
         {
@@ -895,15 +1007,22 @@ export async function POST(req: NextRequest) {
         ? buildOtherPrompt(ctx)
         : buildSellPrompt(ctx);
 
+    const responseSchema =
+      inquiryType === "구매 문의"
+        ? PURCHASE_ANALYSIS_RESPONSE_SCHEMA
+        : inquiryType === "대량·업소용 상담"
+          ? BULK_ANALYSIS_RESPONSE_SCHEMA
+          : inquiryType === "기타 문의"
+            ? OTHER_ANALYSIS_RESPONSE_SCHEMA
+            : SELL_ANALYSIS_RESPONSE_SCHEMA;
+
     const geminiConfig: Record<string, unknown> = {
       responseMimeType: "application/json",
+      responseSchema,
       temperature: 0.1,
       maxOutputTokens: 2048,
       thinkingConfig: { thinkingBudget: 0 },
     };
-    if (inquiryType === "내 물건 팔기") {
-      geminiConfig.responseSchema = SELL_ANALYSIS_RESPONSE_SCHEMA;
-    }
 
     const { text: responseText } = await generateGeminiWithFallback({
       apiKey,

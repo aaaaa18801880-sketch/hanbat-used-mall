@@ -700,25 +700,35 @@ export async function bulkUpdateProductStatus(
 export async function bulkUpdateProductCategories(
   updates: ReadonlyArray<{ id: string; category: ProductCategory }>
 ): Promise<{ updatedIds: string[] }> {
-  const updatedIds: string[] = [];
+  if (updates.length === 0) return { updatedIds: [] };
 
+  const idsByCategory = new Map<ProductCategory, string[]>();
   for (const item of updates) {
     const normalizedCategory = normalizeProductCategory(item.category);
-    const { data: updatedRows, error } = await supabase
-      .from("products")
-      .update({ category: normalizedCategory })
-      .eq("id", item.id)
-      .select("id");
-
-    if (error) throw error;
-    if (!updatedRows || updatedRows.length === 0) {
-      throw new Error(
-        "카테고리 수정 권한(RLS)이 없거나 대상 상품을 찾을 수 없습니다."
-      );
-    }
-    updatedIds.push(item.id);
+    const list = idsByCategory.get(normalizedCategory) ?? [];
+    list.push(item.id);
+    idsByCategory.set(normalizedCategory, list);
   }
 
+  const batchResults = await Promise.all(
+    Array.from(idsByCategory.entries()).map(async ([normalizedCategory, ids]) => {
+      const { data: updatedRows, error } = await supabase
+        .from("products")
+        .update({ category: normalizedCategory })
+        .in("id", ids)
+        .select("id");
+
+      if (error) throw error;
+      if (!updatedRows || updatedRows.length === 0) {
+        throw new Error(
+          "카테고리 수정 권한(RLS)이 없거나 대상 상품을 찾을 수 없습니다."
+        );
+      }
+      return updatedRows.map((row) => String(row.id));
+    })
+  );
+
+  const updatedIds = batchResults.flat();
   if (updatedIds.length > 0) {
     void revalidateAdminCache();
   }

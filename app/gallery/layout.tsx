@@ -5,8 +5,10 @@ import {
   getCategoryWarrantyInfo,
   isProductPendingReview,
   PRODUCT_STATUS,
+  type ProductCardSummarySource,
 } from "../../lib/site";
-import { supabase } from "../../lib/supabase";
+import { toGalleryListSummary } from "../../lib/gallery-filter";
+import { createAnonServerClient } from "../../lib/supabase";
 import { serializeJsonLd } from "../../lib/json-ld";
 import { buildBreadcrumbJsonLd } from "../../lib/seo-schema";
 import { GalleryInitialDataProvider } from "../../components/gallery/gallery-initial-data";
@@ -57,8 +59,14 @@ export default async function GalleryLayout({
   children: React.ReactNode;
 }) {
   let initialProducts: ProductItem[] | null = null;
+  const hasSupabaseEnv = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  );
+  const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
 
-  try {
+  if (hasSupabaseEnv) {
+    const supabase = createAnonServerClient();
     const { data, error } = await supabase
       .from("products")
       .select(
@@ -71,13 +79,14 @@ export default async function GalleryLayout({
 
     if (error) {
       console.error("[gallery/layout] SSR 상품 조회 실패:", error.message);
+      if (!isBuildPhase) {
+        throw new Error(`[gallery/layout] SSR 상품 조회 실패: ${error.message}`);
+      }
     } else {
-      initialProducts = ((data ?? []) as ProductItem[]).filter(
-        (p) => !isProductPendingReview(p.status)
-      );
+      initialProducts = ((data ?? []) as ProductCardSummarySource[])
+        .filter((p) => !isProductPendingReview(p.status))
+        .map(toGalleryListSummary);
     }
-  } catch (err) {
-    console.error("[gallery/layout] SSR 상품 조회 예외:", err);
   }
 
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([

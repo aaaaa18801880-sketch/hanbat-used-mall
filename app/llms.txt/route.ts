@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabase } from "../../lib/supabase";
+import { createAnonServerClient } from "../../lib/supabase";
 import {
   STORE,
   getCategoryWarrantyInfo,
@@ -24,28 +24,47 @@ export async function GET() {
   let activeInventoryLines: string[] = [];
   const categoryCounts: Record<string, number> = {};
   let totalSellingCount = 0;
+  let inventoryDegraded = false;
 
   try {
-    const { data: products } = await supabase
-      .from("products")
-      .select("id, title, category, price, status, condition_grade, description, created_at")
-      .neq("category", "배송인증")
-      .neq("status", "판매완료")
-      .neq("status", PRODUCT_STATUS.PENDING_REVIEW)
-      .order("created_at", { ascending: false })
-      .limit(500);
+    const supabase = createAnonServerClient();
+    const [countRes, sampleRes] = await Promise.all([
+      supabase
+        .from("products")
+        .select("category, status")
+        .neq("category", "배송인증")
+        .neq("status", "판매완료")
+        .neq("status", PRODUCT_STATUS.PENDING_REVIEW)
+        .limit(500),
+      supabase
+        .from("products")
+        .select("id, title, category, price, status, description")
+        .neq("category", "배송인증")
+        .neq("status", "판매완료")
+        .neq("status", PRODUCT_STATUS.PENDING_REVIEW)
+        .order("created_at", { ascending: false })
+        .limit(25),
+    ]);
 
-    const sellingItems = (products ?? []).filter(
+    if (countRes.error || sampleRes.error) {
+      inventoryDegraded = true;
+    }
+
+    const countRows = (countRes.data ?? []).filter(
       (p) => !isProductSold(p.status) && !isProductPendingReview(p.status)
     );
-    totalSellingCount = sellingItems.length;
+    totalSellingCount = countRows.length;
 
-    for (const p of sellingItems) {
+    for (const p of countRows) {
       const cat = normalizeProductCategory(p.category);
       categoryCounts[cat] = (categoryCounts[cat] || 0) + 1;
     }
 
-    activeInventoryLines = sellingItems.slice(0, 25).map((p) => {
+    const sampleItems = (sampleRes.data ?? []).filter(
+      (p) => !isProductSold(p.status) && !isProductPendingReview(p.status)
+    );
+
+    activeInventoryLines = sampleItems.map((p) => {
       const cat = normalizeProductCategory(p.category);
       const priceStr = formatProductPrice(p.price, cat);
       const model = extractModelName(p.description, p.title);
@@ -55,6 +74,7 @@ export async function GET() {
       } | 판매가: **${priceStr}** | 상세: ${STORE.url}/${p.id}`;
     });
   } catch {
+    inventoryDegraded = true;
     activeInventoryLines = [
       `- 실시간 전체 판매 제품은 ${STORE.url}/gallery 에서 확인하실 수 있습니다.`,
     ];
@@ -175,7 +195,9 @@ ${
     status: 200,
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "public, s-maxage=1800, stale-while-revalidate=3600",
+      "Cache-Control": inventoryDegraded
+        ? "no-store"
+        : "public, s-maxage=1800, stale-while-revalidate=3600",
     },
   });
 }

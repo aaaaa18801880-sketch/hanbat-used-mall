@@ -60,23 +60,23 @@ export function ProductStatusBadge({
       <span
         className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-hb-xs font-semibold backdrop-blur-md shadow-xs ${
           sold
-            ? "bg-[#334155]/90 text-white"
+            ? "bg-hb-ink-soft/90 text-white"
             : reserved
-            ? "bg-[#C84312]/95 text-white"
-            : "bg-[#141A23]/90 text-white"
+            ? "bg-hb-brand-text/95 text-white"
+            : "bg-hb-ink/90 text-white"
         }`}
       >
         {!sold && (
           <span
             className={`h-1.5 w-1.5 rounded-full ${
-              reserved ? "bg-white" : "bg-[#0D9488]"
+              reserved ? "bg-white" : "bg-hb-teal"
             }`}
           />
         )}
         <span>{label}</span>
       </span>
       {isFresh && (
-        <span className="inline-flex items-center rounded-full bg-[#FFF4EE] border border-[#C84312]/30 px-2 py-0.5 text-hb-xs font-bold text-[#C84312] shadow-2xs">
+        <span className="inline-flex items-center rounded-full bg-hb-orange-subtle border border-hb-orange-border px-2 py-0.5 text-hb-xs font-bold text-hb-brand-text shadow-2xs">
           신규입고
         </span>
       )}

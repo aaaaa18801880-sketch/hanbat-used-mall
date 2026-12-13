@@ -1,5 +1,6 @@
 // 파일 경로: app/api/inquiries/[id]/route.ts
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import {
   extractInquiryImages,
   extractStorageFilesByBucket,
@@ -52,7 +53,7 @@ async function filterUnreferencedStorageFiles(
 ): Promise<string[]> {
   const safePaths = Array.from(
     new Set(candidatePaths.filter((p) => isSafeFilterFileName(p)))
-  ).slice(0, 5);
+  ).slice(0, 10);
   if (safePaths.length === 0) return [];
 
   // 1순위: PostgreSQL RPC(get_referenced_storage_paths)로 1~5개 파일명만 DB 내부 EXISTS 단건 조회
@@ -96,7 +97,7 @@ async function filterUnreferencedStorageFiles(
           .from("purchase_requests")
           .select("images")
           .neq("id", excludeInquiryId)
-          .overlaps("images", attachedUrls.slice(0, 5))
+          .overlaps("images", attachedUrls.slice(0, 10))
           .limit(20)
       : Promise.resolve({ data: [], error: null }),
   ]);
@@ -217,24 +218,32 @@ export async function POST(
         inquiryRow.password
       );
       if (!pwResult.valid) {
+        const ipFailPromise = recordInquiryPasswordIpFailure(ip, id);
         await recordInquiryPasswordFailure(id);
-        await recordInquiryPasswordIpFailure(ip, id);
+        await ipFailPromise;
         return NextResponse.json(
           { error: "비밀번호가 일치하지 않습니다." },
           { status: 401 }
         );
       }
 
-      // 레거시 평문 비밀번호 감지 시 scrypt 해시로 투명 마이그레이션
+      // 레거시 평문 비밀번호 감지 시 백그라운드(after)로 scrypt 해시 마이그레이션
       if (pwResult.isLegacyPlaintext) {
+        const upgradeTask = async () => {
+          try {
+            const upgradedHash = await hashInquiryPasswordAsync(inputPassword);
+            await supabase
+              .from("purchase_requests")
+              .update({ password: upgradedHash })
+              .eq("id", id);
+          } catch {
+            // Non-blocking legacy password upgrade
+          }
+        };
         try {
-          const upgradedHash = await hashInquiryPasswordAsync(inputPassword);
-          await supabase
-            .from("purchase_requests")
-            .update({ password: upgradedHash })
-            .eq("id", id);
+          after(upgradeTask);
         } catch {
-          // Non-blocking legacy password upgrade
+          void upgradeTask();
         }
       }
     }
@@ -350,8 +359,9 @@ export async function PATCH(
         existing.password
       );
       if (!pwResult.valid) {
+        const ipFailPromise = recordInquiryPasswordIpFailure(ip, id);
         await recordInquiryPasswordFailure(id);
-        await recordInquiryPasswordIpFailure(ip, id);
+        await ipFailPromise;
         return NextResponse.json(
           {
             error: "작성 시 설정한 비밀번호가 일치하지 않아 수정할 수 없습니다.",
@@ -432,6 +442,13 @@ export async function PATCH(
       isAdmin,
       preserveRawType: true,
     });
+
+    try {
+      revalidatePath("/");
+      revalidatePath("/inquiry");
+    } catch {
+      // Non-blocking
+    }
 
     return NextResponse.json({
       success: true,
@@ -517,8 +534,9 @@ export async function DELETE(
         existing.password
       );
       if (!pwResult.valid) {
+        const ipFailPromise = recordInquiryPasswordIpFailure(ip, id);
         await recordInquiryPasswordFailure(id);
-        await recordInquiryPasswordIpFailure(ip, id);
+        await ipFailPromise;
         return NextResponse.json(
           { error: "비밀번호가 일치하지 않아 삭제할 수 없습니다." },
           { status: 401 }
@@ -548,59 +566,72 @@ export async function DELETE(
       );
     }
 
-    // 게시글 삭제 확정 후 연결된 Storage 첨부파일만 조건 조회하여 안전 파기
     try {
-      const attachedImages = extractInquiryImages(existing);
-      if (attachedImages.length > 0) {
-        const {
-          inquiries: inqFiles,
-          productImages: prodFiles,
-          attachments: attachmentFiles,
-        } = extractStorageFilesByBucket(attachedImages);
+      revalidatePath("/");
+      revalidatePath("/inquiry");
+    } catch {
+      // Non-blocking
+    }
 
-        const cleanupClient = createServiceRoleClient();
+    // 게시글 삭제 확정 후 연결된 Storage 첨부파일은 after()에서 병렬로 안전 파기
+    const attachedImages = extractInquiryImages(existing);
+    if (attachedImages.length > 0) {
+      const allowPublicBucketCleanup = isAdmin || Boolean(existing.is_notice);
+      const cleanupTask = async () => {
+        try {
+          const {
+            inquiries: inqFiles,
+            productImages: prodFiles,
+            attachments: attachmentFiles,
+          } = extractStorageFilesByBucket(attachedImages);
 
-        const safeAttachmentFiles = await filterUnreferencedStorageFiles(
-          cleanupClient,
-          attachmentFiles,
-          attachedImages,
-          id
-        );
-        if (safeAttachmentFiles.length > 0) {
-          await cleanupClient.storage
-            .from(STORAGE_BUCKETS.inquiryAttachments)
-            .remove(safeAttachmentFiles);
-        }
-
-        // 공개 버킷(inquiries / product-images)은 공지사항이거나 관리자 삭제 시에만 미참조 검증 후 삭제
-        if (isAdmin || Boolean(existing.is_notice)) {
-          const safeInqFiles = await filterUnreferencedStorageFiles(
-            cleanupClient,
-            inqFiles,
-            attachedImages,
-            id
-          );
-          if (safeInqFiles.length > 0) {
-            await cleanupClient.storage
-              .from(STORAGE_BUCKETS.inquiries)
-              .remove(safeInqFiles);
+          const cleanupClient = createServiceRoleClient();
+          const bucketJobs: Array<{ bucket: string; files: string[] }> = [
+            {
+              bucket: STORAGE_BUCKETS.inquiryAttachments,
+              files: attachmentFiles,
+            },
+          ];
+          if (allowPublicBucketCleanup) {
+            bucketJobs.push(
+              { bucket: STORAGE_BUCKETS.inquiries, files: inqFiles },
+              {
+                bucket: STORAGE_BUCKETS.legacyProductImages,
+                files: prodFiles,
+              }
+            );
           }
 
-          const safeProdFiles = await filterUnreferencedStorageFiles(
-            cleanupClient,
-            prodFiles,
-            attachedImages,
-            id
+          await Promise.all(
+            bucketJobs
+              .filter((job) => job.files.length > 0)
+              .map(async (job) => {
+                const safeFiles = await filterUnreferencedStorageFiles(
+                  cleanupClient,
+                  job.files,
+                  attachedImages,
+                  id
+                );
+                if (safeFiles.length > 0) {
+                  await cleanupClient.storage
+                    .from(job.bucket)
+                    .remove(safeFiles);
+                }
+              })
           );
-          if (safeProdFiles.length > 0) {
-            await cleanupClient.storage
-              .from(STORAGE_BUCKETS.legacyProductImages)
-              .remove(safeProdFiles);
-          }
+        } catch (storageErr) {
+          console.warn(
+            "문의 첨부 이미지 Storage 정리 중 경미한 오류:",
+            storageErr
+          );
         }
+      };
+
+      try {
+        after(cleanupTask);
+      } catch {
+        void cleanupTask();
       }
-    } catch (storageErr) {
-      console.warn("문의 첨부 이미지 Storage 정리 중 경미한 오류:", storageErr);
     }
 
     return NextResponse.json({ success: true, deletedId: deletedRow.id });

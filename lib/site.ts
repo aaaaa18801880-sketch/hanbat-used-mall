@@ -1325,37 +1325,37 @@ export const INQUIRY_ADMIN_STATUS_OPTIONS: ReadonlyArray<{
     value: INQUIRY_STATUS.RECEIVED,
     label: "접수",
     desc: "신규 접수되어 확인 대기 중인 상태",
-    badgeClass: "bg-[#FFF4EE] text-[#E8521A] border border-[#FADCD0]",
+    badgeClass: "bg-hb-orange-subtle text-hb-brand-text border border-hb-orange-border",
   },
   {
     value: INQUIRY_STATUS.REVIEWING,
     label: "검토중",
     desc: "담당자가 사진·재고·견적을 확인 중인 상태",
-    badgeClass: "bg-amber-50 text-amber-800 border border-amber-200",
+    badgeClass: "bg-hb-canvas text-hb-warning border border-hb-border-strong",
   },
   {
     value: INQUIRY_STATUS.VISIT_SCHEDULED,
     label: "방문예정",
     desc: "매입 수거 또는 배송·설치 방문 일정이 조율된 상태",
-    badgeClass: "bg-blue-50 text-blue-800 border border-blue-200",
+    badgeClass: "bg-hb-cyan-subtle text-hb-cyan border border-hb-border-strong",
   },
   {
     value: INQUIRY_STATUS.ANSWERED,
     label: "답변완료",
     desc: "고객에게 온라인 답변 또는 전화 안내를 완료한 상태",
-    badgeClass: "bg-[#141A23] text-white border border-[#141A23]",
+    badgeClass: "bg-hb-ink text-white border border-hb-ink",
   },
   {
     value: INQUIRY_STATUS.COMPLETED,
     label: "매입완료",
     desc: "현장 수거 및 대금 정산(또는 판매 거래)이 완료된 상태",
-    badgeClass: "bg-emerald-700 text-white border border-emerald-700",
+    badgeClass: "bg-hb-trust text-white border border-hb-trust",
   },
   {
     value: INQUIRY_STATUS.CANCELED,
     label: "취소",
     desc: "고객 요청 또는 조건 불일치로 취소된 상태",
-    badgeClass: "bg-neutral-200 text-neutral-600 border border-neutral-300",
+    badgeClass: "bg-hb-warm text-hb-text-secondary border border-hb-border",
   },
 ] as const;
 
@@ -1773,11 +1773,17 @@ export function toProductCardSummary(
     }
   }
 
+  const trimmedImages = (item.image_url || "")
+    .split(",")
+    .map((u) => u.trim())
+    .filter(Boolean)
+    .slice(0, 2);
+
   return {
     id: item.id,
     title: item.title,
     category: item.category,
-    image_url: item.image_url,
+    image_url: trimmedImages.length > 0 ? trimmedImages.join(",") : null,
     price: item.price,
     status: item.status,
     condition_grade: item.condition_grade ?? null,

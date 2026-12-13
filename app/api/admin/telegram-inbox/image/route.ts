@@ -60,7 +60,7 @@ export async function GET(req: NextRequest) {
     const ingestChatId = getTelegramIngestChatId();
     let imageQuery = supabase
       .from("telegram_inbox_photos")
-      .select("id, file_id, thumb_file_id")
+      .select("id, file_id, thumb_file_id, file_unique_id")
       .eq("id", id)
       .eq("status", "pending");
     if (ingestChatId) {
@@ -72,6 +72,20 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "사진을 찾을 수 없습니다." }, { status: 404 });
     }
 
+    const etag = data.file_unique_id
+      ? `"tg-${variant}-${data.file_unique_id}"`
+      : null;
+    if (etag && req.headers.get("if-none-match") === etag) {
+      return new NextResponse(null, {
+        status: 304,
+        headers: {
+          ETag: etag,
+          "Cache-Control": "private, max-age=86400",
+          Vary: "Authorization",
+        },
+      });
+    }
+
     const targetFileId =
       variant === "thumb" ? data.thumb_file_id || data.file_id : data.file_id;
 
@@ -81,14 +95,20 @@ export async function GET(req: NextRequest) {
       timeoutMs: 10000,
     });
 
+    const baseHeaders: Record<string, string> = {
+      "Cache-Control": "private, max-age=86400",
+      Vary: "Authorization",
+      "X-Content-Type-Options": "nosniff",
+    };
+    if (etag) baseHeaders.ETag = etag;
+
     // 텔레그램이 이미 생성한 320px 경량 썸네일(thumb_file_id)은 Sharp 재인코딩 없이 즉시 반환
     if (variant === "thumb" && data.thumb_file_id) {
       return new NextResponse(new Uint8Array(downloaded.buffer), {
         status: 200,
         headers: {
+          ...baseHeaders,
           "Content-Type": downloaded.mimeType || "image/jpeg",
-          "Cache-Control": "private, max-age=86400",
-          "X-Content-Type-Options": "nosniff",
         },
       });
     }
@@ -102,9 +122,8 @@ export async function GET(req: NextRequest) {
     return new NextResponse(new Uint8Array(previewWebp), {
       status: 200,
       headers: {
+        ...baseHeaders,
         "Content-Type": "image/webp",
-        "Cache-Control": "private, max-age=86400",
-        "X-Content-Type-Options": "nosniff",
       },
     });
   } catch (err: unknown) {

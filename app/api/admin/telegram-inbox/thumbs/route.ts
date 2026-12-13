@@ -95,25 +95,40 @@ export async function POST(req: NextRequest) {
     }>;
 
     const thumbs: Record<string, string> = {};
+    const fastThumbRows = rows.filter((row) => Boolean(row.thumb_file_id));
+    const heavyRawRows = rows.filter((row) => !row.thumb_file_id);
 
-    for (let i = 0; i < rows.length; i += 8) {
-      const slice = rows.slice(i, i + 8);
+    // 1) 텔레그램 경량 썸네일(thumb_file_id 보유)은 Sharp 디코딩이 없으므로 6개 동시 전송
+    for (let i = 0; i < fastThumbRows.length; i += 6) {
+      const slice = fastThumbRows.slice(i, i + 6);
       await Promise.all(
         slice.map(async (row) => {
           try {
-            const targetFileId = row.thumb_file_id || row.file_id;
             const downloaded = await fetchTelegramFileBuffer({
               botToken,
-              fileId: targetFileId,
+              fileId: row.thumb_file_id!,
               timeoutMs: 8000,
             });
+            const mime = downloaded.mimeType || "image/jpeg";
+            thumbs[row.id] = `data:${mime};base64,${downloaded.buffer.toString("base64")}`;
+          } catch {
+            // 개별 썸네일 실패 시 타일 단건 재시도 경로에 위임
+          }
+        })
+      );
+    }
 
-            if (row.thumb_file_id) {
-              const mime = downloaded.mimeType || "image/jpeg";
-              thumbs[row.id] = `data:${mime};base64,${downloaded.buffer.toString("base64")}`;
-              return;
-            }
-
+    // 2) 대용량 원본(document 등 thumb_file_id 미보유)은 OOM 방지를 위해 Sharp 동시성을 2로 제한
+    for (let i = 0; i < heavyRawRows.length; i += 2) {
+      const slice = heavyRawRows.slice(i, i + 2);
+      await Promise.all(
+        slice.map(async (row) => {
+          try {
+            const downloaded = await fetchTelegramFileBuffer({
+              botToken,
+              fileId: row.file_id,
+              timeoutMs: 8000,
+            });
             const webp = await createTelegramPreviewImage(downloaded.buffer, {
               maxEdge: 320,
               format: "webp",

@@ -55,7 +55,24 @@ export function ProductDetailModal({
   onProductUpdated: (updated: ProductItem) => void;
   onDeleteProduct: (id: string) => void;
 }) {
-  const images = splitImages(product.image_url);
+  const [loadedDetail, setLoadedDetail] = useState<{
+    description: string | null;
+    image_url: string | null;
+  } | null>(null);
+  const [isLoadingDetail, setIsLoadingDetail] = useState(
+    () => product.description === undefined
+  );
+
+  const resolvedDescription =
+    product.description !== undefined
+      ? product.description
+      : loadedDetail?.description ?? null;
+  const resolvedImageUrl =
+    product.description !== undefined
+      ? product.image_url
+      : loadedDetail?.image_url ?? product.image_url;
+
+  const images = splitImages(resolvedImageUrl);
   const displayImages = images.length > 0 ? images : [""];
   const [idx, setIdx] = useState(0);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
@@ -75,12 +92,47 @@ export function ProductDetailModal({
     normalizeProductStatus(product.status)
   );
   const [editDescription, setEditDescription] = useState(
-    product.description || ""
+    resolvedDescription || ""
   );
   const [editExistingImages, setEditExistingImages] = useState<string[]>(images);
   const [editNewFiles, setEditNewFiles] = useState<File[]>([]);
   const [editNewPreviews, setEditNewPreviews] = useState<string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    if (product.description !== undefined) return;
+    let active = true;
+    setIsLoadingDetail(true);
+    void (async () => {
+      try {
+        const { supabase } = await import("../../lib/supabase");
+        const { data, error } = await supabase
+          .from("products")
+          .select("description, image_url")
+          .eq("id", product.id)
+          .maybeSingle();
+        if (!active || error || !data) return;
+        const nextDesc =
+          typeof data.description === "string" ? data.description : "";
+        const nextImageUrl =
+          typeof data.image_url === "string" ? data.image_url : product.image_url;
+        setLoadedDetail({
+          description: nextDesc,
+          image_url: nextImageUrl,
+        });
+        setEditDescription((prev) => (prev ? prev : nextDesc));
+        setEditExistingImages((prev) => {
+          const fetchedImgs = splitImages(nextImageUrl);
+          return fetchedImgs.length > prev.length ? fetchedImgs : prev;
+        });
+      } finally {
+        if (active) setIsLoadingDetail(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [product.id, product.description, product.image_url]);
 
   const go = useCallback(
     (d: number) => {
@@ -113,13 +165,19 @@ export function ProductDetailModal({
   const currentStatus = isEditing ? editStatus : product.status;
   const sold = isProductSold(currentStatus);
   const categoryLabel = normalizeProductCategory(product.category);
-  const modelName = extractModelName(product.description, product.title);
-  const specCapsules = extractSpecCapsules(
-    product.title,
-    product.description,
-    4,
-    product.category
-  );
+  const modelName =
+    product.model_name !== undefined
+      ? product.model_name
+      : extractModelName(resolvedDescription, product.title);
+  const specCapsules =
+    product.spec_capsules && product.spec_capsules.length > 0
+      ? product.spec_capsules
+      : extractSpecCapsules(
+          product.title,
+          resolvedDescription,
+          4,
+          product.category
+        );
 
   const moveExistingImage = (fromIdx: number, toIdx: number) => {
     if (toIdx < 0 || toIdx >= editExistingImages.length) return;
@@ -270,7 +328,7 @@ export function ProductDetailModal({
     );
     setEditGrade(product.condition_grade || "");
     setEditStatus(normalizeProductStatus(product.status));
-    setEditDescription(product.description || "");
+    setEditDescription(resolvedDescription || "");
     setIsEditing(false);
   };
 
@@ -280,7 +338,7 @@ export function ProductDetailModal({
         editTitle.trim() !== product.title ||
         editPrice.trim() !==
           (product.price && product.price > 0 ? String(product.price) : "") ||
-        editDescription.trim() !== (product.description || "") ||
+        editDescription.trim() !== (resolvedDescription || "") ||
         editNewFiles.length > 0;
 
       if (hasChanges) {
@@ -748,7 +806,7 @@ export function ProductDetailModal({
                         price: product.price,
                         status: product.status,
                         conditionGrade: product.condition_grade,
-                        description: product.description,
+                        description: resolvedDescription,
                         modelName,
                         imageUrl: images[0] || null,
                         quantity: 1,
@@ -766,15 +824,17 @@ export function ProductDetailModal({
                   />
 
                   {/* 구조화된 제품 상세 사양표 */}
-                  {product.description && (
+                  {isLoadingDetail ? (
+                    <div className="mt-4 h-24 rounded-xl bg-hb-canvas animate-pulse" />
+                  ) : resolvedDescription ? (
                     <ProductStructuredDescription
-                      description={product.description}
+                      description={resolvedDescription}
                       title={product.title}
                       category={categoryLabel}
                       variant="compact"
                       className="mt-4"
                     />
-                  )}
+                  ) : null}
                 </>
               )}
             </div>

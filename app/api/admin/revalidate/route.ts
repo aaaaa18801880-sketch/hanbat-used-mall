@@ -1,6 +1,6 @@
 // 파일 경로: app/api/admin/revalidate/route.ts
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import {
   checkRateLimit,
   getClientIp,
@@ -22,9 +22,9 @@ function resolveRevalidatePaths(
   scope: RevalidateScope,
   id: string | null
 ): string[] {
-  const paths: string[] = ["/", "/gallery"];
+  const paths: string[] = ["/", "/gallery", "/quote"];
   if (scope === "product" || scope === "all") {
-    paths.push("/feed.xml", "/sitemap.xml", "/llms.txt", "/llms-full.txt");
+    paths.push("/sitemap.xml", "/llms.txt", "/llms-full.txt");
   }
   if (scope === "all") {
     paths.push("/guide");
@@ -74,6 +74,9 @@ export async function POST(req: NextRequest) {
     try {
       for (const targetPath of paths) {
         revalidatePath(targetPath);
+      }
+      if (scope === "product" || scope === "all") {
+        revalidateTag("products", "max");
       }
     } catch (e) {
       console.error("[revalidate] 캐시 재검증 실패:", e);

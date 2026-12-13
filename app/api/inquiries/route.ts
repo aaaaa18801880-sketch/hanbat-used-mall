@@ -1,5 +1,6 @@
 // 파일 경로: app/api/inquiries/route.ts
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import {
   getInquiryTypeLabel,
   INQUIRY_TYPES,
@@ -245,24 +246,32 @@ export async function POST(req: NextRequest) {
 
     const createdId = insertedRows?.[0]?.id ?? null;
 
-    // 일반 고객 문의인 경우 서버에서 즉시 텔레그램 알림 발송 (창 닫힘으로 인한 알림 유실 방지)
-    let telegramNotified = false;
-    if (!isNotice) {
-      const botToken = process.env.TELEGRAM_BOT_TOKEN;
-      const chatId = process.env.TELEGRAM_CHAT_ID;
+    try {
+      revalidatePath("/");
+      revalidatePath("/inquiry");
+    } catch {
+      // Non-blocking ISR refresh
+    }
+
+    // 일반 고객 문의인 경우 Next.js after()로 텔레그램 알림을 백그라운드 전송해 고객 응답 지연(최대 8.3s)을 제거합니다.
+    const botToken = process.env.TELEGRAM_BOT_TOKEN;
+    const chatId = process.env.TELEGRAM_CHAT_ID;
+    const shouldDispatchTelegram = Boolean(!isNotice && botToken && chatId);
+
+    if (shouldDispatchTelegram && botToken && chatId) {
       const displayType = getInquiryTypeLabel(inquiryType);
       const dedupKey = createdId
         ? String(createdId).trim()
         : `${displayType}:${name}:${title}`;
 
-      if (botToken && chatId) {
-        const { isDuplicate } = await checkNotificationIdempotency(
-          dedupKey,
-          TELEGRAM_DEDUP_WINDOW_MS
-        );
-        if (isDuplicate) {
-          telegramNotified = true;
-        } else {
+      const dispatchTelegramTask = async () => {
+        try {
+          const { isDuplicate } = await checkNotificationIdempotency(
+            dedupKey,
+            TELEGRAM_DEDUP_WINDOW_MS
+          );
+          if (isDuplicate) return;
+
           const telegramRes = await postTelegramInquiryMessage({
             botToken,
             chatId,
@@ -275,33 +284,33 @@ export async function POST(req: NextRequest) {
           });
           if (telegramRes.outcome === "sent") {
             await markNotificationSent(dedupKey, TELEGRAM_DEDUP_WINDOW_MS);
-            telegramNotified = true;
           } else {
             const failReason =
               telegramRes.outcome === "exception"
                 ? telegramRes.error
                 : `telegram_http_${telegramRes.statusCode}`;
             await markNotificationFailed(dedupKey, failReason);
-            if (telegramRes.outcome === "http_error") {
-              console.error(
-                `[inquiries POST] 서버 측 텔레그램 HTTP 오류 (status=${telegramRes.statusCode}):`,
-                telegramRes.detail || "no_detail"
-              );
-            } else {
-              console.warn(
-                "[inquiries POST] 서버 측 텔레그램 즉시 알림 실패(클라이언트 폴백 대기):",
-                failReason
-              );
-            }
+            console.error(
+              "[inquiries POST] 백그라운드 텔레그램 알림 실패:",
+              failReason
+            );
           }
+        } catch (err) {
+          console.error("[inquiries POST] 백그라운드 텔레그램 예외:", err);
         }
+      };
+
+      try {
+        after(dispatchTelegramTask);
+      } catch {
+        void dispatchTelegramTask();
       }
     }
 
     return NextResponse.json({
       success: true,
       inquiryId: createdId,
-      telegramNotified,
+      telegramNotified: shouldDispatchTelegram,
       createdAt: insertedRows?.[0]?.created_at ?? new Date().toISOString(),
     });
   } catch {

@@ -1,7 +1,8 @@
 // 파일 경로: app/api/kakao/skill/route.ts
 import crypto from "node:crypto";
+import { unstable_cache } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
-import { supabase } from "../../../../lib/supabase";
+import { createAnonServerClient } from "../../../../lib/supabase";
 import { PRODUCT_STATUS, STORE } from "../../../../lib/site";
 import { checkRateLimit, getClientIp } from "../../../../lib/server-security";
 import {
@@ -10,11 +11,35 @@ import {
   buildKakaoSkillSearchResponse,
   classifyKakaoUtterance,
   extractUtteranceFromKakaoPayload,
+  parseKakaoSearchQuery,
   type KakaoProductRecord,
   type KakaoSkillRequestPayload,
 } from "../../../../lib/kakao-skill";
 
 export const runtime = "nodejs";
+
+const getCachedKakaoCatalog = unstable_cache(
+  async (): Promise<{ rows: KakaoProductRecord[]; errorMessage: string | null }> => {
+    const supabase = createAnonServerClient();
+    const { data, error } = await supabase
+      .from("products")
+      .select(
+        "id, title, category, description, image_url, price, status, created_at"
+      )
+      .neq("category", "배송인증")
+      .neq("status", PRODUCT_STATUS.PENDING_REVIEW)
+      .neq("status", PRODUCT_STATUS.SOLD)
+      .order("created_at", { ascending: false })
+      .limit(250);
+
+    if (error) {
+      return { rows: [], errorMessage: error.message };
+    }
+    return { rows: (data ?? []) as KakaoProductRecord[], errorMessage: null };
+  },
+  ["kakao-sellable-catalog-v1"],
+  { revalidate: 120, tags: ["products"] }
+);
 
 function verifyOptionalSkillSecret(req: NextRequest): boolean {
   const expectedSecret = (process.env.KAKAO_SKILL_SECRET || "").trim();
@@ -99,24 +124,25 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { data, error } = await supabase
-      .from("products")
-      .select("id, title, category, description, image_url, price, status, created_at")
-      .neq("category", "배송인증")
-      .neq("status", PRODUCT_STATUS.PENDING_REVIEW)
-      .neq("status", PRODUCT_STATUS.SOLD)
-      .order("created_at", { ascending: false })
-      .limit(250);
+    // 잡담 등 검색 토큰이 전혀 없는 발화는 DB 조회 전에 조기 반환
+    if (intent === "product_search" && parseKakaoSearchQuery(rawQuery).tokens.length === 0) {
+      return NextResponse.json(
+        buildKakaoSkillNonSearchResponse("chitchat_ack", siteOrigin),
+        { status: 200 }
+      );
+    }
 
-    if (error) {
-      console.error("[kakao/skill] products query error:", error.message);
+    const { rows, errorMessage } = await getCachedKakaoCatalog();
+
+    if (errorMessage) {
+      console.error("[kakao/skill] products query error:", errorMessage);
       return NextResponse.json(buildKakaoSkillErrorResponse(siteOrigin), {
         status: 200,
       });
     }
 
     const responseBody = buildKakaoSkillSearchResponse({
-      products: (data ?? []) as KakaoProductRecord[],
+      products: rows,
       rawQuery,
       siteOrigin,
     });

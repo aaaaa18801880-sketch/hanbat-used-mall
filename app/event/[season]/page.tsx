@@ -2,17 +2,21 @@
 // 현재 계절에 해당하는 단일 시즌 기획전(맞춤 추천·상담 전용 랜딩)만 노출하고, 비수기 접속은 현재 계절로 자동 이동한다.
 
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { STORE } from "../../../lib/site";
 import {
-  buildActiveSeasonRedirectPath,
   getCurrentSeasonSlug,
   getSeasonalEvent,
+  SEASON_SLUGS,
 } from "../../../lib/seasonal-events";
 import { serializeJsonLd } from "../../../lib/json-ld";
 import { SeasonalEventClient } from "../../../components/event/seasonal-event-client";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
+
+export function generateStaticParams() {
+  return SEASON_SLUGS.map((season) => ({ season }));
+}
 
 export async function generateMetadata({
   params,
@@ -54,10 +58,8 @@ export async function generateMetadata({
 
 export default async function SeasonalEventPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ season: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { season } = await params;
   const config = getSeasonalEvent(season);
@@ -66,19 +68,17 @@ export default async function SeasonalEventPage({
   }
 
   const currentSeasonSlug = getCurrentSeasonSlug();
-  if (config.slug !== currentSeasonSlug) {
-    const resolvedSearchParams = await searchParams;
-    redirect(
-      buildActiveSeasonRedirectPath(currentSeasonSlug, resolvedSearchParams)
-    );
-  }
+  const activeConfig =
+    config.slug === currentSeasonSlug
+      ? config
+      : (getSeasonalEvent(currentSeasonSlug) ?? config);
 
   const pageJsonLd = {
     "@context": "https://schema.org",
     "@type": "Service",
-    name: config.seoTitle,
-    description: config.seoDescription,
-    url: `${STORE.url}/event/${config.slug}`,
+    name: activeConfig.seoTitle,
+    description: activeConfig.seoDescription,
+    url: `${STORE.url}/event/${activeConfig.slug}`,
     areaServed: "대전광역시, 세종특별자치시, 충청권",
     provider: {
       "@type": "LocalBusiness",
@@ -99,7 +99,10 @@ export default async function SeasonalEventPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(pageJsonLd) }}
       />
-      <SeasonalEventClient config={config} />
+      <SeasonalEventClient
+        config={activeConfig}
+        requestedSlug={config.slug}
+      />
     </>
   );
 }

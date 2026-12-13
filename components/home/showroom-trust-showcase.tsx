@@ -52,14 +52,15 @@ export function ShowroomTrustShowcase({
   embedded?: boolean;
 }) {
   const [activeStep, setActiveStep] = useState(0);
-  const [scrollProgress, setScrollProgress] = useState(0);
 
   const runwayRef = useRef<HTMLDivElement | null>(null);
   const stickyRef = useRef<HTMLDivElement | null>(null);
+  const stepFillRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
   const totalSteps = REFURBISH_STEPS.length;
 
   // Drive discrete vertical slide transitions inside one unified pinned showcase frame
+  // - 진행선(scaleX)은 DOM Ref에 직접 반영해 스크롤 프레임당 React 리렌더를 제거합니다.
   useEffect(() => {
     if (embedded) return;
     const runwayEl = runwayRef.current;
@@ -71,6 +72,8 @@ export function ShowroomTrustShowcase({
     const syncFromScroll = () => {
       rafId = 0;
       const runwayRect = runwayEl.getBoundingClientRect();
+      // 모바일(<md) hidden 상태에서는 불필요한 스크롤 연산 건너뜀
+      if (runwayRect.height <= 0) return;
       const stickyHeight = stickyEl.offsetHeight || 680;
       const progress = computePinnedRunwayProgress(
         runwayRect.top,
@@ -80,9 +83,17 @@ export function ShowroomTrustShowcase({
       );
       const nextStep = computePinnedRunwayStep(progress, totalSteps);
       setActiveStep((prev) => (prev === nextStep ? prev : nextStep));
-      setScrollProgress((prev) =>
-        Math.abs(prev - progress) < 0.004 ? prev : progress
-      );
+
+      const segmentSpan = 1 / totalSteps;
+      for (let i = 0; i < totalSteps; i += 1) {
+        const bar = stepFillRefs.current[i];
+        if (!bar) continue;
+        const fill = Math.max(
+          0,
+          Math.min(1, (progress - i / totalSteps) / segmentSpan)
+        );
+        bar.style.transform = `scaleX(${fill})`;
+      }
     };
 
     const scheduleUpdate = () => {
@@ -429,12 +440,6 @@ export function ShowroomTrustShowcase({
                 {REFURBISH_STEPS.map((step, index) => {
                   const copy = CONCISE_STEP_COPY[step.id];
                   const isActive = index === activeStep;
-                  const segmentStart = index / totalSteps;
-                  const segmentSpan = 1 / totalSteps;
-                  const stepFill = Math.max(
-                    0,
-                    Math.min(1, (scrollProgress - segmentStart) / segmentSpan)
-                  );
                   return (
                     <li key={step.id} className="flex">
                       <button
@@ -453,8 +458,11 @@ export function ShowroomTrustShowcase({
                           className="absolute inset-x-0 top-0 h-[3px] bg-hb-canvas"
                         >
                           <span
+                            ref={(el) => {
+                              stepFillRefs.current[index] = el;
+                            }}
                             className="block h-full origin-left bg-hb-brand transition-transform duration-100 ease-out will-change-transform"
-                            style={{ transform: `scaleX(${stepFill})` }}
+                            style={{ transform: "scaleX(0)" }}
                           />
                         </span>
 

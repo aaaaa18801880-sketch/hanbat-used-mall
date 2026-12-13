@@ -3,6 +3,7 @@ import { sanitizeOldManufactureYear } from "../../../lib/site";
 import { resolveAnalyzedProductCategory } from "../../../lib/product-category-audit";
 import { parseAnalyzedImageCrops } from "../../../lib/image-smart-crop";
 import {
+  buildProductAnalysisGeminiConfig,
   buildProductAnalysisPrompt,
   sanitizeProductDraftArray,
   sanitizeProductDraftText,
@@ -14,8 +15,11 @@ import {
 } from "../../../lib/server-security";
 import {
   extractValidatedImageParts,
+  GeminiBudgetExceededError,
+  GeminiRateLimitError,
   generateGeminiWithFallback,
   getGeminiErrorStatus,
+  isGeminiBillingOrQuotaError,
   parseGeminiJsonObject,
   resolveGeminiModel,
 } from "../../../lib/server-gemini";
@@ -98,17 +102,17 @@ export async function POST(req: NextRequest) {
       categoryHint,
     });
 
-    const visionConfig: Record<string, unknown> = {
-      responseMimeType: "application/json",
-      temperature: 0.1,
-      maxOutputTokens: 2048,
-      thinkingConfig: { thinkingBudget: 0 },
-    };
+    const visionConfig: Record<string, unknown> =
+      buildProductAnalysisGeminiConfig({
+        photoCount: imgResult.count,
+        useSearch: false,
+      });
 
     const searchConfig: Record<string, unknown> = {
       tools: [{ googleSearch: {} }],
       temperature: 0.1,
-      maxOutputTokens: 4096,
+      maxOutputTokens: 3072,
+      thinkingConfig: { thinkingBudget: 0 },
     };
 
     let usedSearchFallbackToVision = false;
@@ -123,9 +127,17 @@ export async function POST(req: NextRequest) {
           prompt,
           imageParts: imgResult.imageParts,
           config: searchConfig,
-          timeoutMs: 16000,
+          timeoutMs: 14000,
+          maxAttempts: 1,
         });
       } catch (searchErr: unknown) {
+        if (
+          searchErr instanceof GeminiBudgetExceededError ||
+          searchErr instanceof GeminiRateLimitError ||
+          isGeminiBillingOrQuotaError(searchErr)
+        ) {
+          throw searchErr;
+        }
         console.warn(
           "[analyze-product] 검색 연동 분석 지연/오류로 사진 판독 전용 모드로 전환:",
           searchErr instanceof Error ? searchErr.message : String(searchErr)
@@ -139,6 +151,7 @@ export async function POST(req: NextRequest) {
           imageParts: imgResult.imageParts,
           config: visionConfig,
           timeoutMs: 18000,
+          skipDailyBudget: true,
         });
       }
     } else {

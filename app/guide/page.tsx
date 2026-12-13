@@ -11,7 +11,7 @@ import { serializeJsonLd } from "../../lib/json-ld";
 import { SiteHeader, SiteFooter, MobileCtaBar } from "../../lib/ui";
 import { GuideBoardClient } from "../../components/guide/guide-board-client";
 import { GuideThumbnailImage } from "../../components/guide/guide-thumbnail-image";
-import { fetchGuideStatsMap } from "../../lib/guide-stats";
+import { getCachedGuideStatsMap } from "../../lib/guide-cache";
 
 export const revalidate = 300;
 
@@ -105,7 +105,7 @@ function GuideBoardStaticFallback() {
 }
 
 export default async function GuideBoardPage() {
-  const initialStats = await fetchGuideStatsMap();
+  const initialStats = await getCachedGuideStatsMap();
   const articleSummaries = INFO_GUIDE_ARTICLES.map(toGuideBoardSummary);
   const jsonLd = {
     "@context": "https://schema.org",

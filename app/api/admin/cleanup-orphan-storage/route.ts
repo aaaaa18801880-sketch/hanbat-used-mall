@@ -16,6 +16,7 @@ import {
 } from "../../../../lib/storage-orphan";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 const DB_PAGE_SIZE = 1000;
 const DB_MAX_PAGES = 20;
@@ -29,14 +30,17 @@ async function fetchAllProductImageUrls(
 ): Promise<{ urls: string[]; truncated: boolean }> {
   const urls: string[] = [];
   let truncated = false;
+  let lastId: string | null = null;
   for (let page = 0; page < DB_MAX_PAGES; page++) {
-    const from = page * DB_PAGE_SIZE;
-    const to = from + DB_PAGE_SIZE - 1;
-    const { data, error } = await supabase
+    let query = supabase
       .from("products")
       .select("id, image_url")
       .order("id", { ascending: true })
-      .range(from, to);
+      .limit(DB_PAGE_SIZE);
+    if (lastId !== null) {
+      query = query.gt("id", lastId);
+    }
+    const { data, error } = await query;
     if (error) {
       throw new Error(`products 참조 목록 조회 실패: ${error.message}`);
     }
@@ -47,6 +51,7 @@ async function fetchAllProductImageUrls(
       }
     }
     if (rows.length < DB_PAGE_SIZE) break;
+    lastId = String(rows[rows.length - 1].id);
     if (page === DB_MAX_PAGES - 1) {
       truncated = true;
     }
@@ -62,14 +67,17 @@ async function fetchAllInquiryImageRows(
 }> {
   const result: Array<{ images?: unknown; image_url?: unknown }> = [];
   let truncated = false;
+  let lastId: string | number | null = null;
   for (let page = 0; page < DB_MAX_PAGES; page++) {
-    const from = page * DB_PAGE_SIZE;
-    const to = from + DB_PAGE_SIZE - 1;
-    const { data, error } = await supabase
+    let query = supabase
       .from("purchase_requests")
       .select("id, images, image_url")
       .order("id", { ascending: true })
-      .range(from, to);
+      .limit(DB_PAGE_SIZE);
+    if (lastId !== null) {
+      query = query.gt("id", lastId);
+    }
+    const { data, error } = await query;
     if (error) {
       throw new Error(`purchase_requests 참조 목록 조회 실패: ${error.message}`);
     }
@@ -81,6 +89,7 @@ async function fetchAllInquiryImageRows(
       });
     }
     if (rows.length < DB_PAGE_SIZE) break;
+    lastId = (rows[rows.length - 1] as { id: string | number }).id;
     if (page === DB_MAX_PAGES - 1) {
       truncated = true;
     }
@@ -118,13 +127,14 @@ async function listBucketObjectsRecursive(
     const entries = data ?? [];
     if (entries.length === 0) break;
 
+    const subFolders: string[] = [];
     for (const entry of entries) {
       if (acc.length >= STORAGE_MAX_OBJECTS_PER_BUCKET) break;
       const fullPath = prefix ? `${prefix}/${entry.name}` : entry.name;
       const isFolder = entry.id === null && !entry.metadata;
       if (isFolder) {
         if (depth < STORAGE_MAX_DEPTH) {
-          await listBucketObjectsRecursive(supabase, bucket, fullPath, depth + 1, acc);
+          subFolders.push(fullPath);
         }
         continue;
       }
@@ -140,6 +150,17 @@ async function listBucketObjectsRecursive(
         createdAt: entry.created_at ?? null,
         updatedAt: entry.updated_at ?? null,
       });
+    }
+
+    for (let i = 0; i < subFolders.length; i += 4) {
+      if (acc.length >= STORAGE_MAX_OBJECTS_PER_BUCKET) break;
+      await Promise.all(
+        subFolders
+          .slice(i, i + 4)
+          .map((folderPath) =>
+            listBucketObjectsRecursive(supabase, bucket, folderPath, depth + 1, acc)
+          )
+      );
     }
 
     if (entries.length < STORAGE_PAGE_SIZE) break;
@@ -275,23 +296,25 @@ export async function POST(req: NextRequest) {
     let deletedCount = 0;
     let freedBytes = 0;
 
-    for (const bucket of ORPHAN_CLEANUP_BUCKETS) {
-      const paths = groupedPaths[bucket];
-      for (let i = 0; i < paths.length; i += REMOVE_BATCH_SIZE) {
-        const chunk = paths.slice(i, i + REMOVE_BATCH_SIZE);
-        const { data: removed, error: remErr } = await supabase.storage
-          .from(bucket)
-          .remove(chunk);
-        if (remErr) {
-          throw new Error(`Storage(${bucket}) 삭제 실패: ${remErr.message}`);
+    await Promise.all(
+      ORPHAN_CLEANUP_BUCKETS.map(async (bucket) => {
+        const paths = groupedPaths[bucket];
+        for (let i = 0; i < paths.length; i += REMOVE_BATCH_SIZE) {
+          const chunk = paths.slice(i, i + REMOVE_BATCH_SIZE);
+          const { data: removed, error: remErr } = await supabase.storage
+            .from(bucket)
+            .remove(chunk);
+          if (remErr) {
+            throw new Error(`Storage(${bucket}) 삭제 실패: ${remErr.message}`);
+          }
+          const removedItems = removed ?? [];
+          for (const rm of removedItems) {
+            deletedCount += 1;
+            freedBytes += sizeByKey.get(`${bucket}:${rm.name}`) ?? 0;
+          }
         }
-        const removedItems = removed ?? [];
-        for (const rm of removedItems) {
-          deletedCount += 1;
-          freedBytes += sizeByKey.get(`${bucket}:${rm.name}`) ?? 0;
-        }
-      }
-    }
+      })
+    );
 
     return NextResponse.json({
       ok: true,

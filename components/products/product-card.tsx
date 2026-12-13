@@ -43,6 +43,15 @@ export interface ProductItem {
   spec_capsules?: string[] | null;
   width_mm?: number | null;
   commercial_hint?: "showcase" | "bizFridge" | "kitchen" | null;
+  voltage?: "220v" | "380v" | null;
+  manufacture_ym?: number | null;
+  capacity_metric?: {
+    value: number;
+    unit: "평" | "L" | "kg" | "박스" | "mm";
+    normalizedScore: number;
+  } | null;
+  sub_types?: string[] | null;
+  search_text?: string | null;
   image_url: string | null;
   price: number | null;
   status: string | null;

@@ -1,5 +1,6 @@
 // 파일 경로: app/api/admin/telegram-inbox/group/route.ts
 import { NextRequest, NextResponse } from "next/server";
+import { Type, type Schema } from "@google/genai";
 import { createAnonServerClient } from "../../../../../lib/supabase";
 import {
   checkRateLimit,
@@ -35,12 +36,43 @@ export const maxDuration = 60;
 const MAX_BATCH_PHOTOS = 20;
 const DEFAULT_GROUP_GEMINI_MODEL = resolveGeminiModel(
   process.env.GEMINI_GROUP_MODEL,
-  GEMINI_MODELS.defaultFlash
+  GEMINI_MODELS.groupFlashLite
 );
 const FALLBACK_GROUP_GEMINI_MODEL = resolveGeminiModel(
   process.env.GEMINI_FALLBACK_MODEL,
   GEMINI_MODELS.fallbackFlash
 );
+
+const GROUPING_RESPONSE_SCHEMA: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    groups: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          indices: {
+            type: Type.ARRAY,
+            items: { type: Type.INTEGER },
+          },
+        },
+        required: ["indices"],
+      },
+    },
+    badPhotos: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          index: { type: Type.INTEGER },
+          reason: { type: Type.STRING },
+        },
+        required: ["index", "reason"],
+      },
+    },
+  },
+  required: ["groups", "badPhotos"],
+};
 
 /**
  * 15~20장 단위 시간순 사진을 경량 썸네일(320px)로 AI에 전달해
@@ -123,10 +155,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 6개씩 동시 다운로드 (이미 텔레그램 320px 썸네일이면 Sharp 재인코딩 생략해 CPU 절감)
+    // 3개씩 동시 다운로드·리사이즈(대용량 원본 OOM 방지; 320px 썸네일 보유 시 Sharp 생략)
     const imageParts: GeminiInlineImagePart[] = [];
-    for (let start = 0; start < ordered.length; start += 6) {
-      const slice = ordered.slice(start, start + 6);
+    for (let start = 0; start < ordered.length; start += 3) {
+      const slice = ordered.slice(start, start + 3);
       const chunkParts = await Promise.all(
         slice.map(async (photo) => {
           const downloaded = await fetchTelegramFileBuffer({
@@ -200,8 +232,9 @@ ${timelineSummary}
       imageParts,
       config: {
         responseMimeType: "application/json",
+        responseSchema: GROUPING_RESPONSE_SCHEMA,
         temperature: 0.1,
-        maxOutputTokens: 2048,
+        maxOutputTokens: 1024,
         thinkingConfig: { thinkingBudget: 0 },
       },
       timeoutMs: 18000,

@@ -462,14 +462,6 @@ export async function checkRateLimit(
         | undefined;
       if (row && typeof row.allowed === "boolean") {
         const retryAfterSec = Math.max(0, Number(row.retry_after_sec) || 0);
-        const currentCount = Math.max(0, Number(row.current_count) || 0);
-        const now = Date.now();
-        pruneRateBuckets(now);
-        rateBuckets.set(hashedKey, {
-          count: currentCount,
-          resetAt:
-            retryAfterSec > 0 ? now + retryAfterSec * 1000 : now + windowMs,
-        });
         return { allowed: row.allowed, retryAfterSec };
       }
     }
@@ -531,30 +523,21 @@ export async function checkInquiryPasswordRateLimit(
     return { ...globalIpRate, reason: "ip_global" };
   }
 
-  const lockout = await checkRateLimit(
-    `pw_lockout:${inquiryId}`,
-    10,
-    15 * 60 * 1000,
-    {
+  const [lockout, ipVerifyRate] = await Promise.all([
+    checkRateLimit(`pw_lockout:${inquiryId}`, 10, 15 * 60 * 1000, {
       failureMode: "fail-closed",
       increment: false,
       rpcRunner: options?.rpcRunner,
-    }
-  );
+    }),
+    checkRateLimit(`pw_verify:${ip}:${inquiryId}`, 5, 5 * 60 * 1000, {
+      failureMode: "fail-closed",
+      increment: false,
+      rpcRunner: options?.rpcRunner,
+    }),
+  ]);
   if (!lockout.allowed) {
     return { ...lockout, reason: "lockout" };
   }
-
-  const ipVerifyRate = await checkRateLimit(
-    `pw_verify:${ip}:${inquiryId}`,
-    5,
-    5 * 60 * 1000,
-    {
-      failureMode: "fail-closed",
-      increment: false,
-      rpcRunner: options?.rpcRunner,
-    }
-  );
   if (!ipVerifyRate.allowed) {
     return { ...ipVerifyRate, reason: "lockout" };
   }
@@ -741,12 +724,6 @@ export async function checkNotificationIdempotency(
         if (row && typeof row.is_duplicate === "boolean") {
           const status =
             (row.current_status as NotificationAttemptStatus) || "PENDING";
-          const now = Date.now();
-          notificationDedupCache.set(hashedKey, {
-            status,
-            expiresAt: now + ttlMs,
-            updatedAt: now,
-          });
           return { isDuplicate: row.is_duplicate, status };
         }
       }
@@ -764,26 +741,29 @@ export async function markNotificationSent(
   channel = "telegram"
 ): Promise<void> {
   const hashedKey = hashNotificationDedupKey(dedupKey, channel);
-  const now = Date.now();
-  notificationDedupCache.set(hashedKey, {
-    status: "SENT",
-    expiresAt: now + ttlMs,
-    updatedAt: now,
-  });
 
   if (hasServiceRoleConfig()) {
     try {
       const supabase = createServiceRoleClient();
-      await supabase.rpc("complete_notification_idempotency", {
+      const { error } = await supabase.rpc("complete_notification_idempotency", {
         p_dedup_key: hashedKey,
         p_status: "SENT",
         p_ttl_sec: Math.max(10, Math.ceil(ttlMs / 1000)),
         p_error: null,
       });
+      if (!error) return;
     } catch {
       // Non-blocking fallback
     }
   }
+
+  const now = Date.now();
+  pruneNotificationDedupCache(now);
+  notificationDedupCache.set(hashedKey, {
+    status: "SENT",
+    expiresAt: now + ttlMs,
+    updatedAt: now,
+  });
 }
 
 export async function markNotificationFailed(
@@ -792,26 +772,29 @@ export async function markNotificationFailed(
   channel = "telegram"
 ): Promise<void> {
   const hashedKey = hashNotificationDedupKey(dedupKey, channel);
-  const now = Date.now();
-  notificationDedupCache.set(hashedKey, {
-    status: "FAILED",
-    expiresAt: now + 60 * 1000,
-    updatedAt: now,
-  });
 
   if (hasServiceRoleConfig()) {
     try {
       const supabase = createServiceRoleClient();
-      await supabase.rpc("complete_notification_idempotency", {
+      const { error } = await supabase.rpc("complete_notification_idempotency", {
         p_dedup_key: hashedKey,
         p_status: "FAILED",
         p_ttl_sec: 60,
         p_error: errorMessage ? errorMessage.slice(0, 240) : "dispatch_failed",
       });
+      if (!error) return;
     } catch {
       // Non-blocking fallback
     }
   }
+
+  const now = Date.now();
+  pruneNotificationDedupCache(now);
+  notificationDedupCache.set(hashedKey, {
+    status: "FAILED",
+    expiresAt: now + 60 * 1000,
+    updatedAt: now,
+  });
 }
 
 const ALLOWED_MIME_TYPES = new Set([

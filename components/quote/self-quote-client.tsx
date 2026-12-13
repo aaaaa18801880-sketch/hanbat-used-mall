@@ -107,6 +107,9 @@ async function copyQuoteTextSafe(text: string): Promise<boolean> {
   }
 }
 
+const INITIAL_VISIBLE_QUOTE_ITEMS = 30;
+const QUOTE_VISIBLE_STEP = 30;
+
 export function SelfQuoteClient({
   initialProducts,
 }: {
@@ -117,6 +120,7 @@ export function SelfQuoteClient({
   const [selectedSubcategory, setSelectedSubcategory] =
     useState<string>(ALL_SUBCATEGORY_ID);
   const [searchQuery, setSearchQuery] = useState("");
+  const [visibleLimit, setVisibleLimit] = useState(INITIAL_VISIBLE_QUOTE_ITEMS);
   const [docOpen, setDocOpen] = useState(false);
 
   const basketMap = useMemo(() => {
@@ -174,6 +178,7 @@ export function SelfQuoteClient({
   const handleSelectCategory = (nextCategory: string) => {
     setSelectedCategory(nextCategory);
     setSelectedSubcategory(ALL_SUBCATEGORY_ID);
+    setVisibleLimit(INITIAL_VISIBLE_QUOTE_ITEMS);
   };
 
   const filteredProducts = useMemo(() => {
@@ -437,7 +442,10 @@ export function SelfQuoteClient({
                             key={sub.id}
                             type="button"
                             aria-pressed={active}
-                            onClick={() => setSelectedSubcategory(sub.id)}
+                            onClick={() => {
+                              setSelectedSubcategory(sub.id);
+                              setVisibleLimit(INITIAL_VISIBLE_QUOTE_ITEMS);
+                            }}
                             className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 py-1 text-hb-xs leading-none whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
                               active
                                 ? "border-hb-orange-border bg-hb-orange-subtle text-hb-brand-text font-semibold"
@@ -469,7 +477,10 @@ export function SelfQuoteClient({
                     <input
                       type="search"
                       value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onChange={(e) => {
+                        setSearchQuery(e.target.value);
+                        setVisibleLimit(INITIAL_VISIBLE_QUOTE_ITEMS);
+                      }}
                       placeholder="제품명·모델명 검색 (예: 45박스, 벽걸이, 삼성)"
                       aria-label="셀프견적 매물 검색"
                       className="w-full h-10 bg-transparent pl-10 pr-10 text-hb-sm text-hb-ink placeholder:text-hb-text-muted focus:outline-none"
@@ -529,7 +540,8 @@ export function SelfQuoteClient({
                       )}
                     </div>
                   ) : (
-                    filteredProducts.map((product) => {
+                    <>
+                      {filteredProducts.slice(0, visibleLimit).map((product) => {
                       const inBasket = basketMap.get(product.id);
                       const firstImg = splitImages(product.image_url)[0] || null;
                       const normalizedCat = normalizeProductCategory(product.category);
@@ -604,7 +616,21 @@ export function SelfQuoteClient({
                           </button>
                         </div>
                       );
-                    })
+                    })}
+                      {filteredProducts.length > visibleLimit && (
+                        <div className="p-4 text-center bg-hb-canvas/40">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setVisibleLimit((prev) => prev + QUOTE_VISIBLE_STEP)
+                            }
+                            className="hb-btn-outline h-10 px-5 text-hb-sm font-bold rounded-full cursor-pointer [touch-action:manipulation]"
+                          >
+                            매물 더 보기 ({visibleLimit}/{filteredProducts.length})
+                          </button>
+                        </div>
+                      )}
+                    </>
                   )}
                 </div>
               </div>

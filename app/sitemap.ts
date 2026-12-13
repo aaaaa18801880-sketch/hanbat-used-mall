@@ -1,6 +1,6 @@
 // 파일 경로: app/sitemap.ts
 import { MetadataRoute } from "next";
-import { supabase } from "../lib/supabase";
+import { createAnonServerClient } from "../lib/supabase";
 import {
   STORE,
   PRODUCT_STATUS,
@@ -84,18 +84,36 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  try {
-    const { data: products } = await supabase
-      .from("products")
-      .select("id, created_at, category, status")
-      .neq("category", "배송인증")
-      .neq("status", PRODUCT_STATUS.PENDING_REVIEW)
-      .order("created_at", { ascending: false })
-      .limit(1000);
+  const hasSupabaseEnv = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  );
+  const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
 
-    const productRoutes: MetadataRoute.Sitemap = (products ?? [])
-      .filter((p) => !isProductPendingReview(p.status))
-      .map((p) => {
+  if (!hasSupabaseEnv) {
+    return staticRoutes;
+  }
+
+  const supabase = createAnonServerClient();
+  const { data: products, error } = await supabase
+    .from("products")
+    .select("id, created_at, status")
+    .neq("category", "배송인증")
+    .neq("status", PRODUCT_STATUS.PENDING_REVIEW)
+    .order("created_at", { ascending: false })
+    .limit(1000);
+
+  if (error) {
+    console.error("[sitemap] 상품 조회 실패:", error.message);
+    if (!isBuildPhase) {
+      throw new Error(`[sitemap] 상품 조회 실패: ${error.message}`);
+    }
+    return staticRoutes;
+  }
+
+  const productRoutes: MetadataRoute.Sitemap = (products ?? [])
+    .filter((p) => !isProductPendingReview(p.status))
+    .map((p) => {
       const sold = isProductSold(p.status);
       return {
         url: `${baseUrl}/${p.id}`,
@@ -105,8 +123,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       };
     });
 
-    return [...staticRoutes, ...productRoutes];
-  } catch {
-    return staticRoutes;
-  }
+  return [...staticRoutes, ...productRoutes];
 }

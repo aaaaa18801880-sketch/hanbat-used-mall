@@ -61,44 +61,48 @@ export async function POST(
       failureMode: "fail-open",
     });
 
-    // [SEC-005] 상품 기본 조회는 공개 권한(Anon Client)으로 수행하고, 실제 조회수 증가 쓰기만 Service Role 사용
-    const anonClient = createAnonServerClient();
-    const { data: product, error: fetchErr } = await anonClient
-      .from("products")
-      .select("id, views")
-      .eq("id", id)
-      .single();
-
-    if (fetchErr || !product) {
-      return NextResponse.json(
-        { error: "상품을 찾을 수 없습니다." },
-        { status: 404 }
-      );
-    }
-
-    const currentViews = Number(product.views) || 0;
-
     if (!rate.allowed) {
       return NextResponse.json({
         success: true,
         deduplicated: true,
-        views: currentViews,
       });
     }
 
-    let nextViews = currentViews + 1;
     const serviceClient = createServiceRoleClient();
+    let nextViews: number | null = null;
 
-    // 1순위: PostgreSQL 원자적(Atomic) 증가 RPC 호출 시도 (Race Condition 방지)
+    // 1순위: PostgreSQL 원자적(Atomic) 증가 RPC 단건 호출 (사전 SELECT 제거로 DB 왕복 축소)
     const { data: rpcViews, error: rpcErr } = await serviceClient.rpc(
       "increment_product_views",
       { target_id: id }
     );
 
-    if (!rpcErr && typeof rpcViews === "number") {
-      nextViews = rpcViews;
+    if (!rpcErr) {
+      if (typeof rpcViews === "number") {
+        nextViews = rpcViews;
+      } else {
+        return NextResponse.json(
+          { error: "상품을 찾을 수 없습니다." },
+          { status: 404 }
+        );
+      }
     } else {
-      // 2순위: RPC 미설치 환경 호환을 위한 안전한 폴백 업데이트
+      // 2순위: RPC 미설치 환경 호환을 위한 폴백 조회 + 업데이트
+      const anonClient = createAnonServerClient();
+      const { data: product, error: fetchErr } = await anonClient
+        .from("products")
+        .select("id, views")
+        .eq("id", id)
+        .single();
+
+      if (fetchErr || !product) {
+        return NextResponse.json(
+          { error: "상품을 찾을 수 없습니다." },
+          { status: 404 }
+        );
+      }
+
+      nextViews = (Number(product.views) || 0) + 1;
       const { error: updateErr } = await serviceClient
         .from("products")
         .update({ views: nextViews })

@@ -9,9 +9,9 @@ process.env.NEXT_PUBLIC_SUPABASE_URL ||= "https://example.supabase.co";
 process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||= "anon-test-key";
 
 const NEXT_SERVER_STUB =
-  "data:text/javascript,export class NextRequest extends Request {} export const NextResponse = { json: (b, i) => Response.json(b, i) };";
+  "data:text/javascript,export class NextRequest extends Request {} export const NextResponse = { json: (b, i) => Response.json(b, i) }; export function after(fn) { if (typeof fn === 'function') Promise.resolve().then(fn); }";
 const NEXT_CACHE_STUB =
-  "data:text/javascript,export function revalidatePath() {} export function revalidateTag() {}";
+  "data:text/javascript,export function revalidatePath() {} export function revalidateTag() {} export function unstable_cache(fn) { return fn; }";
 
 const EXTENSIONS = [".ts", ".tsx", "/index.ts", "/index.tsx", ".js", ".mjs"];
 

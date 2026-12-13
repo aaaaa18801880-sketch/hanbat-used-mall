@@ -647,7 +647,18 @@ export function CopyPromoPostButton({
 
   const handleCopyPromo = async () => {
     try {
-      const text = generatePromoPostText(product);
+      let description = product.description;
+      if (description === undefined) {
+        const { supabase } = await import("../../lib/supabase");
+        const { data } = await supabase
+          .from("products")
+          .select("description")
+          .eq("id", product.id)
+          .maybeSingle();
+        description =
+          typeof data?.description === "string" ? data.description : "";
+      }
+      const text = generatePromoPostText({ ...product, description });
       await navigator.clipboard.writeText(text);
       toast.success(
         "블로그·당근마켓용 홍보글 양식이 복사되었습니다. 그대로 붙여넣기(Ctrl+V) 하세요!"
@@ -690,6 +701,7 @@ export function CopyPromoPostButton({
  */
 export function InteractiveChecklistAndCta({
   product,
+  specSummary,
   categoryLabel,
   sold,
   modelName,
@@ -703,6 +715,7 @@ export function InteractiveChecklistAndCta({
     condition_grade?: string | null;
     description?: string | null;
   };
+  specSummary?: string | null;
   categoryLabel: string;
   sold: boolean;
   modelName: string | null;
@@ -845,7 +858,7 @@ export function InteractiveChecklistAndCta({
               price: product.price,
               status: product.status,
               conditionGrade: product.condition_grade,
-              description: product.description || "",
+              description: product.description ?? specSummary ?? "",
               modelName,
               imageUrl: firstImageUrl,
               quantity: 1,

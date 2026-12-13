@@ -42,15 +42,53 @@ export async function extractValidatedImageParts(
     };
   }
 
+  const sharpMod = await import("sharp").catch(() => null);
+  const sharpFn = sharpMod?.default ?? null;
+  const NORMALIZE_THRESHOLD_BYTES = 350 * 1024;
+
+  const imageParts = await Promise.all(
+    fileValidation.validated.map(async (item): Promise<GeminiInlineImagePart> => {
+      const approxBytes = Math.floor((item.base64.length * 3) / 4);
+      if (
+        sharpFn &&
+        (approxBytes > NORMALIZE_THRESHOLD_BYTES || item.mimeType !== "image/jpeg")
+      ) {
+        try {
+          const normalized = await sharpFn(Buffer.from(item.base64, "base64"), {
+            failOn: "none",
+          })
+            .rotate()
+            .resize({
+              width: 1280,
+              height: 1280,
+              fit: "inside",
+              withoutEnlargement: true,
+            })
+            .jpeg({ quality: 78 })
+            .toBuffer();
+          return {
+            inlineData: {
+              mimeType: "image/jpeg",
+              data: normalized.toString("base64"),
+            },
+          };
+        } catch {
+          // Sharp 변환 실패 시 검증된 원본 폴백
+        }
+      }
+      return {
+        inlineData: {
+          mimeType: item.mimeType,
+          data: item.base64,
+        },
+      };
+    })
+  );
+
   return {
     ok: true,
-    count: fileValidation.validated.length,
-    imageParts: fileValidation.validated.map((item) => ({
-      inlineData: {
-        mimeType: item.mimeType,
-        data: item.base64,
-      },
-    })),
+    count: imageParts.length,
+    imageParts,
   };
 }
 

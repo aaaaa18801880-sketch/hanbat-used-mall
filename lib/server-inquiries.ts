@@ -10,6 +10,15 @@ import { signInquiryImageLists } from "./inquiry-attachments";
 export const SAFE_INQUIRY_SELECT_COLUMNS =
   "id, name, phone, inquiry_type, category, model, condition_grade, region, description, images, image_url, is_notice, status, admin_reply, created_at";
 
+const PUBLIC_NOTICE_SELECT_COLUMNS =
+  "id, name, inquiry_type, category, model, region, description, images, image_url, is_notice, status, created_at";
+
+const PUBLIC_REGULAR_INQUIRY_SELECT_COLUMNS =
+  "id, name, inquiry_type, category, model, region, images, image_url, is_notice, status, created_at";
+
+const HOME_RECENT_INQUIRY_SELECT_COLUMNS =
+  "id, name, inquiry_type, category, model, region, status, is_notice, created_at";
+
 export interface RawInquiryRow {
   id: number | string;
   name?: string | null;
@@ -166,18 +175,52 @@ export async function fetchSanitizedInquiryList(options: {
     ? createAnonServerClient(options.accessToken)
     : createServiceRoleClient();
 
-  const { data, error } = await supabase
-    .from("purchase_requests")
-    .select(SAFE_INQUIRY_SELECT_COLUMNS)
-    .order("created_at", { ascending: false })
-    .limit(effectiveLimit);
+  let rows: RawInquiryRow[] = [];
+  if (options.isAdmin) {
+    const { data, error } = await supabase
+      .from("purchase_requests")
+      .select(SAFE_INQUIRY_SELECT_COLUMNS)
+      .order("created_at", { ascending: false })
+      .limit(effectiveLimit);
 
-  if (error) {
-    console.error("문의 목록 조회 오류:", error.message);
-    return { inquiries: [], error: { message: error.message } };
+    if (error) {
+      console.error("문의 목록 조회 오류:", error.message);
+      return { inquiries: [], error: { message: error.message } };
+    }
+    rows = (data ?? []) as RawInquiryRow[];
+  } else {
+    const [noticeRes, regularRes] = await Promise.all([
+      supabase
+        .from("purchase_requests")
+        .select(PUBLIC_NOTICE_SELECT_COLUMNS)
+        .eq("is_notice", true)
+        .order("created_at", { ascending: false })
+        .limit(20),
+      supabase
+        .from("purchase_requests")
+        .select(PUBLIC_REGULAR_INQUIRY_SELECT_COLUMNS)
+        .or("is_notice.is.null,is_notice.eq.false")
+        .order("created_at", { ascending: false })
+        .limit(effectiveLimit),
+    ]);
+
+    const firstError = noticeRes.error || regularRes.error;
+    if (firstError) {
+      console.error("문의 목록 조회 오류:", firstError.message);
+      return { inquiries: [], error: { message: firstError.message } };
+    }
+    const merged = [
+      ...((noticeRes.data ?? []) as RawInquiryRow[]),
+      ...((regularRes.data ?? []) as RawInquiryRow[]),
+    ];
+    merged.sort(
+      (a, b) =>
+        new Date(b.created_at ?? 0).getTime() -
+        new Date(a.created_at ?? 0).getTime()
+    );
+    rows = merged.slice(0, effectiveLimit);
   }
 
-  const rows = (data ?? []) as RawInquiryRow[];
   const rawImageLists = rows.map((row) => extractInquiryImages(row));
   const signTargetLists = rows.map((row, idx) =>
     options.isAdmin || Boolean(row.is_notice) ? rawImageLists[idx] : []
@@ -193,6 +236,62 @@ export async function fetchSanitizedInquiryList(options: {
   ) as SanitizedInquiryListItem[];
 
   return { inquiries: sanitized, error: null };
+}
+
+export interface HomeRecentPublicInquiry {
+  id: number | string;
+  name: string;
+  masked_name: string;
+  inquiry_type: string;
+  category: string;
+  is_notice: boolean;
+  status: string;
+  created_at: string | null | undefined;
+}
+
+/**
+ * 홈(/) 최근 문의 섹션 전용 초경량 로더
+ * - 공지를 제외하고 연락처·본문·첨부 서명 없이 목록 표시에 필요한 최소 컬럼만 조회합니다.
+ */
+export async function fetchHomeRecentPublicInquiries(
+  limit = 12
+): Promise<{ inquiries: HomeRecentPublicInquiry[]; loaded: boolean }> {
+  try {
+    if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      return { inquiries: [], loaded: false };
+    }
+    const supabase = createServiceRoleClient();
+    const { data, error } = await supabase
+      .from("purchase_requests")
+      .select(HOME_RECENT_INQUIRY_SELECT_COLUMNS)
+      .or("is_notice.is.null,is_notice.eq.false")
+      .order("created_at", { ascending: false })
+      .limit(limit);
+
+    if (error) {
+      console.error("[home] 최근 문의 조회 오류:", error.message);
+      return { inquiries: [], loaded: false };
+    }
+
+    const inquiries = ((data ?? []) as RawInquiryRow[]).map((row) => {
+      const maskedName = maskName(row.name);
+      return {
+        id: row.id,
+        name: maskedName,
+        masked_name: maskedName,
+        inquiry_type: resolveDisplayInquiryType(row, false, false),
+        category:
+          row.category || (row.model ? `${row.model} 매입 문의` : "문의드립니다."),
+        is_notice: false,
+        status: row.status || "접수",
+        created_at: row.created_at,
+      };
+    });
+
+    return { inquiries, loaded: true };
+  } catch {
+    return { inquiries: [], loaded: false };
+  }
 }
 
 /**

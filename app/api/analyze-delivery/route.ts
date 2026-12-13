@@ -1,5 +1,6 @@
 // 파일 경로: app/api/analyze-delivery/route.ts
 import { NextRequest, NextResponse } from "next/server";
+import { Type, type Schema } from "@google/genai";
 import { STORE } from "../../../lib/site";
 import {
   checkRateLimit,
@@ -26,6 +27,22 @@ const FALLBACK_GEMINI_MODEL = resolveGeminiModel(
   process.env.GEMINI_FALLBACK_MODEL,
   "gemini-2.5-flash"
 );
+
+const DELIVERY_ANALYSIS_RESPONSE_SCHEMA: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    title: { type: Type.STRING },
+    observedElements: {
+      type: Type.ARRAY,
+      items: { type: Type.STRING },
+    },
+    needsReview: {
+      type: Type.ARRAY,
+      items: { type: Type.STRING },
+    },
+  },
+  required: ["title", "observedElements", "needsReview"],
+};
 
 export async function POST(req: NextRequest) {
   try {
@@ -102,8 +119,10 @@ export async function POST(req: NextRequest) {
       imageParts: imgResult.imageParts,
       config: {
         responseMimeType: "application/json",
+        responseSchema: DELIVERY_ANALYSIS_RESPONSE_SCHEMA,
         temperature: 0.1,
-        maxOutputTokens: 2048,
+        maxOutputTokens: 512,
+        thinkingConfig: { thinkingBudget: 0 },
       },
     });
 

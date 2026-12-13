@@ -1,7 +1,7 @@
 // 파일 경로: app/api/guides/[slug]/engagement/route.ts
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
-import { getInfoGuideBySlug } from "../../../../../lib/info-guides";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { isKnownGuideSlug } from "../../../../../lib/guides/slugs";
 import {
   fetchGuideStatsBySlug,
   isMissingGuideStatsTableError,
@@ -44,7 +44,7 @@ export async function GET(
   { params }: { params: Promise<{ slug: string }> },
 ) {
   const { slug } = await params;
-  if (!isValidGuideSlugFormat(slug) || !getInfoGuideBySlug(slug)) {
+  if (!isValidGuideSlugFormat(slug) || !isKnownGuideSlug(slug)) {
     return NextResponse.json(
       { error: "가이드 글을 찾을 수 없습니다." },
       { status: 404 },
@@ -54,7 +54,7 @@ export async function GET(
   const stat = await fetchGuideStatsBySlug(slug);
   return NextResponse.json(stat, {
     headers: {
-      "Cache-Control": "no-store",
+      "Cache-Control": "public, max-age=10, s-maxage=15, stale-while-revalidate=30",
     },
   });
 }
@@ -72,7 +72,7 @@ export async function POST(
     }
 
     const { slug } = await params;
-    if (!isValidGuideSlugFormat(slug) || !getInfoGuideBySlug(slug)) {
+    if (!isValidGuideSlugFormat(slug) || !isKnownGuideSlug(slug)) {
       return NextResponse.json(
         { error: "유효한 가이드 글이 아닙니다." },
         { status: 404 },
@@ -140,11 +140,10 @@ export async function POST(
 
     if (!rate.allowed) {
       if (action === "view") {
-        const current = await fetchGuideStatsBySlug(slug);
         return NextResponse.json({
           success: true,
           deduplicated: true,
-          ...current,
+          slug,
         });
       }
       return NextResponse.json(
@@ -195,6 +194,7 @@ export async function POST(
       try {
         revalidatePath("/guide");
         revalidatePath(`/guide/${slug}`);
+        revalidateTag("guide-stats", "max");
       } catch {
         // ignore revalidate error
       }

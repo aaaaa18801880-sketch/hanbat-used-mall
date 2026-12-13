@@ -1,15 +1,18 @@
 // 파일 경로: app/quote/page.tsx
 import type { Metadata } from "next";
-import { supabase } from "../../lib/supabase";
+import { createAnonServerClient } from "../../lib/supabase";
 import {
   PRODUCT_STATUS,
   STORE,
   isProductPendingReview,
   isProductSold,
+  normalizeProductCategory,
+  splitImages,
   toProductCardSummary,
   type ProductCardSummaryItem,
   type ProductCardSummarySource,
 } from "../../lib/site";
+import { isEligibleForSelfQuoteList } from "../../lib/product-card-meta";
 import { serializeJsonLd } from "../../lib/json-ld";
 import { buildBreadcrumbJsonLd } from "../../lib/seo-schema";
 import { SiteHeader, SiteFooter, MobileCtaBar } from "../../lib/ui";
@@ -44,29 +47,53 @@ export const metadata: Metadata = {
 
 export default async function QuotePage() {
   let initialProducts: ProductCardSummaryItem[] = [];
+  const hasSupabaseEnv = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  );
+  const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
 
-  try {
+  if (hasSupabaseEnv) {
+    const supabase = createAnonServerClient();
     const { data, error } = await supabase
       .from("products")
       .select(
-        "id, title, category, description, image_url, price, status, condition_grade, views, created_at"
+        "id, title, category, description, image_url, price, status, condition_grade, created_at"
       )
       .neq("category", "배송인증")
       .neq("status", PRODUCT_STATUS.PENDING_REVIEW)
+      .neq("status", PRODUCT_STATUS.SOLD)
       .order("created_at", { ascending: false })
       .limit(300);
 
     if (error) {
       console.error("[quote/page] SSR 상품 조회 실패:", error.message);
+      if (!isBuildPhase) {
+        throw new Error(`[quote/page] SSR 상품 조회 실패: ${error.message}`);
+      }
     } else {
       initialProducts = ((data ?? []) as ProductCardSummarySource[])
         .filter(
           (p) => !isProductPendingReview(p.status) && !isProductSold(p.status)
         )
-        .map(toProductCardSummary);
+        .map((p) => {
+          const summary = toProductCardSummary(p);
+          const firstImg = splitImages(summary.image_url)[0] ?? null;
+          return {
+            ...summary,
+            image_url: firstImg,
+            views: null,
+            commercial_hint: null,
+          };
+        })
+        .filter((product) =>
+          isEligibleForSelfQuoteList({
+            title: product.title,
+            category: normalizeProductCategory(product.category),
+            modelName: product.model_name,
+          })
+        );
     }
-  } catch (err) {
-    console.error("[quote/page] SSR 상품 조회 예외:", err);
   }
 
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([

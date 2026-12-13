@@ -40,7 +40,6 @@ export function HomeLocationInquirySection({
   onOpenInquiry,
 }: {
   recent: HomeInquiryRow[];
-  totalInquiryCount?: number | null;
   onOpenInquiry: (type?: InquiryTypeValue, productTitle?: string) => void;
 }) {
   const [mapMode, setMapMode] = useState<"schematic" | "exterior">("schematic");

@@ -1,11 +1,11 @@
 // 파일 경로: app/[id]/page.tsx
 import type { Metadata } from "next";
-import { cache } from "react";
+import { cache, Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
-import { supabase } from "../../lib/supabase";
+import { createAnonServerClient } from "../../lib/supabase";
 import { serializeJsonLd } from "../../lib/json-ld";
 import { resolveGuideThumbnail } from "../../lib/guides/thumbnails";
 import {
@@ -17,7 +17,6 @@ import {
   isProductSold,
   PRODUCT_STATUS,
   getCategoryWarrantyInfo,
-  buildProductInquiryHref,
   normalizeProductCategory,
   formatOfferPriceValidUntil,
   formatProductPrice,
@@ -25,9 +24,11 @@ import {
   extractManufacturerBrand,
   extractModelName,
   extractSpecCapsules,
+  extractWidthMmFromText,
   getCategoryFaqs,
   mightHaveRefrigeratorDiagram,
   toProductCardSummary,
+  type ProductCardSummarySource,
 } from "../../lib/site";
 import {
   SiteHeader,
@@ -60,14 +61,70 @@ const RefrigeratorCompartmentDiagram = dynamic(() =>
 
 export const revalidate = 300;
 
+const PRODUCT_DETAIL_COLUMNS =
+  "id, title, category, description, image_url, price, status, condition_grade, views, created_at";
+
 const getProductById = cache(async (id: string) => {
+  const supabase = createAnonServerClient();
   const { data: product, error } = await supabase
     .from("products")
-    .select("*")
+    .select(PRODUCT_DETAIL_COLUMNS)
     .eq("id", id)
     .single();
   return { product, error };
 });
+
+async function RelatedProductsSection({
+  excludeId,
+  rawCategory,
+  categoryLabel,
+}: {
+  excludeId: string;
+  rawCategory: string | null;
+  categoryLabel: string;
+}) {
+  if (!rawCategory) return null;
+  const supabase = createAnonServerClient();
+  const { data: relatedRows } = await supabase
+    .from("products")
+    .select(
+      "id, title, category, description, image_url, price, status, condition_grade, created_at"
+    )
+    .neq("category", "배송인증")
+    .neq("status", PRODUCT_STATUS.PENDING_REVIEW)
+    .neq("status", PRODUCT_STATUS.SOLD)
+    .neq("id", excludeId)
+    .eq("category", rawCategory)
+    .order("created_at", { ascending: false })
+    .limit(4);
+
+  const relatedProducts = ((relatedRows ?? []) as ProductCardSummarySource[]).map(
+    toProductCardSummary
+  );
+
+  if (relatedProducts.length === 0) return null;
+
+  return (
+    <section className="mt-9 pt-7 border-t border-hb-border">
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-hb-lg sm:text-hb-xl font-bold text-hb-ink">
+          같은 카테고리의 다른 실매물
+        </h2>
+        <Link
+          href={`/gallery?category=${encodeURIComponent(categoryLabel)}`}
+          className="text-hb-xs sm:text-hb-sm font-bold text-hb-ink hover:text-hb-brand-text underline underline-offset-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+        >
+          {categoryLabel} 전체 보기 →
+        </Link>
+      </div>
+      <div className="hb-product-grid grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-5 sm:gap-y-10">
+        {relatedProducts.map((rel) => (
+          <ProductCard key={rel.id} product={rel as ProductItem} />
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export async function generateMetadata({
   params,
@@ -209,31 +266,20 @@ export default async function ProductDetailPage({
   const createdDate = product.created_at
     ? new Date(product.created_at).toLocaleDateString("ko-KR")
     : null;
-
-  const inquiryHref = buildProductInquiryHref({
-    productId: String(product.id),
-    title: product.title,
-    category: categoryLabel,
-    sold,
-    modelName,
-  });
-
-  const { data: relatedRows } = await supabase
-    .from("products")
-    .select(
-      "id, title, category, description, image_url, price, status, condition_grade, views, created_at"
-    )
-    .neq("category", "배송인증")
-    .neq("status", PRODUCT_STATUS.PENDING_REVIEW)
-    .neq("status", PRODUCT_STATUS.SOLD)
-    .neq("id", id)
-    .eq("category", product.category)
-    .order("created_at", { ascending: false })
-    .limit(4);
-
-  const relatedProducts = ((relatedRows ?? []) as ProductItem[]).map(
-    toProductCardSummary
+  const combinedSpecText = `${product.title || ""}\n${product.description || ""}`;
+  const isThreePhase = /삼상|3\s*상|380\s*V/i.test(combinedSpecText);
+  const tripleSizeMatch = combinedSpecText.match(
+    /\b(\d{3,4})\s*[x×*]\s*(\d{3,4})\s*[x×*]\s*(\d{3,4})\b/i
   );
+  const widthCmMatch = combinedSpecText.match(/(?:가로|폭)\s*[:：]?\s*(\d{2,3})\s*cm/i);
+  const estimatedWidthMm = (() => {
+    if (tripleSizeMatch) {
+      const w = Number(tripleSizeMatch[1]);
+      if (w >= 350 && w <= 3000) return w;
+    }
+    if (widthCmMatch) return Number(widthCmMatch[1]) * 10;
+    return extractWidthMmFromText(combinedSpecText);
+  })();
 
   const warrantySummary = getCategoryWarrantyInfo(categoryLabel).detailLabel;
 
@@ -413,7 +459,6 @@ export default async function ProductDetailPage({
                 price: product.price,
                 status: product.status,
                 condition_grade: product.condition_grade,
-                description: product.description,
               }}
             />
             <CopyProductLinkButton productTitle={product.title} />
@@ -565,8 +610,8 @@ export default async function ProductDetailPage({
                   price: product.price,
                   status: product.status,
                   condition_grade: product.condition_grade,
-                  description: product.description,
                 }}
+                specSummary={specCapsules.join(" · ")}
                 categoryLabel={categoryLabel}
                 sold={sold}
                 modelName={modelName}
@@ -601,8 +646,9 @@ export default async function ProductDetailPage({
             <V2SpatialFitPlanner
               productId={String(product.id)}
               title={product.title}
-              description={product.description}
               category={categoryLabel}
+              overrideWidthMm={estimatedWidthMm}
+              isThreePhaseOverride={isThreePhase}
             />
 
             <CategoryNoticeGuideBanner
@@ -612,27 +658,28 @@ export default async function ProductDetailPage({
           </div>
         </div>
 
-        {/* 동일 카테고리 추천 매물 4선 */}
-        {relatedProducts.length > 0 && (
-          <section className="mt-9 pt-7 border-t border-hb-border">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-hb-lg sm:text-hb-xl font-bold text-hb-ink">
-                같은 카테고리의 다른 실매물
-              </h2>
-              <Link
-                href={`/gallery?category=${encodeURIComponent(categoryLabel)}`}
-                className="text-hb-xs sm:text-hb-sm font-bold text-hb-ink hover:text-hb-brand-text underline underline-offset-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
-              >
-                {categoryLabel} 전체 보기 →
-              </Link>
-            </div>
-            <div className="hb-product-grid grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-5 sm:gap-y-10">
-              {relatedProducts.map((rel) => (
-                <ProductCard key={rel.id} product={rel} />
-              ))}
-            </div>
-          </section>
-        )}
+        {/* 동일 카테고리 추천 매물 4선 (독립 Suspense 스트리밍) */}
+        <Suspense
+          fallback={
+            <section className="mt-9 pt-7 border-t border-hb-border">
+              <div className="h-6 w-48 rounded bg-hb-canvas animate-pulse mb-4" />
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="aspect-[4/5] rounded-xl bg-hb-canvas animate-pulse"
+                  />
+                ))}
+              </div>
+            </section>
+          }
+        >
+          <RelatedProductsSection
+            excludeId={id}
+            rawCategory={product.category}
+            categoryLabel={categoryLabel}
+          />
+        </Suspense>
 
         {/* [기능 8] 해당 품목 구매·설치 관련 자주 묻는 질문 (FAQ — DOM 보존형 접기/펼치기) */}
         <DetailCollapsibleSection
@@ -743,11 +790,7 @@ export default async function ProductDetailPage({
           category: categoryLabel,
           price: product.price,
           status: product.status,
-          conditionGrade: product.condition_grade,
-          description: product.description,
           modelName,
-          imageUrl: images[0] || null,
-          inquiryHref,
         }}
       />
     </div>

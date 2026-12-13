@@ -211,20 +211,31 @@ export default function IntegratedAdminDashboard() {
     const run = (async () => {
       setLoadingData(true);
       try {
-        // 500건 하드 상한으로 인한 누락 방지를 위해 1,000건씩 최대 2,000건까지 페이징 조회
-        const collectedProducts: AdminProductRow[] = [];
-        const PAGE_SIZE = 1000;
-        for (let offset = 0; offset < 2000; offset += PAGE_SIZE) {
-          const { data: batch, error: prodErr } = await supabase
-            .from("products")
-            .select("*")
-            .order("created_at", { ascending: false })
-            .range(offset, offset + PAGE_SIZE - 1);
-          if (prodErr) break;
-          const rows = (batch ?? []) as AdminProductRow[];
-          collectedProducts.push(...rows);
-          if (rows.length < PAGE_SIZE) break;
-        }
+        const loadProducts = async (): Promise<AdminProductRow[]> => {
+          const collectedProducts: AdminProductRow[] = [];
+          const PAGE_SIZE = 1000;
+          for (let offset = 0; offset < 2000; offset += PAGE_SIZE) {
+            const { data: batch, error: prodErr } = await supabase
+              .from("products")
+              .select(
+                "id, title, category, description, image_url, price, status, condition_grade, views, created_at"
+              )
+              .order("created_at", { ascending: false })
+              .range(offset, offset + PAGE_SIZE - 1);
+            if (prodErr) break;
+            const rows = (batch ?? []) as AdminProductRow[];
+            collectedProducts.push(...rows);
+            if (rows.length < PAGE_SIZE) break;
+          }
+          return collectedProducts;
+        };
+
+        const headers = await getAdminAuthHeaders();
+        const [collectedProducts, inqRes, tgRes] = await Promise.all([
+          loadProducts(),
+          fetch("/api/inquiries", { headers }),
+          fetch("/api/admin/telegram-inbox", { headers, cache: "no-store" }),
+        ]);
 
         setProducts(
           collectedProducts.filter((p) => p.category !== "배송인증")
@@ -241,11 +252,6 @@ export default function IntegratedAdminDashboard() {
             }))
         );
 
-        const headers = await getAdminAuthHeaders();
-        const [inqRes, tgRes] = await Promise.all([
-          fetch("/api/inquiries", { headers }),
-          fetch("/api/admin/telegram-inbox", { headers, cache: "no-store" }),
-        ]);
         if (inqRes.ok) {
           const json = await inqRes.json();
           setInquiries(json.inquiries || []);

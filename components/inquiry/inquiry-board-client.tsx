@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import toast from "react-hot-toast";
 import { useIsAdminSession } from "../../lib/use-admin-session";
 import {
@@ -29,19 +30,48 @@ import {
   SiteHeader,
   SiteFooter,
   MobileCtaBar,
-  AdminLoginModal,
 } from "../../lib/ui";
-import {
-  UnifiedInquiryForm,
-  type LinkedProductContext,
-} from "./unified-inquiry-form";
-import { V2InquirySectionWithWizard } from "./v2-wizard-quick-inquiry";
+import type { LinkedProductContext } from "./unified-inquiry-form";
 import {
   InquiryDetailModal,
   InquiryEditModal,
   InquiryImageLightbox,
   InquiryPasswordModal,
 } from "./inquiry-detail-modal";
+
+const AdminLoginModal = dynamic(
+  () =>
+    import("../layout/admin-login-modal").then((m) => m.AdminLoginModal),
+  { ssr: false }
+);
+
+const UnifiedInquiryForm = dynamic(
+  () =>
+    import("./unified-inquiry-form").then((m) => m.UnifiedInquiryForm),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="py-12 text-center text-hb-sm text-hb-text-muted">
+        문의 양식을 불러오는 중입니다...
+      </div>
+    ),
+  }
+);
+
+const V2InquirySectionWithWizard = dynamic(
+  () =>
+    import("./v2-wizard-quick-inquiry").then(
+      (m) => m.V2InquirySectionWithWizard
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="py-12 text-center text-hb-sm text-hb-text-muted">
+        문의 양식을 불러오는 중입니다...
+      </div>
+    ),
+  }
+);
 
 export type Inquiry = BoardInquiryItem;
 

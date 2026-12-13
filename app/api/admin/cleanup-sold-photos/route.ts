@@ -1,5 +1,5 @@
 // 파일 경로: app/api/admin/cleanup-sold-photos/route.ts
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { createAnonServerClient } from "../../../../lib/supabase";
 import {
@@ -14,6 +14,11 @@ import {
 import { detectOldSoldProductCleanupTargets } from "../../../../lib/telegram-inbox";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
+
+const MAX_PRODUCTS_PER_RUN = 100;
+const DB_UPDATE_CONCURRENCY = 10;
+const STORAGE_REMOVE_CHUNK = 50;
 
 /**
  * 판매완료 후 90일+ 경과한 매물의 2번 이후 보조사진을 Storage에서 정리해 무료 1GB 한도를 절약합니다.
@@ -92,44 +97,60 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    const batchTargets = targets.slice(0, MAX_PRODUCTS_PER_RUN);
     let cleanedProductCount = 0;
     let deletedFileCount = 0;
-    const cleanedProductIds: string[] = [];
+    const removableUrlsFromCleaned: string[] = [];
 
-    for (const target of targets) {
-      const { error: updErr } = await supabase
-        .from("products")
-        .update({ image_url: target.primaryImageUrl })
-        .eq("id", target.productId);
-
-      if (updErr) continue;
-      cleanedProductCount++;
-      cleanedProductIds.push(target.productId);
-
-      const { inquiries, productImages, attachments } =
-        extractStorageFilesByBucket(target.removableUrls);
-
-      const bucketBatches: Array<[string, string[]]> = [
-        [STORAGE_BUCKETS.inquiries, inquiries],
-        [STORAGE_BUCKETS.legacyProductImages, productImages],
-        [STORAGE_BUCKETS.inquiryAttachments, attachments],
-      ];
-
-      for (const [bucket, paths] of bucketBatches) {
-        if (paths.length === 0) continue;
-        const { data: delData } = await supabase.storage
-          .from(bucket)
-          .remove(paths);
-        if (delData) deletedFileCount += delData.length;
+    // 1) DB 업데이트를 10건 단위 병렬 배치로 처리해 N+1 순차 타임아웃 방지
+    for (let i = 0; i < batchTargets.length; i += DB_UPDATE_CONCURRENCY) {
+      const chunk = batchTargets.slice(i, i + DB_UPDATE_CONCURRENCY);
+      const results = await Promise.all(
+        chunk.map(async (target) => {
+          const { error: updErr } = await supabase
+            .from("products")
+            .update({ image_url: target.primaryImageUrl })
+            .eq("id", target.productId);
+          return updErr ? null : target;
+        })
+      );
+      for (const succeeded of results) {
+        if (!succeeded) continue;
+        cleanedProductCount++;
+        removableUrlsFromCleaned.push(...succeeded.removableUrls);
       }
     }
 
-    if (cleanedProductIds.length > 0) {
-      for (const productId of cleanedProductIds) {
-        revalidatePath(`/${productId}`);
-      }
+    // 2) 성공한 상품의 보조사진 경로를 버킷별로 집계해 50개 청크 단위 삭제
+    if (removableUrlsFromCleaned.length > 0) {
+      const { inquiries, productImages, attachments } =
+        extractStorageFilesByBucket(removableUrlsFromCleaned);
+      const bucketBatches: Array<[string, string[]]> = [
+        [STORAGE_BUCKETS.inquiries, Array.from(new Set(inquiries))],
+        [STORAGE_BUCKETS.legacyProductImages, Array.from(new Set(productImages))],
+        [STORAGE_BUCKETS.inquiryAttachments, Array.from(new Set(attachments))],
+      ];
+
+      await Promise.all(
+        bucketBatches.map(async ([bucket, paths]) => {
+          for (let i = 0; i < paths.length; i += STORAGE_REMOVE_CHUNK) {
+            const slice = paths.slice(i, i + STORAGE_REMOVE_CHUNK);
+            if (slice.length === 0) continue;
+            const { data: delData } = await supabase.storage
+              .from(bucket)
+              .remove(slice);
+            if (delData) deletedFileCount += delData.length;
+          }
+        })
+      );
+    }
+
+    if (cleanedProductCount > 0) {
+      revalidatePath("/[id]", "page");
       revalidatePath("/gallery");
+      revalidatePath("/quote");
       revalidatePath("/");
+      revalidateTag("products", "max");
     }
 
     return NextResponse.json({
@@ -137,6 +158,8 @@ export async function POST(req: NextRequest) {
       dryRun: false,
       minAgeDays,
       targetCount: targets.length,
+      processedCount: batchTargets.length,
+      remainingCount: Math.max(0, targets.length - batchTargets.length),
       cleanedProductCount,
       deletedFileCount,
     });

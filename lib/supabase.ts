@@ -46,6 +46,9 @@ export async function getAdminAuthHeaders(): Promise<Record<string, string>> {
   };
 }
 
+let cachedServerAnonClient: SupabaseClient | null = null;
+let cachedServiceRoleClient: SupabaseClient | null = null;
+
 /**
  * 서버 라우트 핸들러 전용 Supabase 클라이언트 팩토리
  * - [SEC-005] 최소 권한 원칙(Least Privilege)을 위해 기본값은 useServiceRole = false 입니다.
@@ -58,13 +61,16 @@ function createServerSupabaseClient(
 ): SupabaseClient {
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (serviceRoleKey && useServiceRole) {
-    return createClient(supabaseUrl, serviceRoleKey, {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-        detectSessionInUrl: false,
-      },
-    });
+    if (!cachedServiceRoleClient) {
+      cachedServiceRoleClient = createClient(supabaseUrl, serviceRoleKey, {
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false,
+          detectSessionInUrl: false,
+        },
+      });
+    }
+    return cachedServiceRoleClient;
   }
 
   if (useServiceRole && !serviceRoleKey) {
@@ -73,19 +79,30 @@ function createServerSupabaseClient(
     );
   }
 
+  if (!accessToken) {
+    if (!cachedServerAnonClient) {
+      cachedServerAnonClient = createClient(supabaseUrl, supabaseAnonKey, {
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false,
+          detectSessionInUrl: false,
+        },
+      });
+    }
+    return cachedServerAnonClient;
+  }
+
   return createClient(supabaseUrl, supabaseAnonKey, {
     auth: {
       persistSession: false,
       autoRefreshToken: false,
       detectSessionInUrl: false,
     },
-    global: accessToken
-      ? {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }
-      : undefined,
+    global: {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    },
   });
 }
 

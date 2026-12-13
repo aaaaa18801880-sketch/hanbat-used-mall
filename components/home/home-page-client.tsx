@@ -26,8 +26,10 @@ import {
   isProductPendingReview,
   isProductSold,
   PRODUCT_STATUS,
+  toProductCardSummary,
   trackEvent,
   type InquiryTypeValue,
+  type ProductCardSummarySource,
   triggerQuickInquiry,
 } from "../../lib/site";
 import { type ProductItem } from "../products/product-card";
@@ -121,14 +123,12 @@ export default function Home({
   initialProducts,
   initialReviews,
   initialRecent = null,
-  totalInquiryCount = null,
   guideTotalCount = 0,
   latestGuides = [],
 }: {
   initialProducts: ProductItem[] | null;
   initialReviews: Review[] | null;
   initialRecent?: InquiryRow[] | null;
-  totalInquiryCount?: number | null;
   guideTotalCount?: number;
   latestGuides?: readonly GuidePreviewSummary[];
 }) {
@@ -188,15 +188,16 @@ export default function Home({
     const { data, error } = await supabase
       .from("products")
       .select(
-        "id, title, category, description, image_url, price, status, condition_grade, views, created_at"
+        "id, title, category, description, image_url, price, status, condition_grade, created_at"
       )
       .neq("category", "배송인증")
       .neq("status", PRODUCT_STATUS.PENDING_REVIEW)
+      .neq("status", PRODUCT_STATUS.SOLD)
       .order("created_at", { ascending: false })
       .limit(96);
 
     if (error) throw error;
-    const rows = ((data ?? []) as ProductItem[]).filter(
+    const rows = ((data ?? []) as ProductCardSummarySource[]).filter(
       (p) => !isProductPendingReview(p.status)
     );
     rows.sort((a, b) => {
@@ -204,7 +205,7 @@ export default function Home({
       const soldB = isProductSold(b.status) ? 1 : 0;
       return soldA - soldB;
     });
-    return rows;
+    return rows.map(toProductCardSummary);
   }, []);
 
   const loadFeaturedProducts = useCallback(async () => {
@@ -857,7 +858,6 @@ export default function Home({
         {/* [6/8] 오프라인 직영 쇼룸 오시는 길 및 실시간 1:1 문의 (#inquiry-section + #location-section) */}
         <HomeLocationInquirySection
           recent={recent}
-          totalInquiryCount={totalInquiryCount}
           onOpenInquiry={openInquiry}
         />
 

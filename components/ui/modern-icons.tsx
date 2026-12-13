@@ -38,19 +38,19 @@ export function ModernApplianceIcon({
   const isCyanType = name === "aircon" || name === "fridge" || name === "showcase";
   const isTealType = name === "washer" || name === "kitchen" || name === "sparkle" || name === "shield";
 
-  const primaryStroke = dark ? "#FFFFFF" : "#191F28";
-  const secondaryFill = dark ? "rgba(255,255,255,0.14)" : "#F2F4F6";
+  const primaryStroke = dark ? "#FFFFFF" : "#111111";
+  const secondaryFill = dark ? "rgba(255,255,255,0.14)" : "#F4F4F1";
   const accentColor = isCyanType
-    ? (dark ? "#60A5FA" : "#1B64DA")
+    ? (dark ? "#FB927A" : "#D9381E")
     : isTealType
-    ? (dark ? "#2DD4BF" : "#0D9488")
-    : (dark ? "#60A5FA" : "#1B64DA");
+    ? (dark ? "#4ADE80" : "#166534")
+    : (dark ? "#FB927A" : "#D9381E");
 
   const glowClass = isCyanType
-    ? (dark ? "bg-[#1B64DA]/25" : "bg-[#1B64DA]/15")
+    ? (dark ? "bg-hb-brand/25" : "bg-hb-brand/15")
     : isTealType
-    ? (dark ? "bg-[#0D9488]/25" : "bg-[#0D9488]/15")
-    : (dark ? "bg-[#1B64DA]/25" : "bg-[#1B64DA]/15");
+    ? (dark ? "bg-hb-trust/25" : "bg-hb-trust/15")
+    : (dark ? "bg-hb-brand/25" : "bg-hb-brand/15");
 
   return (
     <div
@@ -77,10 +77,10 @@ export function ModernApplianceIcon({
             y2="38"
             gradientUnits="userSpaceOnUse"
           >
-            <stop stopColor="#60A5FA" />
-            <stop offset="1" stopColor="#1B64DA" />
+            <stop stopColor="#FB927A" />
+            <stop offset="1" stopColor="#D9381E" />
           </linearGradient>
-          {/* 아이스 시안 → 오션 블루 (냉각·냉기 계열: 에어컨, 냉장고, 쇼케이스) */}
+          {/* 스틸 슬레이트 (냉각·냉기 계열: 에어컨, 냉장고, 쇼케이스) */}
           <linearGradient
             id={`cyanGrad-${uid}`}
             x1="12"
@@ -89,10 +89,10 @@ export function ModernApplianceIcon({
             y2="38"
             gradientUnits="userSpaceOnUse"
           >
-            <stop stopColor="#64A8FF" />
-            <stop offset="1" stopColor="#3182F6" />
+            <stop stopColor="#64748B" />
+            <stop offset="1" stopColor="#334155" />
           </linearGradient>
-          {/* 클린 민트 → 에메랄드 틸 (세척·보증 계열: 세탁기, 주방설비, 스파클, 쉴드) */}
+          {/* 포레스트 그린 (세척·보증 계열: 세탁기, 주방설비, 스파클, 쉴드) */}
           <linearGradient
             id={`tealGrad-${uid}`}
             x1="12"
@@ -101,8 +101,8 @@ export function ModernApplianceIcon({
             y2="38"
             gradientUnits="userSpaceOnUse"
           >
-            <stop stopColor="#34D399" />
-            <stop offset="1" stopColor="#00C471" />
+            <stop stopColor="#22C55E" />
+            <stop offset="1" stopColor="#166534" />
           </linearGradient>
           <linearGradient
             id={`glassGrad-${uid}`}

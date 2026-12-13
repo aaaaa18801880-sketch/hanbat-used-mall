@@ -52,6 +52,7 @@ export function V2SpatialFitPlanner({
   description,
   category,
   overrideWidthMm,
+  isThreePhaseOverride,
   className = "",
 }: {
   productId?: string;
@@ -59,12 +60,16 @@ export function V2SpatialFitPlanner({
   description?: string | null;
   category?: string | null;
   overrideWidthMm?: number | null;
+  isThreePhaseOverride?: boolean;
   className?: string;
 }) {
   const catLabel = normalizeProductCategory(category);
   const isAircon = catLabel === "에어컨/냉난방기";
   const combinedText = `${title || ""}\n${description || ""}`;
-  const isThreePhase = /삼상|3\s*상|380\s*V/i.test(combinedText);
+  const isThreePhase =
+    typeof isThreePhaseOverride === "boolean"
+      ? isThreePhaseOverride
+      : /삼상|3\s*상|380\s*V/i.test(combinedText);
   const widthMm = useMemo(
     () => resolveEstimatedWidthMm(title, description, overrideWidthMm),
     [title, description, overrideWidthMm]

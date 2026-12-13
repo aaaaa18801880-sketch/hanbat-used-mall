@@ -35,6 +35,7 @@ import {
   toGuideBoardSummary,
 } from "../lib/info-guides";
 import { LEGACY_GUIDE_CATEGORY_ALIASES } from "../lib/guides/meta";
+import { VALID_GUIDE_SLUGS, isKnownGuideSlug } from "../lib/guides/slugs";
 import {
   SLUG_TO_GUIDE_TOOL,
   hasGuideInteractiveTool,
@@ -234,6 +235,14 @@ describe("정보 가이드 데이터 및 계산기 브릿지 무결성 테스트
     assert.equal(tier1Count + tier2Count, INFO_GUIDE_ARTICLES.length);
 
     const sorted = sortGuidesByPriority(INFO_GUIDE_ARTICLES);
+    assert.equal(VALID_GUIDE_SLUGS.size, INFO_GUIDE_ARTICLES.length);
+    for (const article of INFO_GUIDE_ARTICLES) {
+      assert.equal(
+        isKnownGuideSlug(article.slug),
+        true,
+        `VALID_GUIDE_SLUGS 누락: ${article.slug}`
+      );
+    }
     assert.equal(sorted.length, INFO_GUIDE_ARTICLES.length);
 
     let seenTier2 = false;

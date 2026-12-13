@@ -3,11 +3,15 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 import { NextRequest, NextResponse } from "next/server";
-import { supabase } from "../../../../lib/supabase";
+import { createAnonServerClient } from "../../../../lib/supabase";
 import { PRODUCT_STATUS, splitImages } from "../../../../lib/site";
 import { checkRateLimit, getClientIp } from "../../../../lib/server-security";
 
 export const runtime = "nodejs";
+
+const MAX_UPSTREAM_IMAGE_BYTES = 10 * 1024 * 1024; // 10MB
+const VALID_VERSION_REGEX = /^[a-zA-Z0-9_-]{1,24}$/;
+let cachedFallbackOgBuffer: Buffer | null = null;
 
 const VALID_PRODUCT_ID_REGEX =
   /^(?:[1-9][0-9]{0,15}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
@@ -37,9 +41,11 @@ function parseValidatedStorageImageUrl(rawUrl: string): URL | null {
 }
 
 async function serveFallbackOgJpeg(): Promise<NextResponse> {
-  const fallbackPath = path.join(process.cwd(), "public", "og-image.jpg");
-  const buffer = await fs.readFile(fallbackPath);
-  return new NextResponse(new Uint8Array(buffer), {
+  if (!cachedFallbackOgBuffer) {
+    const fallbackPath = path.join(process.cwd(), "public", "og-image.jpg");
+    cachedFallbackOgBuffer = await fs.readFile(fallbackPath);
+  }
+  return new NextResponse(new Uint8Array(cachedFallbackOgBuffer), {
     status: 200,
     headers: {
       "Content-Type": "image/jpeg",
@@ -55,7 +61,7 @@ async function serveFallbackOgJpeg(): Promise<NextResponse> {
 export async function GET(req: NextRequest) {
   const rate = await checkRateLimit(
     `kakao_thumb:${getClientIp(req)}`,
-    60,
+    300,
     60 * 1000,
     { failureMode: "fail-open" }
   );
@@ -74,16 +80,22 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Invalid id" }, { status: 400 });
   }
 
+  const versionParam = (req.nextUrl.searchParams.get("v") || "").trim();
+  const hasValidVersion = Boolean(versionParam && VALID_VERSION_REGEX.test(versionParam));
   const hasExtraQueryParams = Array.from(
     req.nextUrl.searchParams.keys()
-  ).some((key) => key !== "id");
+  ).some((key) => key !== "id" && !(key === "v" && hasValidVersion));
   if (hasExtraQueryParams) {
     const canonicalUrl = new URL(req.nextUrl.pathname, req.url);
     canonicalUrl.searchParams.set("id", productId);
+    if (hasValidVersion) {
+      canonicalUrl.searchParams.set("v", versionParam);
+    }
     return NextResponse.redirect(canonicalUrl, 308);
   }
 
   try {
+    const supabase = createAnonServerClient();
     const { data, error } = await supabase
       .from("products")
       .select("id, image_url, status")
@@ -116,14 +128,23 @@ export async function GET(req: NextRequest) {
       return serveFallbackOgJpeg();
     }
 
+    const contentLength = Number(imgRes.headers.get("content-length") || 0);
+    if (contentLength > MAX_UPSTREAM_IMAGE_BYTES) {
+      return serveFallbackOgJpeg();
+    }
+
     const sourceBuffer = Buffer.from(await imgRes.arrayBuffer());
+    if (sourceBuffer.byteLength > MAX_UPSTREAM_IMAGE_BYTES) {
+      return serveFallbackOgJpeg();
+    }
+
     const jpegBuffer = await sharp(sourceBuffer, { failOn: "none" })
       .rotate()
-      .resize(800, 800, {
+      .resize(640, 640, {
         fit: "cover",
-        position: "attention",
+        position: "centre",
       })
-      .jpeg({ quality: 84, mozjpeg: true })
+      .jpeg({ quality: 80 })
       .toBuffer();
 
     return new NextResponse(new Uint8Array(jpegBuffer), {

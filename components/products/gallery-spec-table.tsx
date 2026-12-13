@@ -134,9 +134,12 @@ export function GallerySpecTable({
                     3,
                     product.category
                   );
-            const widthMm = extractWidthMmFromText(
-              `${product.title || ""}\n${product.description || ""}`
-            );
+            const widthMm =
+              product.width_mm !== undefined
+                ? product.width_mm
+                : extractWidthMmFromText(
+                    `${product.title || ""}\n${product.description || ""}`
+                  );
             const warrantyText = getCategoryWarrantyInfo(categoryLabel).shortLabel;
             const inBasket = basketIdSet.has(product.id);
             const isSelected = Boolean(selectedIds?.has(product.id));

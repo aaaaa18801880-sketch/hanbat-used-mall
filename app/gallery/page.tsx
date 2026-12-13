@@ -37,6 +37,7 @@ import {
   extractModelName,
   trackEvent,
   addRecentViewedProduct,
+  type ProductCardSummarySource,
 } from "../../lib/site";
 import {
   buildActiveGalleryFilterChips,
@@ -52,6 +53,7 @@ import {
   parseGalleryQueryParams,
   PRICE_RANGE_OPTIONS,
   SORT_OPTION_LABELS,
+  toGalleryListSummary,
   VOLTAGE_FILTER_OPTIONS,
   type ActiveGalleryFilterChipKey,
   type GalleryViewMode,
@@ -132,19 +134,31 @@ async function queryGalleryProducts(): Promise<ProductItem[]> {
     .order("created_at", { ascending: false })
     .limit(400);
   if (error) throw error;
-  return ((data ?? []) as ProductItem[]).filter(
-    (p) => !isProductPendingReview(p.status)
-  );
+  return ((data ?? []) as ProductCardSummarySource[])
+    .filter((p) => !isProductPendingReview(p.status))
+    .map(toGalleryListSummary);
+}
+
+/**
+ * useSearchParams() 호출을 독립 Suspense 경계 안으로 격리해
+ * /gallery 전체 페이지가 SSR 빈 껍데기(fallback={null})로 빠지지 않도록 합니다.
+ */
+function GalleryQuerySync({
+  onQueryKeyChange,
+}: {
+  onQueryKeyChange: (nextKey: string) => void;
+}) {
+  const searchParams = useSearchParams();
+  const queryKey = searchParams.toString();
+
+  useEffect(() => {
+    onQueryKeyChange(queryKey);
+  }, [queryKey, onQueryKeyChange]);
+
+  return null;
 }
 
 function GalleryPageContent() {
-  const searchParams = useSearchParams();
-  const rawQueryKey = searchParams.toString();
-  const initialParsed = useMemo(
-    () => parseGalleryQueryParams(new URLSearchParams(rawQueryKey)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
-  );
   const initialProducts = useGalleryInitialProducts();
   const [products, setProducts] = useState<ProductItem[]>(
     () => initialProducts ?? []
@@ -154,13 +168,9 @@ function GalleryPageContent() {
   const isAdmin = useIsAdminSession();
 
   /* 검색·필터·정렬·페이지네이션 상태 */
-  const [activeCategory, setActiveCategory] = useState<string>(
-    () => initialParsed.activeCategory ?? "전체"
-  );
-  const [subTypeFilter, setSubTypeFilter] = useState<string>(
-    () => initialParsed.subType ?? "all"
-  );
-  const [search, setSearch] = useState(() => initialParsed.search ?? "");
+  const [activeCategory, setActiveCategory] = useState<string>("전체");
+  const [subTypeFilter, setSubTypeFilter] = useState<string>("all");
+  const [search, setSearch] = useState("");
   const lastTrackedSearchRef = useRef("");
   const catalogTopRef = useRef<HTMLDivElement | null>(null);
 
@@ -178,38 +188,32 @@ function GalleryPageContent() {
     },
     []
   );
-  const [sort, setSort] = useState<SortOption>(
-    () => initialParsed.sort ?? "latest"
-  );
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>(
-    () => initialParsed.statusFilter ?? "all"
-  );
-  const [voltageFilter, setVoltageFilter] = useState<VoltageFilter>(
-    () => initialParsed.voltageFilter ?? "all"
-  );
-  const [priceRange, setPriceRange] = useState<PriceRangeOption>(
-    () => initialParsed.priceRange ?? "all"
-  );
-  const [viewMode, setViewMode] = useState<GalleryViewMode>(
-    () => initialParsed.viewMode ?? "card"
-  );
+  const [sort, setSort] = useState<SortOption>("latest");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [voltageFilter, setVoltageFilter] = useState<VoltageFilter>("all");
+  const [priceRange, setPriceRange] = useState<PriceRangeOption>("all");
+  const [viewMode, setViewMode] = useState<GalleryViewMode>("card");
   const [sortStatusMessage, setSortStatusMessage] = useState("");
-  const [prevRawQueryKey, setPrevRawQueryKey] = useState(rawQueryKey);
-  if (prevRawQueryKey !== rawQueryKey) {
-    setPrevRawQueryKey(rawQueryKey);
+  const prevRawQueryKeyRef = useRef<string | null>(null);
+
+  const handleQueryKeyChange = useCallback((nextRawQueryKey: string) => {
+    if (prevRawQueryKeyRef.current === nextRawQueryKey) return;
+    prevRawQueryKeyRef.current = nextRawQueryKey;
     const nextParsed = parseGalleryQueryParams(
-      new URLSearchParams(rawQueryKey)
+      new URLSearchParams(nextRawQueryKey)
     );
     setActiveCategory(nextParsed.activeCategory ?? "전체");
     setSubTypeFilter(nextParsed.subType ?? "all");
     const nextSearch = nextParsed.search ?? "";
-    setSearch((prev) => (prev.trim() === nextSearch.trim() ? prev : nextSearch));
+    setSearch((prev) =>
+      prev.trim() === nextSearch.trim() ? prev : nextSearch
+    );
     setSort(nextParsed.sort ?? "latest");
     setStatusFilter(nextParsed.statusFilter ?? "all");
     setVoltageFilter(nextParsed.voltageFilter ?? "all");
     setPriceRange(nextParsed.priceRange ?? "all");
     setViewMode(nextParsed.viewMode ?? "card");
-  }
+  }, []);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [visibleLimit, setVisibleLimit] = useState(PAGE_STEP);
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(
@@ -628,9 +632,14 @@ function GalleryPageContent() {
 
       const data = (await res.json().catch(() => null)) as {
         views?: number;
+        deduplicated?: boolean;
       } | null;
       const confirmedViews =
-        data && typeof data.views === "number" ? data.views : newViews;
+        data && typeof data.views === "number"
+          ? data.views
+          : data?.deduplicated
+            ? prevViews
+            : newViews;
 
       setProducts((prev) =>
         prev.map((p) =>
@@ -1774,14 +1783,13 @@ function GalleryPageContent() {
           </div>
         </div>
       </Modal>
+      <Suspense fallback={null}>
+        <GalleryQuerySync onQueryKeyChange={handleQueryKeyChange} />
+      </Suspense>
     </div>
   );
 }
 
 export default function GalleryPage() {
-  return (
-    <Suspense fallback={null}>
-      <GalleryPageContent />
-    </Suspense>
-  );
+  return <GalleryPageContent />;
 }

@@ -11,6 +11,9 @@ import {
   matchesSearchQuery,
   normalizeProductCategory,
   PRODUCT_CATEGORIES,
+  toProductCardSummary,
+  type ProductCardSummaryItem,
+  type ProductCardSummarySource,
 } from "./site";
 
 export type PriceRangeOption =
@@ -158,11 +161,17 @@ export function getApplianceSubTypeLabel(
 }
 
 export function matchesApplianceSubType(
-  product: Pick<FilterableGalleryProduct, "title" | "description" | "category">,
+  product: Pick<
+    FilterableGalleryProduct,
+    "title" | "description" | "category" | "sub_types"
+  >,
   activeCategory: string,
   subType?: string | null
 ): boolean {
   if (!subType || subType === "all") return true;
+  if (Array.isArray(product.sub_types)) {
+    return product.sub_types.includes(subType);
+  }
   const combined = `${product.title ?? ""} ${product.description ?? ""}`;
 
   if (activeCategory === "에어컨/냉난방기") {
@@ -327,10 +336,104 @@ export interface FilterableGalleryProduct {
   title: string;
   category: string | null;
   description?: string | null;
+  model_name?: string | null;
+  spec_capsules?: string[] | null;
+  width_mm?: number | null;
+  voltage?: "220v" | "380v" | null;
+  manufacture_ym?: number | null;
+  capacity_metric?: ProductCapacityMetric | null;
+  sub_types?: string[] | null;
+  search_text?: string | null;
   price: number | null;
   status: string | null;
   created_at: string;
   views?: number | null;
+}
+
+export interface GalleryListSummaryItem extends ProductCardSummaryItem {
+  voltage: "220v" | "380v" | null;
+  manufacture_ym: number | null;
+  capacity_metric: ProductCapacityMetric | null;
+  sub_types: string[];
+  search_text: string | null;
+}
+
+const BOILERPLATE_SEARCH_LINE_RE =
+  /(?:한밭중고전자|대전천서로|중촌동|세금계산서|현금영수증|무상\s*보증|무상\s*A\/S|출장\s*점검|전용\s*주차|카카오톡|문의\s*전화|042-523|010-6631|배송\s*안내|결제\s*안내)/i;
+
+function buildCompactGallerySearchText(
+  title: string,
+  description?: string | null
+): string | null {
+  if (!description) return null;
+  const titleLower = title.toLowerCase();
+  const lines = description
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^[\s•·\-*▪▸▶✅✔★]+/, "").trim())
+    .filter((line) => line.length >= 2 && !BOILERPLATE_SEARCH_LINE_RE.test(line));
+
+  const picked: string[] = [];
+  let totalLen = 0;
+  for (const line of lines) {
+    const normalized = line.replace(/\s+/g, " ");
+    if (titleLower.includes(normalized.toLowerCase())) continue;
+    if (totalLen + normalized.length > 180) {
+      const remaining = 180 - totalLen;
+      if (remaining >= 24) {
+        picked.push(normalized.slice(0, remaining));
+      }
+      break;
+    }
+    picked.push(normalized);
+    totalLen += normalized.length + 1;
+  }
+  return picked.length > 0 ? picked.join(" ") : null;
+}
+
+/**
+ * 갤러리 목록 SSR/클라이언트용 경량 상품 DTO 변환기
+ * - 긴 description 원문 대신 필터·정렬·검색에 필요한 사전 계산 지표와 요약 검색어만 담아
+ *   RSC 직렬화 페이로드를 대폭 절감합니다.
+ */
+export function toGalleryListSummary(
+  item: ProductCardSummarySource
+): GalleryListSummaryItem {
+  const base = toProductCardSummary(item);
+  const normalizedCategory = normalizeProductCategory(item.category);
+  const subOptions = getApplianceSubTypeOptions(normalizedCategory);
+  const subTypes: string[] = [];
+  for (const opt of subOptions) {
+    if (opt.value === "all") continue;
+    if (
+      matchesApplianceSubType(
+        {
+          title: item.title,
+          category: item.category,
+          description: item.description,
+        },
+        normalizedCategory,
+        opt.value
+      )
+    ) {
+      subTypes.push(opt.value);
+    }
+  }
+
+  return {
+    ...base,
+    voltage: extractProductVoltage(item.title, item.description),
+    manufacture_ym: extractProductManufactureDateValue(
+      item.title,
+      item.description
+    ),
+    capacity_metric: extractProductCapacityMetric(
+      item.title,
+      item.description,
+      item.category
+    ),
+    sub_types: subTypes,
+    search_text: buildCompactGallerySearchText(item.title, item.description),
+  };
 }
 
 export interface GalleryFilterState {
@@ -691,7 +794,10 @@ function matchesProductCriteria<T extends FilterableGalleryProduct>(
   if (statusFilter === "sold" && !sold) return false;
 
   if (voltageFilter !== "all") {
-    const voltage = extractProductVoltage(p.title, p.description);
+    const voltage =
+      p.voltage !== undefined
+        ? p.voltage
+        : extractProductVoltage(p.title, p.description);
     if (voltage !== voltageFilter) return false;
   }
 
@@ -716,8 +822,14 @@ function matchesProductCriteria<T extends FilterableGalleryProduct>(
 
   const q = search.trim().toLowerCase();
   if (q) {
-    const modelText = extractModelName(p.description, p.title) || "";
-    if (!matchesSearchQuery(q, p.title, modelText, p.description)) {
+    const modelText =
+      p.model_name !== undefined
+        ? p.model_name || ""
+        : extractModelName(p.description, p.title) || "";
+    const extraSearchText =
+      p.description ??
+      [p.search_text || "", ...(p.spec_capsules ?? [])].filter(Boolean).join(" ");
+    if (!matchesSearchQuery(q, p.title, modelText, extraSearchText)) {
       return false;
     }
   }
@@ -764,7 +876,10 @@ export function computeVoltageFacetCounts<T extends FilterableGalleryProduct>(
   let v220 = 0;
   let v380 = 0;
   for (const p of base) {
-    const v = extractProductVoltage(p.title, p.description);
+    const v =
+      p.voltage !== undefined
+        ? p.voltage
+        : extractProductVoltage(p.title, p.description);
     if (v === "220v") v220 += 1;
     else if (v === "380v") v380 += 1;
   }
@@ -857,16 +972,28 @@ export function filterAndSortGalleryProducts<
     if (soldA !== soldB) return soldA - soldB;
 
     if (sort === "yearDesc") {
-      const ya = extractProductManufactureDateValue(a.title, a.description);
-      const yb = extractProductManufactureDateValue(b.title, b.description);
+      const ya =
+        a.manufacture_ym !== undefined
+          ? a.manufacture_ym
+          : extractProductManufactureDateValue(a.title, a.description);
+      const yb =
+        b.manufacture_ym !== undefined
+          ? b.manufacture_ym
+          : extractProductManufactureDateValue(b.title, b.description);
       if (ya !== null && yb !== null && ya !== yb) return yb - ya;
       if (ya !== null && yb === null) return -1;
       if (ya === null && yb !== null) return 1;
     }
 
     if (sort === "capacityDesc" || sort === "capacityAsc") {
-      const ca = extractProductCapacityMetric(a.title, a.description, a.category);
-      const cb = extractProductCapacityMetric(b.title, b.description, b.category);
+      const ca =
+        a.capacity_metric !== undefined
+          ? a.capacity_metric
+          : extractProductCapacityMetric(a.title, a.description, a.category);
+      const cb =
+        b.capacity_metric !== undefined
+          ? b.capacity_metric
+          : extractProductCapacityMetric(b.title, b.description, b.category);
       if (ca !== null && cb !== null) {
         const diff =
           ca.unit === cb.unit

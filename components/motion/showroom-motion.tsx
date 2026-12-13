@@ -1,12 +1,44 @@
 // 파일 경로: components/motion/showroom-motion.tsx
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { easeOutCubic } from "../../lib/motion-math";
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 function prefersReducedMotion(): boolean {
   if (typeof window === "undefined") return false;
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+let sharedRevealObserver: IntersectionObserver | null = null;
+const revealCallbacks = new WeakMap<Element, () => void>();
+
+function getSharedRevealObserver(): IntersectionObserver | null {
+  if (typeof window === "undefined" || typeof IntersectionObserver === "undefined") {
+    return null;
+  }
+  if (!sharedRevealObserver) {
+    sharedRevealObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const cb = revealCallbacks.get(entry.target);
+          if (cb) {
+            cb();
+            revealCallbacks.delete(entry.target);
+          }
+          sharedRevealObserver?.unobserve(entry.target);
+        }
+      },
+      {
+        rootMargin: "0px 0px -6% 0px",
+        threshold: 0.08,
+      }
+    );
+  }
+  return sharedRevealObserver;
 }
 
 export interface ScrollRevealProps {
@@ -20,7 +52,8 @@ export interface ScrollRevealProps {
 
 /**
  * GPU 가속(transform/opacity) 기반 스크롤 등장 래퍼
- * - IntersectionObserver 1회 감지 후 고정(재스크롤 깜빡임 방지)
+ * - 단일 공유 IntersectionObserver로 다수 카드의 관찰 오버헤드 최소화
+ * - useLayoutEffect로 하이드레이션 직후 깜빡임(idle -> hidden)을 방지
  * - prefers-reduced-motion 환경 또는 이미 뷰포트 안 요소는 즉시 표시
  */
 export function ScrollReveal({
@@ -32,13 +65,13 @@ export function ScrollReveal({
   const ref = useRef<HTMLDivElement | null>(null);
   const [state, setState] = useState<"idle" | "hidden" | "visible">("idle");
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const el = ref.current;
     if (!el || typeof window === "undefined") return;
 
-    if (prefersReducedMotion() || typeof IntersectionObserver === "undefined") {
-      return;
-    }
+    if (prefersReducedMotion()) return;
+    const observer = getSharedRevealObserver();
+    if (!observer) return;
 
     const rect = el.getBoundingClientRect();
     const alreadyInView = rect.top < window.innerHeight * 0.94;
@@ -46,32 +79,13 @@ export function ScrollReveal({
       return;
     }
 
-    // 아래쪽에 대기 중인 요소만 숨김 상태로 전환 후 뷰포트 진입 시 부드럽게 등장
-    const frameId = window.requestAnimationFrame(() => {
-      setState((prev) => (prev === "visible" ? prev : "hidden"));
-    });
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setState("visible");
-            observer.disconnect();
-            break;
-          }
-        }
-      },
-      {
-        rootMargin: "0px 0px -6% 0px",
-        threshold: 0.08,
-      }
-    );
-
+    setState((prev) => (prev === "visible" ? prev : "hidden"));
+    revealCallbacks.set(el, () => setState("visible"));
     observer.observe(el);
 
     return () => {
-      window.cancelAnimationFrame(frameId);
-      observer.disconnect();
+      revealCallbacks.delete(el);
+      observer.unobserve(el);
     };
   }, []);
 

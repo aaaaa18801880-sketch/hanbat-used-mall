@@ -5,7 +5,7 @@ import {
   computePinnedRunwayStep,
   computeScrollParallaxOffset,
   easeOutCubic,
-} from "./motion-math";
+} from "../lib/motion-math";
 
 test("easeOutCubic clamps boundaries and decelerates monotonically", () => {
   assert.equal(easeOutCubic(-0.2), 0);

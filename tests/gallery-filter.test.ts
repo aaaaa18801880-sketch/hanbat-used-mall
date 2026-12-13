@@ -11,6 +11,7 @@ import {
   extractProductVoltage,
   filterAndSortGalleryProducts,
   parseGalleryQueryParams,
+  toGalleryListSummary,
   type FilterableGalleryProduct,
 } from "../lib/gallery-filter";
 
@@ -439,5 +440,44 @@ test("appliance sub-type filtering separates 냉방기 vs 냉난방기 and persi
     builtSub,
     "https://hanbatmall.com/gallery?category=%EC%97%90%EC%96%B4%EC%BB%A8%2F%EB%83%89%EB%82%9C%EB%B0%A9%EA%B8%B0&sub=cooling"
   );
+});
+
+test("toGalleryListSummary strips raw description, trims image_url to 2, and preserves filter/sort/search parity", () => {
+  const summary = toGalleryListSummary({
+    id: "sum-1",
+    title: "캐리어 40평형 스탠드 냉난방기",
+    category: "에어컨/냉난방기",
+    description:
+      "• 모델명: CPV-Q402P\n• 제조년월: 2023년 05월\n• 전원: 삼상 380V\n• 인버터 절전형\n한밭중고전자 대전천서로 무상보증 안내 문구",
+    image_url:
+      "https://example.com/1.webp, https://example.com/2.webp, https://example.com/3.webp",
+    price: null,
+    status: "판매중",
+    condition_grade: "A급",
+    created_at: "2026-11-20T10:00:00Z",
+    views: 5,
+  });
+
+  assert.equal("description" in summary, false);
+  assert.equal(
+    summary.image_url,
+    "https://example.com/1.webp,https://example.com/2.webp"
+  );
+  assert.equal(summary.voltage, "380v");
+  assert.equal(summary.manufacture_ym, 202305);
+  assert.ok(summary.sub_types.includes("heat_cool"));
+  assert.ok(summary.sub_types.includes("stand"));
+
+  const matched = filterAndSortGalleryProducts([summary], {
+    activeCategory: "에어컨/냉난방기",
+    subType: "heat_cool",
+    statusFilter: "selling",
+    voltageFilter: "380v",
+    effectivePriceRange: "all",
+    search: "CPV-Q402P 인버터",
+    sort: "yearDesc",
+  });
+  assert.equal(matched.length, 1);
+  assert.equal(matched[0].id, "sum-1");
 });
 

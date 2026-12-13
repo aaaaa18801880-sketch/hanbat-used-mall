@@ -1,6 +1,6 @@
 // 파일 경로: app/api/admin/telegram-inbox/commit/route.ts
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { createAnonServerClient } from "../../../../../lib/supabase";
 import {
   extractStorageFilesByBucket,
@@ -12,6 +12,7 @@ import { buildProductMutationPayload } from "../../../../../lib/product-ops";
 import { resolveAnalyzedProductCategory } from "../../../../../lib/product-category-audit";
 import { parseAnalyzedImageCrops } from "../../../../../lib/image-smart-crop";
 import {
+  buildProductAnalysisGeminiConfig,
   buildProductAnalysisPrompt,
   sanitizeProductDraftArray,
   sanitizeProductDraftText,
@@ -339,12 +340,10 @@ export async function POST(req: NextRequest) {
         fallbackModel: FALLBACK_GEMINI_MODEL,
         prompt,
         imageParts,
-        config: {
-          responseMimeType: "application/json",
-          temperature: 0.1,
-          maxOutputTokens: 2048,
-          thinkingConfig: { thinkingBudget: 0 },
-        },
+        config: buildProductAnalysisGeminiConfig({
+          photoCount: imageParts.length,
+          useSearch: false,
+        }),
         timeoutMs: 20000,
       });
       modelUsed = aiRes.modelUsed;
@@ -519,13 +518,13 @@ export async function POST(req: NextRequest) {
     }
     claimedIds = [];
 
-    // 6) 판매중 즉시 공개 시 공개 갤러리·홈·피드 캐시 즉시 무효화
+    // 6) 판매중 즉시 공개 시 공개 갤러리·셀프견적·홈·피드 캐시 즉시 무효화
     if (targetStatus !== PRODUCT_STATUS.PENDING_REVIEW) {
       try {
         for (const p of [
           "/",
           "/gallery",
-          "/feed.xml",
+          "/quote",
           "/sitemap.xml",
           "/llms.txt",
           "/llms-full.txt",
@@ -533,6 +532,7 @@ export async function POST(req: NextRequest) {
         ]) {
           revalidatePath(p);
         }
+        revalidateTag("products", "max");
       } catch (e) {
         console.error("[telegram-inbox/commit] 캐시 재검증 경고:", e);
       }

@@ -1,7 +1,7 @@
 // 파일 경로: components/event/seasonal-event-client.tsx
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Icon, ICON } from "../../lib/icons";
@@ -24,12 +24,27 @@ import { SiteFooter } from "../layout/site-footer";
 
 export function SeasonalEventClient({
   config,
+  requestedSlug,
 }: {
   config: SeasonalEventConfig;
+  requestedSlug?: string;
 }) {
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>(
     config.scenarios[0]?.id ?? ""
   );
+
+  // 비수기 URL로 진입한 경우 UTM 파라미터를 보존한 채 현재 활성 시즌 URL로 정규화
+  useEffect(() => {
+    if (
+      typeof window === "undefined" ||
+      !requestedSlug ||
+      requestedSlug === config.slug
+    ) {
+      return;
+    }
+    const nextUrl = `/event/${config.slug}${window.location.search}${window.location.hash}`;
+    window.history.replaceState(null, "", nextUrl);
+  }, [requestedSlug, config.slug]);
 
   const activeScenario = getSeasonalScenario(config, selectedScenarioId);
 

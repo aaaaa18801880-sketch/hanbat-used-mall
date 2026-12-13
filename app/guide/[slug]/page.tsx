@@ -4,16 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { supabase } from "../../../lib/supabase";
-import {
-  STORE,
-  isProductPendingReview,
-  isProductSold,
-  PRODUCT_STATUS,
-  normalizeProductCategory,
-  telHref,
-  toProductCardSummary,
-} from "../../../lib/site";
+import { STORE, telHref } from "../../../lib/site";
 import { serializeJsonLd } from "../../../lib/json-ld";
 import {
   GUIDE_GOVERNANCE_DISCLAIMER,
@@ -47,70 +38,17 @@ import {
   GuideEngagementHeaderMeta,
   GuideEngagementPanel,
 } from "../../../components/guide/guide-engagement-panel";
+import { computeTopGuideRanks } from "../../../lib/guide-stats";
 import {
-  computeTopGuideRanks,
-  fetchGuideStatsMap,
-} from "../../../lib/guide-stats";
+  getCachedGuideStatsMap,
+  getGuideRecommendedProducts,
+} from "../../../lib/guide-cache";
 import { resolveGuideThumbnail } from "../../../lib/guides/thumbnails";
 import { getGuideConversionContext } from "../../../lib/guides/conversion";
 import { GuideShareButton } from "../../../components/guide/guide-share-button";
 import { GuideThumbnailImage } from "../../../components/guide/guide-thumbnail-image";
 
 export const revalidate = 1800; // 30분 ISR로 실시간 추천 매물 최신 유지
-
-async function fetchGuideRecommendedProducts(
-  categories: readonly string[],
-  limit = 4
-): Promise<ProductItem[]> {
-  try {
-    const { data, error } = await supabase
-      .from("products")
-      .select(
-        "id, title, category, description, image_url, price, status, condition_grade, views, created_at"
-      )
-      .neq("category", "배송인증")
-      .neq("status", "판매완료")
-      .neq("status", PRODUCT_STATUS.PENDING_REVIEW)
-      .order("created_at", { ascending: false })
-      .limit(24);
-
-    if (error || !data) {
-      return [];
-    }
-
-    const activeItems = (data as ProductItem[]).filter(
-      (item) => !isProductSold(item.status) && !isProductPendingReview(item.status)
-    );
-
-    const picked: ProductItem[] = [];
-    const pickedIds = new Set<string>();
-
-    for (const targetCat of categories) {
-      for (const item of activeItems) {
-        if (picked.length >= limit) break;
-        if (
-          !pickedIds.has(item.id) &&
-          normalizeProductCategory(item.category) === targetCat
-        ) {
-          picked.push(item);
-          pickedIds.add(item.id);
-        }
-      }
-    }
-
-    for (const item of activeItems) {
-      if (picked.length >= limit) break;
-      if (!pickedIds.has(item.id)) {
-        picked.push(item);
-        pickedIds.add(item.id);
-      }
-    }
-
-    return picked.map(toProductCardSummary);
-  } catch {
-    return [];
-  }
-}
 
 export function generateStaticParams() {
   return INFO_GUIDE_ARTICLES.map((article) => ({ slug: article.slug }));
@@ -198,8 +136,12 @@ export default async function GuideDetailPage({
   const conversion = getGuideConversionContext(article);
   const resolvedThumb = resolveGuideThumbnail(article);
   const [recommendedProducts, statsMap] = await Promise.all([
-    fetchGuideRecommendedProducts(recommendedCategories, 4),
-    fetchGuideStatsMap(),
+    conversion.intent === "sell"
+      ? Promise.resolve<ProductItem[]>([])
+      : getGuideRecommendedProducts(recommendedCategories, 4).then(
+          (items) => items as ProductItem[]
+        ),
+    getCachedGuideStatsMap(),
   ]);
   const guideStat = statsMap[article.slug] ?? {
     slug: article.slug,
