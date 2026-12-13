@@ -346,7 +346,7 @@ test("DESIGN.md stays synced with globals.css tokens and components/home avoids 
   const designMd = fs.readFileSync(designMdPath, "utf8").toLowerCase();
   const globalsCss = fs.readFileSync(path.join(ROOT, "app/globals.css"), "utf8").toLowerCase();
 
-  for (const hex of ["#1b64da", "#1657c0", "#191f28", "#0f766e", "#f7f8fa", "#e5e8eb"]) {
+  for (const hex of ["#d9381e", "#b52c16", "#111111", "#166534", "#f4f4f1", "#dfdfda"]) {
     assert.ok(
       designMd.includes(hex) && globalsCss.includes(hex),
       `Core token hex ${hex} must stay synchronized between DESIGN.md and app/globals.css`

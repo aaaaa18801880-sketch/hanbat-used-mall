@@ -55,8 +55,8 @@ module.exports = {
         "hb-base": ["16px", { lineHeight: "1.62", letterSpacing: "-0.012em" }],
         "hb-lg": ["18px", { lineHeight: "1.46", letterSpacing: "-0.016em" }],
         "hb-xl": ["21px", { lineHeight: "1.36", letterSpacing: "-0.018em" }],
-        "hb-2xl": ["26px", { lineHeight: "1.28", letterSpacing: "-0.022em" }],
-        "hb-3xl": ["32px", { lineHeight: "1.22", letterSpacing: "-0.024em" }],
+        "hb-2xl": ["27px", { lineHeight: "1.24", letterSpacing: "-0.028em" }],
+        "hb-3xl": ["34px", { lineHeight: "1.18", letterSpacing: "-0.032em" }],
       },
       fontFamily: {
         sans: [
@@ -85,15 +85,15 @@ module.exports = {
         ],
       },
       boxShadow: {
-        "2xs": "0 1px 2px 0 rgba(20, 26, 35, 0.03)",
-        xs: "0 2px 6px -2px rgba(20, 26, 35, 0.04)",
-        card: "0 1px 2px rgba(20, 26, 35, 0.03), 0 4px 12px -6px rgba(20, 26, 35, 0.05)",
+        "2xs": "0 1px 2px 0 rgba(17, 17, 15, 0.025)",
+        xs: "0 1px 4px -1px rgba(17, 17, 15, 0.04)",
+        card: "0 1px 2px rgba(17, 17, 15, 0.03)",
         "card-hover":
-          "0 2px 6px rgba(20, 26, 35, 0.04), 0 10px 22px -10px rgba(20, 26, 35, 0.09)",
+          "0 6px 18px -10px rgba(17, 17, 15, 0.12)",
         floating:
-          "0 14px 32px -10px rgba(20, 26, 35, 0.18), 0 3px 10px -2px rgba(20, 26, 35, 0.08)",
+          "0 14px 32px -12px rgba(17, 17, 15, 0.2), 0 2px 8px -2px rgba(17, 17, 15, 0.08)",
         "glass-sm":
-          "0 2px 10px -4px rgba(20, 26, 35, 0.04)",
+          "0 1px 6px -2px rgba(17, 17, 15, 0.04)",
       },
     },
   },

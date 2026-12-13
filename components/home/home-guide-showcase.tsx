@@ -40,12 +40,13 @@ export function HomeGuideShowcase({
         <ScrollReveal>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0">
-              <span className="hb-eyebrow">
-                가전 · 전기 · 설치 현장 백과 ({totalCount}편)
-              </span>
+              <p className="mb-2 inline-flex items-center gap-2 text-hb-xs font-bold tracking-[0.04em] text-hb-brand-text">
+                <span aria-hidden="true" className="h-[1px] w-4 shrink-0 bg-hb-brand" />
+                <span>가전 · 전기 · 설치 현장 백과 ({totalCount}편)</span>
+              </p>
               <h2
                 id="home-guide-heading"
-                className="mt-1.5 text-hb-xl sm:text-hb-2xl font-extrabold leading-[1.24] tracking-[-0.028em] text-hb-ink break-keep [text-wrap:balance]"
+                className="text-hb-2xl sm:text-hb-3xl font-extrabold leading-[1.2] tracking-[-0.032em] text-hb-ink break-keep [text-wrap:balance]"
               >
                 구매 전 확인하면 좋은 정보게시판
               </h2>
@@ -66,44 +67,50 @@ export function HomeGuideShowcase({
           </div>
         </ScrollReveal>
 
-        {/* 3열 큼지막한 타이틀 중심 정보 카드 */}
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+        {/* 3열 아키텍처 헤어라인 브로드시트 (반복 카드 박스 제거) */}
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-3 border-y border-hb-ink/15 divide-y md:divide-y-0 md:divide-x divide-hb-border bg-white">
           {compactGuides.map((article, index) => (
             <ScrollReveal
               key={article.slug}
-              delayMs={index * 85}
+              delayMs={index * 75}
               variant="up"
               className="flex"
             >
               <Link
                 href={`/guide/${article.slug}`}
-                className="group flex w-full flex-col justify-between rounded-2xl border border-hb-border bg-white p-5 sm:p-6 shadow-2xs hover:border-hb-ink hover:shadow-card transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
+                className="group relative flex w-full flex-col justify-between p-6 sm:p-8 hover:bg-hb-canvas/60 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-ink [touch-action:manipulation]"
               >
                 <div>
-                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-hb-xs font-semibold text-hb-text-muted">
-                    <span className="text-hb-brand-text font-bold">
-                      {article.category}
+                  <div className="flex items-center justify-between gap-2 text-hb-xs">
+                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-semibold text-hb-text-muted">
+                      <span className="text-hb-brand-text font-bold">
+                        {article.category}
+                      </span>
+                      {article.hasTool && (
+                        <>
+                          <span className="text-hb-border-strong" aria-hidden="true">
+                            ·
+                          </span>
+                          <span className="font-bold text-hb-trust">
+                            계산기 포함
+                          </span>
+                        </>
+                      )}
+                    </div>
+                    <span className="font-mono text-hb-xs font-bold text-hb-text-muted tabular-nums shrink-0">
+                      {String(index + 1).padStart(2, "0")}
                     </span>
-                    {article.hasTool && (
-                      <>
-                        <span className="text-hb-border-strong" aria-hidden="true">
-                          ·
-                        </span>
-                        <span className="font-bold text-hb-trust">
-                          계산기 포함
-                        </span>
-                      </>
-                    )}
                   </div>
-                  <h3 className="mt-2.5 text-hb-lg sm:text-hb-xl font-extrabold tracking-[-0.022em] text-hb-ink group-hover:text-hb-brand-text transition-colors leading-[1.32] line-clamp-2 break-keep">
+
+                  <h3 className="mt-3.5 text-hb-lg sm:text-hb-xl font-extrabold tracking-[-0.024em] text-hb-ink group-hover:text-hb-brand-text transition-colors leading-[1.32] line-clamp-2 break-keep">
                     {article.title}
                   </h3>
-                  <p className="mt-2.5 text-hb-sm text-hb-text-secondary leading-[1.6] line-clamp-2 break-keep">
+                  <p className="mt-3 text-hb-sm text-hb-text-secondary leading-[1.62] line-clamp-2 break-keep">
                     {article.summary}
                   </p>
                 </div>
 
-                <div className="mt-5 pt-3.5 border-t border-hb-border flex items-center justify-between text-hb-xs sm:text-hb-sm">
+                <div className="mt-7 pt-4 border-t border-hb-border flex items-center justify-between text-hb-xs sm:text-hb-sm">
                   <span className="font-mono font-semibold text-hb-text-muted tabular-nums">
                     {article.readMinutes}분 읽기
                   </span>

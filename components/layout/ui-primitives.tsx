@@ -112,8 +112,8 @@ export function HanbatBrandLogo({
   dark?: boolean;
   size?: "default" | "compact";
 }) {
-  const primaryInk = dark ? "#FFFFFF" : "#191F28";
-  const accentFill = dark ? "#60A5FA" : "#1B64DA";
+  const primaryInk = dark ? "#FFFFFF" : "#111111";
+  const accentFill = dark ? "#FB927A" : "#D9381E";
 
   return (
     <span className="inline-flex items-center gap-2 sm:gap-2.5 select-none whitespace-nowrap shrink-0">
@@ -128,11 +128,11 @@ export function HanbatBrandLogo({
             : "h-8 w-8 sm:h-9 sm:w-9 shrink-0"
         }
       >
-        {/* 모듈러 가전 코어 H 심볼 */}
-        <rect x="5" y="5" width="9.5" height="30" rx="4.75" fill={primaryInk} />
-        <rect x="10" y="17.5" width="20.25" height="8.5" fill={primaryInk} />
-        <rect x="25.5" y="17.5" width="9.5" height="17.5" rx="4.75" fill={primaryInk} />
-        <rect x="25.5" y="5" width="9.5" height="9.5" rx="4.75" fill={accentFill} />
+        {/* 정밀 가전 아키텍처 H 모노그램 */}
+        <rect x="5" y="5" width="9" height="30" rx="1.5" fill={primaryInk} />
+        <rect x="11" y="17.5" width="18" height="7" fill={primaryInk} />
+        <rect x="26" y="17.5" width="9" height="17.5" rx="1.5" fill={primaryInk} />
+        <rect x="26" y="5" width="9" height="9" rx="1.5" fill={accentFill} />
       </svg>
       <span className="flex flex-col justify-center">
         <span
@@ -231,15 +231,21 @@ export function SectionHeading({
       <div className="min-w-0">
         {eyebrow && (
           <p
-            className={`mb-1.5 text-hb-xs sm:text-hb-sm font-bold tracking-[-0.01em] ${
+            className={`mb-2 inline-flex items-center gap-2 text-hb-xs font-bold tracking-[0.04em] ${
               dark ? "text-hb-orange-light" : "text-hb-brand-text"
             }`}
           >
-            {eyebrow}
+            <span
+              aria-hidden="true"
+              className={`h-[1px] w-4 shrink-0 ${
+                dark ? "bg-hb-orange-light" : "bg-hb-brand"
+              }`}
+            />
+            <span>{eyebrow}</span>
           </p>
         )}
         <h2
-          className={`text-hb-xl sm:text-hb-2xl font-extrabold leading-[1.24] tracking-[-0.028em] break-keep [text-wrap:balance] ${
+          className={`text-hb-2xl sm:text-hb-3xl font-extrabold leading-[1.2] tracking-[-0.032em] break-keep [text-wrap:balance] ${
             dark ? "text-white" : "text-hb-ink"
           }`}
         >
@@ -247,7 +253,7 @@ export function SectionHeading({
         </h2>
         {desc && (
           <p
-            className={`mt-2 max-w-2xl text-hb-sm sm:text-hb-base leading-[1.6] break-keep [text-wrap:pretty] ${
+            className={`mt-2.5 max-w-2xl text-hb-sm sm:text-hb-base leading-[1.6] break-keep [text-wrap:pretty] ${
               dark ? "text-white/75" : "text-hb-text-secondary"
             }`}
           >

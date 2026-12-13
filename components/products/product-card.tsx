@@ -239,12 +239,12 @@ export function ProductCard({
 
   return (
     <article
-      className={`group relative flex flex-col min-w-0 hb-product-card rounded-2xl transition-opacity duration-200 has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-hb-ink has-[h3_a:focus-visible]:ring-offset-4 has-[h3_button:focus-visible]:ring-2 has-[h3_button:focus-visible]:ring-hb-ink has-[h3_button:focus-visible]:ring-offset-4 ${
-        isSelected ? "ring-2 ring-hb-orange ring-offset-4" : ""
+      className={`group relative flex flex-col min-w-0 hb-product-card rounded-lg transition-opacity duration-200 has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-hb-ink has-[h3_a:focus-visible]:ring-offset-4 has-[h3_button:focus-visible]:ring-2 has-[h3_button:focus-visible]:ring-hb-ink has-[h3_button:focus-visible]:ring-offset-4 ${
+        isSelected ? "ring-2 ring-hb-brand ring-offset-4" : ""
       }`}
     >
-      {/* 1. 제품 실물 중심의 4:5 쿨 스튜디오 포토 프레임 (Apple HIG × SEED 16px) */}
-      <div className="hb-product-photo-stage relative aspect-[4/5] w-full overflow-hidden rounded-2xl">
+      {/* 1. 제품 실물 중심의 4:5 갤러리 플린스 포토 프레임 */}
+      <div className="hb-product-photo-stage relative aspect-[4/5] w-full overflow-hidden rounded-lg border border-hb-border/70">
         {canUseNextImage && primaryImage ? (
           <Image
             key={primaryImage}
@@ -301,13 +301,13 @@ export function ProductCard({
 
         {sold && (
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-hb-ink/40 backdrop-blur-[2px]">
-            <span className="hb-trim rounded-full bg-hb-ink/90 px-3.5 py-1.5 text-hb-xs font-bold tracking-[0.02em] text-white">
+            <span className="hb-trim rounded-md bg-hb-ink/90 px-3 py-1.5 text-hb-xs font-bold tracking-[0.02em] text-white">
               판매완료
             </span>
           </div>
         )}
 
-        {/* 우하단 미니 견적 담기 버튼 (SEED 저소음 카드 패턴) */}
+        {/* 우하단 직선형 견적 담기 버튼 */}
         {!sold && !isSelectMode && (
           <button
             type="button"
@@ -319,10 +319,10 @@ export function ProductCard({
                 : `${product.title} 셀프견적함에 담기`
             }
             title={inBasket ? "견적함에서 취소" : "셀프견적함에 담기"}
-            className={`absolute bottom-2.5 right-2.5 z-20 flex h-9 w-9 items-center justify-center rounded-full shadow-xs backdrop-blur-md transition-[background-color,color,transform,border-color] duration-150 active:scale-[0.92] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
+            className={`absolute bottom-2.5 right-2.5 z-20 flex h-8 w-8 items-center justify-center rounded-md backdrop-blur-md transition-[background-color,color,transform,border-color] duration-150 active:scale-[0.94] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
               inBasket
-                ? "bg-hb-orange text-white hover:bg-hb-orange-hover"
-                : "border border-hb-border/80 bg-white/90 text-hb-ink hover:border-hb-ink hover:bg-hb-ink hover:text-white"
+                ? "bg-hb-brand text-white hover:bg-hb-orange-hover"
+                : "border border-hb-border-strong bg-white/95 text-hb-ink hover:border-hb-ink hover:bg-hb-ink hover:text-white"
             }`}
           >
             <Icon d={inBasket ? ICON.check : ICON.plus} className="h-4 w-4" />
@@ -331,9 +331,9 @@ export function ProductCard({
 
         {isSelectMode && (
           <div
-            className={`absolute left-3 top-3 z-20 flex h-6 w-6 items-center justify-center rounded-lg border transition-colors ${
+            className={`absolute left-3 top-3 z-20 flex h-6 w-6 items-center justify-center rounded-md border transition-colors ${
               isSelected
-                ? "border-hb-orange bg-hb-orange text-white"
+                ? "border-hb-brand bg-hb-brand text-white"
                 : "border-hb-border-strong bg-white/95 text-transparent"
             }`}
           >
@@ -351,7 +351,7 @@ export function ProductCard({
             }}
             title="관리자 수정"
             aria-label={`${product.title} 수정`}
-            className="absolute left-2.5 top-2.5 z-20 inline-flex items-center gap-1 rounded-xl border border-hb-border bg-white/95 backdrop-blur-md px-2.5 py-1 text-hb-xs font-bold text-hb-ink shadow-2xs hover:border-hb-ink hover:bg-hb-ink hover:text-white transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+            className="absolute left-2.5 top-2.5 z-20 inline-flex items-center gap-1 rounded-md border border-hb-border bg-white/95 backdrop-blur-md px-2.5 py-1 text-hb-xs font-bold text-hb-ink hover:border-hb-ink hover:bg-hb-ink hover:text-white transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
           >
             <Icon d={ICON.pen} className="w-3 h-3 text-hb-brand-text" />
             <span>수정</span>
@@ -368,7 +368,7 @@ export function ProductCard({
             }}
             title="상품 삭제"
             aria-label={`${product.title} 삭제`}
-            className="absolute right-2.5 top-2.5 z-20 flex h-8 w-8 items-center justify-center rounded-xl border border-hb-border bg-white/95 text-red-600 shadow-2xs hover:bg-red-50 transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+            className="absolute right-2.5 top-2.5 z-20 flex h-8 w-8 items-center justify-center rounded-md border border-hb-border bg-white/95 text-red-600 hover:bg-red-50 transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
           >
             <Icon d={ICON.close} className="h-3.5 w-3.5" />
           </button>
@@ -446,7 +446,7 @@ export function ProductCard({
               href="/quote"
               onClick={(e) => e.stopPropagation()}
               aria-label={`${product.title} 담긴 셀프견적으로 이동`}
-              className="inline-flex w-full h-9 items-center justify-center gap-1 rounded-xl bg-hb-orange-subtle px-3 text-hb-xs font-bold text-hb-brand-text hover:bg-hb-orange hover:text-white transition-colors whitespace-nowrap [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1"
+              className="inline-flex w-full h-9 items-center justify-center gap-1 rounded-md border border-hb-brand/30 bg-hb-orange-subtle px-3 text-hb-xs font-bold text-hb-brand-text hover:bg-hb-brand hover:text-white transition-colors whitespace-nowrap [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1"
             >
               <span className="truncate">견적함 담김 · 셀프견적 보기</span>
               <Icon d={ICON.right} className="h-3.5 w-3.5 shrink-0" />

@@ -50,3 +50,7 @@ public/assets/aistudio/
 # AI Studio audit bundles (local generated uploads)
 audit-ais-*.txt
 AIS/
+
+# Playwright CLI temporary verification artifacts
+.playwright-cli/
+

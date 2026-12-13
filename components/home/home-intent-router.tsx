@@ -124,30 +124,72 @@ export function HomeIntentRouter({
     >
       <div className="hb-container">
         <ScrollReveal>
-          <h2
-            id="intent-router-heading"
-            className="text-center hb-intent-display"
-          >
-            구매부터 매입·창업까지{" "}
-            <span className="hb-intent-heading-accent">한 번에 해결하세요</span>
-          </h2>
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between border-b border-current/15 pb-6">
+            <h2
+              id="intent-router-heading"
+              className="hb-intent-display text-left"
+            >
+              구매부터 매입·창업까지{" "}
+              <span className="hb-intent-heading-accent">한 번에 해결하세요</span>
+            </h2>
+
+            {/* 우측 1줄 빠른 상담 연결 */}
+            <div className="hb-intent-meta flex flex-wrap items-center gap-x-4 gap-y-1.5 text-hb-xs sm:text-hb-sm shrink-0">
+              <a
+                href={STORE.kakaoChat}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  trackEvent("click_kakao_consult", {
+                    action: "kakao_photo_quote",
+                    location: "home_intent_router",
+                  })
+                }
+                className="hb-intent-meta-link inline-flex min-h-[36px] items-center gap-1.5 rounded px-1 font-semibold hover:underline underline-offset-4 whitespace-nowrap [touch-action:manipulation]"
+              >
+                <Icon d={ICON.chat} className="w-3.5 h-3.5 opacity-85" />
+                <span>카카오톡 간편 견적</span>
+              </a>
+
+              <span className="hb-intent-meta-dot" aria-hidden="true">
+                ·
+              </span>
+
+              <a
+                href={telHref(STORE.mobile)}
+                className="hb-intent-meta-link inline-flex min-h-[36px] items-center gap-1.5 rounded px-1 font-mono font-bold tabular-nums whitespace-nowrap [touch-action:manipulation]"
+              >
+                <Icon d={ICON.phone} className="w-3.5 h-3.5 opacity-85" />
+                <span>매입 직통 {STORE.mobile}</span>
+              </a>
+            </div>
+          </div>
         </ScrollReveal>
 
-        <div className="mt-8 sm:mt-10 mx-auto max-w-[1000px] grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 items-stretch">
+        <div className="mt-7 sm:mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 items-stretch">
           {cards.map((card, index) => (
             <ScrollReveal
               key={card.id}
-              delayMs={index * 85}
-              variant="scale"
+              delayMs={index * 75}
+              variant="up"
               className="flex"
             >
               <Link
                 href={card.href}
                 onClick={card.onTrack}
-                className={`hb-intent-card group block w-full rounded-[22px] ${card.surfaceClass} hover:-translate-y-1.5 active:scale-[0.98] transition-[transform,box-shadow,border-color] duration-200`}
+                className={`hb-intent-card group block w-full rounded-xl bg-white ${card.surfaceClass} hover:-translate-y-1 active:scale-[0.99] transition-[transform,box-shadow,border-color] duration-200`}
               >
-                <article className="flex h-full min-h-[360px] md:min-h-[416px] flex-col justify-between px-6 pt-7 pb-6 text-left">
+                <article className="flex h-full min-h-[360px] md:min-h-[420px] flex-col justify-between p-6 text-left">
                   <div>
+                    <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-hb-border">
+                      <span className="font-mono text-hb-xs font-extrabold tracking-[0.04em] text-hb-brand-text tabular-nums">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <Icon
+                        d={ICON.arrow}
+                        className="w-4 h-4 text-hb-text-muted group-hover:text-hb-ink group-hover:translate-x-0.5 transition-[color,transform] duration-150"
+                      />
+                    </div>
                     <h3 className="hb-intent-card-title text-hb-ink">
                       {card.titleNode}
                     </h3>
@@ -172,12 +214,12 @@ export function HomeIntentRouter({
                   </div>
 
                   <div className="mt-6">
-                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-hb-canvas ring-1 ring-hb-border-warm">
+                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-hb-canvas ring-1 ring-hb-border">
                       <Image
                         src={card.imageSrc}
                         alt={card.imageAlt}
                         fill
-                        sizes="(max-width: 768px) 100vw, 310px"
+                        sizes="(max-width: 768px) 100vw, 360px"
                         quality={90}
                         referrerPolicy="no-referrer"
                         className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.03]"
@@ -188,37 +230,6 @@ export function HomeIntentRouter({
               </Link>
             </ScrollReveal>
           ))}
-        </div>
-
-        {/* 카드 외부 하단 1줄 빠른 상담 연결 */}
-        <div className="hb-intent-meta mt-7 mx-auto max-w-[1000px] flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-hb-xs sm:text-hb-sm">
-          <a
-            href={STORE.kakaoChat}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() =>
-              trackEvent("click_kakao_consult", {
-                action: "kakao_photo_quote",
-                location: "home_intent_router",
-              })
-            }
-            className="hb-intent-meta-link inline-flex min-h-[36px] items-center gap-1.5 rounded px-1 font-semibold hover:underline underline-offset-4 whitespace-nowrap [touch-action:manipulation]"
-          >
-            <Icon d={ICON.chat} className="w-3.5 h-3.5 opacity-85" />
-            <span>카카오톡 간편 견적</span>
-          </a>
-
-          <span className="hb-intent-meta-dot" aria-hidden="true">
-            ·
-          </span>
-
-          <a
-            href={telHref(STORE.mobile)}
-            className="hb-intent-meta-link inline-flex min-h-[36px] items-center gap-1.5 rounded px-1 font-mono font-bold tabular-nums whitespace-nowrap [touch-action:manipulation]"
-          >
-            <Icon d={ICON.phone} className="w-3.5 h-3.5 opacity-85" />
-            <span>매입 직통 {STORE.mobile}</span>
-          </a>
         </div>
       </div>
     </section>

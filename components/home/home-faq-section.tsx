@@ -51,131 +51,135 @@ export function HomeFaqSection({
       aria-labelledby="faq-title"
     >
       <div className="hb-container">
-        {/* 상단 헤더: 타이틀 + 빠른 상담 버튼 */}
+        {/* 상단 헤더: 에디토리얼 헤어라인 키커 + 빠른 상담 버튼 */}
         <ScrollReveal>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="min-w-0">
-            <p className="hb-eyebrow">자주 확인하시는 질문</p>
-            <h2
-              id="faq-title"
-              className="mt-1.5 text-hb-xl sm:text-hb-2xl font-extrabold tracking-[-0.028em] text-hb-ink leading-[1.24] break-keep [text-wrap:balance]"
-            >
-              자주 묻는 질문
-            </h2>
-          </div>
+            <div className="min-w-0">
+              <p className="hb-eyebrow inline-flex items-center gap-2.5">
+                <span className="h-px w-5 bg-hb-brand" aria-hidden="true" />
+                <span>자주 확인하시는 질문</span>
+              </p>
+              <h2
+                id="faq-title"
+                className="mt-2 text-hb-2xl sm:text-hb-3xl font-extrabold tracking-[-0.032em] text-hb-ink leading-[1.18] break-keep [text-wrap:balance]"
+              >
+                자주 묻는 질문
+              </h2>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => onOpenInquiry("구매 문의")}
-              className="hb-btn-primary h-10 px-4 text-hb-xs sm:text-hb-sm font-bold active:scale-[0.97] cursor-pointer [touch-action:manipulation]"
-            >
-              <Icon d={ICON.chat} className="h-4 w-4" />
-              <span>1:1 문의하기</span>
-            </button>
-            <a
-              href={telHref(STORE.tel)}
-              className="hb-btn-outline h-10 px-4 text-hb-xs sm:text-hb-sm font-bold tabular-nums [touch-action:manipulation]"
-            >
-              <Icon d={ICON.phone} className="h-4 w-4 text-hb-brand-text" />
-              <span>{STORE.tel}</span>
-            </a>
-          </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => onOpenInquiry("구매 문의")}
+                className="hb-btn-primary h-10 px-4 text-hb-xs sm:text-hb-sm font-bold active:scale-[0.98] cursor-pointer [touch-action:manipulation]"
+              >
+                <Icon d={ICON.chat} className="h-4 w-4" />
+                <span>1:1 문의하기</span>
+              </button>
+              <a
+                href={telHref(STORE.tel)}
+                className="hb-btn-outline h-10 px-4 text-hb-xs sm:text-hb-sm font-bold tabular-nums [touch-action:manipulation]"
+              >
+                <Icon d={ICON.phone} className="h-4 w-4 text-hb-brand-text" />
+                <span>{STORE.tel}</span>
+              </a>
+            </div>
           </div>
         </ScrollReveal>
 
-        {/* 풀와이드 큼지막한 Q/A 아코디언 리스트 */}
+        {/* 풀와이드 에디토리얼 Q/A 아코디언 리스트 */}
         <ScrollReveal delayMs={80}>
-          <div className="mt-7 sm:mt-8 border-t-2 border-hb-ink">
-          {CORE_FAQS.map((f, i) => {
-            const open = openFaq === i;
-            return (
-              <div
-                key={f.q}
-                className={`border-b border-dashed border-hb-border-strong transition-colors ${
-                  open ? "bg-hb-canvas/70" : "bg-white hover:bg-hb-canvas/40"
-                }`}
-              >
-                <h3>
-                  <button
-                    type="button"
-                    id={`faq-q-${i}`}
-                    aria-expanded={open}
-                    aria-controls={`faq-a-${i}`}
-                    onClick={() => setOpenFaq(open ? null : i)}
-                    className="flex w-full items-center justify-between gap-4 sm:gap-6 px-2 py-5 sm:px-4 sm:py-7 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-ink [touch-action:manipulation]"
-                  >
-                    <span className="flex items-center gap-3.5 sm:gap-5 min-w-0">
+          <div className="mt-8 sm:mt-10 border-t-2 border-hb-ink">
+            {CORE_FAQS.map((f, i) => {
+              const open = openFaq === i;
+              const num = String(i + 1).padStart(2, "0");
+              return (
+                <div
+                  key={f.q}
+                  className={`border-b border-hb-border transition-colors ${
+                    open ? "bg-hb-canvas/80" : "bg-white hover:bg-hb-canvas/40"
+                  }`}
+                >
+                  <h3>
+                    <button
+                      type="button"
+                      id={`faq-q-${i}`}
+                      aria-expanded={open}
+                      aria-controls={`faq-a-${i}`}
+                      onClick={() => setOpenFaq(open ? null : i)}
+                      className="flex w-full items-center justify-between gap-4 sm:gap-6 px-2 py-5 sm:px-4 sm:py-6 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-ink [touch-action:manipulation]"
+                    >
+                      <span className="flex items-center gap-3.5 sm:gap-5 min-w-0">
+                        <span
+                          className={`grid h-8 w-8 sm:h-9 sm:w-9 shrink-0 place-items-center rounded-md font-mono text-hb-xs sm:text-hb-sm font-bold tabular-nums transition-colors ${
+                            open
+                              ? "bg-hb-brand text-white"
+                              : "border border-hb-border-strong bg-white text-hb-ink"
+                          }`}
+                          aria-hidden="true"
+                        >
+                          {num}
+                        </span>
+                        <span className="block text-hb-base sm:text-hb-lg font-bold leading-snug tracking-[-0.018em] text-hb-ink break-keep">
+                          {f.q}
+                        </span>
+                      </span>
                       <span
-                        className={`grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-full text-hb-sm sm:text-hb-base font-extrabold transition-colors ${
-                          open
-                            ? "bg-hb-brand text-white"
-                            : "bg-hb-ink text-white"
+                        className={`grid h-8 w-8 sm:h-9 sm:w-9 shrink-0 place-items-center text-hb-ink transition-transform duration-200 ${
+                          open ? "rotate-45 text-hb-brand-text" : ""
                         }`}
                         aria-hidden="true"
                       >
-                        Q
+                        <Icon d={ICON.plus} className="h-5 w-5 sm:h-6 sm:w-6" />
                       </span>
-                      <span className="block text-hb-base sm:text-hb-lg font-bold leading-snug tracking-[-0.016em] text-hb-ink break-keep">
-                        {f.q}
-                      </span>
-                    </span>
-                    <span
-                      className={`grid h-8 w-8 sm:h-9 sm:w-9 shrink-0 place-items-center text-hb-ink transition-transform duration-200 ${
-                        open ? "rotate-45 text-hb-brand-text" : ""
-                      }`}
-                      aria-hidden="true"
-                    >
-                      <Icon d={ICON.plus} className="h-5 w-5 sm:h-6 sm:w-6" />
-                    </span>
-                  </button>
-                </h3>
-                <div
-                  id={`faq-a-${i}`}
-                  role="region"
-                  aria-labelledby={`faq-q-${i}`}
-                  aria-hidden={!open}
-                  data-open={open ? "true" : "false"}
-                  inert={!open}
-                  className="hb-faq-panel"
-                >
-                  <div className="hb-faq-panel-inner">
-                    <div className="px-2 pb-6 sm:px-4 sm:pb-7">
-                    <div className="flex items-start gap-3.5 sm:gap-5 sm:pr-12">
-                      <span
-                        className="grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-full bg-hb-orange-subtle text-hb-brand-text text-hb-sm sm:text-hb-base font-extrabold"
-                        aria-hidden="true"
-                      >
-                        A
-                      </span>
-                      <p className="pt-1 text-hb-sm sm:text-hb-base leading-[1.75] text-hb-text-secondary break-keep [text-wrap:pretty]">
-                        {f.a.includes(STORE.tel) ? (
-                          <>
-                            {f.a.split(STORE.tel).map((part, pIdx, arr) => (
-                              <React.Fragment key={pIdx}>
-                                {part}
-                                {pIdx < arr.length - 1 && (
-                                  <a
-                                    href={telHref(STORE.tel)}
-                                    className="rounded font-bold text-hb-brand-text hover:underline underline-offset-2 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
-                                  >
-                                    {STORE.tel}
-                                  </a>
-                                )}
-                              </React.Fragment>
-                            ))}
-                          </>
-                        ) : (
-                          f.a
-                        )}
-                      </p>
-                    </div>
+                    </button>
+                  </h3>
+                  <div
+                    id={`faq-a-${i}`}
+                    role="region"
+                    aria-labelledby={`faq-q-${i}`}
+                    aria-hidden={!open}
+                    data-open={open ? "true" : "false"}
+                    inert={!open}
+                    className="hb-faq-panel"
+                  >
+                    <div className="hb-faq-panel-inner">
+                      <div className="px-2 pb-6 sm:px-4 sm:pb-7">
+                        <div className="flex items-start gap-3.5 sm:gap-5 sm:pr-12">
+                          <span
+                            className="grid h-8 w-8 sm:h-9 sm:w-9 shrink-0 place-items-center rounded-md bg-hb-ink text-white font-mono text-hb-xs sm:text-hb-sm font-bold"
+                            aria-hidden="true"
+                          >
+                            A
+                          </span>
+                          <p className="pt-0.5 text-hb-sm sm:text-hb-base leading-[1.78] text-hb-text-secondary break-keep [text-wrap:pretty]">
+                            {f.a.includes(STORE.tel) ? (
+                              <>
+                                {f.a.split(STORE.tel).map((part, pIdx, arr) => (
+                                  <React.Fragment key={pIdx}>
+                                    {part}
+                                    {pIdx < arr.length - 1 && (
+                                      <a
+                                        href={telHref(STORE.tel)}
+                                        className="rounded font-bold text-hb-brand-text hover:underline underline-offset-2 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                                      >
+                                        {STORE.tel}
+                                      </a>
+                                    )}
+                                  </React.Fragment>
+                                ))}
+                              </>
+                            ) : (
+                              f.a
+                            )}
+                          </p>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
           </div>
         </ScrollReveal>
       </div>
