@@ -125,6 +125,7 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <head>
+        <meta name="text-scale" content="scale" />
         <link
           rel="alternate"
           type="text/plain"

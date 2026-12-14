@@ -1005,16 +1005,17 @@ export function formatQuoteBasketSummary(items: QuoteBasketItem[]): {
 
   const autoDescription = [
     `[선택한 관심 매물 목록 — 총 ${items.length}종 (${totalUnitCount}대)]`,
-    ...lines,
-    priceSummaryLine,
-    soldNoticeLine,
+    "",
+    lines.join("\n\n"),
+    priceSummaryLine.trim(),
+    soldNoticeLine.trim(),
     "",
     "[추가 문의 사항]",
     "• 희망 배송/설치 지역: ",
     "• 설치 층수(엘리베이터 유무): ",
     "• 재고 여부 및 묶음 견적 부탁드립니다.",
   ]
-    .filter((l) => l !== "")
+    .filter((l, idx, arr) => !(l === "" && (idx === 0 || arr[idx - 1] === "")))
     .join("\n");
 
   return {

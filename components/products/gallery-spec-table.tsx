@@ -188,7 +188,7 @@ export function GallerySpecTable({
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                      <div className="flex hb-flex-balance items-center gap-1.5 mb-1">
                         <span className="text-hb-xs font-bold text-hb-text-muted">
                           {categoryLabel}
                         </span>
@@ -238,7 +238,7 @@ export function GallerySpecTable({
                   data-label="핵심 규격 · 가로폭"
                   className="px-3 py-3 align-middle"
                 >
-                  <div className="flex flex-wrap items-baseline justify-end sm:justify-start gap-x-2 gap-y-0.5 text-hb-xs">
+                  <div className="flex hb-flex-balance items-baseline justify-end sm:justify-start gap-x-2 gap-y-0.5 text-hb-xs">
                     {widthMm && (
                       <span className="font-mono font-bold text-hb-brand-text tabular-nums">
                         가로 {widthMm.toLocaleString()}mm

@@ -7,6 +7,11 @@ import {
   STORE,
   STORE_MERCHANT_POLICY,
 } from "../../lib/site";
+import {
+  normalizeSafeInquiryHref,
+  parseInquiryCustomerContent,
+  splitTextWithLinks,
+} from "../../lib/site/structured-inquiry";
 
 export const INQUIRY_REPLY_TEMPLATES = [
   {
@@ -55,6 +60,231 @@ export interface StructuredInquiryCardProps {
   plainClassName?: string;
 }
 
+function ExternalArrowIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M6 3.5h6.5V10" />
+      <path d="M12.5 3.5L5.5 10.5" />
+    </svg>
+  );
+}
+
+function LinkifiedText({ text }: { text: string }) {
+  const segments = splitTextWithLinks(text);
+  return (
+    <>
+      {segments.map((seg, idx) => {
+        if (seg.type === "text") {
+          return <React.Fragment key={idx}>{seg.value}</React.Fragment>;
+        }
+        return (
+          <a
+            key={idx}
+            href={seg.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-0.5 font-semibold text-[#C84312] underline decoration-[#C84312]/40 underline-offset-2 hover:text-[#A8360D] break-all"
+          >
+            <span>{seg.isInternalProduct ? "상품 상세 바로가기" : seg.value}</span>
+            <ExternalArrowIcon className="h-3 w-3 shrink-0" />
+          </a>
+        );
+      })}
+    </>
+  );
+}
+
+function StructuredValueCell({ value }: { value: string }) {
+  const normalized = normalizeSafeInquiryHref(value);
+  if (normalized) {
+    return (
+      <a
+        href={normalized.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1 rounded-md border border-[#F0D5C6] bg-[#FDF8F4] px-2 py-0.5 text-hb-xs font-bold text-[#C84312] hover:bg-[#C84312] hover:text-white transition-colors"
+      >
+        <span>{normalized.isInternalProduct ? "상품 상세 열기" : "링크 열기"}</span>
+        <ExternalArrowIcon className="h-3 w-3 shrink-0" />
+      </a>
+    );
+  }
+  return <LinkifiedText text={value} />;
+}
+
+function InquiryCustomerContentView({
+  content,
+  plainClassName,
+  showSectionLabel,
+}: {
+  content: string;
+  plainClassName: string;
+  showSectionLabel: boolean;
+}) {
+  const parsedContent = parseInquiryCustomerContent(content);
+
+  if (!parsedContent.hasBasketList) {
+    if (!showSectionLabel) {
+      return (
+        <p className={plainClassName}>
+          <LinkifiedText text={content} />
+        </p>
+      );
+    }
+    return (
+      <div className="rounded-xl bg-[#FAF9F6] p-4 text-hb-sm text-[#141A23] whitespace-pre-wrap leading-relaxed border border-[#ECE7DC]">
+        <span className="block text-hb-xs font-semibold text-[#64748B] mb-1.5">
+          문의 내용
+        </span>
+        <LinkifiedText text={content} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-xl bg-[#FAF9F6] p-4 border border-[#ECE7DC] space-y-3.5">
+      {parsedContent.headerMetaLines.length > 0 && (
+        <dl className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pb-2.5 border-b border-[#ECE7DC] text-hb-xs">
+          {parsedContent.headerMetaLines.map((row, idx) => (
+            <div key={row.label + idx} className="inline-flex items-center gap-1.5">
+              <dt className="font-semibold text-[#64748B]">{row.label}</dt>
+              <dd className="font-bold text-[#141A23]">{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      {parsedContent.plainText && (
+        <p className="text-hb-sm text-[#141A23] whitespace-pre-wrap leading-relaxed">
+          <LinkifiedText text={parsedContent.plainText} />
+        </p>
+      )}
+
+      <div className="space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-hb-xs font-bold text-[#141A23]">
+            {parsedContent.basketSummaryTitle}
+          </span>
+          <span className="text-[11px] font-medium text-[#64748B]">
+            제품명 또는 버튼 클릭 시 새 탭에서 바로 확인
+          </span>
+        </div>
+
+        <ol className="space-y-2.5">
+          {parsedContent.basketItems.map((item) => (
+            <li
+              key={`${item.index}-${item.productCode ?? item.title}`}
+              className="rounded-lg border border-[#ECE7DC] bg-white px-3.5 py-3 shadow-[0_1px_2px_rgba(20,26,35,0.03)]"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2.5">
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded bg-[#141A23] px-1.5 text-[11px] font-bold text-white tabular-nums">
+                      {item.index}
+                    </span>
+                    {item.category && (
+                      <span className="inline-flex items-center rounded bg-[#F4F1EA] px-2 py-0.5 text-[11px] font-semibold text-[#4B5260]">
+                        {item.category}
+                      </span>
+                    )}
+                    {item.quantity && (
+                      <span className="inline-flex items-center rounded bg-[#FDF8F4] border border-[#F0D5C6] px-2 py-0.5 text-[11px] font-bold text-[#C84312]">
+                        희망 {item.quantity}
+                      </span>
+                    )}
+                    {item.productCode && (
+                      <span className="text-[11px] font-medium text-[#64748B] tabular-nums">
+                        {item.productCode}
+                      </span>
+                    )}
+                  </div>
+
+                  {item.productHref ? (
+                    <a
+                      href={item.productHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block text-hb-sm font-bold text-[#141A23] hover:text-[#C84312] leading-snug break-keep transition-colors"
+                    >
+                      {item.title}
+                    </a>
+                  ) : (
+                    <p className="text-hb-sm font-bold text-[#141A23] leading-snug break-keep">
+                      {item.title}
+                    </p>
+                  )}
+
+                  {(item.modelName || item.priceNote) && (
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-hb-xs text-[#4B5260]">
+                      {item.modelName && (
+                        <span>
+                          <span className="text-[#64748B] font-medium">모델명 </span>
+                          <span className="font-semibold text-[#141A23]">
+                            {item.modelName}
+                          </span>
+                        </span>
+                      )}
+                      {item.priceNote && (
+                        <span className="text-[#64748B]">{item.priceNote}</span>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {item.productHref && (
+                  <a
+                    href={item.productHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex shrink-0 items-center justify-center gap-1 self-start rounded-lg border border-[#141A23]/20 bg-[#FAF9F6] px-3 py-1.5 text-hb-xs font-bold text-[#141A23] hover:border-[#C84312] hover:bg-[#C84312] hover:text-white transition-colors"
+                  >
+                    <span>상품 보기</span>
+                    <ExternalArrowIcon className="h-3.5 w-3.5" />
+                  </a>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        {parsedContent.basketFooterNotes.length > 0 && (
+          <div className="space-y-1 pt-1 text-hb-xs text-[#4B5260]">
+            {parsedContent.basketFooterNotes.map((note, idx) => (
+              <p key={idx} className="leading-relaxed">
+                <LinkifiedText text={note} />
+              </p>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {parsedContent.additionalNoteLines.length > 0 && (
+        <div className="rounded-lg border border-[#ECE7DC] bg-white px-3.5 py-3 space-y-1">
+          <span className="block text-hb-xs font-bold text-[#64748B]">
+            추가 문의 사항
+          </span>
+          <div className="text-hb-sm text-[#141A23] space-y-1 leading-relaxed">
+            {parsedContent.additionalNoteLines.map((line, idx) => (
+              <p key={idx}>
+                <LinkifiedText text={line} />
+              </p>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /**
  * Render structured inquiry specs, customer body, and admin-only AI summary from an inquiry description string.
  */
@@ -69,7 +299,13 @@ export function StructuredInquiryCard({
 
   if (!parsed.isStructured) {
     if (!parsed.customerContent) return null;
-    return <p className={plainClassName}>{parsed.customerContent}</p>;
+    return (
+      <InquiryCustomerContentView
+        content={parsed.customerContent}
+        plainClassName={plainClassName}
+        showSectionLabel={false}
+      />
+    );
   }
 
   const resolvedHeading =
@@ -85,13 +321,15 @@ export function StructuredInquiryCard({
           </div>
 
           {parsed.structuredLines.length > 0 && (
-            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-hb-xs">
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-hb-xs">
               {parsed.structuredLines.map((row, idx) => (
-                <div key={row.label + idx} className="flex gap-2">
-                  <dt className="font-semibold text-[#64748B] shrink-0">
+                <div key={row.label + idx} className="flex items-start gap-2">
+                  <dt className="font-semibold text-[#64748B] shrink-0 pt-0.5">
                     {row.label}
                   </dt>
-                  <dd className="font-semibold text-[#141A23]">{row.value}</dd>
+                  <dd className="font-semibold text-[#141A23] min-w-0 break-words">
+                    <StructuredValueCell value={row.value} />
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -102,13 +340,13 @@ export function StructuredInquiryCard({
               <span className="text-hb-xs font-bold text-[#C84312] block mb-1.5">
                 요청 품목 및 수량
               </span>
-              <ul className="space-y-1 text-hb-xs font-medium text-[#141A23]">
+              <ul className="space-y-1.5 text-hb-xs font-medium text-[#141A23]">
                 {parsed.bulkItems.map((item, idx) => (
                   <li
                     key={idx}
-                    className="bg-white px-2.5 py-1.5 rounded-lg border border-[#ECE7DC]"
+                    className="bg-white px-2.5 py-2 rounded-lg border border-[#ECE7DC]"
                   >
-                    {item}
+                    <LinkifiedText text={item} />
                   </li>
                 ))}
               </ul>
@@ -118,12 +356,11 @@ export function StructuredInquiryCard({
       )}
 
       {parsed.customerContent && (
-        <div className="rounded-xl bg-[#FAF9F6] p-4 text-hb-sm text-[#141A23] whitespace-pre-wrap leading-relaxed border border-[#ECE7DC]">
-          <span className="block text-hb-xs font-semibold text-[#64748B] mb-1.5">
-            문의 내용
-          </span>
-          {parsed.customerContent}
-        </div>
+        <InquiryCustomerContentView
+          content={parsed.customerContent}
+          plainClassName={plainClassName}
+          showSectionLabel
+        />
       )}
 
       {isAdmin &&
@@ -146,3 +383,4 @@ export function StructuredInquiryCard({
     </div>
   );
 }
+

@@ -358,3 +358,267 @@ export function parseStructuredInquiryDescription(
     missingAndQuestions,
   };
 }
+
+export interface InquiryBasketProductItem {
+  index: number;
+  category: string;
+  title: string;
+  modelName: string | null;
+  quantity: string | null;
+  priceNote: string | null;
+  productCode: string | null;
+  productHref: string | null;
+  rawUrl: string | null;
+}
+
+export interface ParsedInquiryCustomerContent {
+  hasBasketList: boolean;
+  headerMetaLines: Array<{ label: string; value: string }>;
+  basketSummaryTitle: string | null;
+  basketItems: InquiryBasketProductItem[];
+  basketFooterNotes: string[];
+  additionalNoteLines: string[];
+  plainText: string;
+}
+
+const BASKET_HEADER_RE =
+  /^(?:[•·\-*]\s*상세\s*메모\s*:\s*)?\[(선택한\s*관심\s*매물\s*목록[^\]]*)\]$/;
+const ADDITIONAL_SECTION_RE = /^\[추가\s*문의\s*사항\]$/;
+const NUMBERED_ITEM_RE = /^(\d+)\.\s+(?:\[([^\]]+)\]\s*)?(.+)$/;
+const DETAIL_LINK_LINE_RE =
+  /^-\s*상품번호\s*:\s*(#?[a-zA-Z0-9_-]+)(?:\s*\/\s*상세링크\s*:\s*(https?:\/\/\S+))?$/;
+const INTERNAL_PRODUCT_URL_RE =
+  /^https?:\/\/(?:www\.)?hanbatmall\.com(\/[^\s?#]+(?:\?[^\s#]*)?)?$/i;
+const INLINE_URL_RE = /(https?:\/\/[^\s)<>]+)/g;
+
+export function normalizeSafeInquiryHref(rawUrl: string): {
+  href: string;
+  isInternalProduct: boolean;
+} | null {
+  const cleaned = rawUrl.trim().replace(/[.,;]+$/, "");
+  if (!/^https?:\/\//i.test(cleaned)) return null;
+
+  const internalMatch = cleaned.match(INTERNAL_PRODUCT_URL_RE);
+  if (internalMatch) {
+    const pathname = internalMatch[1] || "/";
+    return {
+      href: pathname,
+      isInternalProduct: pathname.length > 1,
+    };
+  }
+
+  return {
+    href: cleaned,
+    isInternalProduct: false,
+  };
+}
+
+export function splitTextWithLinks(
+  text: string
+): Array<{ type: "text"; value: string } | { type: "link"; value: string; href: string; isInternalProduct: boolean }> {
+  const parts: Array<
+    | { type: "text"; value: string }
+    | { type: "link"; value: string; href: string; isInternalProduct: boolean }
+  > = [];
+  let lastIndex = 0;
+
+  for (const match of text.matchAll(INLINE_URL_RE)) {
+    const matchedUrl = match[0];
+    const startIdx = match.index ?? 0;
+    if (startIdx > lastIndex) {
+      parts.push({ type: "text", value: text.slice(lastIndex, startIdx) });
+    }
+    const normalized = normalizeSafeInquiryHref(matchedUrl);
+    if (normalized) {
+      parts.push({
+        type: "link",
+        value: matchedUrl,
+        href: normalized.href,
+        isInternalProduct: normalized.isInternalProduct,
+      });
+    } else {
+      parts.push({ type: "text", value: matchedUrl });
+    }
+    lastIndex = startIdx + matchedUrl.length;
+  }
+
+  if (lastIndex < text.length) {
+    parts.push({ type: "text", value: text.slice(lastIndex) });
+  }
+
+  return parts;
+}
+
+function parseBasketItemMainLine(
+  index: number,
+  category: string,
+  rest: string
+): InquiryBasketProductItem {
+  const segments = rest
+    .split(/\s*\|\s*/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const title = segments[0] || rest.trim();
+  let modelName: string | null = null;
+  let quantity: string | null = null;
+  let priceNote: string | null = null;
+
+  for (let i = 1; i < segments.length; i += 1) {
+    const seg = segments[i];
+    if (seg.startsWith("모델명:")) {
+      modelName = seg.slice("모델명:".length).trim() || null;
+      continue;
+    }
+    if (seg.startsWith("희망수량:")) {
+      const qtyBody = seg.slice("희망수량:".length).trim();
+      const qtyMatch = qtyBody.match(/^([^(]+?)(?:\s*\((.+)\))?$/);
+      if (qtyMatch) {
+        quantity = qtyMatch[1].trim() || null;
+        priceNote = qtyMatch[2]?.trim() || null;
+      } else {
+        quantity = qtyBody || null;
+      }
+      continue;
+    }
+  }
+
+  return {
+    index,
+    category: category.trim(),
+    title,
+    modelName,
+    quantity,
+    priceNote,
+    productCode: null,
+    productHref: null,
+    rawUrl: null,
+  };
+}
+
+export function parseInquiryCustomerContent(
+  rawContent?: string | null
+): ParsedInquiryCustomerContent {
+  const text = (rawContent || "").trim();
+  if (!text) {
+    return {
+      hasBasketList: false,
+      headerMetaLines: [],
+      basketSummaryTitle: null,
+      basketItems: [],
+      basketFooterNotes: [],
+      additionalNoteLines: [],
+      plainText: "",
+    };
+  }
+
+  const lines = text.split("\n");
+  const basketHeaderIdx = lines.findIndex((line) =>
+    BASKET_HEADER_RE.test(line.trim())
+  );
+
+  if (basketHeaderIdx === -1) {
+    return {
+      hasBasketList: false,
+      headerMetaLines: [],
+      basketSummaryTitle: null,
+      basketItems: [],
+      basketFooterNotes: [],
+      additionalNoteLines: [],
+      plainText: text,
+    };
+  }
+
+  const headerMetaLines: Array<{ label: string; value: string }> = [];
+  const strayBeforeLines: string[] = [];
+
+  for (let i = 0; i < basketHeaderIdx; i += 1) {
+    const trimmed = lines[i].trim();
+    if (!trimmed) continue;
+    const bulletBody = trimmed.replace(/^[•·\-*]\s*/, "");
+    const colonIdx = bulletBody.indexOf(":");
+    if (colonIdx > 0) {
+      const label = bulletBody.slice(0, colonIdx).trim();
+      const value = bulletBody.slice(colonIdx + 1).trim();
+      if (label && value) {
+        headerMetaLines.push({ label, value });
+        continue;
+      }
+    }
+    strayBeforeLines.push(trimmed);
+  }
+
+  const headerMatch = lines[basketHeaderIdx].trim().match(BASKET_HEADER_RE);
+  const basketSummaryTitle = headerMatch?.[1]?.trim() || "선택한 관심 매물 목록";
+
+  const basketItems: InquiryBasketProductItem[] = [];
+  const basketFooterNotes: string[] = [];
+  const additionalNoteLines: string[] = [];
+  let inAdditionalSection = false;
+
+  for (let i = basketHeaderIdx + 1; i < lines.length; i += 1) {
+    const trimmed = lines[i].trim();
+    if (!trimmed) continue;
+
+    if (ADDITIONAL_SECTION_RE.test(trimmed)) {
+      inAdditionalSection = true;
+      continue;
+    }
+
+    if (inAdditionalSection) {
+      additionalNoteLines.push(trimmed);
+      continue;
+    }
+
+    const itemMatch = trimmed.match(NUMBERED_ITEM_RE);
+    if (itemMatch) {
+      basketItems.push(
+        parseBasketItemMainLine(
+          Number(itemMatch[1]),
+          itemMatch[2] || "",
+          itemMatch[3]
+        )
+      );
+      continue;
+    }
+
+    const linkMatch = trimmed.match(DETAIL_LINK_LINE_RE);
+    if (linkMatch && basketItems.length > 0) {
+      const target = basketItems[basketItems.length - 1];
+      target.productCode = linkMatch[1].startsWith("#")
+        ? linkMatch[1]
+        : `#${linkMatch[1]}`;
+      if (linkMatch[2]) {
+        target.rawUrl = linkMatch[2];
+        const normalized = normalizeSafeInquiryHref(linkMatch[2]);
+        target.productHref = normalized?.href ?? linkMatch[2];
+      }
+      continue;
+    }
+
+    basketFooterNotes.push(trimmed);
+  }
+
+  if (basketItems.length === 0) {
+    return {
+      hasBasketList: false,
+      headerMetaLines: [],
+      basketSummaryTitle: null,
+      basketItems: [],
+      basketFooterNotes: [],
+      additionalNoteLines: [],
+      plainText: text,
+    };
+  }
+
+  return {
+    hasBasketList: true,
+    headerMetaLines,
+    basketSummaryTitle,
+    basketItems,
+    basketFooterNotes,
+    additionalNoteLines,
+    plainText: strayBeforeLines.join("\n"),
+  };
+}
+

@@ -1174,10 +1174,30 @@ dialog.hb-drawer:is([open]):where(:not([data-closing]))::backdrop {
   }
 }
 
-/* Gallery Spec Sheet Responsive Table (Swiss Grid + @container stacked fallback) */
+/* CSS Wrapped 2026 Progressive Enhancements (미지원 브라우저 안전 폴백) */
+[role="dialog"],
+[aria-modal="true"] {
+  overscroll-behavior: contain;
+}
+
+.hb-flex-balance {
+  flex-wrap: wrap;
+  flex-wrap: balance;
+}
+
+@supports (margin-trim: block) {
+  .hb-faq-panel-inner,
+  .hb-guide-prose {
+    margin-trim: block;
+  }
+}
+
+/* Gallery Spec Sheet Responsive Table (Swiss Grid + Single-Axis Scroll + @container stacked fallback) */
 .hb-spec-table-wrap {
   container-type: inline-size;
-  overflow: auto;
+  overflow-x: auto;
+  overflow-y: visible;
+  overscroll-behavior-x: contain;
   max-inline-size: 100%;
   scrollbar-gutter: stable;
 }
