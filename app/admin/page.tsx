@@ -343,6 +343,27 @@ export default function IntegratedAdminDashboard() {
     [inquiries, inqTypeFilter, inqStatusFilter, inqKeyword]
   );
 
+  const productPreviewMap = useMemo(() => {
+    const map: Record<
+      string,
+      { id: string; imageUrl: string | null; status: string; price: number | null }
+    > = {};
+    for (const p of products) {
+      const entry = {
+        id: p.id,
+        imageUrl: splitImages(p.image_url)[0] ?? null,
+        status: normalizeProductStatus(p.status),
+        price: p.price ?? null,
+      };
+      map[p.id] = entry;
+      const shortKey = p.id.slice(0, 8);
+      if (shortKey && !map[shortKey]) {
+        map[shortKey] = entry;
+      }
+    }
+    return map;
+  }, [products]);
+
   const pendingReviewProductList = useMemo(
     () =>
       products.filter(
@@ -1711,6 +1732,7 @@ export default function IntegratedAdminDashboard() {
 
             <AdminInquiriesTab
               inquiries={filteredInquiries}
+              productPreviewMap={productPreviewMap}
               inqStatusFilter={inqStatusFilter}
               setInqStatusFilter={setInqStatusFilter}
               inqTypeFilter={inqTypeFilter}

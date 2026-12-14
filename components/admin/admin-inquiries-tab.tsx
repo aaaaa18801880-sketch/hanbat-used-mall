@@ -13,11 +13,13 @@ import { SafeImg } from "../../lib/ui";
 import {
   INQUIRY_REPLY_TEMPLATES,
   StructuredInquiryCard,
+  type InquiryProductPreview,
 } from "../inquiry/structured-inquiry-card";
 import type { AdminInquiryRow } from "./admin-types";
 
 interface AdminInquiriesTabProps {
   inquiries: AdminInquiryRow[];
+  productPreviewMap?: Record<string, InquiryProductPreview>;
   inqStatusFilter: string;
   setInqStatusFilter: (value: string) => void;
   inqTypeFilter: string;
@@ -48,6 +50,7 @@ interface AdminInquiriesTabProps {
 /** 관리자 대시보드 고객 문의·매입 통합 관리 탭 */
 export function AdminInquiriesTab({
   inquiries,
+  productPreviewMap,
   inqStatusFilter,
   setInqStatusFilter,
   inqTypeFilter,
@@ -260,6 +263,7 @@ export function AdminInquiriesTab({
                   isAdmin
                   conditionHeading={`고객 확인 상담 조건 (${req.inquiry_type})`}
                   plainClassName="mt-3 rounded bg-[#F9FAFB] p-3.5 text-hb-sm text-[#1F2530] whitespace-pre-wrap leading-relaxed border border-[#E2E6EC]"
+                  productPreviewMap={productPreviewMap}
                 />
 
                 {imgs.length > 0 && (

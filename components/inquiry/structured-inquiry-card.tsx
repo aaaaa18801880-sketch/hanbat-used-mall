@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import toast from "react-hot-toast";
 import {
   getInquiryTypeLabel,
   parseStructuredInquiryDescription,
@@ -11,7 +12,9 @@ import {
   normalizeSafeInquiryHref,
   parseInquiryCustomerContent,
   splitTextWithLinks,
+  type InquiryBasketProductItem,
 } from "../../lib/site/structured-inquiry";
+import { SafeImg } from "../../lib/ui";
 
 export const INQUIRY_REPLY_TEMPLATES = [
   {
@@ -52,12 +55,408 @@ export const INQUIRY_REPLY_TEMPLATES = [
   },
 ] as const;
 
+export interface InquiryProductPreview {
+  id: string;
+  imageUrl: string | null;
+  status?: string | null;
+  price?: number | null;
+}
+
 export interface StructuredInquiryCardProps {
   description: string | null | undefined;
   inquiryType?: string | null;
   isAdmin: boolean;
   conditionHeading?: string;
   plainClassName?: string;
+  productPreviewMap?: Record<string, InquiryProductPreview>;
+}
+
+function resolveProductPreview(
+  item: InquiryBasketProductItem,
+  productPreviewMap?: Record<string, InquiryProductPreview>
+): InquiryProductPreview | null {
+  if (!productPreviewMap) return null;
+  if (item.productHref && item.productHref.startsWith("/")) {
+    const idFromHref = item.productHref.slice(1).split("?")[0];
+    if (productPreviewMap[idFromHref]) {
+      return productPreviewMap[idFromHref];
+    }
+  }
+  if (item.productCode) {
+    const shortId = item.productCode.replace(/^#/, "");
+    if (productPreviewMap[shortId]) {
+      return productPreviewMap[shortId];
+    }
+  }
+  return null;
+}
+
+async function loadImageSource(
+  url: string
+): Promise<HTMLImageElement | ImageBitmap | null> {
+  try {
+    const res = await fetch(url, { mode: "cors", cache: "force-cache" });
+    if (res.ok) {
+      const blob = await res.blob();
+      if (typeof createImageBitmap === "function") {
+        return await createImageBitmap(blob);
+      }
+      const objectUrl = URL.createObjectURL(blob);
+      return await new Promise<HTMLImageElement | null>((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(objectUrl);
+          resolve(img);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          resolve(null);
+        };
+        img.src = objectUrl;
+      });
+    }
+  } catch {
+    // Fallback to CORS image element below
+  }
+
+  return await new Promise<HTMLImageElement | null>((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+}
+
+function getSourceDimensions(source: HTMLImageElement | ImageBitmap): {
+  width: number;
+  height: number;
+} {
+  if ("naturalWidth" in source) {
+    return {
+      width: source.naturalWidth || source.width || 1,
+      height: source.naturalHeight || source.height || 1,
+    };
+  }
+  return {
+    width: source.width || 1,
+    height: source.height || 1,
+  };
+}
+
+function drawRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + w, y, x + w, y + h, radius);
+  ctx.arcTo(x + w, y + h, x, y + h, radius);
+  ctx.arcTo(x, y + h, x, y, radius);
+  ctx.arcTo(x, y, x + w, y, radius);
+  ctx.closePath();
+}
+
+function wrapCanvasText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+  maxLines: number
+): string[] {
+  const chars = Array.from(text.trim());
+  const lines: string[] = [];
+  let current = "";
+
+  for (let i = 0; i < chars.length; i += 1) {
+    const next = current + chars[i];
+    if (ctx.measureText(next).width <= maxWidth) {
+      current = next;
+    } else {
+      if (lines.length === maxLines - 1) {
+        let trimmed = current;
+        while (
+          trimmed.length > 1 &&
+          ctx.measureText(`${trimmed}…`).width > maxWidth
+        ) {
+          trimmed = trimmed.slice(0, -1);
+        }
+        lines.push(`${trimmed}…`);
+        return lines;
+      }
+      lines.push(current);
+      current = chars[i];
+    }
+  }
+  if (current) {
+    lines.push(current);
+  }
+  return lines;
+}
+
+async function imageUrlToPngBlob(url: string): Promise<Blob | null> {
+  const source = await loadImageSource(url);
+  if (!source) return null;
+  const { width, height } = getSourceDimensions(source);
+  const maxDim = 1200;
+  const scale = Math.min(1, maxDim / Math.max(width, height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+  if ("close" in source && typeof source.close === "function") {
+    source.close();
+  }
+  return await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob((blob) => resolve(blob), "image/png")
+  );
+}
+
+async function buildBasketSheetPngBlob(
+  summaryTitle: string,
+  items: InquiryBasketProductItem[],
+  productPreviewMap?: Record<string, InquiryProductPreview>
+): Promise<Blob | null> {
+  const resolved = await Promise.all(
+    items.map(async (item) => {
+      const preview = resolveProductPreview(item, productPreviewMap);
+      const img = preview?.imageUrl
+        ? await loadImageSource(preview.imageUrl)
+        : null;
+      return { item, preview, img };
+    })
+  );
+
+  const cols = items.length >= 2 ? 2 : 1;
+  const rows = Math.ceil(items.length / cols);
+  const pad = 28;
+  const gap = 18;
+  const headerH = 74;
+  const footerH = 42;
+  const cardW = cols === 2 ? 500 : 680;
+  const cardH = 166;
+  const canvasW = pad * 2 + cardW * cols + gap * (cols - 1);
+  const canvasH = headerH + pad + rows * cardH + (rows - 1) * gap + footerH;
+  const dpr = 2;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = canvasW * dpr;
+  canvas.height = canvasH * dpr;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  ctx.scale(dpr, dpr);
+  const fontStack =
+    '"Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+
+  // Background
+  ctx.fillStyle = "#FAF9F6";
+  ctx.fillRect(0, 0, canvasW, canvasH);
+
+  // Header bar
+  ctx.fillStyle = "#141A23";
+  ctx.fillRect(0, 0, canvasW, headerH);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = `700 20px ${fontStack}`;
+  ctx.fillText(summaryTitle, pad, 34);
+  ctx.fillStyle = "#CBD5E1";
+  ctx.font = `500 13px ${fontStack}`;
+  ctx.fillText(
+    `${STORE.name} · 전화 ${STORE.tel} · ${STORE.url}`,
+    pad,
+    56
+  );
+
+  resolved.forEach(({ item, preview, img }, idx) => {
+    const col = idx % cols;
+    const row = Math.floor(idx / cols);
+    const x = pad + col * (cardW + gap);
+    const y = headerH + pad / 2 + row * (cardH + gap);
+
+    // Card surface
+    drawRoundedRect(ctx, x, y, cardW, cardH, 12);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fill();
+    ctx.strokeStyle = "#E5DFD3";
+    ctx.lineWidth = 1.25;
+    ctx.stroke();
+
+    // Photo frame
+    const thumbSize = 136;
+    const thumbX = x + 15;
+    const thumbY = y + 15;
+    drawRoundedRect(ctx, thumbX, thumbY, thumbSize, thumbSize, 10);
+    ctx.fillStyle = "#F8F6F1";
+    ctx.fill();
+    ctx.strokeStyle = "#ECE7DC";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    if (img) {
+      const { width: iw, height: ih } = getSourceDimensions(img);
+      const innerPad = 6;
+      const box = thumbSize - innerPad * 2;
+      const scale = Math.min(box / iw, box / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      const dx = thumbX + (thumbSize - dw) / 2;
+      const dy = thumbY + (thumbSize - dh) / 2;
+      ctx.save();
+      drawRoundedRect(ctx, thumbX, thumbY, thumbSize, thumbSize, 10);
+      ctx.clip();
+      ctx.drawImage(img, dx, dy, dw, dh);
+      ctx.restore();
+      if ("close" in img && typeof img.close === "function") {
+        img.close();
+      }
+    } else {
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = `600 12px ${fontStack}`;
+      ctx.textAlign = "center";
+      ctx.fillText("이미지 없음", thumbX + thumbSize / 2, thumbY + thumbSize / 2 + 4);
+      ctx.textAlign = "left";
+    }
+
+    // Number badge overlaid at top-left of thumb
+    drawRoundedRect(ctx, thumbX + 6, thumbY + 6, 26, 22, 6);
+    ctx.fillStyle = "#141A23";
+    ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = `700 12px ${fontStack}`;
+    ctx.textAlign = "center";
+    ctx.fillText(String(item.index), thumbX + 19, thumbY + 21);
+    ctx.textAlign = "left";
+
+    // Right text area
+    const tx = thumbX + thumbSize + 16;
+    const maxTextW = x + cardW - tx - 16;
+
+    // Top meta badges row
+    let badgeX = tx;
+    const badgeY = y + 18;
+    const badges: Array<{ text: string; bg: string; fg: string }> = [];
+    if (item.category) {
+      badges.push({ text: item.category, bg: "#F4F1EA", fg: "#4B5260" });
+    }
+    if (item.quantity) {
+      badges.push({
+        text: `희망 ${item.quantity}`,
+        bg: "#FDF3EC",
+        fg: "#C84312",
+      });
+    }
+    if (preview?.status) {
+      const isSold = preview.status === "판매완료";
+      badges.push({
+        text: preview.status,
+        bg: isSold ? "#F1F5F9" : "#ECFDF5",
+        fg: isSold ? "#64748B" : "#047857",
+      });
+    }
+
+    ctx.font = `700 11px ${fontStack}`;
+    for (const b of badges) {
+      const bw = ctx.measureText(b.text).width + 14;
+      if (badgeX + bw > x + cardW - 14) break;
+      drawRoundedRect(ctx, badgeX, badgeY, bw, 22, 5);
+      ctx.fillStyle = b.bg;
+      ctx.fill();
+      ctx.fillStyle = b.fg;
+      ctx.fillText(b.text, badgeX + 7, badgeY + 15);
+      badgeX += bw + 6;
+    }
+
+    // Title (up to 2 lines)
+    ctx.fillStyle = "#141A23";
+    ctx.font = `700 15px ${fontStack}`;
+    const titleLines = wrapCanvasText(ctx, item.title, maxTextW, 2);
+    titleLines.forEach((line, li) => {
+      ctx.fillText(line, tx, y + 64 + li * 21);
+    });
+
+    // Model & Code
+    const metaStartY = y + 64 + titleLines.length * 21 + 10;
+    if (item.modelName) {
+      ctx.fillStyle = "#4B5260";
+      ctx.font = `600 12px ${fontStack}`;
+      const modelLines = wrapCanvasText(
+        ctx,
+        `모델명: ${item.modelName}`,
+        maxTextW,
+        1
+      );
+      ctx.fillText(modelLines[0] || "", tx, metaStartY);
+    }
+
+    const codeText = [item.productCode, item.priceNote]
+      .filter(Boolean)
+      .join(" · ");
+    if (codeText) {
+      ctx.fillStyle = "#64748B";
+      ctx.font = `500 11.5px ${fontStack}`;
+      const bottomLines = wrapCanvasText(ctx, codeText, maxTextW, 1);
+      ctx.fillText(
+        bottomLines[0] || "",
+        tx,
+        Math.min(y + cardH - 16, metaStartY + (item.modelName ? 20 : 0))
+      );
+    }
+  });
+
+  // Footer note
+  ctx.fillStyle = "#64748B";
+  ctx.font = `500 12px ${fontStack}`;
+  ctx.fillText(
+    "실물 확인 및 설치·배송 상담은 전화 또는 카카오톡으로 편하게 문의해 주세요.",
+    pad,
+    canvasH - 16
+  );
+
+  return await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob((blob) => resolve(blob), "image/png")
+  );
+}
+
+function downloadPngBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+async function copyPngBlobToClipboard(
+  blob: Blob,
+  fallbackFilename: string
+): Promise<"copied" | "downloaded"> {
+  if (
+    typeof navigator !== "undefined" &&
+    navigator.clipboard &&
+    typeof navigator.clipboard.write === "function" &&
+    typeof ClipboardItem !== "undefined"
+  ) {
+    try {
+      await navigator.clipboard.write([
+        new ClipboardItem({ "image/png": blob }),
+      ]);
+      return "copied";
+    } catch {
+      // Clipboard image write blocked — fallback to download
+    }
+  }
+  downloadPngBlob(blob, fallbackFilename);
+  return "downloaded";
 }
 
 function ExternalArrowIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
@@ -74,6 +473,43 @@ function ExternalArrowIcon({ className = "h-3.5 w-3.5" }: { className?: string }
     >
       <path d="M6 3.5h6.5V10" />
       <path d="M12.5 3.5L5.5 10.5" />
+    </svg>
+  );
+}
+
+function CopyIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.7}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
+      <path d="M3.5 10.5H3a1.5 1.5 0 0 1-1.5-1.5V3A1.5 1.5 0 0 1 3 1.5h6A1.5 1.5 0 0 1 10.5 3v.5" />
+    </svg>
+  );
+}
+
+function DownloadIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.7}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M8 2.5v8" />
+      <path d="M4.75 7.75 8 11l3.25-3.25" />
+      <path d="M2.5 13h11" />
     </svg>
   );
 }
@@ -121,16 +557,47 @@ function StructuredValueCell({ value }: { value: string }) {
   return <LinkifiedText text={value} />;
 }
 
+function getStockBadgeStyle(status?: string | null): {
+  label: string;
+  className: string;
+} | null {
+  if (!status) return null;
+  if (status === "판매완료") {
+    return {
+      label: "판매완료",
+      className: "bg-[#F4F1EA] text-[#64748B] border border-[#ECE7DC]",
+    };
+  }
+  if (status === "예약중") {
+    return {
+      label: "예약중",
+      className: "bg-[#FEF7E6] text-[#9A6300] border border-[#F2DEB0]",
+    };
+  }
+  return {
+    label: status,
+    className: "bg-[#EEF7F1] text-[#17663D] border border-[#CBE7D5]",
+  };
+}
+
 function InquiryCustomerContentView({
   content,
   plainClassName,
   showSectionLabel,
+  productPreviewMap,
 }: {
   content: string;
   plainClassName: string;
   showSectionLabel: boolean;
+  productPreviewMap?: Record<string, InquiryProductPreview>;
 }) {
   const parsedContent = parseInquiryCustomerContent(content);
+  const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [lightboxPhoto, setLightboxPhoto] = useState<{
+    title: string;
+    imageUrl: string;
+    productHref: string | null;
+  } | null>(null);
 
   if (!parsedContent.hasBasketList) {
     if (!showSectionLabel) {
@@ -149,6 +616,103 @@ function InquiryCustomerContentView({
       </div>
     );
   }
+
+  const hasAnyPreviewPhoto = parsedContent.basketItems.some(
+    (item) => Boolean(resolveProductPreview(item, productPreviewMap)?.imageUrl)
+  );
+
+  const handleCopyCompositeSheet = async (mode: "copy" | "download") => {
+    const actionId = mode === "copy" ? "sheet-copy" : "sheet-download";
+    setBusyKey(actionId);
+    try {
+      const title =
+        parsedContent.basketSummaryTitle ||
+        `선택한 관심 매물 목록 (${parsedContent.basketItems.length}종)`;
+      const blob = await buildBasketSheetPngBlob(
+        title,
+        parsedContent.basketItems,
+        productPreviewMap
+      );
+      if (!blob) {
+        toast.error("모음 이미지를 생성하지 못했습니다.");
+        return;
+      }
+      const filename = `한밭중고전자_관심매물_${parsedContent.basketItems.length}종.png`;
+      if (mode === "download") {
+        downloadPngBlob(blob, filename);
+        toast.success("매물 모음 이미지(PNG)를 저장했습니다.");
+      } else {
+        const result = await copyPngBlobToClipboard(blob, filename);
+        if (result === "copied") {
+          toast.success(
+            "전체 매물 모음 이미지가 복사되었습니다. 카톡·문자에 바로 붙여넣기(Ctrl+V) 하세요."
+          );
+        } else {
+          toast.success(
+            "브라우저 클립보드 제한으로 모음 이미지 파일로 저장했습니다."
+          );
+        }
+      }
+    } catch {
+      toast.error("이미지 처리 중 오류가 발생했습니다.");
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  const handleCopySinglePhoto = async (
+    item: InquiryBasketProductItem,
+    imageUrl: string
+  ) => {
+    const actionId = `photo-${item.index}`;
+    setBusyKey(actionId);
+    try {
+      const blob = await imageUrlToPngBlob(imageUrl);
+      if (!blob) {
+        toast.error("이미지를 불러오지 못했습니다.");
+        return;
+      }
+      const filename = `한밭중고전자_${item.index}_${item.productCode?.replace(/^#/, "") || "product"}.png`;
+      const result = await copyPngBlobToClipboard(blob, filename);
+      if (result === "copied") {
+        toast.success(
+          `${item.index}번 제품 사진이 복사되었습니다. 바로 붙여넣기(Ctrl+V) 하세요.`
+        );
+      } else {
+        toast.success("브라우저 제한으로 사진 파일로 저장했습니다.");
+      }
+    } catch {
+      toast.error("사진 복사 중 오류가 발생했습니다.");
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  const handleCopyTextSummary = async () => {
+    const textLines = [
+      `[${parsedContent.basketSummaryTitle || "선택한 관심 매물 목록"}]`,
+      "",
+      ...parsedContent.basketItems.map((item) => {
+        const preview = resolveProductPreview(item, productPreviewMap);
+        const statusPart = preview?.status ? ` [${preview.status}]` : "";
+        const modelPart = item.modelName ? ` / 모델명: ${item.modelName}` : "";
+        const qtyPart = item.quantity ? ` / 희망 ${item.quantity}` : "";
+        const urlPart = item.rawUrl
+          ? `\n   링크: ${item.rawUrl}`
+          : item.productHref
+          ? `\n   링크: ${STORE.url}${item.productHref}`
+          : "";
+        return `${item.index}. ${item.title}${statusPart}${modelPart}${qtyPart}${urlPart}`;
+      }),
+    ].join("\n\n");
+
+    try {
+      await navigator.clipboard.writeText(textLines);
+      toast.success("정리된 매물 목록 텍스트를 복사했습니다.");
+    } catch {
+      toast.error("텍스트 복사에 실패했습니다.");
+    }
+  };
 
   return (
     <div className="rounded-xl bg-[#FAF9F6] p-4 border border-[#ECE7DC] space-y-3.5">
@@ -171,89 +735,183 @@ function InquiryCustomerContentView({
 
       <div className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-hb-xs font-bold text-[#141A23]">
-            {parsedContent.basketSummaryTitle}
-          </span>
-          <span className="text-[11px] font-medium text-[#64748B]">
-            제품명 또는 버튼 클릭 시 새 탭에서 바로 확인
-          </span>
+          <div className="space-y-0.5">
+            <span className="block text-hb-xs font-bold text-[#141A23]">
+              {parsedContent.basketSummaryTitle}
+            </span>
+            <span className="block text-[11px] font-medium text-[#64748B]">
+              {hasAnyPreviewPhoto
+                ? "썸네일 클릭 시 크게 보기 · 모음 이미지 복사 후 카톡·문자에 바로 Ctrl+V"
+                : "제품명 또는 버튼 클릭 시 새 탭에서 바로 확인"}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {hasAnyPreviewPhoto && (
+              <>
+                <button
+                  type="button"
+                  disabled={busyKey !== null}
+                  onClick={() => void handleCopyCompositeSheet("copy")}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#141A23] px-3 py-1.5 text-hb-xs font-bold text-white hover:bg-[#C84312] disabled:opacity-50 transition-colors cursor-pointer"
+                  title="모든 제품 사진과 스펙을 1장 이미지로 합쳐 클립보드에 복사"
+                >
+                  <CopyIcon className="h-3.5 w-3.5" />
+                  <span>
+                    {busyKey === "sheet-copy"
+                      ? "이미지 합성 중..."
+                      : "전체 이미지 복사"}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  disabled={busyKey !== null}
+                  onClick={() => void handleCopyCompositeSheet("download")}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#ECE7DC] bg-white px-2.5 py-1.5 text-hb-xs font-bold text-[#4B5260] hover:border-[#141A23] hover:text-[#141A23] disabled:opacity-50 transition-colors cursor-pointer"
+                  title="모음 이미지를 PNG 파일로 저장"
+                >
+                  <DownloadIcon className="h-3.5 w-3.5" />
+                  <span>{busyKey === "sheet-download" ? "저장 중..." : "PNG 저장"}</span>
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              onClick={() => void handleCopyTextSummary()}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#ECE7DC] bg-white px-2.5 py-1.5 text-hb-xs font-bold text-[#4B5260] hover:border-[#141A23] hover:text-[#141A23] transition-colors cursor-pointer"
+              title="제품명·모델명·링크 텍스트 한 번에 복사"
+            >
+              <CopyIcon className="h-3.5 w-3.5" />
+              <span>텍스트 복사</span>
+            </button>
+          </div>
         </div>
 
         <ol className="space-y-2.5">
-          {parsedContent.basketItems.map((item) => (
-            <li
-              key={`${item.index}-${item.productCode ?? item.title}`}
-              className="rounded-lg border border-[#ECE7DC] bg-white px-3.5 py-3 shadow-[0_1px_2px_rgba(20,26,35,0.03)]"
-            >
-              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2.5">
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded bg-[#141A23] px-1.5 text-[11px] font-bold text-white tabular-nums">
-                      {item.index}
-                    </span>
-                    {item.category && (
-                      <span className="inline-flex items-center rounded bg-[#F4F1EA] px-2 py-0.5 text-[11px] font-semibold text-[#4B5260]">
-                        {item.category}
+          {parsedContent.basketItems.map((item) => {
+            const preview = resolveProductPreview(item, productPreviewMap);
+            const stockBadge = getStockBadgeStyle(preview?.status);
+            const photoBusy = busyKey === `photo-${item.index}`;
+
+            return (
+              <li
+                key={`${item.index}-${item.productCode ?? item.title}`}
+                className="rounded-lg border border-[#ECE7DC] bg-white px-3.5 py-3 shadow-[0_1px_2px_rgba(20,26,35,0.03)]"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                  {preview?.imageUrl && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxPhoto({
+                          title: `${item.index}. ${item.title}`,
+                          imageUrl: preview.imageUrl!,
+                          productHref: item.productHref,
+                        })
+                      }
+                      className="relative h-20 w-20 sm:h-[76px] sm:w-[76px] shrink-0 overflow-hidden rounded-lg border border-[#ECE7DC] bg-[#FAF9F6] hover:border-[#C84312] transition-colors cursor-pointer group"
+                      title="클릭하여 원본 사진 크게 보기"
+                    >
+                      <SafeImg
+                        src={preview.imageUrl}
+                        alt={item.title}
+                        className="h-full w-full object-contain p-1 group-hover:scale-105 transition-transform"
+                      />
+                    </button>
+                  )}
+
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded bg-[#141A23] px-1.5 text-[11px] font-bold text-white tabular-nums">
+                        {item.index}
                       </span>
+                      {item.category && (
+                        <span className="inline-flex items-center rounded bg-[#F4F1EA] px-2 py-0.5 text-[11px] font-semibold text-[#4B5260]">
+                          {item.category}
+                        </span>
+                      )}
+                      {item.quantity && (
+                        <span className="inline-flex items-center rounded bg-[#FDF8F4] border border-[#F0D5C6] px-2 py-0.5 text-[11px] font-bold text-[#C84312]">
+                          희망 {item.quantity}
+                        </span>
+                      )}
+                      {stockBadge && (
+                        <span
+                          className={`inline-flex items-center rounded px-2 py-0.5 text-[11px] font-bold ${stockBadge.className}`}
+                        >
+                          {stockBadge.label}
+                        </span>
+                      )}
+                      {item.productCode && (
+                        <span className="text-[11px] font-medium text-[#64748B] tabular-nums">
+                          {item.productCode}
+                        </span>
+                      )}
+                    </div>
+
+                    {item.productHref ? (
+                      <a
+                        href={item.productHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block text-hb-sm font-bold text-[#141A23] hover:text-[#C84312] leading-snug break-keep transition-colors"
+                      >
+                        {item.title}
+                      </a>
+                    ) : (
+                      <p className="text-hb-sm font-bold text-[#141A23] leading-snug break-keep">
+                        {item.title}
+                      </p>
                     )}
-                    {item.quantity && (
-                      <span className="inline-flex items-center rounded bg-[#FDF8F4] border border-[#F0D5C6] px-2 py-0.5 text-[11px] font-bold text-[#C84312]">
-                        희망 {item.quantity}
-                      </span>
-                    )}
-                    {item.productCode && (
-                      <span className="text-[11px] font-medium text-[#64748B] tabular-nums">
-                        {item.productCode}
-                      </span>
+
+                    {(item.modelName || item.priceNote) && (
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-hb-xs text-[#4B5260]">
+                        {item.modelName && (
+                          <span>
+                            <span className="text-[#64748B] font-medium">모델명 </span>
+                            <span className="font-semibold text-[#141A23]">
+                              {item.modelName}
+                            </span>
+                          </span>
+                        )}
+                        {item.priceNote && (
+                          <span className="text-[#64748B]">{item.priceNote}</span>
+                        )}
+                      </div>
                     )}
                   </div>
 
-                  {item.productHref ? (
-                    <a
-                      href={item.productHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block text-hb-sm font-bold text-[#141A23] hover:text-[#C84312] leading-snug break-keep transition-colors"
-                    >
-                      {item.title}
-                    </a>
-                  ) : (
-                    <p className="text-hb-sm font-bold text-[#141A23] leading-snug break-keep">
-                      {item.title}
-                    </p>
-                  )}
-
-                  {(item.modelName || item.priceNote) && (
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-hb-xs text-[#4B5260]">
-                      {item.modelName && (
-                        <span>
-                          <span className="text-[#64748B] font-medium">모델명 </span>
-                          <span className="font-semibold text-[#141A23]">
-                            {item.modelName}
-                          </span>
-                        </span>
-                      )}
-                      {item.priceNote && (
-                        <span className="text-[#64748B]">{item.priceNote}</span>
-                      )}
-                    </div>
-                  )}
+                  <div className="flex flex-wrap sm:flex-col items-stretch sm:items-end shrink-0 gap-1.5">
+                    {preview?.imageUrl && (
+                      <button
+                        type="button"
+                        disabled={busyKey !== null}
+                        onClick={() =>
+                          void handleCopySinglePhoto(item, preview.imageUrl!)
+                        }
+                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-[#F0D5C6] bg-[#FDF8F4] px-2.5 py-1.5 text-hb-xs font-bold text-[#C84312] hover:bg-[#C84312] hover:text-white disabled:opacity-50 transition-colors cursor-pointer"
+                        title="이 제품 사진 1장을 클립보드에 복사"
+                      >
+                        <CopyIcon className="h-3.5 w-3.5" />
+                        <span>{photoBusy ? "복사 중..." : "사진 복사"}</span>
+                      </button>
+                    )}
+                    {item.productHref && (
+                      <a
+                        href={item.productHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-[#141A23]/20 bg-[#FAF9F6] px-2.5 py-1.5 text-hb-xs font-bold text-[#141A23] hover:border-[#C84312] hover:bg-[#C84312] hover:text-white transition-colors"
+                      >
+                        <span>상품 보기</span>
+                        <ExternalArrowIcon className="h-3.5 w-3.5" />
+                      </a>
+                    )}
+                  </div>
                 </div>
-
-                {item.productHref && (
-                  <a
-                    href={item.productHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex shrink-0 items-center justify-center gap-1 self-start rounded-lg border border-[#141A23]/20 bg-[#FAF9F6] px-3 py-1.5 text-hb-xs font-bold text-[#141A23] hover:border-[#C84312] hover:bg-[#C84312] hover:text-white transition-colors"
-                  >
-                    <span>상품 보기</span>
-                    <ExternalArrowIcon className="h-3.5 w-3.5" />
-                  </a>
-                )}
-              </div>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ol>
 
         {parsedContent.basketFooterNotes.length > 0 && (
@@ -281,6 +939,77 @@ function InquiryCustomerContentView({
           </div>
         </div>
       )}
+
+      {lightboxPhoto && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="제품 원본 사진 미리보기"
+          onClick={() => setLightboxPhoto(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xl rounded-2xl bg-white p-4 shadow-2xl border border-[#ECE7DC] space-y-3"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <p className="text-hb-sm font-bold text-[#141A23] leading-snug">
+                {lightboxPhoto.title}
+              </p>
+              <button
+                type="button"
+                onClick={() => setLightboxPhoto(null)}
+                className="rounded-lg border border-[#ECE7DC] px-2.5 py-1 text-hb-xs font-bold text-[#4B5260] hover:bg-[#FAF9F6] cursor-pointer shrink-0"
+              >
+                닫기
+              </button>
+            </div>
+            <div className="flex items-center justify-center rounded-xl bg-[#FAF9F6] border border-[#ECE7DC] p-2 max-h-[68vh] overflow-hidden">
+              <SafeImg
+                src={lightboxPhoto.imageUrl}
+                alt={lightboxPhoto.title}
+                className="max-h-[62vh] w-auto object-contain rounded-lg"
+              />
+            </div>
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  void handleCopySinglePhoto(
+                    {
+                      index: 0,
+                      category: "",
+                      title: lightboxPhoto.title,
+                      modelName: null,
+                      quantity: null,
+                      priceNote: null,
+                      productCode: null,
+                      productHref: lightboxPhoto.productHref,
+                      rawUrl: null,
+                    },
+                    lightboxPhoto.imageUrl
+                  )
+                }
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#141A23] px-3 py-1.5 text-hb-xs font-bold text-white hover:bg-[#C84312] cursor-pointer"
+              >
+                <CopyIcon className="h-3.5 w-3.5" />
+                <span>사진 복사</span>
+              </button>
+              {lightboxPhoto.productHref && (
+                <a
+                  href={lightboxPhoto.productHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#ECE7DC] bg-[#FAF9F6] px-3 py-1.5 text-hb-xs font-bold text-[#141A23] hover:border-[#C84312] hover:text-[#C84312]"
+                >
+                  <span>상품 상세 열기</span>
+                  <ExternalArrowIcon className="h-3.5 w-3.5" />
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -294,6 +1023,7 @@ export function StructuredInquiryCard({
   isAdmin,
   conditionHeading,
   plainClassName = "text-hb-sm text-[#4B5260] whitespace-pre-wrap leading-relaxed",
+  productPreviewMap,
 }: StructuredInquiryCardProps) {
   const parsed = parseStructuredInquiryDescription(description);
 
@@ -304,6 +1034,7 @@ export function StructuredInquiryCard({
         content={parsed.customerContent}
         plainClassName={plainClassName}
         showSectionLabel={false}
+        productPreviewMap={productPreviewMap}
       />
     );
   }
@@ -360,6 +1091,7 @@ export function StructuredInquiryCard({
           content={parsed.customerContent}
           plainClassName={plainClassName}
           showSectionLabel
+          productPreviewMap={productPreviewMap}
         />
       )}
 
