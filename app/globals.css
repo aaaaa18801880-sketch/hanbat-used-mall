@@ -6,62 +6,62 @@
 :root {
   interpolate-size: allow-keywords;
 
-  /* 1. Architectural Carbon Ink (Braun · Seoul Appliance Archive) */
-  --hb-navy: #111111;
-  --hb-navy-rgb: 17 17 17;
-  --hb-navy-hover: #262624;
-  --hb-navy-hover-rgb: 38 38 36;
-  --hb-navy-subtle: #ebebe7;
-  --hb-navy-subtle-rgb: 235 235 231;
+  /* 1. Deep Graphite Ink (Apple · DJI Precision Showroom) */
+  --hb-navy: #191f28;
+  --hb-navy-rgb: 25 31 40;
+  --hb-navy-hover: #2b3442;
+  --hb-navy-hover-rgb: 43 52 66;
+  --hb-navy-subtle: #eef1f5;
+  --hb-navy-subtle-rgb: 238 241 245;
 
-  /* 2. Industrial Signal Vermilion Accent (Braun · Leica Precision Hardware) */
-  --hb-accent: #d9381e;
-  --hb-accent-hover: #b52c16;
-  --hb-accent-text: #b52c16;
-  --hb-accent-subtle: #fdf2ef;
-  --hb-accent-border: #f4c7bc;
+  /* 2. Precision Cobalt Action Blue Accent */
+  --hb-accent: #1b64da;
+  --hb-accent-hover: #1552b8;
+  --hb-accent-text: #1552b8;
+  --hb-accent-subtle: #eff6ff;
+  --hb-accent-border: #bfdbfe;
 
   /* 3. Brand Highlight (기존 hb-orange/brand 토큰 호환 유지) */
-  --hb-orange: #d9381e;
-  --hb-orange-rgb: 217 56 30;
-  --hb-brand-text: #b52c16;
-  --hb-brand-text-rgb: 181 44 22;
-  --hb-orange-hover: #b52c16;
-  --hb-orange-hover-rgb: 181 44 22;
-  --hb-orange-subtle: #fdf2ef;
-  --hb-orange-subtle-rgb: 253 242 239;
-  --hb-orange-soft: #fdf2ef;
-  --hb-orange-soft-rgb: 253 242 239;
-  --hb-orange-border: #f4c7bc;
-  --hb-orange-border-rgb: 244 199 188;
-  --hb-orange-light: #fb927a;
-  --hb-orange-light-rgb: 251 146 122;
-  --hb-orange-oklch: oklch(56.5% 0.195 29);
+  --hb-orange: #1b64da;
+  --hb-orange-rgb: 27 100 218;
+  --hb-brand-text: #1552b8;
+  --hb-brand-text-rgb: 21 82 184;
+  --hb-orange-hover: #1552b8;
+  --hb-orange-hover-rgb: 21 82 184;
+  --hb-orange-subtle: #eff6ff;
+  --hb-orange-subtle-rgb: 239 246 255;
+  --hb-orange-soft: #eff6ff;
+  --hb-orange-soft-rgb: 239 246 255;
+  --hb-orange-border: #bfdbfe;
+  --hb-orange-border-rgb: 191 219 254;
+  --hb-orange-light: #7cb3ff;
+  --hb-orange-light-rgb: 124 179 255;
+  --hb-orange-oklch: oklch(54% 0.19 258);
 
-  /* 4. Semantic Accents */
-  --hb-teal: #15803d;
-  --hb-teal-rgb: 21 128 61;
-  --hb-teal-text: #166534;
-  --hb-teal-subtle: #f0fdf4;
-  --hb-teal-subtle-rgb: 240 253 244;
-  --hb-teal-border: #bbf7d0;
+  /* 4. Semantic Accents (Warranty-Trust Teal) */
+  --hb-teal: #0f766e;
+  --hb-teal-rgb: 15 118 110;
+  --hb-teal-text: #0f766e;
+  --hb-teal-subtle: #f0fdfa;
+  --hb-teal-subtle-rgb: 240 253 250;
+  --hb-teal-border: #99f6e4;
 
-  --hb-trust: #166534;
-  --hb-trust-rgb: 22 101 52;
-  --hb-trust-soft: #f0fdf4;
-  --hb-trust-soft-rgb: 240 253 244;
+  --hb-trust: #0f766e;
+  --hb-trust-rgb: 15 118 110;
+  --hb-trust-soft: #f0fdfa;
+  --hb-trust-soft-rgb: 240 253 250;
 
-  --hb-cyan: #334155;
-  --hb-cyan-rgb: 51 65 85;
-  --hb-cyan-text: #1e293b;
-  --hb-cyan-subtle: #f4f4f1;
-  --hb-cyan-subtle-rgb: 244 244 241;
-  --hb-cyan-border: #d6d6cf;
+  --hb-cyan: #0369a1;
+  --hb-cyan-rgb: 3 105 161;
+  --hb-cyan-text: #075985;
+  --hb-cyan-subtle: #f0f9ff;
+  --hb-cyan-subtle-rgb: 240 249 255;
+  --hb-cyan-border: #bae6fd;
 
-  --hb-info: #b52c16;
-  --hb-info-rgb: 181 44 22;
-  --hb-warning: #a16207;
-  --hb-warning-rgb: 161 98 7;
+  --hb-info: #1b64da;
+  --hb-info-rgb: 27 100 218;
+  --hb-warning: #b45309;
+  --hb-warning-rgb: 180 83 9;
 
   --hb-kakao: #fee500;
   --hb-kakao-rgb: 254 229 0;
@@ -70,34 +70,34 @@
   --hb-kakao-text: #191600;
   --hb-kakao-text-rgb: 25 22 0;
 
-  /* 5. Gallery White & Architectural Chalk Neutrals (<2% tint, hairline precision) */
+  /* 5. Pure Gallery White & Studio Canvas Neutrals */
   --hb-surface: #ffffff;
   --hb-surface-rgb: 255 255 255;
-  --hb-canvas: #f4f4f1;
-  --hb-canvas-rgb: 244 244 241;
-  --hb-ink: #111111;
-  --hb-ink-rgb: 17 17 17;
-  --hb-ink-soft: #2b2b28;
-  --hb-ink-soft-rgb: 43 43 40;
-  --hb-border-warm: #dfdfda;
-  --hb-border-warm-rgb: 223 223 218;
-  --hb-stone-canvas: #eaeae5;
-  --hb-stone-canvas-rgb: 234 234 229;
-  --hb-stone-surface: #e4e4de;
-  --hb-stone-surface-rgb: 228 228 222;
-  --hb-stone-hover: #dcdcd5;
-  --hb-stone-hover-rgb: 220 220 213;
-  --hb-stone-border: #dfdfda;
-  --hb-stone-border-rgb: 223 223 218;
-  --hb-stone-border-strong: #bcbcb4;
-  --hb-stone-border-strong-rgb: 188 188 180;
+  --hb-canvas: #f7f8fa;
+  --hb-canvas-rgb: 247 248 250;
+  --hb-ink: #191f28;
+  --hb-ink-rgb: 25 31 40;
+  --hb-ink-soft: #333d4b;
+  --hb-ink-soft-rgb: 51 61 75;
+  --hb-border-warm: #e5e8eb;
+  --hb-border-warm-rgb: 229 232 235;
+  --hb-stone-canvas: #f4f5f7;
+  --hb-stone-canvas-rgb: 244 245 247;
+  --hb-stone-surface: #eceff3;
+  --hb-stone-surface-rgb: 236 239 243;
+  --hb-stone-hover: #e3e7ed;
+  --hb-stone-hover-rgb: 227 231 237;
+  --hb-stone-border: #e5e8eb;
+  --hb-stone-border-rgb: 229 232 235;
+  --hb-stone-border-strong: #cbd2dc;
+  --hb-stone-border-strong-rgb: 203 210 220;
 
-  /* 6. Section Surfaces (Flat Architectural Gallery & Deep Carbon Band) */
-  --hb-hero-bg: #f4f4f1;
-  --hb-hero-bg-image: linear-gradient(180deg, #ffffff 0%, #f4f4f1 100%);
-  --hb-band-bg: #eaeae5;
-  --hb-buyback-bg: #111111;
-  --hb-buyback-bg-image: linear-gradient(180deg, #111111 0%, #191917 100%);
+  /* 6. Section Surfaces (Studio Gallery & Deep Graphite Band) */
+  --hb-hero-bg: #f7f8fa;
+  --hb-hero-bg-image: linear-gradient(180deg, #ffffff 0%, #f7f8fa 100%);
+  --hb-band-bg: #f4f5f7;
+  --hb-buyback-bg: #191f28;
+  --hb-buyback-bg-image: linear-gradient(180deg, #191f28 0%, #11161d 100%);
 
   /* 호환 별칭 (단일 토큰 참조) */
   --hb-bg-subtle: var(--hb-stone-canvas);
@@ -111,20 +111,20 @@
   --hb-border-strong: var(--hb-stone-border-strong);
   --hb-border-strong-rgb: var(--hb-stone-border-strong-rgb);
 
-  --hb-text-primary: #111111;
-  --hb-text-primary-rgb: 17 17 17;
-  --hb-text-secondary: #4a4a46;
-  --hb-text-secondary-rgb: 74 74 70;
-  --hb-text-muted: #6e6e68;
-  --hb-text-muted-rgb: 110 110 104;
-  --hb-text-subtle: #8c8c84;
+  --hb-text-primary: #191f28;
+  --hb-text-primary-rgb: 25 31 40;
+  --hb-text-secondary: #4e5968;
+  --hb-text-secondary-rgb: 78 89 104;
+  --hb-text-muted: #6b7684;
+  --hb-text-muted-rgb: 107 118 132;
+  --hb-text-subtle: #8b95a1;
 
   --hb-surface-muted: var(--hb-stone-canvas);
   --hb-brand: var(--hb-accent);
 
-  /* 평면 아키텍처 단일 그림자 (헤어라인 경계 우선, 그림자 극소화) */
-  --hb-shadow-card: 0 1px 2px rgba(17, 17, 15, 0.03);
-  --hb-shadow-card-hover: 0 6px 18px -10px rgba(17, 17, 15, 0.12);
+  /* 평면 쇼룸 단일 그림자 (헤어라인 경계 우선, 그림자 극소화) */
+  --hb-shadow-card: 0 1px 2px rgba(25, 31, 40, 0.03);
+  --hb-shadow-card-hover: 0 8px 22px -10px rgba(25, 31, 40, 0.12);
   --in-oklab: ;
   --in-oklch: ;
 
@@ -277,69 +277,69 @@ body {
   }
 
   .hb-banner-theme[data-theme="glacial-blue"] {
-    --banner-bg: #f1f1ed;
-    --banner-bg-image: linear-gradient(108deg, #f6f6f3 0%, #eeeee9 54%, #e2e2db 100%);
-    --banner-h1-top: #111111;
-    --banner-h1-bottom: #b52c16;
-    --banner-cta-bg: #111111;
-    --banner-cta-hover: #d9381e;
+    --banner-bg: #eef3fa;
+    --banner-bg-image: linear-gradient(108deg, #f6f9fe 0%, #edf3fb 54%, #e2ebf8 100%);
+    --banner-h1-top: #191f28;
+    --banner-h1-bottom: #1b64da;
+    --banner-cta-bg: #191f28;
+    --banner-cta-hover: #1b64da;
     --banner-cta-fg: #ffffff;
-    --banner-cta-ring: rgba(17, 17, 17, 0.14);
-    --banner-dot-active: #d9381e;
-    --banner-dot-idle: rgba(17, 17, 17, 0.22);
-    --banner-dot-hover: rgba(17, 17, 17, 0.55);
+    --banner-cta-ring: rgba(25, 31, 40, 0.14);
+    --banner-dot-active: #1b64da;
+    --banner-dot-idle: rgba(25, 31, 40, 0.22);
+    --banner-dot-hover: rgba(25, 31, 40, 0.55);
   }
 
   .hb-banner-theme[data-theme="champagne-gold"] {
-    --banner-bg: #f0efea;
-    --banner-bg-image: linear-gradient(108deg, #f6f5f1 0%, #edece5 56%, #e0ded5 100%);
-    --banner-h1-top: #111111;
-    --banner-h1-bottom: #b52c16;
-    --banner-cta-bg: #111111;
-    --banner-cta-hover: #d9381e;
+    --banner-bg: #f3f4f7;
+    --banner-bg-image: linear-gradient(108deg, #f8f9fb 0%, #f1f3f6 56%, #e7ebf0 100%);
+    --banner-h1-top: #191f28;
+    --banner-h1-bottom: #1b64da;
+    --banner-cta-bg: #191f28;
+    --banner-cta-hover: #1b64da;
     --banner-cta-fg: #ffffff;
-    --banner-cta-ring: rgba(17, 17, 17, 0.14);
-    --banner-dot-active: #d9381e;
-    --banner-dot-idle: rgba(17, 17, 17, 0.22);
-    --banner-dot-hover: rgba(17, 17, 17, 0.55);
+    --banner-cta-ring: rgba(25, 31, 40, 0.14);
+    --banner-dot-active: #1b64da;
+    --banner-dot-idle: rgba(25, 31, 40, 0.22);
+    --banner-dot-hover: rgba(25, 31, 40, 0.55);
   }
 
   .hb-banner-theme[data-theme="midnight-navy"] {
-    --banner-bg: #111111;
-    --banner-bg-image: linear-gradient(108deg, #0d0d0d 0%, #161614 52%, #20201d 100%);
+    --banner-bg: #141a23;
+    --banner-bg-image: linear-gradient(108deg, #10151d 0%, #17202d 52%, #1f2b3d 100%);
     --banner-h1-top: #ffffff;
-    --banner-h1-bottom: #fb927a;
-    --banner-cta-bg: #d9381e;
-    --banner-cta-hover: #b52c16;
+    --banner-h1-bottom: #7cb3ff;
+    --banner-cta-bg: #1b64da;
+    --banner-cta-hover: #1552b8;
     --banner-cta-fg: #ffffff;
     --banner-cta-ring: rgba(255, 255, 255, 0.18);
-    --banner-dot-active: #fb927a;
+    --banner-dot-active: #7cb3ff;
     --banner-dot-idle: rgba(255, 255, 255, 0.3);
     --banner-dot-hover: rgba(255, 255, 255, 0.65);
   }
 
   .hb-banner-theme[data-theme="sage-mist"] {
-    --banner-bg: #efefeb;
-    --banner-bg-image: linear-gradient(108deg, #f5f5f2 0%, #ecece7 54%, #e0e0d9 100%);
-    --banner-h1-top: #111111;
-    --banner-h1-bottom: #166534;
-    --banner-cta-bg: #111111;
-    --banner-cta-hover: #166534;
+    --banner-bg: #eef6f5;
+    --banner-bg-image: linear-gradient(108deg, #f5fbfa 0%, #ecf5f4 54%, #e0eeec 100%);
+    --banner-h1-top: #191f28;
+    --banner-h1-bottom: #0f766e;
+    --banner-cta-bg: #191f28;
+    --banner-cta-hover: #0f766e;
     --banner-cta-fg: #ffffff;
-    --banner-cta-ring: rgba(17, 17, 17, 0.14);
-    --banner-dot-active: #166534;
-    --banner-dot-idle: rgba(17, 17, 17, 0.22);
-    --banner-dot-hover: rgba(17, 17, 17, 0.55);
+    --banner-cta-ring: rgba(25, 31, 40, 0.14);
+    --banner-dot-active: #0f766e;
+    --banner-dot-idle: rgba(25, 31, 40, 0.22);
+    --banner-dot-hover: rgba(25, 31, 40, 0.55);
   }
 
   .hb-banner-theme[data-theme="charcoal-bronze"] {
-    --banner-bg: #121210;
-    --banner-bg-image: linear-gradient(108deg, #0e0e0d 0%, #171715 54%, #22221e 100%);
+    --banner-bg: #161c24;
+    --banner-bg-image: linear-gradient(108deg, #12171e 0%, #19202a 54%, #242d3a 100%);
     --banner-h1-top: #ffffff;
-    --banner-h1-bottom: #fb927a;
+    --banner-h1-bottom: #7cb3ff;
     --banner-cta-bg: #ffffff;
-    --banner-cta-hover: #eaeae5;
-    --banner-cta-fg: #111111;
+    --banner-cta-hover: #eef1f5;
+    --banner-cta-fg: #191f28;
     --banner-cta-ring: rgba(255, 255, 255, 0.2);
     --banner-dot-active: #ffffff;
     --banner-dot-idle: rgba(255, 255, 255, 0.3);
@@ -347,13 +347,13 @@ body {
   }
 
   .hb-banner-theme[data-theme="store-photo"] {
-    --banner-bg: #111111;
-    --banner-bg-image: linear-gradient(108deg, #0c0c0b 0%, #171715 56%, #242420 100%);
+    --banner-bg: #151b23;
+    --banner-bg-image: linear-gradient(108deg, #10151c 0%, #191f28 56%, #242d3b 100%);
     --banner-h1-top: #ffffff;
-    --banner-h1-bottom: #fb927a;
+    --banner-h1-bottom: #7cb3ff;
     --banner-cta-bg: #ffffff;
-    --banner-cta-hover: #eaeae5;
-    --banner-cta-fg: #111111;
+    --banner-cta-hover: #eef1f5;
+    --banner-cta-fg: #191f28;
     --banner-cta-ring: rgba(255, 255, 255, 0.22);
     --banner-dot-active: #ffffff;
     --banner-dot-idle: rgba(255, 255, 255, 0.34);
@@ -466,29 +466,29 @@ body {
     background-color: var(--banner-dot-active);
   }
 
-  /* 아키텍처 모노크롬 쇼룸 목적 분기 섹션 (불필요한 파스텔 그라데이션 제거) */
+  /* 스튜디오 쇼룸 목적 분기 섹션 (프레임리스 에디토리얼 갤러리 · 라이트/다크 히어로 연동) */
   .hb-intent-theme {
-    --intent-bg: #f4f4f1;
-    --intent-sheen: none;
-    --intent-border-bottom: #dfdfda;
-    --intent-heading: #111111;
-    --intent-heading-accent: #b52c16;
-    --intent-card-accent: #b52c16;
-    --intent-card-accent-center: #b52c16;
-    --intent-card-center-bg: none;
-    --intent-card-center-border: #111111;
-    --intent-card-border: #dfdfda;
-    --intent-card-shadow: 0 1px 2px rgba(17, 17, 15, 0.03);
-    --intent-card-shadow-hover: 0 10px 24px -12px rgba(17, 17, 15, 0.14);
-    --intent-meta: #5a5a54;
-    --intent-meta-strong: #111111;
-    --intent-meta-hover: #b52c16;
-    --intent-meta-dot: rgba(17, 17, 17, 0.24);
-    --intent-focus-ring: #111111;
-    --intent-focus-offset: #f4f4f1;
+    --intent-bg: #f7f8fa;
+    --intent-border-bottom: #e5e8eb;
+    --intent-heading: #191f28;
+    --intent-heading-accent: #1b64da;
+    --intent-kicker: #6b7684;
+    --intent-kicker-strong: #191f28;
+    --intent-title: #191f28;
+    --intent-desc: #4e5968;
+    --intent-link: #1552b8;
+    --intent-link-hover: #1b64da;
+    --intent-media-bg: #eceff3;
+    --intent-media-ring: rgba(25, 31, 40, 0.06);
+    --intent-media-shadow: 0 2px 10px rgba(25, 31, 40, 0.04);
+    --intent-media-shadow-hover: 0 14px 32px -12px rgba(25, 31, 40, 0.16);
+    --intent-meta: #4e5968;
+    --intent-meta-strong: #191f28;
+    --intent-meta-hover: #1552b8;
+    --intent-meta-dot: rgba(25, 31, 40, 0.24);
+    --intent-focus-ring: #1b64da;
 
     background-color: var(--intent-bg);
-    background-image: var(--intent-sheen);
     border-bottom: 1px solid var(--intent-border-bottom);
     color: var(--intent-heading);
     transition: background-color 350ms ease, border-color 300ms ease, color 250ms ease;
@@ -497,45 +497,49 @@ body {
   .hb-intent-theme[data-theme="glacial-blue"],
   .hb-intent-theme[data-theme="champagne-gold"],
   .hb-intent-theme[data-theme="sage-mist"] {
-    --intent-bg: #f4f4f1;
-    --intent-sheen: none;
-    --intent-border-bottom: #dfdfda;
-    --intent-heading: #111111;
-    --intent-heading-accent: #b52c16;
-    --intent-card-accent: #b52c16;
-    --intent-card-accent-center: #b52c16;
-    --intent-card-center-bg: none;
-    --intent-card-center-border: #111111;
-    --intent-card-border: #dfdfda;
-    --intent-meta: #5a5a54;
-    --intent-meta-strong: #111111;
-    --intent-meta-hover: #b52c16;
-    --intent-meta-dot: rgba(17, 17, 17, 0.24);
-    --intent-focus-ring: #111111;
-    --intent-focus-offset: #f4f4f1;
+    --intent-bg: #f7f8fa;
+    --intent-border-bottom: #e5e8eb;
+    --intent-heading: #191f28;
+    --intent-heading-accent: #1b64da;
+    --intent-kicker: #6b7684;
+    --intent-kicker-strong: #191f28;
+    --intent-title: #191f28;
+    --intent-desc: #4e5968;
+    --intent-link: #1552b8;
+    --intent-link-hover: #1b64da;
+    --intent-media-bg: #eceff3;
+    --intent-media-ring: rgba(25, 31, 40, 0.06);
+    --intent-media-shadow: 0 2px 10px rgba(25, 31, 40, 0.04);
+    --intent-media-shadow-hover: 0 14px 32px -12px rgba(25, 31, 40, 0.16);
+    --intent-meta: #4e5968;
+    --intent-meta-strong: #191f28;
+    --intent-meta-hover: #1552b8;
+    --intent-meta-dot: rgba(25, 31, 40, 0.24);
+    --intent-focus-ring: #1b64da;
   }
 
   .hb-intent-theme[data-theme="midnight-navy"],
   .hb-intent-theme[data-theme="charcoal-bronze"],
   .hb-intent-theme[data-theme="store-photo"] {
-    --intent-bg: #141412;
-    --intent-sheen: none;
-    --intent-border-bottom: rgba(255, 255, 255, 0.12);
-    --intent-heading: #ffffff;
-    --intent-heading-accent: #fb927a;
-    --intent-card-accent: #b52c16;
-    --intent-card-accent-center: #b52c16;
-    --intent-card-center-bg: none;
-    --intent-card-center-border: rgba(251, 146, 122, 0.45);
-    --intent-card-border: rgba(255, 255, 255, 0.14);
-    --intent-card-shadow: 0 2px 10px rgba(0, 0, 0, 0.24);
-    --intent-card-shadow-hover: 0 14px 30px rgba(0, 0, 0, 0.42);
-    --intent-meta: rgba(255, 255, 255, 0.72);
-    --intent-meta-strong: #ffffff;
-    --intent-meta-hover: #fb927a;
-    --intent-meta-dot: rgba(255, 255, 255, 0.34);
-    --intent-focus-ring: #fb927a;
-    --intent-focus-offset: #141412;
+    --intent-bg: #141416;
+    --intent-border-bottom: rgba(255, 255, 255, 0.08);
+    --intent-heading: #f5f5f7;
+    --intent-heading-accent: #60a5fa;
+    --intent-kicker: rgba(245, 245, 247, 0.56);
+    --intent-kicker-strong: #f5f5f7;
+    --intent-title: #f5f5f7;
+    --intent-desc: rgba(245, 245, 247, 0.66);
+    --intent-link: #f5f5f7;
+    --intent-link-hover: #ffffff;
+    --intent-media-bg: #1e1e21;
+    --intent-media-ring: rgba(255, 255, 255, 0.09);
+    --intent-media-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.42);
+    --intent-media-shadow-hover: 0 18px 40px -12px rgba(0, 0, 0, 0.68);
+    --intent-meta: rgba(245, 245, 247, 0.68);
+    --intent-meta-strong: #f5f5f7;
+    --intent-meta-hover: #ffffff;
+    --intent-meta-dot: rgba(245, 245, 247, 0.28);
+    --intent-focus-ring: #f5f5f7;
   }
 
   .hb-intent-heading-accent {
@@ -544,32 +548,51 @@ body {
   }
 
   .hb-intent-card {
-    border: 1px solid var(--intent-card-border);
-    box-shadow: var(--intent-card-shadow);
-  }
-
-  .hb-intent-card-center {
-    background-image: var(--intent-card-center-bg);
-    border-color: var(--intent-card-center-border);
-  }
-
-  .hb-intent-card:hover {
-    box-shadow: var(--intent-card-shadow-hover);
+    transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .hb-intent-card:focus-visible {
     outline: 2px solid var(--intent-focus-ring);
-    outline-offset: 4px;
+    outline-offset: 6px;
   }
 
-  .hb-intent-card-accent {
-    color: var(--intent-card-accent);
+  .hb-intent-card-media {
+    background-color: var(--intent-media-bg);
+    box-shadow: inset 0 0 0 1px var(--intent-media-ring), var(--intent-media-shadow);
+    transition: box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .hb-intent-card:hover .hb-intent-card-media {
+    box-shadow: inset 0 0 0 1px var(--intent-media-ring), var(--intent-media-shadow-hover);
+  }
+
+  .hb-intent-kicker {
+    color: var(--intent-kicker);
     transition: color 300ms ease;
   }
 
-  .hb-intent-card-accent-center {
-    color: var(--intent-card-accent-center);
+  .hb-intent-kicker-strong {
+    color: var(--intent-kicker-strong);
     transition: color 300ms ease;
+  }
+
+  .hb-intent-card-title-color {
+    color: var(--intent-title);
+    transition: color 300ms ease;
+  }
+
+  .hb-intent-card-desc-color {
+    color: var(--intent-desc);
+    transition: color 300ms ease;
+  }
+
+  .hb-intent-card-cta {
+    color: var(--intent-link);
+    transition: color 180ms ease;
+  }
+
+  .hb-intent-card:hover .hb-intent-card-cta {
+    color: var(--intent-link-hover);
   }
 
   .hb-intent-meta {
@@ -595,6 +618,24 @@ body {
     color: var(--intent-meta-dot);
   }
 
+  /* 카테고리 쇼룸 스튜디오 썸네일: 제품 본연의 화이트·스텐 색감은 100% 유지하고 어두운 모서리 비네팅만 부드럽게 완화 */
+  .hb-showroom-tile-stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(
+      circle at 50% 56%,
+      transparent 54%,
+      rgba(255, 255, 255, 0.36) 100%
+    );
+  }
+
+  .hb-showroom-tile-img {
+    filter: none;
+  }
+
   .hb-surface-card {
     @apply rounded-xl border border-hb-border bg-white transition-[border-color,box-shadow] duration-200 hover:border-hb-ink;
     box-shadow: var(--hb-shadow-card);
@@ -618,11 +659,11 @@ body {
   }
 
   .hb-input {
-    @apply w-full h-11 rounded-lg border border-hb-border-strong bg-white px-3.5 text-hb-base sm:text-hb-sm text-hb-text-primary placeholder:text-hb-text-muted transition-[border-color,box-shadow,background-color] duration-150 focus:border-hb-navy focus:bg-white focus:outline-none focus:ring-2 focus:ring-hb-ink/15 disabled:bg-hb-warm disabled:text-hb-text-muted;
+    @apply w-full h-11 rounded-xl border border-hb-border-strong bg-white px-3.5 text-hb-base sm:text-hb-sm text-hb-text-primary placeholder:text-hb-text-muted transition-[border-color,box-shadow,background-color] duration-150 focus:border-hb-navy focus:bg-white focus:outline-none focus:ring-2 focus:ring-hb-ink/15 disabled:bg-hb-warm disabled:text-hb-text-muted;
   }
 
   .hb-btn {
-    @apply relative inline-flex items-center justify-center gap-2 rounded-lg font-bold tracking-[-0.012em] transition-[transform,background-color,border-color,box-shadow,color] duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none;
+    @apply relative inline-flex items-center justify-center gap-2 rounded-xl font-bold tracking-[-0.012em] transition-[transform,background-color,border-color,box-shadow,color] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none;
   }
 
   .hb-btn > svg:last-child {
@@ -636,29 +677,31 @@ body {
   .hb-btn-primary {
     @apply hb-btn text-white;
     background-color: var(--hb-navy);
-    box-shadow: none;
+    box-shadow: 0 1px 2px rgba(25, 31, 40, 0.14);
   }
 
   .hb-btn-primary:hover:not(:disabled) {
     background-color: var(--hb-navy-hover);
+    box-shadow: 0 4px 12px -4px rgba(25, 31, 40, 0.24);
   }
 
   .hb-btn-accent {
     @apply hb-btn text-white;
     background-color: var(--hb-accent);
-    box-shadow: none;
+    box-shadow: 0 2px 6px -1px rgba(27, 100, 218, 0.28);
   }
 
   .hb-btn-accent:hover:not(:disabled) {
     background-color: var(--hb-accent-hover);
+    box-shadow: 0 6px 14px -4px rgba(27, 100, 218, 0.36);
   }
 
   .hb-btn-pill {
-    @apply rounded-md;
+    @apply rounded-full;
   }
 
   .hb-btn-outline {
-    @apply hb-btn border border-hb-border-strong bg-white text-hb-text-primary hover:border-hb-navy hover:bg-hb-canvas active:bg-hb-warm;
+    @apply hb-btn border border-hb-border-strong bg-white text-hb-text-primary shadow-2xs hover:border-hb-navy/40 hover:bg-hb-canvas active:bg-hb-warm;
   }
 
   .hb-btn-kakao {
@@ -672,7 +715,7 @@ body {
   }
 
   .hb-studio-backdrop {
-    background-color: #eaeae5;
+    background-color: #f4f5f7;
   }
 
   .hb-section-deferred {

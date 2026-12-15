@@ -60,11 +60,11 @@ function getSlideScrims(theme: HeroBannerSlide["theme"]): SlideScrims {
       return {
         mobileBackdropStyle: {
           background:
-            "linear-gradient(180deg, rgba(244,244,241,0.95) 0%, rgba(244,244,241,0.82) 54%, rgba(244,244,241,0.14) 100%)",
+            "linear-gradient(180deg, rgba(246,249,254,0.95) 0%, rgba(246,249,254,0.82) 54%, rgba(246,249,254,0.14) 100%)",
         },
         desktopScrimStyle: {
           background:
-            "radial-gradient(ellipse 68% 92% at 14% 50%, rgba(248,248,246,0.94) 0%, rgba(244,244,241,0.78) 44%, rgba(244,244,241,0) 76%)",
+            "radial-gradient(ellipse 68% 92% at 14% 50%, rgba(248,250,255,0.94) 0%, rgba(244,247,252,0.78) 44%, rgba(244,247,252,0) 76%)",
         },
       };
     case "midnight-navy":
@@ -72,11 +72,11 @@ function getSlideScrims(theme: HeroBannerSlide["theme"]): SlideScrims {
       return {
         mobileBackdropStyle: {
           background:
-            "linear-gradient(180deg, rgba(17,17,17,0.92) 0%, rgba(17,17,17,0.78) 56%, rgba(17,17,17,0.18) 100%)",
+            "linear-gradient(180deg, rgba(20,26,35,0.92) 0%, rgba(20,26,35,0.78) 56%, rgba(20,26,35,0.18) 100%)",
         },
         desktopScrimStyle: {
           background:
-            "radial-gradient(ellipse 70% 94% at 16% 52%, rgba(17,17,17,0.92) 0%, rgba(17,17,17,0.74) 44%, rgba(17,17,17,0) 76%)",
+            "radial-gradient(ellipse 70% 94% at 16% 52%, rgba(20,26,35,0.92) 0%, rgba(20,26,35,0.74) 44%, rgba(20,26,35,0) 76%)",
         },
       };
     case "store-photo":
@@ -84,11 +84,11 @@ function getSlideScrims(theme: HeroBannerSlide["theme"]): SlideScrims {
       return {
         mobileBackdropStyle: {
           background:
-            "linear-gradient(180deg, rgba(17,17,17,0.92) 0%, rgba(17,17,17,0.78) 56%, rgba(17,17,17,0.28) 100%)",
+            "linear-gradient(180deg, rgba(20,26,35,0.92) 0%, rgba(20,26,35,0.78) 56%, rgba(20,26,35,0.28) 100%)",
         },
         desktopScrimStyle: {
           background:
-            "linear-gradient(100deg, rgba(17,17,17,0.94) 0%, rgba(17,17,17,0.82) 42%, rgba(17,17,17,0.24) 68%, rgba(17,17,17,0) 100%)",
+            "linear-gradient(100deg, rgba(20,26,35,0.94) 0%, rgba(20,26,35,0.82) 42%, rgba(20,26,35,0.24) 68%, rgba(20,26,35,0) 100%)",
         },
       };
   }
@@ -526,11 +526,11 @@ export function HeroPromoCarousel({
                         }
                       )
                     }
-                    className="hb-banner-cta group/cta inline-flex min-h-[48px] sm:min-h-[52px] items-center gap-3.5 rounded-lg pl-5 pr-2.5 py-2 text-hb-sm sm:text-hb-base font-bold transition-[background-color,transform] duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-hb-ink [touch-action:manipulation]"
+                    className="hb-banner-cta group/cta inline-flex min-h-[48px] sm:min-h-[52px] items-center gap-3.5 rounded-full pl-6 pr-2.5 py-2 text-hb-sm sm:text-hb-base font-bold shadow-sm transition-[background-color,transform,box-shadow] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-hb-ink [touch-action:manipulation]"
                   >
                     <span>{activeSlide.ctaLabel}</span>
                     <span
-                      className={`grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-md transition-transform duration-200 group-hover/cta:translate-x-0.5 ${ctaBadgeClass}`}
+                      className={`grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-full transition-transform duration-200 group-hover/cta:translate-x-0.5 ${ctaBadgeClass}`}
                     >
                       <Icon d={ICON.arrow} className="w-4 h-4 shrink-0" />
                     </span>
@@ -544,11 +544,11 @@ export function HeroPromoCarousel({
                       });
                       onOpenVisitModal();
                     }}
-                    className="hb-banner-cta group/cta inline-flex min-h-[48px] sm:min-h-[52px] items-center gap-3.5 rounded-lg pl-5 pr-2.5 py-2 text-hb-sm sm:text-hb-base font-bold transition-[background-color,transform] duration-200 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-hb-ink [touch-action:manipulation]"
+                    className="hb-banner-cta group/cta inline-flex min-h-[48px] sm:min-h-[52px] items-center gap-3.5 rounded-full pl-6 pr-2.5 py-2 text-hb-sm sm:text-hb-base font-bold shadow-sm transition-[background-color,transform,box-shadow] duration-200 active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-hb-ink [touch-action:manipulation]"
                   >
                     <span>{activeSlide.ctaLabel}</span>
                     <span
-                      className={`grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-md transition-transform duration-200 group-hover/cta:translate-x-0.5 ${ctaBadgeClass}`}
+                      className={`grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-full transition-transform duration-200 group-hover/cta:translate-x-0.5 ${ctaBadgeClass}`}
                     >
                       <Icon d={ICON.arrow} className="w-4 h-4 shrink-0" />
                     </span>
@@ -563,7 +563,7 @@ export function HeroPromoCarousel({
             type="button"
             onClick={() => goStep(-1)}
             aria-label="이전 기획전 배너 보기"
-            className="hidden sm:grid absolute left-5 lg:left-8 top-1/2 -translate-y-1/2 z-20 h-11 w-11 place-items-center rounded-md bg-white/90 text-hb-ink backdrop-blur-sm border border-hb-ink/15 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-90 hover:bg-hb-ink hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink transition-all duration-150 cursor-pointer [touch-action:manipulation]"
+            className="hidden sm:grid absolute left-5 lg:left-8 top-1/2 -translate-y-1/2 z-20 h-11 w-11 place-items-center rounded-full bg-white/90 text-hb-ink shadow-sm backdrop-blur-sm border border-hb-ink/15 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-90 hover:bg-hb-ink hover:text-white active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink transition-all duration-150 cursor-pointer [touch-action:manipulation]"
           >
             <Icon d={ICON.left} className="w-5 h-5" />
           </button>
@@ -571,7 +571,7 @@ export function HeroPromoCarousel({
             type="button"
             onClick={() => goStep(1)}
             aria-label="다음 기획전 배너 보기"
-            className="hidden sm:grid absolute right-5 lg:right-8 top-1/2 -translate-y-1/2 z-20 h-11 w-11 place-items-center rounded-md bg-white/90 text-hb-ink backdrop-blur-sm border border-hb-ink/15 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-90 hover:bg-hb-ink hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink transition-all duration-150 cursor-pointer [touch-action:manipulation]"
+            className="hidden sm:grid absolute right-5 lg:right-8 top-1/2 -translate-y-1/2 z-20 h-11 w-11 place-items-center rounded-full bg-white/90 text-hb-ink shadow-sm backdrop-blur-sm border border-hb-ink/15 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-90 hover:bg-hb-ink hover:text-white active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink transition-all duration-150 cursor-pointer [touch-action:manipulation]"
           >
             <Icon d={ICON.right} className="w-5 h-5" />
           </button>
@@ -595,10 +595,10 @@ export function HeroPromoCarousel({
                       aria-selected={isCurrent}
                       aria-label={`${idx + 1}번 배너: ${slide.stepLabel} - ${slide.headlineBottom}`}
                       onClick={() => selectSlide(idx, true)}
-                      className="flex-1 inline-flex min-h-[28px] items-center justify-center py-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-sm [touch-action:manipulation]"
+                      className="flex-1 inline-flex min-h-[28px] items-center justify-center py-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-full [touch-action:manipulation]"
                     >
                       <span
-                        className={`hb-banner-dot block w-full rounded-none transition-[height,background-color] duration-200 ${
+                        className={`hb-banner-dot block w-full rounded-full transition-[height,background-color] duration-200 ${
                           isCurrent ? "h-[3px]" : "h-[2px]"
                         }`}
                         aria-selected={isCurrent}
@@ -608,9 +608,9 @@ export function HeroPromoCarousel({
                 })}
               </div>
 
-              {/* 우측 하단 직선형 컨트롤 바 (카운터 + 일시정지 + 이전/다음 + 하단 이동) */}
+              {/* 우측 하단 필형 컨트롤 바 (카운터 + 일시정지 + 이전/다음 + 하단 이동) */}
               <div className="pointer-events-auto inline-flex items-center gap-1.5 shrink-0">
-                <div className="inline-flex h-9 items-center gap-2 rounded-md border border-white/15 bg-hb-ink/85 px-3 text-hb-xs font-mono font-bold text-white backdrop-blur-md tabular-nums">
+                <div className="inline-flex h-9 items-center gap-2 rounded-full border border-white/15 bg-hb-ink/85 px-3.5 text-hb-xs font-mono font-bold text-white backdrop-blur-md tabular-nums">
                   <span>
                     {String(activeIndex + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
                   </span>
@@ -625,7 +625,7 @@ export function HeroPromoCarousel({
                   </button>
                 </div>
 
-                <div className="inline-flex h-9 items-center overflow-hidden rounded-md border border-white/15 bg-hb-ink/85 text-white backdrop-blur-md">
+                <div className="inline-flex h-9 items-center overflow-hidden rounded-full border border-white/15 bg-hb-ink/85 text-white backdrop-blur-md">
                   <button
                     type="button"
                     onClick={() => goStep(-1)}
@@ -650,7 +650,7 @@ export function HeroPromoCarousel({
                   onClick={handleScrollDown}
                   aria-label="아래 주요 서비스 섹션으로 이동"
                   title="아래 섹션으로 이동"
-                  className="hidden lg:grid h-9 w-9 place-items-center rounded-md border border-white/15 bg-hb-ink/85 text-white/90 hover:text-white hover:bg-hb-ink backdrop-blur-md transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
+                  className="hidden lg:grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-hb-ink/85 text-white/90 hover:text-white hover:bg-hb-ink active:scale-[0.96] backdrop-blur-md transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
                 >
                   <Icon d={ICON.down} className="w-3.5 h-3.5" />
                 </button>

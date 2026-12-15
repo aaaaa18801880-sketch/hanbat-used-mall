@@ -85,15 +85,15 @@ module.exports = {
         ],
       },
       boxShadow: {
-        "2xs": "0 1px 2px 0 rgba(17, 17, 15, 0.025)",
-        xs: "0 1px 4px -1px rgba(17, 17, 15, 0.04)",
-        card: "0 1px 2px rgba(17, 17, 15, 0.03)",
+        "2xs": "0 1px 2px 0 rgba(25, 31, 40, 0.03)",
+        xs: "0 1px 4px -1px rgba(25, 31, 40, 0.05)",
+        card: "0 1px 2px rgba(25, 31, 40, 0.03)",
         "card-hover":
-          "0 6px 18px -10px rgba(17, 17, 15, 0.12)",
+          "0 8px 22px -10px rgba(25, 31, 40, 0.12)",
         floating:
-          "0 14px 32px -12px rgba(17, 17, 15, 0.2), 0 2px 8px -2px rgba(17, 17, 15, 0.08)",
+          "0 14px 32px -12px rgba(25, 31, 40, 0.2), 0 2px 8px -2px rgba(25, 31, 40, 0.08)",
         "glass-sm":
-          "0 1px 6px -2px rgba(17, 17, 15, 0.04)",
+          "0 1px 6px -2px rgba(25, 31, 40, 0.04)",
       },
     },
   },

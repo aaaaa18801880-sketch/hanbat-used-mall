@@ -33,7 +33,7 @@ export type HomeInquiryRow = {
   created_at?: string | null;
 };
 
-const INITIAL_RECENT_COUNT = 9;
+const INITIAL_RECENT_COUNT = 7;
 
 export function HomeLocationInquirySection({
   recent,
@@ -92,14 +92,14 @@ export function HomeLocationInquirySection({
           <div
             id="location-section"
             aria-labelledby="location-title"
-            className="scroll-mt-24 lg:col-span-7 min-w-0 flex flex-col overflow-hidden rounded-xl border border-hb-border bg-white"
+            className="scroll-mt-24 lg:col-span-7 min-w-0 flex flex-col overflow-hidden rounded-2xl border border-hb-border bg-white shadow-2xs"
           >
-            {/* 상단 통합 뷰 전환 탭바 */}
-            <div className="flex items-center justify-between gap-2 border-b border-hb-border bg-hb-canvas px-3.5 py-2.5 sm:px-4">
+            {/* 상단 단일 뷰 전환 헤더 */}
+            <div className="flex items-center justify-between gap-2 border-b border-hb-border bg-white px-4 py-3 sm:px-5">
               <div
                 role="tablist"
                 aria-label="매장 안내 보기 방식"
-                className="grid w-full grid-cols-2 sm:inline-flex sm:w-auto items-center gap-0.5 rounded-md border border-hb-border bg-white p-0.5"
+                className="grid w-full grid-cols-2 sm:inline-flex sm:w-auto items-center gap-0.5 rounded-xl bg-hb-canvas p-0.5"
               >
                 {(
                   [
@@ -115,9 +115,9 @@ export function HomeLocationInquirySection({
                       role="tab"
                       aria-selected={active}
                       onClick={() => setMapMode(tab.id)}
-                      className={`min-h-[34px] sm:min-h-0 rounded px-3 py-1.5 text-hb-xs font-bold whitespace-nowrap transition-colors cursor-pointer text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
+                      className={`min-h-[34px] sm:min-h-0 rounded-lg px-3 py-1.5 text-hb-xs font-bold whitespace-nowrap transition-colors cursor-pointer text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
                         active
-                          ? "bg-hb-ink text-white"
+                          ? "bg-white text-hb-ink shadow-2xs"
                           : "text-hb-text-secondary hover:text-hb-ink"
                       }`}
                     >
@@ -126,18 +126,17 @@ export function HomeLocationInquirySection({
                   );
                 })}
               </div>
-              <span className="hidden sm:inline-flex items-center gap-1.5 text-hb-xs font-bold text-hb-text-secondary">
-                <span className="h-1.5 w-1.5 rounded-none bg-hb-brand" aria-hidden="true" />
-                1·2층 직영 전시장
+              <span className="hidden sm:inline text-hb-xs font-medium text-hb-text-muted whitespace-nowrap">
+                1·2층 직영 전시장 · 매장 앞 주차
               </span>
             </div>
 
             {mapMode === "schematic" ? (
-              <div className="sm:h-[410px] w-full">
-                <StoreDirectionsMap hideAddressBar fitHeight hidePhotos />
+              <div className="sm:h-[340px] w-full">
+                <StoreDirectionsMap hideAddressBar fitHeight hidePhotos minimal />
               </div>
             ) : (
-              <div className="relative aspect-[16/10] sm:aspect-auto sm:h-[410px] w-full overflow-hidden bg-hb-ink">
+              <div className="relative aspect-[16/10] sm:aspect-auto sm:h-[340px] w-full overflow-hidden bg-hb-ink">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/store-exterior-front-760w.webp"
@@ -154,30 +153,22 @@ export function HomeLocationInquirySection({
 
             <div className="px-4 sm:px-5 py-4 flex-1 flex flex-col justify-between border-t border-hb-border bg-white space-y-3.5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-start gap-3 min-w-0">
-                  <span
-                    className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-hb-border bg-hb-canvas text-hb-brand-text"
-                    aria-hidden="true"
+                <div className="min-w-0 space-y-0.5">
+                  <p
+                    id="location-title"
+                    className="text-hb-base font-extrabold text-hb-ink tracking-tight break-keep"
                   >
-                    <Icon d={ICON.pin} className="h-4 w-4" />
-                  </span>
-                  <div className="min-w-0 space-y-0.5">
-                    <p
-                      id="location-title"
-                      className="text-hb-base font-extrabold text-hb-ink tracking-tight break-keep"
-                    >
-                      {STORE.roadAddress}
-                    </p>
-                    <p className="text-hb-xs text-hb-text-muted break-keep">
-                      {STORE.hours} ({STORE.closed})
-                    </p>
-                  </div>
+                    {STORE.roadAddress}
+                  </p>
+                  <p className="text-hb-xs text-hb-text-muted break-keep">
+                    {STORE.hours} ({STORE.closed})
+                  </p>
                 </div>
 
                 <button
                   type="button"
                   onClick={handleCopyAddress}
-                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md border border-hb-border-strong bg-white px-3.5 text-hb-xs font-bold text-hb-ink transition-colors hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.98] cursor-pointer w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-hb-border-strong bg-white px-3.5 text-hb-xs font-bold text-hb-ink transition-[border-color,background-color,color,transform] duration-150 hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.97] cursor-pointer w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 >
                   <Icon d={ICON.copy} className="w-3.5 h-3.5 shrink-0" />
                   <span>주소 복사</span>
@@ -189,40 +180,36 @@ export function HomeLocationInquirySection({
                   href={STORE.naverMap}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-md border border-hb-border bg-hb-canvas px-3 text-hb-xs font-bold text-hb-ink whitespace-nowrap transition-colors hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                  className="inline-flex h-10 items-center justify-center gap-1 rounded-xl border border-hb-border bg-hb-canvas px-3 text-hb-xs font-semibold text-hb-ink whitespace-nowrap transition-[border-color,background-color,color,transform] duration-150 hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 >
-                  <span className="h-1.5 w-1.5 shrink-0 bg-hb-trust" aria-hidden="true" />
                   <span>네이버 지도</span>
-                  <Icon d={ICON.external} className="w-3.5 h-3.5 shrink-0 opacity-60" />
+                  <Icon d={ICON.external} className="w-3 h-3 shrink-0 opacity-55" />
                 </a>
                 <a
                   href={STORE_NAVIGATION.kakaoTo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-md border border-hb-border bg-hb-canvas px-3 text-hb-xs font-bold text-hb-ink whitespace-nowrap transition-colors hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                  className="inline-flex h-10 items-center justify-center gap-1 rounded-xl border border-hb-border bg-hb-canvas px-3 text-hb-xs font-semibold text-hb-ink whitespace-nowrap transition-[border-color,background-color,color,transform] duration-150 hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 >
-                  <span className="h-1.5 w-1.5 shrink-0 bg-hb-kakao" aria-hidden="true" />
                   <span>카카오맵</span>
-                  <Icon d={ICON.external} className="w-3.5 h-3.5 shrink-0 opacity-60" />
+                  <Icon d={ICON.external} className="w-3 h-3 shrink-0 opacity-55" />
                 </a>
                 <a
                   href={STORE_NAVIGATION.tmapUrl}
                   onClick={handleTmapClick}
-                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-md border border-hb-border bg-hb-canvas px-3 text-hb-xs font-bold text-hb-ink whitespace-nowrap transition-colors hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                  className="inline-flex h-10 items-center justify-center gap-1 rounded-xl border border-hb-border bg-hb-canvas px-3 text-hb-xs font-semibold text-hb-ink whitespace-nowrap transition-[border-color,background-color,color,transform] duration-150 hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 >
-                  <span className="h-1.5 w-1.5 shrink-0 bg-hb-brand" aria-hidden="true" />
                   <span>티맵 길안내</span>
-                  <Icon d={ICON.external} className="w-3.5 h-3.5 shrink-0 opacity-60" />
+                  <Icon d={ICON.external} className="w-3 h-3 shrink-0 opacity-55" />
                 </a>
                 <a
                   href={STORE.daangnLocalProfile}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-md border border-hb-border bg-hb-canvas px-3 text-hb-xs font-bold text-hb-ink whitespace-nowrap transition-colors hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                  className="inline-flex h-10 items-center justify-center gap-1 rounded-xl border border-hb-border bg-hb-canvas px-3 text-hb-xs font-semibold text-hb-ink whitespace-nowrap transition-[border-color,background-color,color,transform] duration-150 hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 >
-                  <span className="h-1.5 w-1.5 shrink-0 bg-hb-brand" aria-hidden="true" />
                   <span>당근 비즈</span>
-                  <Icon d={ICON.external} className="w-3.5 h-3.5 shrink-0 opacity-60" />
+                  <Icon d={ICON.external} className="w-3 h-3 shrink-0 opacity-55" />
                 </a>
               </div>
             </div>
@@ -230,22 +217,16 @@ export function HomeLocationInquirySection({
 
           {/* 우측 (5열): 실시간 고객 문의 현황 보드 */}
           <div className="lg:col-span-5 min-w-0 flex flex-col justify-between">
-            <div className="rounded-xl border border-hb-border bg-white overflow-hidden flex-1 flex flex-col justify-between">
+            <div className="rounded-2xl border border-hb-border bg-white shadow-2xs overflow-hidden flex-1 flex flex-col justify-between">
               <div>
-                <div className="bg-hb-canvas border-b border-hb-border px-4 py-3 sm:px-5">
+                <div className="bg-white border-b border-hb-border px-4 py-3.5 sm:px-5">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="inline-flex items-center gap-2 min-w-0">
-                      <span
-                        className="h-2 w-2 shrink-0 bg-hb-brand"
-                        aria-hidden="true"
-                      />
-                      <h3 className="text-hb-sm sm:text-hb-base font-bold text-hb-ink truncate">
-                        실시간 접수된 문의 현황
-                      </h3>
-                    </div>
+                    <h3 className="text-hb-sm sm:text-hb-base font-bold text-hb-ink truncate">
+                      실시간 접수된 문의 현황
+                    </h3>
                     <Link
                       href="/inquiry"
-                      className="inline-flex items-center gap-1 rounded text-hb-xs font-bold text-hb-brand-text hover:underline shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                      className="inline-flex items-center gap-0.5 rounded text-hb-xs font-bold text-hb-brand-text hover:underline shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                     >
                       <span>전체 게시판</span>
                       <Icon d={ICON.right} className="h-3.5 w-3.5" />
@@ -290,7 +271,7 @@ export function HomeLocationInquirySection({
                           return (
                             <li
                               key={r.id}
-                              className="flex items-center justify-between gap-2.5 py-2.5 text-hb-xs"
+                              className="flex items-center justify-between gap-2.5 py-3 text-hb-xs"
                             >
                               <div className="flex min-w-0 flex-1 items-center gap-1.5">
                                 <span
@@ -365,12 +346,12 @@ export function HomeLocationInquirySection({
               </div>
 
               {/* 하단 즉시 견적 접수 영역 */}
-              <div className="mt-2 border-t border-hb-border-warm bg-hb-canvas px-4 py-3 sm:px-5 space-y-2">
+              <div className="mt-2 border-t border-hb-border bg-hb-canvas px-4 py-3.5 sm:px-5 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-hb-xs text-hb-text-secondary">
                   <span className="font-mono font-semibold tabular-nums">
                     {STORE.tel} · {STORE.mobile}
                   </span>
-                  <span className="font-bold text-hb-trust">
+                  <span className="font-semibold text-hb-trust">
                     비공개 비밀글 · 사진 첨부 가능
                   </span>
                 </div>

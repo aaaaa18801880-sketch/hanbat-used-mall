@@ -192,7 +192,7 @@ export function SiteHeader({
                   key={item.label}
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
-                  className={`hb-tab-indicator relative px-3.5 py-2 text-hb-sm font-semibold tracking-[-0.016em] rounded-md transition-[color,transform] duration-150 active:scale-[0.98] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 ${
+                  className={`hb-tab-indicator relative px-3.5 py-2 text-hb-sm font-semibold tracking-[-0.016em] rounded-full transition-[color,transform] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 ${
                     isDarkHeroOverlay
                       ? "focus-visible:ring-white"
                       : "focus-visible:ring-hb-navy"
@@ -209,7 +209,7 @@ export function SiteHeader({
             {basketCount > 0 && (
               <Link
                 href="/quote"
-                className={`inline-flex items-center gap-1.5 rounded-md px-3 h-9 text-hb-xs sm:text-hb-sm font-bold active:scale-[0.97] transition-[background-color,color,transform] duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 [touch-action:manipulation] ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 h-9 text-hb-xs sm:text-hb-sm font-bold active:scale-[0.97] transition-[background-color,color,transform] duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 [touch-action:manipulation] ${
                   isDarkHeroOverlay
                     ? "bg-white/15 text-white backdrop-blur-sm hover:bg-white/25 focus-visible:ring-white"
                     : "bg-hb-surface-muted text-hb-ink hover:bg-hb-muted focus-visible:ring-hb-navy"
@@ -219,7 +219,7 @@ export function SiteHeader({
                 <Icon d={ICON.bag} className="w-4 h-4 shrink-0" />
                 <span className="hidden sm:inline">견적함</span>
                 <span
-                  className={`inline-flex h-[18px] min-w-[18px] items-center justify-center rounded px-1 text-hb-xs font-bold tabular-nums leading-none ${
+                  className={`inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-hb-xs font-bold tabular-nums leading-none ${
                     isDarkHeroOverlay
                       ? "bg-hb-orange-light text-hb-ink"
                       : "bg-hb-orange text-white"
@@ -235,7 +235,7 @@ export function SiteHeader({
               onClick={() =>
                 trackEvent("click_tel_consult", { location: "site_header" })
               }
-              className={`hidden xl:inline-flex items-center gap-1.5 rounded-md px-2.5 h-9 text-hb-sm font-semibold active:scale-[0.98] transition-colors whitespace-nowrap shrink-0 tabular-nums focus-visible:outline-none focus-visible:ring-2 [touch-action:manipulation] ${
+              className={`hidden xl:inline-flex items-center gap-1.5 rounded-full px-2.5 h-9 text-hb-sm font-semibold active:scale-[0.97] transition-colors whitespace-nowrap shrink-0 tabular-nums focus-visible:outline-none focus-visible:ring-2 [touch-action:manipulation] ${
                 isDarkHeroOverlay
                   ? "text-white/90 hover:text-white focus-visible:ring-white"
                   : "text-hb-text-secondary hover:text-hb-ink focus-visible:ring-hb-navy"
@@ -263,9 +263,9 @@ export function SiteHeader({
                   type: isPurchase ? "내 물건 팔기" : "구매 문의",
                 });
               }}
-              className={`hidden lg:inline-flex items-center justify-center gap-1.5 rounded-md h-10 px-5 text-hb-sm font-bold tracking-[-0.012em] whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.98] transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 [touch-action:manipulation] ${
+              className={`hidden lg:inline-flex items-center justify-center gap-1.5 rounded-full h-10 px-5 text-hb-sm font-bold tracking-[-0.012em] whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.97] transition-[background-color,color,transform,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 [touch-action:manipulation] ${
                 isDarkHeroOverlay
-                  ? "bg-white text-hb-ink hover:bg-hb-surface-muted focus-visible:ring-white"
+                  ? "bg-white text-hb-ink shadow-xs hover:bg-hb-surface-muted focus-visible:ring-white"
                   : "hb-btn-accent hb-btn-pill focus-visible:ring-hb-navy"
               }`}
             >
@@ -282,7 +282,7 @@ export function SiteHeader({
                 })
               }
               aria-label="대표전화 상담 연결"
-              className={`inline-flex lg:hidden items-center gap-1 h-9 px-3 rounded-md text-hb-xs font-bold active:scale-[0.97] transition-[background-color,color,transform] duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 [touch-action:manipulation] ${
+              className={`inline-flex lg:hidden items-center gap-1 h-9 px-3.5 rounded-full text-hb-xs font-bold active:scale-[0.97] transition-[background-color,color,transform] duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 [touch-action:manipulation] ${
                 isDarkHeroOverlay
                   ? "bg-white/15 text-white backdrop-blur-sm hover:bg-white/25 focus-visible:ring-white"
                   : "bg-hb-surface-muted text-hb-ink hover:bg-hb-muted focus-visible:ring-hb-navy"

@@ -8,4 +8,9 @@ Read `node_modules/next/dist/docs/` before writing Next.js-specific code; heed d
 - Do not read giant bundle files (`아르곤_디자인.*`, `한밭중고전자_전체코드.md`, `docs/evolution/CHANGELOG.md`, `AIS/*`) or auto-commit/push.
 - Do not weaken existing `scripts/check-*.mjs` or `scripts/verify-*.mjs`.
 - Follow `DESIGN.md` for visual tokens, surface rhythm, and component styling when editing UI.
-- Verify changes with `node scripts/check-design-tokens.mjs`, `npm run typecheck`, and `npm test`.
+- **Tailwind CSS v3.4 only**: Use registered `hb-*` color and `text-hb-*` typography tokens (`tailwind.config.js`). Never use Tailwind v4-only utilities (`outline-hidden`, `p-4.5`, invalid opacity steps) or raw hex colors/emojis in customer-facing UI; reuse `lib/ui.tsx` primitives and keep explicit `type` on `<button>`.
+- **Images (`images: { unoptimized: true }`)**: Keep `unoptimized: true` in `next.config.ts`. Never use deprecated `<Image priority>` (use `loading="eager"` + `fetchPriority="high"`), always provide `sizes` with `<Image fill>`, prefer `.webp` siblings, and pre-size static/AI assets with Sharp (`scripts/optimize-static-images.mjs`). Never AI-replace real inventory, store exterior, directions, or delivery proof photos.
+- **Security & API boundaries**: Never expose `SUPABASE_SERVICE_ROLE_KEY` or server secrets in client code. Enforce `verifyAdminRequest` on `/api/admin/*`, `/api/analyze-product`, `/api/analyze-delivery`, and `/api/alimtalk`.
+- **Domain SSOT & Anti-Slop**: Source store facts, phones, address, warranty, and refurbish steps exclusively from `lib/site.ts` and `lib/refurbish-process.ts`. Never invent grade labels (`S/A/B/C급`), unperformed processes (스팀·UV 살균, 완전 분해, 24시간 시운전 등), or show manufacture years 5+ years old in AI product drafts.
+- **Verification**: Run `node scripts/check-design-tokens.mjs`, `npm run typecheck`, and `npm test` when code or tokens change. For UI layout/responsive checks, use Playwright CLI on demand instead of keeping heavy MCP servers always connected.
+

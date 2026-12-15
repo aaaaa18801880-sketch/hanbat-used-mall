@@ -239,7 +239,7 @@ export function FeaturedProductsSection({
                         setVisibleCount(INITIAL_DISPLAY_LIMIT);
                         onResetCategory();
                       }}
-                      className="min-h-[34px] rounded-lg border border-hb-border-strong bg-white px-3 py-1 text-hb-xs font-bold text-hb-ink hover:border-hb-ink hover:bg-hb-canvas active:scale-[0.96] transition-[border-color,background-color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
+                      className="min-h-[34px] rounded-xl border border-hb-border-strong bg-white px-3 py-1 text-hb-xs font-bold text-hb-ink shadow-2xs hover:border-hb-ink hover:bg-hb-canvas active:scale-[0.97] transition-[border-color,background-color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
                     >
                       전체 품목 보기
                     </button>
@@ -250,14 +250,14 @@ export function FeaturedProductsSection({
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               <Link
                 href={tableViewHref}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-hb-border-strong bg-white px-3.5 py-2 text-hb-xs sm:text-hb-sm font-bold text-hb-ink hover:border-hb-ink hover:bg-hb-canvas active:scale-[0.96] transition-[border-color,background-color,transform] duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-hb-border-strong bg-white px-3.5 py-2 text-hb-xs sm:text-hb-sm font-bold text-hb-ink shadow-2xs hover:border-hb-ink hover:bg-hb-canvas active:scale-[0.97] transition-[border-color,background-color,transform] duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
               >
                 <Icon d={ICON.list} className="w-3.5 h-3.5 text-hb-brand-text" />
                 <span>스펙 일람표</span>
               </Link>
               <Link
                 href={galleryHref}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-hb-ink hover:bg-hb-navy-hover text-white px-4 py-2 text-hb-xs sm:text-hb-sm font-bold shadow-xs active:scale-[0.96] transition-[background-color,transform] duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy focus-visible:ring-offset-2 [touch-action:manipulation]"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-hb-ink hover:bg-hb-navy-hover text-white px-4 py-2 text-hb-xs sm:text-hb-sm font-bold shadow-xs active:scale-[0.97] transition-[background-color,transform] duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy focus-visible:ring-offset-2 [touch-action:manipulation]"
               >
                 <span>전체 매물 필터</span>
                 <Icon d={ICON.arrow} className="w-3.5 h-3.5 text-hb-orange-light" />
@@ -296,7 +296,7 @@ export function FeaturedProductsSection({
                   });
                   setCompareOpen(true);
                 }}
-                className="hb-btn-outline min-h-[36px] h-9 rounded-lg px-3 text-hb-xs font-bold whitespace-nowrap cursor-pointer bg-white"
+                className="hb-btn-outline min-h-[36px] h-9 rounded-xl px-3 text-hb-xs font-bold whitespace-nowrap cursor-pointer bg-white"
               >
                 <Icon d={ICON.columns} className="w-3.5 h-3.5 text-hb-brand-text" />
                 <span>
@@ -305,7 +305,7 @@ export function FeaturedProductsSection({
               </button>
               <Link
                 href="/quote"
-                className="hb-btn-accent min-h-[36px] h-9 rounded-lg px-3.5 text-hb-xs font-bold whitespace-nowrap"
+                className="hb-btn-accent min-h-[36px] h-9 rounded-xl px-3.5 text-hb-xs font-bold whitespace-nowrap"
               >
                 <Icon d={ICON.fileText} className="w-3.5 h-3.5" />
                 <span>셀프견적으로 이동</span>

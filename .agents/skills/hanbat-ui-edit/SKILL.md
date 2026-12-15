@@ -1,0 +1,30 @@
+---
+name: hanbat-ui-edit
+description: >-
+  Guide for editing customer-facing UI, layout, CSS, or Tailwind styles in hanbat-mall.
+  Use when modifying app/**, components/**, lib/ui.tsx, app/globals.css, or tailwind.config.js.
+---
+
+# hanbat-mall UI Edit Skill
+
+## 1. Before Editing
+- Read `DESIGN.md` for color tokens, surface rhythm (`bg-white` <-> `bg-hb-canvas`), and component rules.
+- Check `lib/ui.tsx` and `components/layout/ui-primitives.tsx` to reuse existing primitives (`SiteHeader`, `SectionHeading`, `Modal`, `SafeImg`, `Icon`, `.hb-btn-*`) before writing new markup.
+
+## 2. Hard Rules (Tailwind CSS v3.4)
+- Use registered `hb-*` colors and `text-hb-*` font sizes from `tailwind.config.js` only.
+- Never use Tailwind v4-only utilities (`outline-hidden`, `p-4.5`, invalid opacity steps like `/12` without bracket syntax).
+- Never use raw hex colors (`#141A23`, `#0F766E`, `#FAFBFD`, `#E2E6EC`, etc.) or UI emojis in customer-facing JSX (use `<Icon>` SVGs).
+- Always declare an explicit `type` (`"button" | "submit" | "reset"`) on `<button>`.
+- Keep Korean typography rules: `word-break: keep-all` and `tabular-nums` for prices, specs, model numbers, and phone numbers.
+
+## 3. Images (`images: { unoptimized: true }`)
+- Never use deprecated `<Image priority>`; use `loading="eager"` + `fetchPriority="high"` for a single above-the-fold LCP image.
+- Always pair `<Image fill>` with a responsive `sizes` attribute.
+- Use `.webp` siblings when they exist under `public/images/`; pre-size new static assets with Sharp (`scripts/optimize-static-images.mjs`).
+- Never AI-replace real inventory, store exterior, directions, or delivery proof photos.
+
+## 4. Verify Immediately
+1. Run `node scripts/check-design-tokens.mjs` (~0.5s).
+2. Run `npm run typecheck` (~4s).
+3. If layout or responsive behavior changed, verify desktop and mobile (`375px`) in the browser.

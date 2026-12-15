@@ -335,6 +335,7 @@ export function StoreDirectionsMap({
   hideAddressBar = false,
   fitHeight = false,
   hidePhotos = false,
+  minimal = false,
   onOpenGoogleMap,
 }: {
   compact?: boolean;
@@ -342,6 +343,7 @@ export function StoreDirectionsMap({
   hideAddressBar?: boolean;
   fitHeight?: boolean;
   hidePhotos?: boolean;
+  minimal?: boolean;
   onOpenGoogleMap?: () => void;
 }) {
   const resolvedVariant = variant ?? (compact ? "compact" : "default");
@@ -385,77 +387,81 @@ export function StoreDirectionsMap({
   return (
     <>
       <div className={`flex flex-col bg-white ${fitHeight ? "sm:h-full" : ""}`}>
-        {/* 상단 방면 선택 세그먼트 + 유틸리티 툴바 */}
-        <div
-          className={`flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 border-b border-[#E5E3DC] bg-[#FAFAF8] ${
-            fitHeight ? "px-3 py-1.5 sm:px-3.5 shrink-0" : "px-3 py-2 sm:px-4"
-          }`}
-        >
+        {/* 상단 방면 선택 세그먼트 + 유틸리티 툴바 (홈 임베드 minimal 모드에서는 중복 툴바 제거) */}
+        {!minimal && (
           <div
-            role="tablist"
-            aria-label="방면별 진입 동선 선택"
-            className="grid w-full grid-cols-3 sm:inline-flex sm:w-auto items-center gap-0.5 rounded-xl border border-[#E5E3DC] bg-[#F4F4F1] p-0.5"
+            className={`flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 border-b border-[#E5E3DC] bg-[#FAFAF8] ${
+              fitHeight ? "px-3 py-1.5 sm:px-3.5 shrink-0" : "px-3 py-2 sm:px-4"
+            }`}
           >
-            {STORE_DIRECTION_ROUTES.map((route) => {
-              const selected = activeRoute === route.id;
-              return (
-                <button
-                  key={route.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  onClick={() => setActiveRoute(route.id)}
-                  className={`min-h-[36px] sm:min-h-0 rounded-lg px-2 sm:px-2.5 py-1.5 text-hb-xs font-bold whitespace-nowrap transition-colors duration-150 cursor-pointer text-center ${
-                    selected
-                      ? "bg-[#132238] text-white"
-                      : "text-[#475569] hover:text-[#141A23]"
-                  }`}
-                >
-                  {route.shortLabel}
-                </button>
-              );
-            })}
-          </div>
+            <div
+              role="tablist"
+              aria-label="방면별 진입 동선 선택"
+              className="grid w-full grid-cols-3 sm:inline-flex sm:w-auto items-center gap-0.5 rounded-xl border border-[#E5E3DC] bg-[#F4F4F1] p-0.5"
+            >
+              {STORE_DIRECTION_ROUTES.map((route) => {
+                const selected = activeRoute === route.id;
+                return (
+                  <button
+                    key={route.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => setActiveRoute(route.id)}
+                    className={`min-h-[36px] sm:min-h-0 rounded-lg px-2 sm:px-2.5 py-1.5 text-hb-xs font-bold whitespace-nowrap transition-colors duration-150 cursor-pointer text-center ${
+                      selected
+                        ? "bg-[#132238] text-white"
+                        : "text-[#475569] hover:text-[#141A23]"
+                    }`}
+                  >
+                    {route.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
 
-          <div className="flex w-full sm:w-auto items-center justify-between sm:justify-end gap-2 shrink-0">
-            {onOpenGoogleMap ? (
-              <button
-                type="button"
-                onClick={onOpenGoogleMap}
-                className="min-h-[36px] sm:min-h-0 px-1 text-hb-xs font-semibold text-[#475569] hover:text-[#141A23] underline underline-offset-4 whitespace-nowrap cursor-pointer"
-              >
-                위성·구글지도
-              </button>
-            ) : (
-              <span />
-            )}
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <button
-                type="button"
-                onClick={() =>
-                  downloadBrandedDirectionsPng(svgRef.current, activeRoute)
-                }
-                className="inline-flex min-h-[36px] sm:min-h-0 items-center gap-1 rounded-lg border border-[#D4D1C7] bg-white px-2.5 py-1.5 text-hb-xs font-bold text-[#141A23] hover:border-[#141A23] transition-colors whitespace-nowrap cursor-pointer"
-              >
-                <Icon d={ICON.download} className="w-3.5 h-3.5 text-[#141A23]" />
-                <span>약도 저장</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setModalOpen(true)}
-                className="inline-flex min-h-[36px] sm:min-h-0 items-center gap-1 rounded-lg border border-hb-orange-border bg-hb-orange-subtle px-2.5 py-1.5 text-hb-xs font-bold text-hb-brand-text hover:border-hb-brand hover:bg-hb-brand hover:text-white transition-colors whitespace-nowrap cursor-pointer"
-              >
-                <Icon d={ICON.search} className="w-3.5 h-3.5 shrink-0" />
-                <span>크게 보기</span>
-              </button>
+            <div className="flex w-full sm:w-auto items-center justify-between sm:justify-end gap-2 shrink-0">
+              {onOpenGoogleMap ? (
+                <button
+                  type="button"
+                  onClick={onOpenGoogleMap}
+                  className="min-h-[36px] sm:min-h-0 px-1 text-hb-xs font-semibold text-[#475569] hover:text-[#141A23] underline underline-offset-4 whitespace-nowrap cursor-pointer"
+                >
+                  위성·구글지도
+                </button>
+              ) : (
+                <span />
+              )}
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadBrandedDirectionsPng(svgRef.current, activeRoute)
+                  }
+                  className="inline-flex min-h-[36px] sm:min-h-0 items-center gap-1 rounded-lg border border-[#D4D1C7] bg-white px-2.5 py-1.5 text-hb-xs font-bold text-[#141A23] hover:border-[#141A23] transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Icon d={ICON.download} className="w-3.5 h-3.5 text-[#141A23]" />
+                  <span>약도 저장</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(true)}
+                  className="inline-flex min-h-[36px] sm:min-h-0 items-center gap-1 rounded-lg border border-hb-orange-border bg-hb-orange-subtle px-2.5 py-1.5 text-hb-xs font-bold text-hb-brand-text hover:border-hb-brand hover:bg-hb-brand hover:text-white transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Icon d={ICON.search} className="w-3.5 h-3.5 shrink-0" />
+                  <span>크게 보기</span>
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
-        {/* 일체형 정밀 약도 + 하단 딥 네이비 주소바 */}
+        {/* 일체형 정밀 약도 */}
         <div
           className={
-            fitHeight
+            minimal
+              ? "flex flex-1 min-h-0 flex-col bg-[#F5F4EF]"
+              : fitHeight
               ? "flex flex-1 min-h-0 flex-col gap-2 p-2.5 sm:p-3"
               : isCompact
               ? "p-3"
@@ -463,9 +469,13 @@ export function StoreDirectionsMap({
           }
         >
           <div
-            className={`overflow-hidden rounded-xl border border-[#D4D1C7] bg-[#F5F4EF] ${
-              fitHeight ? "flex flex-1 min-h-0 flex-col" : ""
-            }`}
+            className={
+              minimal
+                ? "relative flex flex-1 min-h-0 flex-col overflow-hidden bg-[#F5F4EF]"
+                : `overflow-hidden rounded-xl border border-[#D4D1C7] bg-[#F5F4EF] ${
+                    fitHeight ? "flex flex-1 min-h-0 flex-col" : ""
+                  }`
+            }
           >
             <div
               className={`relative cursor-pointer ${
@@ -486,6 +496,20 @@ export function StoreDirectionsMap({
                     : "w-full h-auto"
                 }`}
               />
+
+              {minimal && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setModalOpen(true);
+                  }}
+                  className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-hb-border bg-white/95 px-3 py-1.5 text-hb-xs font-bold text-hb-ink shadow-sm backdrop-blur-sm transition-colors hover:bg-hb-ink hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                >
+                  <Icon d={ICON.search} className="w-3.5 h-3.5 shrink-0" />
+                  <span>약도 크게 보기</span>
+                </button>
+              )}
             </div>
 
             {!hideAddressBar && (
@@ -497,7 +521,7 @@ export function StoreDirectionsMap({
               />
             )}
 
-            {hidePhotos && fitHeight && (
+            {!minimal && hidePhotos && fitHeight && (
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hb-orange-border bg-hb-orange-subtle px-3 py-2 shrink-0">
                 <button
                   type="button"
@@ -538,7 +562,7 @@ export function StoreDirectionsMap({
             )}
           </div>
 
-          {!isCompact && !hidePhotos && (
+          {!minimal && !isCompact && !hidePhotos && (
             <AlleyPhotoGuideStrip
               highlightedStep={highlightedStep}
               onHoverStep={setHighlightedStep}

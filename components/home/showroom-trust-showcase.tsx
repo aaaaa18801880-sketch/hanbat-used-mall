@@ -317,7 +317,7 @@ export function ShowroomTrustShowcase({
                       onClick={() => scrollToStep(activeStep - 1)}
                       disabled={activeStep === 0}
                       aria-label="이전 출고 공정 위로 이동"
-                      className="grid h-9 w-9 place-items-center rounded-md bg-white text-hb-ink border border-hb-border hover:bg-hb-ink hover:text-white hover:border-hb-ink active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-[background-color,border-color,color,transform,opacity] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                      className="grid h-9 w-9 place-items-center rounded-full bg-white text-hb-ink border border-hb-border shadow-2xs hover:bg-hb-ink hover:text-white hover:border-hb-ink active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-[background-color,border-color,color,transform,opacity] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                     >
                       <Icon d={ICON.up} className="w-4 h-4" />
                     </button>
@@ -326,7 +326,7 @@ export function ShowroomTrustShowcase({
                       onClick={() => scrollToStep(activeStep + 1)}
                       disabled={activeStep === totalSteps - 1}
                       aria-label="다음 출고 공정 아래로 이동"
-                      className="grid h-9 w-9 place-items-center rounded-md bg-white text-hb-ink border border-hb-border hover:bg-hb-ink hover:text-white hover:border-hb-ink active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-[background-color,border-color,color,transform,opacity] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                      className="grid h-9 w-9 place-items-center rounded-full bg-white text-hb-ink border border-hb-border shadow-2xs hover:bg-hb-ink hover:text-white hover:border-hb-ink active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-[background-color,border-color,color,transform,opacity] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                     >
                       <Icon d={ICON.down} className="w-4 h-4" />
                     </button>

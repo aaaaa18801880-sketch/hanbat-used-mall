@@ -15,26 +15,26 @@ tokens_source:
   linter: "scripts/check-design-tokens.mjs"
 
 colors:
-  accent: "#d9381e"           # --hb-accent / hb-brand / hb-orange (industrial signal vermilion CTA)
-  accent-hover: "#b52c16"     # --hb-accent-hover / hb-orange-hover
-  accent-text: "#b52c16"      # --hb-accent-text / hb-brand-text (AA+ text links & eyebrows)
-  accent-subtle: "#fdf2ef"    # --hb-accent-subtle / hb-orange-subtle
-  accent-border: "#f4c7bc"    # --hb-accent-border / hb-orange-border
-  accent-on-dark: "#fb927a"   # --hb-orange-light (icons & links on dark ink surfaces)
-  trust: "#166534"            # --hb-trust (warranty, inspection pass, verified status)
-  trust-soft: "#f0fdf4"       # --hb-trust-soft
+  accent: "#1b64da"           # --hb-accent / hb-brand / hb-orange (precision cobalt action blue CTA)
+  accent-hover: "#1552b8"     # --hb-accent-hover / hb-orange-hover
+  accent-text: "#1552b8"      # --hb-accent-text / hb-brand-text (AA+ text links & eyebrows)
+  accent-subtle: "#eff6ff"    # --hb-accent-subtle / hb-orange-subtle
+  accent-border: "#bfdbfe"    # --hb-accent-border / hb-orange-border
+  accent-on-dark: "#7cb3ff"   # --hb-orange-light (icons & links on dark ink surfaces)
+  trust: "#0f766e"            # --hb-trust (warranty, inspection pass, verified status)
+  trust-soft: "#f0fdfa"       # --hb-trust-soft
   kakao: "#fee500"            # --hb-kakao (reserved exclusively for KakaoTalk CTAs)
   kakao-text: "#191600"       # --hb-kakao-text
-  ink: "#111111"              # --hb-ink / --hb-navy / --hb-text-primary
-  ink-hover: "#262624"        # --hb-navy-hover
-  text-secondary: "#4a4a46"   # --hb-text-secondary (body copy, descriptions)
-  text-muted: "#6e6e68"       # --hb-text-muted (captions, meta, tabular counts)
+  ink: "#191f28"              # --hb-ink / --hb-navy / --hb-text-primary
+  ink-hover: "#2b3442"        # --hb-navy-hover
+  text-secondary: "#4e5968"   # --hb-text-secondary (body copy, descriptions)
+  text-muted: "#6b7684"       # --hb-text-muted (captions, meta, tabular counts)
   surface: "#ffffff"          # --hb-surface (primary showroom band & cards)
-  canvas: "#f4f4f1"           # --hb-canvas (alternating architectural chalk band)
-  photo-stage: "#eaeae5"      # --hb-stone-canvas / .hb-product-photo-stage
-  surface-warm: "#e4e4de"     # --hb-stone-surface (subtle control wells & tracks)
-  border: "#dfdfda"           # --hb-border / --hb-border-warm (hairline 1px)
-  border-strong: "#bcbcb4"    # --hb-border-strong (inputs, outline buttons, hover cards)
+  canvas: "#f7f8fa"           # --hb-canvas (alternating studio canvas band)
+  photo-stage: "#f4f5f7"      # --hb-stone-canvas / .hb-product-photo-stage
+  surface-warm: "#eceff3"     # --hb-stone-surface (subtle control wells & tracks)
+  border: "#e5e8eb"           # --hb-border / --hb-border-warm (hairline 1px)
+  border-strong: "#cbd2dc"    # --hb-border-strong (inputs, outline buttons, hover cards)
 
 typography:
   font-sans: '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif'
@@ -84,15 +84,15 @@ components:
 
 | Role | Token (`tailwind.config.js`) | Hex | Functional Usage |
 | :--- | :--- | :--- | :--- |
-| **Primary Action** | `hb-brand` / `hb-orange` / `.hb-btn-accent` | `#d9381e` | High-priority conversion CTAs (`간편 견적`, `1:1 문의`, active selection rings) |
-| **Action Text** | `hb-brand-text` | `#b52c16` | Eyebrows, interactive links, price consultation label (AA contrast on white) |
-| **Authority Ink** | `hb-ink` / `hb-navy` / `.hb-btn-primary` | `#111111` | Primary headlines, dark buttons, active tab controls, footer surface |
-| **Warranty Trust** | `hb-trust` / `hb-trust-soft` | `#166534` | 무상 A/S 보증, 점검 완료 체크, 답변 완료 상태 |
+| **Primary Action** | `hb-brand` / `hb-orange` / `.hb-btn-accent` | `#1b64da` | High-priority conversion CTAs (`간편 견적`, `1:1 문의`, active selection rings) |
+| **Action Text** | `hb-brand-text` | `#1552b8` | Eyebrows, interactive links, price consultation label (AA+ contrast on white) |
+| **Authority Ink** | `hb-ink` / `hb-navy` / `.hb-btn-primary` | `#191f28` | Primary headlines, dark buttons, active tab controls, footer surface |
+| **Warranty Trust** | `hb-trust` / `hb-trust-soft` | `#0f766e` | 무상 A/S 보증, 점검 완료 체크, 답변 완료 상태 |
 | **Kakao Channel** | `hb-kakao` / `hb-kakao-text` | `#fee500` | Exclusively for KakaoTalk consultation buttons |
 | **Surface A (White)** | `bg-white` | `#ffffff` | Primary product catalog grid, review gallery, FAQ band, elevated cards |
-| **Surface B (Canvas)** | `bg-hb-canvas` | `#f4f4f1` | Alternating architectural showcase bands (4-step process, location/inquiry, guides) |
-| **Photo Stage** | `.hb-product-photo-stage` | `#eaeae5` | 4:5 museum plinth behind appliance photos so items pop against `bg-white` |
-| **Hairline Border** | `hb-border` / `hb-border-strong` | `#dfdfda` / `#bcbcb4` | Quiet structural separation and interactive hover borders |
+| **Surface B (Canvas)** | `bg-hb-canvas` | `#f7f8fa` | Alternating studio showcase bands (4-step process, location/inquiry, guides) |
+| **Photo Stage** | `.hb-product-photo-stage` | `#f4f5f7` | 4:5 studio stage behind appliance photos so items pop against `bg-white` |
+| **Hairline Border** | `hb-border` / `hb-border-strong` | `#e5e8eb` / `#cbd2dc` | Quiet structural separation and interactive hover borders |
 
 ## 3. Typography Rules
 
