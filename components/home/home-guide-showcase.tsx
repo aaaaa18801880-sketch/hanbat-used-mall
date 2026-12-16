@@ -78,6 +78,7 @@ export function HomeGuideShowcase({
             >
               <Link
                 href={`/guide/${article.slug}`}
+                prefetch={false}
                 className="group relative flex w-full flex-col justify-between p-6 sm:p-8 hover:bg-hb-canvas/60 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-ink [touch-action:manipulation]"
               >
                 <div>

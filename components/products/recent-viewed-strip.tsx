@@ -82,6 +82,7 @@ export function RecentViewedStrip({
               >
                 <Link
                   href={`/${item.id}`}
+                  prefetch={false}
                   className="flex min-w-0 flex-1 items-center gap-2.5"
                 >
                   <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-[#EAE5DC] bg-white p-1">
@@ -198,7 +199,7 @@ export function RecentViewedStrip({
                 <Icon d={ICON.close} className="w-3 h-3" />
               </button>
 
-              <Link href={`/${item.id}`} className="flex flex-1 flex-col">
+              <Link href={`/${item.id}`} prefetch={false} className="flex flex-1 flex-col">
                 <div className="relative aspect-square w-full overflow-hidden bg-white p-2 border-b border-[#EFECE6]">
                   <SafeImg
                     src={item.imageUrl}

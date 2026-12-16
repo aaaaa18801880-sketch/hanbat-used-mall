@@ -407,6 +407,7 @@ export function ProductCard({
           ) : (
             <Link
               href={`/${product.id}`}
+              prefetch={false}
               className="focus-visible:outline-none after:absolute after:inset-0 after:z-10 [touch-action:manipulation]"
             >
               {cardHeadingTitle}
@@ -453,6 +454,7 @@ export function ProductCard({
           <div className="relative z-20 mt-2">
             <Link
               href="/quote"
+              prefetch={false}
               onClick={(e) => e.stopPropagation()}
               aria-label={`${product.title} 담긴 셀프견적으로 이동`}
               className="inline-flex w-full h-9 items-center justify-center gap-1 rounded-xl border border-hb-brand/30 bg-hb-orange-subtle px-3 text-hb-xs font-bold text-hb-brand-text hover:bg-hb-brand hover:text-white active:scale-[0.97] transition-[background-color,color,transform] duration-150 whitespace-nowrap [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1"

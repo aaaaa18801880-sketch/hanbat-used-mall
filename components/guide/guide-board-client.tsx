@@ -53,6 +53,7 @@ function GuideCard({
     <li className="h-full">
       <Link
         href={`/guide/${article.slug}`}
+        prefetch={false}
         className="group flex h-full flex-col overflow-hidden rounded-2xl border border-hb-border bg-white shadow-card transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-hb-border-strong hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
       >
         <div className="relative aspect-[16/9] w-full overflow-hidden bg-hb-canvas border-b border-hb-border-warm">

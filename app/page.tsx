@@ -18,7 +18,8 @@ import Home, {
 } from "../components/home/home-page-client";
 import type { ProductItem } from "../components/products/product-card";
 
-export const revalidate = 300;
+// 온디맨드 재검증(revalidatePath)이 상품·문의 변경 시 즉시 호출되므로 시간 기반 ISR은 2시간 주기로 완화
+export const revalidate = 7200;
 
 export default async function Page() {
   const sortedGuides = sortGuidesByPriority(INFO_GUIDE_ARTICLES);

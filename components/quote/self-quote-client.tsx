@@ -563,6 +563,7 @@ export function SelfQuoteClient({
                         >
                           <Link
                             href={`/${product.id}`}
+                            prefetch={false}
                             className="group h-[92px] w-[92px] sm:h-[112px] sm:w-[112px] shrink-0 overflow-hidden rounded-xl border border-hb-border-warm bg-hb-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                           >
                             <SafeImg
@@ -574,6 +575,7 @@ export function SelfQuoteClient({
 
                           <Link
                             href={`/${product.id}`}
+                            prefetch={false}
                             title={product.title}
                             className="min-w-0 flex-1 group rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                           >
@@ -700,6 +702,7 @@ export function SelfQuoteClient({
                             <div className="flex items-start justify-between gap-2.5">
                               <Link
                                 href={`/${item.id}`}
+                                prefetch={false}
                                 title={item.title}
                                 className="min-w-0 flex-1 group rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                               >

@@ -14,7 +14,8 @@ import { buildBreadcrumbJsonLd } from "../../lib/seo-schema";
 import { GalleryInitialDataProvider } from "../../components/gallery/gallery-initial-data";
 import type { ProductItem } from "../../components/products/product-card";
 
-export const revalidate = 300;
+// 관리자 상품 등록/수정/상태 변경 시 즉시 revalidatePath("/gallery")가 호출되므로 시간 기반 ISR은 2시간 주기로 완화
+export const revalidate = 7200;
 
 const AIRCON_WARRANTY = getCategoryWarrantyInfo("에어컨/냉난방기");
 const MAJOR_WARRANTY = getCategoryWarrantyInfo("냉장고");

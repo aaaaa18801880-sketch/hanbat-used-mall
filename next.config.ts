@@ -78,23 +78,10 @@ const nextConfig: NextConfig = {
   },
   poweredByHeader: false,
   images: {
+    // Vercel Hobby Image Optimization(/_next/image) 한도 소진을 막기 위해 비활성화 유지
     unoptimized: true,
-    formats: ["image/webp"],
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
+    // Next.js 16 개발 경고 방지용 허용 quality 목록 (unoptimized 환경에서는 실제 변환 미수행)
     qualities: [70, 75, 80, 85, 90, 95, 100],
-    minimumCacheTTL: 2678400,
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: supabaseHost.hostname,
-        pathname: "/storage/v1/object/**",
-      },
-      {
-        protocol: "https",
-        hostname: "hanbatmall.com",
-        pathname: "/**",
-      },
-    ],
   },
   async headers() {
     return [

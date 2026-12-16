@@ -22,12 +22,13 @@ function resolveRevalidatePaths(
   scope: RevalidateScope,
   id: string | null
 ): string[] {
-  const paths: string[] = ["/", "/gallery", "/quote"];
-  if (scope === "product" || scope === "all") {
-    paths.push("/sitemap.xml", "/llms.txt", "/llms-full.txt");
+  // 배송인증 사례 등록/삭제(scope="media", id 없음)는 메인 홈(/)만 갱신해 불필요한 갤러리·견적서 ISR Write 절감
+  if (scope === "media" && !id) {
+    return ["/"];
   }
+  const paths: string[] = ["/", "/gallery", "/quote"];
   if (scope === "all") {
-    paths.push("/guide");
+    paths.push("/sitemap.xml", "/llms.txt", "/llms-full.txt", "/guide");
   }
   if (id) {
     paths.push(`/${id}`);

@@ -58,7 +58,6 @@ export async function POST(req: NextRequest) {
 
     try {
       revalidatePath("/gallery");
-      revalidatePath("/");
     } catch {
       // ignore revalidate error
     }

@@ -18,7 +18,8 @@ import { buildBreadcrumbJsonLd } from "../../lib/seo-schema";
 import { SiteHeader, SiteFooter, MobileCtaBar } from "../../lib/ui";
 import { SelfQuoteClient } from "../../components/quote/self-quote-client";
 
-export const revalidate = 300;
+// 관리자 상품 변경 시 온디맨드 재검증이 수행되므로 시간 기반 ISR은 2시간 주기로 완화
+export const revalidate = 7200;
 
 export const metadata: Metadata = {
   title: "온라인 셀프견적 · PDF 견적서 발급",

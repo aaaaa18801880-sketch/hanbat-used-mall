@@ -790,6 +790,7 @@ export function ProductDetailModal({
                       </span>
                       <Link
                         href={`/${product.id}`}
+                        prefetch={false}
                         className="text-hb-xs font-bold text-[#141A23] hover:text-[#C84312] underline underline-offset-4 transition-colors"
                       >
                         개별 상세페이지 →

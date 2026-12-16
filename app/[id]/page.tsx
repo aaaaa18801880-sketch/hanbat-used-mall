@@ -38,6 +38,7 @@ import {
 import { Icon, ICON } from "../../lib/icons";
 import {
   ProductDetailGallery,
+  ProductViewCount,
   CopyProductLinkButton,
   CopyPromoPostButton,
   InteractiveChecklistAndCta,
@@ -59,7 +60,8 @@ const RefrigeratorCompartmentDiagram = dynamic(() =>
   )
 );
 
-export const revalidate = 300;
+// 관리자 수정·상태 변경 시 온디맨드 재검증이 호출되므로 개별 상세 페이지는 4시간 주기로 완화
+export const revalidate = 14400;
 
 const PRODUCT_DETAIL_COLUMNS =
   "id, title, category, description, image_url, price, status, condition_grade, views, created_at";
@@ -264,7 +266,9 @@ export default async function ProductDetailPage({
     product.category
   );
   const createdDate = product.created_at
-    ? new Date(product.created_at).toLocaleDateString("ko-KR")
+    ? new Date(product.created_at).toLocaleDateString("ko-KR", {
+        timeZone: "Asia/Seoul",
+      })
     : null;
   const combinedSpecText = `${product.title || ""}\n${product.description || ""}`;
   const isThreePhase = /삼상|3\s*상|380\s*V/i.test(combinedSpecText);
@@ -508,7 +512,10 @@ export default async function ProductDetailPage({
                 <div className="ml-auto flex items-center gap-2.5 text-hb-xs text-hb-text-muted tabular-nums">
                   {createdDate && <span>등록 {createdDate}</span>}
                   {typeof product.views === "number" && (
-                    <span>조회 {product.views}</span>
+                    <ProductViewCount
+                      productId={String(product.id)}
+                      initialViews={product.views}
+                    />
                   )}
                 </div>
               </div>
@@ -743,6 +750,7 @@ export default async function ProductDetailPage({
                 <Link
                   key={guide.slug}
                   href={`/guide/${guide.slug}`}
+                  prefetch={false}
                   className="group overflow-hidden rounded-2xl border border-hb-border bg-white shadow-2xs hover:border-hb-ink transition-colors flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                 >
                   <div className="relative aspect-video w-full overflow-hidden bg-hb-warm">

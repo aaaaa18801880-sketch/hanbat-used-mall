@@ -164,6 +164,7 @@ export function QuoteBasketFloatingBar() {
                     <div className="min-w-0 flex-1">
                       <Link
                         href={`/${item.id}`}
+                        prefetch={false}
                         className="block truncate rounded font-semibold text-white hover:text-hb-orange-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                       >
                         {item.title}

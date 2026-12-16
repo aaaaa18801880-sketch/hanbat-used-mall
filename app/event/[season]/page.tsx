@@ -12,7 +12,7 @@ import {
 import { serializeJsonLd } from "../../../lib/json-ld";
 import { SeasonalEventClient } from "../../../components/event/seasonal-event-client";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export function generateStaticParams() {
   return SEASON_SLUGS.map((season) => ({ season }));

@@ -13,7 +13,8 @@ import { GuideBoardClient } from "../../components/guide/guide-board-client";
 import { GuideThumbnailImage } from "../../components/guide/guide-thumbnail-image";
 import { getCachedGuideStatsMap } from "../../lib/guide-cache";
 
-export const revalidate = 300;
+// 정적 가이드 목록이므로 6시간 주기로 완화 (조회/도움됨 수치는 클라이언트에서 실시간 동기화)
+export const revalidate = 21600;
 
 export const metadata: Metadata = {
   title: "가전 · 전기 · 설치 정보 게시판",
@@ -67,6 +68,7 @@ function GuideBoardStaticFallback() {
         <Link
           key={article.slug}
           href={`/guide/${article.slug}`}
+          prefetch={false}
           className="group flex flex-col overflow-hidden rounded-[20px] border border-hb-border bg-white transition-colors hover:border-hb-ink"
         >
           <div className="relative aspect-[16/9] w-full overflow-hidden bg-hb-surface-muted border-b border-hb-border">

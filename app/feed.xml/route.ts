@@ -4,7 +4,8 @@ import { STORE } from "../../lib/site";
 import { INFO_GUIDE_ARTICLES } from "../../lib/info-guides";
 import { resolveGuideThumbnail } from "../../lib/guides/thumbnails";
 
-export const revalidate = 3600;
+// 정적 가이드 피드이므로 24시간 주기 및 결정적 lastBuildDate로 불필요한 ISR Write 방지
+export const revalidate = 86400;
 
 function escapeXml(value: string): string {
   return value
@@ -22,12 +23,13 @@ function resolveEnclosureMimeType(src: string): string {
 }
 
 export async function GET() {
-  const buildDate = new Date().toUTCString();
-
   const sortedArticles = [...INFO_GUIDE_ARTICLES].sort((a, b) => {
     const dateDiff = b.updatedAt.localeCompare(a.updatedAt);
     return dateDiff !== 0 ? dateDiff : b.number - a.number;
   });
+
+  const latestArticleUpdatedAt = sortedArticles[0]?.updatedAt || "2026-01-01";
+  const buildDate = new Date(`${latestArticleUpdatedAt}T09:00:00+09:00`).toUTCString();
 
   const itemsXml = sortedArticles.map((article) => {
     const link = `${STORE.url}/guide/${article.slug}`;
@@ -66,7 +68,7 @@ ${itemsXml}
     status: 200,
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",
-      "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=7200",
+      "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800",
     },
   });
 }

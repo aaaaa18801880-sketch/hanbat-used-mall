@@ -807,6 +807,7 @@ export default function Home({
                           </p>
                           <Link
                             href={bridge.href}
+                            prefetch={false}
                             className="shrink-0 inline-flex items-center gap-0.5 rounded text-hb-xs font-bold text-hb-brand-text hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-orange focus-visible:ring-offset-1 whitespace-nowrap [touch-action:manipulation]"
                           >
                             <span>{bridge.label}</span>

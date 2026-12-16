@@ -1,6 +1,5 @@
 // 파일 경로: app/api/guides/[slug]/engagement/route.ts
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath, revalidateTag } from "next/cache";
 import { isKnownGuideSlug } from "../../../../../lib/guides/slugs";
 import {
   fetchGuideStatsBySlug,
@@ -190,16 +189,8 @@ export async function POST(
     const views = Math.max(0, Number(row?.view_count) || 0);
     const helpfulCount = Math.max(0, Number(row?.helpful_total) || 0);
 
-    if (action === "helpful") {
-      try {
-        revalidatePath("/guide");
-        revalidatePath(`/guide/${slug}`);
-        revalidateTag("guide-stats", "max");
-      } catch {
-        // ignore revalidate error
-      }
-    }
-
+    // 도움됨·조회수는 클라이언트 상태 및 GET /engagement API로 동기화되므로
+    // 사용자 클릭 시 69개 가이드 ISR 페이지 전체를 무효화하지 않습니다.
     return NextResponse.json({
       success: true,
       slug,

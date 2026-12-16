@@ -168,7 +168,7 @@ export default function RootLayout({
                 {
                   source: "list",
                   urls: ["/", "/gallery", "/purchase", "/guide"],
-                  eagerness: "moderate",
+                  eagerness: "conservative",
                 },
               ],
             }),

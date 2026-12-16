@@ -212,6 +212,7 @@ export function GallerySpecTable({
                       ) : (
                         <Link
                           href={`/${product.id}`}
+                          prefetch={false}
                           className="block font-bold text-hb-sm text-hb-ink hover:text-hb-brand-text line-clamp-2 break-keep rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                         >
                           {product.title}

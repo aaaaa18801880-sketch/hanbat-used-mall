@@ -100,6 +100,7 @@ export async function POST(req: NextRequest) {
     const batchTargets = targets.slice(0, MAX_PRODUCTS_PER_RUN);
     let cleanedProductCount = 0;
     let deletedFileCount = 0;
+    const cleanedProductIds: string[] = [];
     const removableUrlsFromCleaned: string[] = [];
 
     // 1) DB 업데이트를 10건 단위 병렬 배치로 처리해 N+1 순차 타임아웃 방지
@@ -117,6 +118,7 @@ export async function POST(req: NextRequest) {
       for (const succeeded of results) {
         if (!succeeded) continue;
         cleanedProductCount++;
+        cleanedProductIds.push(succeeded.productId);
         removableUrlsFromCleaned.push(...succeeded.removableUrls);
       }
     }
@@ -146,7 +148,9 @@ export async function POST(req: NextRequest) {
     }
 
     if (cleanedProductCount > 0) {
-      revalidatePath("/[id]", "page");
+      for (const productId of cleanedProductIds) {
+        revalidatePath(`/${productId}`);
+      }
       revalidatePath("/gallery");
       revalidatePath("/quote");
       revalidatePath("/");

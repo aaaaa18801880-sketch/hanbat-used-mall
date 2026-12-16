@@ -518,18 +518,10 @@ export async function POST(req: NextRequest) {
     }
     claimedIds = [];
 
-    // 6) 판매중 즉시 공개 시 공개 갤러리·셀프견적·홈·피드 캐시 즉시 무효화
+    // 6) 판매중 즉시 공개 시 공개 홈·갤러리·셀프견적 캐시만 선택 무효화 (사이트맵·LLMs 피드는 6시간 주기 ISR로 자연 반영)
     if (targetStatus !== PRODUCT_STATUS.PENDING_REVIEW) {
       try {
-        for (const p of [
-          "/",
-          "/gallery",
-          "/quote",
-          "/sitemap.xml",
-          "/llms.txt",
-          "/llms-full.txt",
-          `/${insertedProd.id}`,
-        ]) {
+        for (const p of ["/", "/gallery", "/quote"]) {
           revalidatePath(p);
         }
         revalidateTag("products", "max");

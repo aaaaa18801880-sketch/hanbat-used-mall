@@ -1,6 +1,5 @@
 // 파일 경로: app/api/products/[id]/view/route.ts
 import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
 import {
   createAnonServerClient,
   createServiceRoleClient,
@@ -117,15 +116,8 @@ export async function POST(
       }
     }
 
-    // 매 조회마다 ISR 캐시를 파기하지 않고 최초 조회 또는 5회 단위로만 선택적 갱신 (서버 부하 절감)
-    if (nextViews <= 1 || nextViews % 5 === 0) {
-      try {
-        revalidatePath(`/${id}`);
-      } catch {
-        // ignore revalidate error
-      }
-    }
-
+    // 조회수 증가는 클라이언트 이벤트(hb-product-view-sync)로 즉시 반영하고,
+    // 방문자 조회에 따른 revalidatePath 호출을 제거해 불필요한 ISR Write 폭증을 방지합니다.
     return NextResponse.json({ success: true, views: nextViews });
   } catch (err) {
     console.error("[product-view] 예외 발생:", err);

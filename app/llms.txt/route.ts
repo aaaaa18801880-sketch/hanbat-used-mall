@@ -15,7 +15,8 @@ import { INFO_GUIDE_ARTICLES } from "../../lib/info-guides";
 import { getGuideConversionContext } from "../../lib/guides/conversion";
 import { buildLlmsProcessMarkdown } from "../../lib/seo-schema";
 
-export const revalidate = 1800; // 30분마다 최신 재고 자동 반영
+// 관리자 변경 시 온디맨드 재검증 가능, 시간 기반 주기는 6시간으로 완화
+export const revalidate = 21600;
 
 export async function GET() {
   const operatingYears = new Date().getFullYear() - STORE.since;
@@ -197,7 +198,7 @@ ${
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": inventoryDegraded
         ? "no-store"
-        : "public, s-maxage=1800, stale-while-revalidate=3600",
+        : "public, s-maxage=21600, stale-while-revalidate=43200",
     },
   });
 }

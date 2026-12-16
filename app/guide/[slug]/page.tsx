@@ -48,7 +48,8 @@ import { getGuideConversionContext } from "../../../lib/guides/conversion";
 import { GuideShareButton } from "../../../components/guide/guide-share-button";
 import { GuideThumbnailImage } from "../../../components/guide/guide-thumbnail-image";
 
-export const revalidate = 1800; // 30분 ISR로 실시간 추천 매물 최신 유지
+// 69편 정적 가이드의 시간 기반 ISR Write 폭증 방지를 위해 12시간 주기로 완화
+export const revalidate = 43200;
 
 export function generateStaticParams() {
   return INFO_GUIDE_ARTICLES.map((article) => ({ slug: article.slug }));
@@ -584,6 +585,7 @@ export default async function GuideDetailPage({
                 {prev ? (
                   <Link
                     href={`/guide/${prev.slug}`}
+                    prefetch={false}
                     className="group rounded-xl border border-hb-border bg-hb-canvas p-4 hover:bg-hb-warm hover:border-hb-border-strong transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                   >
                     <p className="text-hb-xs font-bold text-hb-text-muted flex items-center gap-1">
@@ -601,6 +603,7 @@ export default async function GuideDetailPage({
                 {next && (
                   <Link
                     href={`/guide/${next.slug}`}
+                    prefetch={false}
                     className="group rounded-xl border border-hb-border bg-hb-canvas p-4 hover:bg-hb-warm hover:border-hb-border-strong transition-colors sm:text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                   >
                     <p className="text-hb-xs font-bold text-hb-text-muted flex items-center sm:justify-end gap-1">
@@ -680,6 +683,7 @@ export default async function GuideDetailPage({
                     <li key={item.slug} className="py-3 first:pt-1 last:pb-0">
                       <Link
                         href={`/guide/${item.slug}`}
+                        prefetch={false}
                         className="group flex items-start gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation]"
                       >
                         <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-lg border border-hb-border bg-hb-warm">

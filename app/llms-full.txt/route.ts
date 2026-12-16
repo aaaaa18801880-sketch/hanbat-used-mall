@@ -16,7 +16,7 @@ import { INFO_GUIDE_ARTICLES } from "../../lib/info-guides";
 import { getGuideConversionContext } from "../../lib/guides/conversion";
 import { buildLlmsProcessMarkdown } from "../../lib/seo-schema";
 
-export const revalidate = 1800;
+export const revalidate = 21600;
 
 export async function GET() {
   const airconWarranty = getCategoryWarrantyInfo("에어컨/냉난방기");
@@ -172,7 +172,7 @@ ${statsSection}${warrantySection}`;
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": inventoryDegraded
         ? "no-store"
-        : "public, s-maxage=1800, stale-while-revalidate=3600",
+        : "public, s-maxage=21600, stale-while-revalidate=43200",
     },
   });
 }

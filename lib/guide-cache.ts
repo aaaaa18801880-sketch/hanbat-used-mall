@@ -17,7 +17,8 @@ export const getCachedGuideStatsMap: () => Promise<GuideStatsMap> =
   unstable_cache(
     async () => fetchGuideStatsMap(),
     ["guide-stats-map-v1"],
-    { revalidate: 60, tags: ["guide-stats"] }
+    // 클라이언트에서 /api/guides/engagement로 실시간 동기화하므로 서버 ISR은 12시간 주기
+    { revalidate: 43200, tags: ["guide-stats"] }
   );
 
 const getCachedGuideProductPool: () => Promise<ProductCardSummaryItem[]> =
@@ -55,7 +56,8 @@ const getCachedGuideProductPool: () => Promise<ProductCardSummaryItem[]> =
       }
     },
     ["guide-recommended-product-pool-v1"],
-    { revalidate: 300, tags: ["products"] }
+    // 일반 상품 수정 시 69개 가이드 전체가 일괄 무효화되지 않도록 별도 태그·12시간 주기로 분리
+    { revalidate: 43200, tags: ["guide-products"] }
   );
 
 export async function getGuideRecommendedProducts(

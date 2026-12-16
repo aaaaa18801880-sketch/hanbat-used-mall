@@ -1,7 +1,7 @@
 // 파일 경로: components/home/home-location-inquiry-section.tsx
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { SectionHeading } from "../../lib/ui";
@@ -35,6 +35,16 @@ export type HomeInquiryRow = {
 
 const INITIAL_RECENT_COUNT = 7;
 
+function formatInquiryStaticDateKst(isoDate?: string | null): string {
+  if (!isoDate) return "";
+  const ts = new Date(isoDate).getTime();
+  if (Number.isNaN(ts)) return "";
+  const kst = new Date(ts + 9 * 60 * 60 * 1000);
+  const mm = String(kst.getUTCMonth() + 1).padStart(2, "0");
+  const dd = String(kst.getUTCDate()).padStart(2, "0");
+  return `${mm}.${dd}`;
+}
+
 export function HomeLocationInquirySection({
   recent,
   onOpenInquiry,
@@ -44,6 +54,11 @@ export function HomeLocationInquirySection({
 }) {
   const [mapMode, setMapMode] = useState<"schematic" | "exterior">("schematic");
   const [showAllRecent, setShowAllRecent] = useState(false);
+  const [clientNowMs, setClientNowMs] = useState<number | null>(null);
+
+  useEffect(() => {
+    setClientNowMs(Date.now());
+  }, []);
 
   const handleCopyAddress = async () => {
     try {
@@ -257,9 +272,13 @@ export function HomeLocationInquirySection({
                           const cleanCategory = (
                             r.category || "상담 문의"
                           ).replace(/^\[[^\]]+\]\s*/, "");
-                          const relDate = formatInquiryRelativeDate(
-                            r.created_at
-                          );
+                          const relDate =
+                            clientNowMs === null
+                              ? formatInquiryStaticDateKst(r.created_at)
+                              : formatInquiryRelativeDate(
+                                  r.created_at,
+                                  clientNowMs
+                                );
 
                           const typeTextClass =
                             tone === "sell"

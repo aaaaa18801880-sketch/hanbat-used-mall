@@ -38,7 +38,7 @@ const getCachedKakaoCatalog = unstable_cache(
     return { rows: (data ?? []) as KakaoProductRecord[], errorMessage: null };
   },
   ["kakao-sellable-catalog-v1"],
-  { revalidate: 120, tags: ["products"] }
+  { revalidate: 600, tags: ["products"] }
 );
 
 function verifyOptionalSkillSecret(req: NextRequest): boolean {

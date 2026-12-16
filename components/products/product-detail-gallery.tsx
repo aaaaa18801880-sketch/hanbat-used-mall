@@ -38,6 +38,34 @@ import {
   wrapGalleryIndex,
 } from "../../lib/gallery-gesture";
 
+const PRODUCT_VIEW_SYNC_EVENT = "hb-product-view-sync";
+
+export function ProductViewCount({
+  productId,
+  initialViews,
+}: {
+  productId: string;
+  initialViews: number;
+}) {
+  const [views, setViews] = useState(initialViews);
+
+  useEffect(() => {
+    const onSync = (event: Event) => {
+      const custom = event as CustomEvent<{ id?: string; views?: number }>;
+      if (
+        custom.detail?.id === productId &&
+        typeof custom.detail.views === "number"
+      ) {
+        setViews(custom.detail.views);
+      }
+    };
+    window.addEventListener(PRODUCT_VIEW_SYNC_EVENT, onSync);
+    return () => window.removeEventListener(PRODUCT_VIEW_SYNC_EVENT, onSync);
+  }, [productId]);
+
+  return <span>조회 {views}</span>;
+}
+
 export function ProductDetailGallery({
   id,
   title,
@@ -99,9 +127,19 @@ export function ProductDetailGallery({
               method: "POST",
               headers: authHeaders,
             })
-              .then((res) => {
+              .then(async (res) => {
                 if (res.ok) {
                   try {
+                    const data = (await res.json().catch(() => null)) as {
+                      views?: number;
+                    } | null;
+                    if (typeof data?.views === "number") {
+                      window.dispatchEvent(
+                        new CustomEvent(PRODUCT_VIEW_SYNC_EVENT, {
+                          detail: { id: String(id), views: data.views },
+                        })
+                      );
+                    }
                     const currentRaw = sessionStorage.getItem("viewed_products");
                     const currentList: string[] = currentRaw
                       ? JSON.parse(currentRaw)

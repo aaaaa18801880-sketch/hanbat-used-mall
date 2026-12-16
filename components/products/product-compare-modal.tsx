@@ -197,6 +197,7 @@ export function ProductCompareModal({
                             </div>
                             <Link
                               href={`/${item.id}`}
+                              prefetch={false}
                               onClick={onClose}
                               className="font-bold text-[#141A23] hover:text-[#E8521A] line-clamp-2 leading-snug"
                             >
@@ -205,6 +206,7 @@ export function ProductCompareModal({
                             <div className="flex items-center justify-between gap-1 pt-1">
                               <Link
                                 href={`/${item.id}`}
+                                prefetch={false}
                                 onClick={onClose}
                                 className="text-hb-xs font-semibold text-[#64748B] underline"
                               >

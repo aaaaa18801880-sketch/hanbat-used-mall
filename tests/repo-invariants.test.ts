@@ -373,3 +373,65 @@ test("DESIGN.md stays synced with globals.css tokens and components/home avoids 
     `Legacy raw hex drift found in components/home (use hb-ink / hb-trust tokens): ${legacyHexViolations.join(", ")}`
   );
 });
+
+test("Vercel Hobby protection: public view/engagement APIs do not call revalidatePath and ISR intervals stay >= 3600s", () => {
+  const stripComments = (src: string) =>
+    src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+
+  const viewRoute = stripComments(
+    fs.readFileSync(
+      path.join(ROOT, "app/api/products/[id]/view/route.ts"),
+      "utf8"
+    )
+  );
+  assert.equal(
+    /\brevalidate(?:Path|Tag)\b/.test(viewRoute),
+    false,
+    "app/api/products/[id]/view/route.ts must not call revalidatePath/revalidateTag on visitor views"
+  );
+
+  const guideEngRoute = stripComments(
+    fs.readFileSync(
+      path.join(ROOT, "app/api/guides/[slug]/engagement/route.ts"),
+      "utf8"
+    )
+  );
+  assert.equal(
+    /\brevalidate(?:Path|Tag)\b/.test(guideEngRoute),
+    false,
+    "app/api/guides/[slug]/engagement/route.ts must not call revalidatePath/revalidateTag on user clicks"
+  );
+
+  for (const rel of [
+    "app/page.tsx",
+    "app/gallery/layout.tsx",
+    "app/quote/page.tsx",
+    "app/inquiry/page.tsx",
+    "app/[id]/page.tsx",
+    "app/guide/page.tsx",
+    "app/guide/[slug]/page.tsx",
+    "app/event/[season]/page.tsx",
+    "app/llms.txt/route.ts",
+    "app/llms-full.txt/route.ts",
+    "app/sitemap.ts",
+    "app/feed.xml/route.ts",
+  ]) {
+    const content = fs.readFileSync(path.join(ROOT, rel), "utf8");
+    const m = content.match(/export\s+const\s+revalidate\s*=\s*(\d+)/);
+    assert.ok(m, `${rel} must declare a numeric export const revalidate`);
+    const sec = Number(m[1]);
+    assert.ok(
+      sec >= 3600,
+      `${rel} revalidate=${sec}s is too aggressive for Vercel Hobby ISR Writes (must be >= 3600s)`
+    );
+  }
+
+  for (const feedRel of ["app/sitemap.ts", "app/feed.xml/route.ts"]) {
+    const feedCode = fs.readFileSync(path.join(ROOT, feedRel), "utf8");
+    assert.equal(
+      /\bnew\s+Date\s*\(\s*\)/.test(feedCode),
+      false,
+      `${feedRel} must not use non-deterministic new Date() inside ISR output`
+    );
+  }
+});
