@@ -4,6 +4,7 @@ import {
   isProductPendingReview,
   isProductSold,
   PRODUCT_STATUS,
+  PUBLIC_CATALOG_QUERY_LIMIT,
   toProductCardSummary,
   type ProductCardSummarySource,
 } from "../lib/site";
@@ -46,7 +47,7 @@ export default async function Page() {
       .neq("status", PRODUCT_STATUS.PENDING_REVIEW)
       .neq("status", PRODUCT_STATUS.SOLD)
       .order("created_at", { ascending: false })
-      .limit(96),
+      .limit(PUBLIC_CATALOG_QUERY_LIMIT),
     supabase
       .from("products")
       .select("id, title, image_url, created_at")

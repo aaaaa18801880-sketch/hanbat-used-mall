@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { createAnonServerClient } from "../../lib/supabase";
 import {
   PRODUCT_STATUS,
+  PUBLIC_CATALOG_QUERY_LIMIT,
   STORE,
   isProductPendingReview,
   isProductSold,
@@ -65,7 +66,7 @@ export default async function QuotePage() {
       .neq("status", PRODUCT_STATUS.PENDING_REVIEW)
       .neq("status", PRODUCT_STATUS.SOLD)
       .order("created_at", { ascending: false })
-      .limit(300);
+      .limit(PUBLIC_CATALOG_QUERY_LIMIT);
 
     if (error) {
       console.error("[quote/page] SSR 상품 조회 실패:", error.message);

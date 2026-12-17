@@ -31,6 +31,7 @@ import {
   isProductPendingReview,
   isProductSold,
   PRODUCT_STATUS,
+  PUBLIC_CATALOG_QUERY_LIMIT,
   normalizeProductStatus,
   normalizeProductCategory,
   hasProductPrice,
@@ -132,7 +133,7 @@ async function queryGalleryProducts(): Promise<ProductItem[]> {
     .neq("category", "배송인증")
     .neq("status", PRODUCT_STATUS.PENDING_REVIEW)
     .order("created_at", { ascending: false })
-    .limit(400);
+    .limit(PUBLIC_CATALOG_QUERY_LIMIT);
   if (error) throw error;
   return ((data ?? []) as ProductCardSummarySource[])
     .filter((p) => !isProductPendingReview(p.status))

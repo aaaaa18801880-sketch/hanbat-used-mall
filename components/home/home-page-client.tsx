@@ -26,6 +26,7 @@ import {
   isProductPendingReview,
   isProductSold,
   PRODUCT_STATUS,
+  PUBLIC_CATALOG_QUERY_LIMIT,
   toProductCardSummary,
   trackEvent,
   type InquiryTypeValue,
@@ -37,9 +38,7 @@ import { FeaturedProductsSection } from "./featured-products-section";
 import {
   CategoryPictogramBar,
   SHOWROOM_CATEGORIES,
-  matchesShowroomCategory,
   type ShowroomCategoryItem,
-  type PictogramKey,
 } from "./category-pictogram-bar";
 import { ShowroomTrustShowcase } from "./showroom-trust-showcase";
 import {
@@ -54,7 +53,10 @@ import {
 import { HeroPromoCarousel } from "./hero-promo-carousel";
 import { HomeIntentRouter } from "./home-intent-router";
 import { HERO_BANNER_SLIDES } from "../../lib/hero-banners";
-import { filterHomeShowroomProducts } from "../../lib/home-showroom-filter";
+import {
+  filterHomeShowroomProducts,
+  summarizeHomeShowroomInventory,
+} from "../../lib/home-showroom-filter";
 import { getCategoryNoticeGuide } from "../../lib/notice-guides";
 
 const NoticeGuideModal = dynamic(
@@ -194,7 +196,7 @@ export default function Home({
       .neq("status", PRODUCT_STATUS.PENDING_REVIEW)
       .neq("status", PRODUCT_STATUS.SOLD)
       .order("created_at", { ascending: false })
-      .limit(96);
+      .limit(PUBLIC_CATALOG_QUERY_LIMIT);
 
     if (error) throw error;
     const rows = ((data ?? []) as ProductCardSummarySource[]).filter(
@@ -300,32 +302,11 @@ export default function Home({
     fetchRecentList,
   ]);
 
-  const activeProducts = useMemo(
-    () => featuredProducts.filter((p) => !isProductSold(p.status)),
+  /* 실시간 전시중·업소용·카테고리별 1:1 재고 집계 (갤러리 기준과 SSOT 통일) */
+  const { sellingCount, bizCount, categoryCounts } = useMemo(
+    () => summarizeHomeShowroomInventory(featuredProducts),
     [featuredProducts]
   );
-
-  const sellingCount = activeProducts.length;
-  const bizCount = useMemo(
-    () => activeProducts.filter((p) => p.category === "업소용기기").length,
-    [activeProducts]
-  );
-
-  /* 카테고리별 실시간 재고 수량 계산 (상호 배타 1:1 집계) */
-  const categoryCounts = useMemo<Partial<Record<PictogramKey, number>>>(() => {
-    const src = activeProducts.length > 0 ? activeProducts : featuredProducts;
-    if (src.length === 0) return {};
-    const map: Partial<Record<PictogramKey, number>> = {
-      all: src.length,
-    };
-    for (const catItem of SHOWROOM_CATEGORIES) {
-      if (catItem.key === "all") continue;
-      map[catItem.key] = src.filter((p) =>
-        matchesShowroomCategory(p, catItem)
-      ).length;
-    }
-    return map;
-  }, [activeProducts, featuredProducts]);
 
   const filteredShowroomCount = useMemo(
     () =>

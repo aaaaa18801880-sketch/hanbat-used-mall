@@ -3,9 +3,11 @@ import assert from "node:assert/strict";
 import {
   buildHomeGallerySearchHref,
   filterHomeShowroomProducts,
+  summarizeHomeShowroomInventory,
   HOME_QUICK_SEARCH_KEYWORDS,
   type HomeShowroomProductLike,
 } from "../lib/home-showroom-filter";
+import { PUBLIC_CATALOG_QUERY_LIMIT } from "../lib/site";
 import { SHOWROOM_CATEGORIES } from "../lib/showroom-categories";
 
 const SAMPLE_PRODUCTS: HomeShowroomProductLike[] = [
@@ -88,6 +90,88 @@ test("filterHomeShowroomProducts excludes sold items and supports multi-token se
     }).length,
     1
   );
+});
+
+test("summarizeHomeShowroomInventory matches gallery active counts with exact 1:1 category parity", () => {
+  assert.ok(
+    PUBLIC_CATALOG_QUERY_LIMIT >= 500,
+    "PUBLIC_CATALOG_QUERY_LIMIT must be high enough to avoid truncating live showroom inventory"
+  );
+
+  const largeCatalog: HomeShowroomProductLike[] = [
+    ...Array.from({ length: 128 }, (_, i) => ({
+      id: `ac-${i}`,
+      title: `인버터 에어컨 ${i}`,
+      category: "에어컨/냉난방기",
+      status: "판매중",
+    })),
+    ...Array.from({ length: 20 }, (_, i) => ({
+      id: `fr-${i}`,
+      title: `4도어 냉장고 ${i}`,
+      category: "냉장고",
+      status: "판매중",
+    })),
+    ...Array.from({ length: 15 }, (_, i) => ({
+      id: `wa-${i}`,
+      title: `드럼세탁기 ${i}`,
+      category: "세탁기/건조기",
+      status: "판매중",
+    })),
+    ...Array.from({ length: 50 }, (_, i) => ({
+      id: `bf-${i}`,
+      title: `업소용 45박스 냉장고 ${i}`,
+      category: "업소용기기",
+      status: "판매중",
+    })),
+    ...Array.from({ length: 12 }, (_, i) => ({
+      id: `sc-${i}`,
+      title: `음료 쇼케이스 ${i}`,
+      category: "업소용기기",
+      status: "판매중",
+    })),
+    ...Array.from({ length: 14 }, (_, i) => ({
+      id: `kt-${i}`,
+      title: `업소용 제빙기 ${i}`,
+      category: "업소용기기",
+      status: "판매중",
+    })),
+    ...Array.from({ length: 15 }, (_, i) => ({
+      id: `et-${i}`,
+      title: `스마트 TV ${i}`,
+      category: "기타",
+      status: "판매중",
+    })),
+    {
+      id: "sold-1",
+      title: "판매완료 업소용 냉장고",
+      category: "업소용기기",
+      status: "판매완료",
+    },
+    {
+      id: "pending-1",
+      title: "검수대기 에어컨",
+      category: "에어컨/냉난방기",
+      status: "검수대기",
+    },
+  ];
+
+  const summary = summarizeHomeShowroomInventory(largeCatalog);
+  assert.equal(summary.sellingCount, 254);
+  assert.equal(summary.categoryCounts.all, 254);
+  assert.equal(summary.categoryCounts.aircon, 128);
+  assert.equal(summary.categoryCounts.fridge, 20);
+  assert.equal(summary.categoryCounts.washer, 15);
+  assert.equal(summary.categoryCounts.small, 15);
+  assert.equal(summary.categoryCounts.bizFridge, 50);
+  assert.equal(summary.categoryCounts.showcase, 12);
+  assert.equal(summary.categoryCounts.kitchen, 14);
+  assert.equal(summary.bizCount, 76);
+
+  const subCategorySum = SHOWROOM_CATEGORIES.filter((c) => c.key !== "all").reduce(
+    (sum, cat) => sum + (summary.categoryCounts[cat.key] ?? 0),
+    0
+  );
+  assert.equal(subCategorySum, summary.categoryCounts.all);
 });
 
 test("buildHomeGallerySearchHref preserves category, q, and table view params cleanly", () => {

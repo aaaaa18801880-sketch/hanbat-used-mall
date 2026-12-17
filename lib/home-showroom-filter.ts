@@ -2,11 +2,15 @@
 // 홈 쇼룸 빠른 검색 및 카테고리 통합 필터링 + 갤러리 검색 URL 생성 순수 헬퍼
 
 import {
+  isProductPendingReview,
   isProductSold,
   matchesSearchQuery,
+  normalizeProductCategory,
 } from "./site";
 import {
+  SHOWROOM_CATEGORIES,
   matchesShowroomCategory,
+  type PictogramKey,
   type ShowroomCategoryItem,
 } from "./showroom-categories";
 
@@ -18,6 +22,7 @@ export interface HomeShowroomProductLike {
   model_name?: string | null;
   spec_capsules?: readonly string[] | null;
   status?: string | null;
+  commercial_hint?: "showcase" | "bizFridge" | "kitchen" | null;
 }
 
 export const HOME_QUICK_SEARCH_KEYWORDS = [
@@ -40,6 +45,48 @@ export const SERVICE_DELIVERY_REGIONS = [
   "청주",
   "천안",
 ] as const;
+
+/**
+ * 홈 쇼룸 실시간 재고 수량(전체 전시중·업소용·카테고리별 1:1 집계)을 계산합니다.
+ * - 검수대기(pending review)와 판매완료(sold)를 제외하고 갤러리 전시중 기준과 일치시킵니다.
+ */
+export function summarizeHomeShowroomInventory<
+  T extends HomeShowroomProductLike,
+>(
+  products: readonly T[]
+): {
+  activeProducts: T[];
+  sellingCount: number;
+  bizCount: number;
+  categoryCounts: Partial<Record<PictogramKey, number>>;
+} {
+  const visible = products.filter((p) => !isProductPendingReview(p.status));
+  const activeProducts = visible.filter((p) => !isProductSold(p.status));
+  const sellingCount = activeProducts.length;
+  const bizCount = activeProducts.filter(
+    (p) => normalizeProductCategory(p.category) === "업소용기기"
+  ).length;
+
+  const src = activeProducts.length > 0 ? activeProducts : visible;
+  const categoryCounts: Partial<Record<PictogramKey, number>> = {};
+
+  if (src.length > 0) {
+    categoryCounts.all = src.length;
+    for (const catItem of SHOWROOM_CATEGORIES) {
+      if (catItem.key === "all") continue;
+      categoryCounts[catItem.key] = src.filter((p) =>
+        matchesShowroomCategory(p, catItem)
+      ).length;
+    }
+  }
+
+  return {
+    activeProducts,
+    sellingCount,
+    bizCount,
+    categoryCounts,
+  };
+}
 
 /**
  * 홈 쇼룸 전시 매물을 선택 카테고리 + 빠른 검색어(다중 토큰 AND)로 필터링합니다.

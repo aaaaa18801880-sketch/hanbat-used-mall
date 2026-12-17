@@ -97,6 +97,9 @@ export const PRODUCT_STATUS = {
   PENDING_REVIEW: "검수대기",
 } as const;
 
+/** 홈·갤러리·셀프견적 공개 카탈로그 공통 조회 상한 (PostgREST 기본 최대 행수) */
+export const PUBLIC_CATALOG_QUERY_LIMIT = 1000;
+
 type ProductStatusValue =
   (typeof PRODUCT_STATUS)[keyof typeof PRODUCT_STATUS];
 

@@ -5,6 +5,7 @@ import {
   getCategoryWarrantyInfo,
   isProductPendingReview,
   PRODUCT_STATUS,
+  PUBLIC_CATALOG_QUERY_LIMIT,
   type ProductCardSummarySource,
 } from "../../lib/site";
 import { toGalleryListSummary } from "../../lib/gallery-filter";
@@ -76,7 +77,7 @@ export default async function GalleryLayout({
       .neq("category", "배송인증")
       .neq("status", PRODUCT_STATUS.PENDING_REVIEW)
       .order("created_at", { ascending: false })
-      .limit(400);
+      .limit(PUBLIC_CATALOG_QUERY_LIMIT);
 
     if (error) {
       console.error("[gallery/layout] SSR 상품 조회 실패:", error.message);
