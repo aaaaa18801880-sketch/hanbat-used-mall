@@ -30,7 +30,7 @@ export function SiteFooter({
             <div className="lg:col-span-7 space-y-4">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <HanbatBrandLogo dark size="compact" />
-                <span className="text-hb-sm font-bold text-hb-orange-light tabular-nums">
+                <span className="text-hb-sm font-medium text-white/65 tabular-nums">
                   · {STORE.since}년 개업 직영 매장
                 </span>
               </div>
@@ -76,7 +76,7 @@ export function SiteFooter({
                   }
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-white/15 hover:bg-white/20 border border-white/15 px-5 py-2 text-hb-sm font-bold text-white transition-colors tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation]"
                 >
-                  <Icon d={ICON.phone} className="w-4 h-4 text-hb-orange-light" />
+                  <Icon d={ICON.phone} className="w-4 h-4 text-white/80" />
                   전화 연결
                 </a>
                 <a
@@ -97,21 +97,21 @@ export function SiteFooter({
             </div>
 
             {/* 우측 5컬럼: 오프라인 매장 안내 카드 (고대비 시안성 강화) */}
-            <div className="lg:col-span-5 rounded-2xl border border-white/15 bg-white/[0.06] p-5 sm:p-6">
-              <p className="text-hb-sm font-extrabold text-hb-orange-light">
+            <div className="lg:col-span-5 rounded-2xl border border-white/15 bg-white/[0.05] p-5 sm:p-6">
+              <p className="text-hb-xs font-semibold text-white/60">
                 오프라인 매장 안내
               </p>
               <ul className="mt-3 space-y-2 text-hb-sm sm:text-hb-base leading-relaxed text-white/90">
-                <li className="text-hb-base sm:text-hb-lg font-extrabold text-white break-keep">
+                <li className="text-hb-base sm:text-hb-lg font-bold text-white break-keep">
                   {STORE.roadAddress}
                 </li>
-                <li className="text-hb-sm text-white/85">
+                <li className="text-hb-sm text-white/80">
                   지번: {STORE.jibunAddress} ({STORE.addressNote})
                 </li>
-                <li className="text-hb-sm text-white/85 tabular-nums">
+                <li className="text-hb-sm text-white/80 tabular-nums">
                   영업시간: {STORE.hours} · {STORE.closed}
                 </li>
-                <li className="pt-1.5 text-hb-sm font-bold text-hb-orange-light">
+                <li className="pt-1.5 text-hb-sm font-semibold text-white/90">
                   매장 앞 전용 주차 · 실물 확인 가능
                 </li>
               </ul>

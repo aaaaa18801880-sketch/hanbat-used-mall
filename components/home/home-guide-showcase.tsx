@@ -40,13 +40,9 @@ export function HomeGuideShowcase({
         <ScrollReveal>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0">
-              <p className="mb-2 inline-flex items-center gap-2 text-hb-xs font-bold tracking-[0.04em] text-hb-brand-text">
-                <span aria-hidden="true" className="h-[1px] w-4 shrink-0 bg-hb-brand" />
-                <span>가전 · 전기 · 설치 현장 백과 ({totalCount}편)</span>
-              </p>
               <h2
                 id="home-guide-heading"
-                className="text-hb-2xl sm:text-hb-3xl font-extrabold leading-[1.2] tracking-[-0.032em] text-hb-ink break-keep [text-wrap:balance]"
+                className="text-hb-2xl sm:text-hb-3xl font-bold leading-[1.18] tracking-[-0.034em] text-hb-ink break-keep [text-wrap:balance]"
               >
                 구매 전 확인하면 좋은 정보게시판
               </h2>
@@ -59,10 +55,10 @@ export function HomeGuideShowcase({
                   location: "home_guide_showcase_all",
                 })
               }
-              className="hb-btn-primary hb-btn-pill min-h-[44px] h-11 px-5 text-hb-xs sm:text-hb-sm font-bold shrink-0 self-start sm:self-auto whitespace-nowrap [touch-action:manipulation]"
+              className="hb-btn-primary hb-btn-pill min-h-[44px] h-11 px-5 text-hb-xs sm:text-hb-sm font-semibold shrink-0 self-start sm:self-auto whitespace-nowrap [touch-action:manipulation]"
             >
               <span>정보 게시판 전체 보기 ({totalCount}편)</span>
-              <Icon d={ICON.arrow} className="h-4 w-4 text-hb-orange-light" />
+              <Icon d={ICON.arrow} className="h-4 w-4 text-white/80" />
             </Link>
           </div>
         </ScrollReveal>
@@ -103,10 +99,10 @@ export function HomeGuideShowcase({
                     </span>
                   </div>
 
-                  <h3 className="mt-3.5 text-hb-lg sm:text-hb-xl font-extrabold tracking-[-0.024em] text-hb-ink group-hover:text-hb-brand-text transition-colors leading-[1.32] line-clamp-2 break-keep">
+                  <h3 className="mt-3.5 text-hb-lg sm:text-hb-xl font-bold tracking-[-0.024em] text-hb-ink group-hover:text-hb-brand-text transition-colors leading-[1.32] line-clamp-2 break-keep">
                     {article.title}
                   </h3>
-                  <p className="mt-3 text-hb-sm text-hb-text-secondary leading-[1.62] line-clamp-2 break-keep">
+                  <p className="mt-3 text-hb-sm text-hb-text-secondary leading-[1.64] line-clamp-2 break-keep">
                     {article.summary}
                   </p>
                 </div>

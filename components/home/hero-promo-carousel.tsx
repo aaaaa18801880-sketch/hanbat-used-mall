@@ -42,16 +42,6 @@ interface SlideScrims {
   desktopScrimStyle: React.CSSProperties;
 }
 
-function getCtaBadgeClass(theme: HeroBannerSlide["theme"]): string {
-  switch (theme) {
-    case "charcoal-bronze":
-    case "store-photo":
-      return "bg-hb-ink/10 text-hb-ink";
-    default:
-      return "bg-white/15 text-white";
-  }
-}
-
 function getSlideScrims(theme: HeroBannerSlide["theme"]): SlideScrims {
   switch (theme) {
     case "glacial-blue":
@@ -142,7 +132,6 @@ export function HeroPromoCarousel({
   const activeIndex = controlledIndex ?? uncontrolledIndex;
   const activeSlide = HERO_BANNER_SLIDES[activeIndex] ?? HERO_BANNER_SLIDES[0];
   const scrims = getSlideScrims(activeSlide.theme);
-  const ctaBadgeClass = getCtaBadgeClass(activeSlide.theme);
 
   const isDocumentHidden = useSyncExternalStore(
     subscribeDocumentVisibility,
@@ -182,14 +171,6 @@ export function HeroPromoCarousel({
     },
     [activeIndex, selectSlide, total]
   );
-
-  const handleScrollDown = () => {
-    if (typeof document === "undefined") return;
-    const nextSection = document.getElementById("buyback-summary-section");
-    if (nextSection) {
-      nextSection.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
 
   // GPU 스크롤 패럴랙스 (React 리렌더 없이 rAF로 transform 직접 갱신)
   useEffect(() => {
@@ -477,7 +458,7 @@ export function HeroPromoCarousel({
             aria-hidden="true"
           />
 
-          {/* 중앙 컨테이너 정렬 콘텐츠 레이어 (불필요한 장식 문구 없이 핵심 2줄 카피 + CTA 집중) */}
+          {/* 중앙 컨테이너 정렬 콘텐츠 레이어 (대형 Light/ExtraBold 대비 타이포 + 직선형 아웃라인 필 CTA) */}
           <div className="hb-container relative z-10 pt-24 pb-28 sm:pt-28 sm:pb-32 lg:pt-32 lg:pb-32">
             <div
               style={{
@@ -492,24 +473,28 @@ export function HeroPromoCarousel({
                   : "transition-[opacity,transform] duration-300 ease-out"
               }`}
             >
-              {/* 1. 강약 대비 2줄 메인 헤드라인 (접근성·SEO H1 유지, 슬라이드 전환 시 부드러운 리프트 모션) */}
-              <h1
+              {/* 1. 2줄 Light(300) 리드 + ExtraBold(800) 브랜드 포컬 헤드라인 */}
+              <div
                 key={`headline-${activeSlide.id}`}
-                id="hero-title"
-                className="hb-banner-h1 hb-hero-enter"
+                className="hb-hero-enter"
               >
-                <span className="hb-banner-h1-top block font-bold opacity-90 md:whitespace-nowrap">
-                  {activeSlide.headlineTop}
-                </span>
-                <span className="hb-banner-h1-bottom block mt-2 sm:mt-2.5 font-extrabold md:whitespace-nowrap">
-                  {activeSlide.headlineBottom}
-                </span>
-              </h1>
+                <h1 id="hero-title" className="hb-banner-h1">
+                  <span className="hb-banner-h1-lead block md:whitespace-nowrap">
+                    {activeSlide.headlineLeadLines[0]}
+                  </span>
+                  <span className="hb-banner-h1-lead block md:whitespace-nowrap">
+                    {activeSlide.headlineLeadLines[1]}
+                  </span>
+                  <span className="hb-banner-h1-focal block mt-2 sm:mt-2.5 md:whitespace-nowrap">
+                    {activeSlide.headlineBottom}
+                  </span>
+                </h1>
+              </div>
 
-              {/* 2. 직선형 아키텍처 CTA */}
+              {/* 2. 투명 1.5px 라인 아웃라인 필 CTA */}
               <div
                 key={`cta-${activeSlide.id}`}
-                className="mt-7 sm:mt-9 flex items-center gap-3 hb-hero-enter-delay"
+                className="mt-9 sm:mt-12 flex items-center gap-3 hb-hero-enter-delay"
               >
                 {activeSlide.action.kind === "link" ? (
                   <Link
@@ -526,14 +511,14 @@ export function HeroPromoCarousel({
                         }
                       )
                     }
-                    className="hb-banner-cta group/cta inline-flex min-h-[48px] sm:min-h-[52px] items-center gap-3.5 rounded-full pl-6 pr-2.5 py-2 text-hb-sm sm:text-hb-base font-bold shadow-sm transition-[background-color,transform,box-shadow] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-hb-ink [touch-action:manipulation]"
+                    className="hb-banner-cta group/cta inline-flex min-w-[180px] sm:min-w-[204px] h-[48px] sm:h-[54px] items-center justify-between gap-7 rounded-full px-6 sm:px-7 text-hb-sm sm:text-hb-base font-semibold tracking-[-0.016em] transition-[background-color,color,border-color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-brand focus-visible:ring-offset-2 [touch-action:manipulation]"
                   >
                     <span>{activeSlide.ctaLabel}</span>
-                    <span
-                      className={`grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-full transition-transform duration-200 group-hover/cta:translate-x-0.5 ${ctaBadgeClass}`}
-                    >
-                      <Icon d={ICON.arrow} className="w-4 h-4 shrink-0" />
-                    </span>
+                    <Icon
+                      d={ICON.arrow}
+                      strokeWidth={1.75}
+                      className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover/cta:translate-x-1"
+                    />
                   </Link>
                 ) : (
                   <button
@@ -544,44 +529,26 @@ export function HeroPromoCarousel({
                       });
                       onOpenVisitModal();
                     }}
-                    className="hb-banner-cta group/cta inline-flex min-h-[48px] sm:min-h-[52px] items-center gap-3.5 rounded-full pl-6 pr-2.5 py-2 text-hb-sm sm:text-hb-base font-bold shadow-sm transition-[background-color,transform,box-shadow] duration-200 active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-hb-ink [touch-action:manipulation]"
+                    className="hb-banner-cta group/cta inline-flex min-w-[180px] sm:min-w-[204px] h-[48px] sm:h-[54px] items-center justify-between gap-7 rounded-full px-6 sm:px-7 text-hb-sm sm:text-hb-base font-semibold tracking-[-0.016em] transition-[background-color,color,border-color,transform] duration-200 active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-brand focus-visible:ring-offset-2 [touch-action:manipulation]"
                   >
                     <span>{activeSlide.ctaLabel}</span>
-                    <span
-                      className={`grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-full transition-transform duration-200 group-hover/cta:translate-x-0.5 ${ctaBadgeClass}`}
-                    >
-                      <Icon d={ICON.arrow} className="w-4 h-4 shrink-0" />
-                    </span>
+                    <Icon
+                      d={ICON.arrow}
+                      strokeWidth={1.75}
+                      className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover/cta:translate-x-1"
+                    />
                   </button>
                 )}
               </div>
             </div>
           </div>
 
-          {/* 좌우 이전/다음 슬라이드 버튼 (데스크톱 호버·포커스 및 터치 태블릿 노출) */}
-          <button
-            type="button"
-            onClick={() => goStep(-1)}
-            aria-label="이전 기획전 배너 보기"
-            className="hidden sm:grid absolute left-5 lg:left-8 top-1/2 -translate-y-1/2 z-20 h-11 w-11 place-items-center rounded-full bg-white/90 text-hb-ink shadow-sm backdrop-blur-sm border border-hb-ink/15 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-90 hover:bg-hb-ink hover:text-white active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink transition-all duration-150 cursor-pointer [touch-action:manipulation]"
-          >
-            <Icon d={ICON.left} className="w-5 h-5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => goStep(1)}
-            aria-label="다음 기획전 배너 보기"
-            className="hidden sm:grid absolute right-5 lg:right-8 top-1/2 -translate-y-1/2 z-20 h-11 w-11 place-items-center rounded-full bg-white/90 text-hb-ink shadow-sm backdrop-blur-sm border border-hb-ink/15 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-90 hover:bg-hb-ink hover:text-white active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink transition-all duration-150 cursor-pointer [touch-action:manipulation]"
-          >
-            <Icon d={ICON.right} className="w-5 h-5" />
-          </button>
-
-          {/* 하단 컨트롤 바 (간결한 세그먼트 인디케이터 + 미니멀 재생·스크롤 컨트롤) */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-5 sm:bottom-7 z-20">
-            <div className="hb-container flex items-center justify-between gap-3 sm:gap-5">
+          {/* 하단 컨트롤 바 (좌측 세그먼트 라인 + 우측 미니멀 카운터 & 화이트 원형 화살표) */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-6 sm:bottom-8 z-20">
+            <div className="hb-container flex items-center justify-between gap-4">
               {/* 간결한 6분할 세그먼트 라인 인디케이터 */}
               <div
-                className="pointer-events-auto flex flex-1 max-w-[220px] sm:max-w-[280px] items-center gap-1.5"
+                className="pointer-events-auto flex flex-1 max-w-[180px] sm:max-w-[240px] items-center gap-1.5"
                 role="tablist"
                 aria-label="배너 슬라이드 선택"
               >
@@ -595,7 +562,7 @@ export function HeroPromoCarousel({
                       aria-selected={isCurrent}
                       aria-label={`${idx + 1}번 배너: ${slide.stepLabel} - ${slide.headlineBottom}`}
                       onClick={() => selectSlide(idx, true)}
-                      className="flex-1 inline-flex min-h-[28px] items-center justify-center py-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-full [touch-action:manipulation]"
+                      className="flex-1 inline-flex min-h-[28px] items-center justify-center py-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-brand rounded-full [touch-action:manipulation]"
                     >
                       <span
                         className={`hb-banner-dot block w-full rounded-full transition-[height,background-color] duration-200 ${
@@ -608,52 +575,54 @@ export function HeroPromoCarousel({
                 })}
               </div>
 
-              {/* 우측 하단 필형 컨트롤 바 (카운터 + 일시정지 + 이전/다음 + 하단 이동) */}
-              <div className="pointer-events-auto inline-flex items-center gap-1.5 shrink-0">
-                <div className="inline-flex h-9 items-center gap-2 rounded-full border border-white/15 bg-hb-ink/85 px-3.5 text-hb-xs font-mono font-bold text-white backdrop-blur-md tabular-nums">
-                  <span>
-                    {String(activeIndex + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+              {/* 우측 하단 미니멀 컨트롤 (언박스드 01/06 카운터 + 원형 화이트 ← → 버튼) */}
+              <div className="pointer-events-auto inline-flex items-center gap-3 sm:gap-4 shrink-0">
+                <div className="hb-banner-nav-counter inline-flex items-baseline gap-0.5 text-hb-sm sm:text-hb-base tracking-[-0.02em] tabular-nums select-none">
+                  <strong className="font-bold">
+                    {String(activeIndex + 1).padStart(2, "0")}
+                  </strong>
+                  <span className="hb-banner-nav-counter-muted font-medium">
+                    /{String(total).padStart(2, "0")}
                   </span>
-                  <span className="h-2.5 w-px bg-white/25" aria-hidden="true" />
-                  <button
-                    type="button"
-                    onClick={() => setIsPaused((prev) => !prev)}
-                    aria-label={isPaused ? "배너 자동 재생" : "배너 자동 재생 일시정지"}
-                    className="px-1 font-sans text-white/90 hover:text-white cursor-pointer [touch-action:manipulation]"
-                  >
-                    {isPaused ? "재생" : "정지"}
-                  </button>
-                </div>
-
-                <div className="inline-flex h-9 items-center overflow-hidden rounded-full border border-white/15 bg-hb-ink/85 text-white backdrop-blur-md">
-                  <button
-                    type="button"
-                    onClick={() => goStep(-1)}
-                    aria-label="이전 배너"
-                    className="grid h-9 w-9 place-items-center hover:bg-white/15 cursor-pointer [touch-action:manipulation]"
-                  >
-                    <Icon d={ICON.left} className="w-3.5 h-3.5" />
-                  </button>
-                  <span className="h-3 w-px bg-white/25" aria-hidden="true" />
-                  <button
-                    type="button"
-                    onClick={() => goStep(1)}
-                    aria-label="다음 배너"
-                    className="grid h-9 w-9 place-items-center hover:bg-white/15 cursor-pointer [touch-action:manipulation]"
-                  >
-                    <Icon d={ICON.right} className="w-3.5 h-3.5" />
-                  </button>
                 </div>
 
                 <button
                   type="button"
-                  onClick={handleScrollDown}
-                  aria-label="아래 주요 서비스 섹션으로 이동"
-                  title="아래 섹션으로 이동"
-                  className="hidden lg:grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-hb-ink/85 text-white/90 hover:text-white hover:bg-hb-ink active:scale-[0.96] backdrop-blur-md transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
+                  onClick={() => setIsPaused((prev) => !prev)}
+                  aria-label={
+                    isPaused ? "배너 자동 재생" : "배너 자동 재생 일시정지"
+                  }
+                  className="hb-banner-nav-counter text-hb-xs font-semibold opacity-75 hover:opacity-100 transition-opacity cursor-pointer px-1 py-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-brand [touch-action:manipulation]"
                 >
-                  <Icon d={ICON.down} className="w-3.5 h-3.5" />
+                  {isPaused ? "재생" : "정지"}
                 </button>
+
+                <div className="inline-flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => goStep(-1)}
+                    aria-label="이전 기획전 배너 보기"
+                    className="hb-banner-nav-btn grid h-9 w-9 sm:h-10 sm:w-10 place-items-center rounded-full transition-[background-color,color,transform,box-shadow] duration-150 active:scale-[0.94] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-brand [touch-action:manipulation]"
+                  >
+                    <Icon
+                      d={ICON.arrow}
+                      strokeWidth={1.85}
+                      className="w-4 h-4 rotate-180"
+                    />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => goStep(1)}
+                    aria-label="다음 기획전 배너 보기"
+                    className="hb-banner-nav-btn grid h-9 w-9 sm:h-10 sm:w-10 place-items-center rounded-full transition-[background-color,color,transform,box-shadow] duration-150 active:scale-[0.94] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-brand [touch-action:manipulation]"
+                  >
+                    <Icon
+                      d={ICON.arrow}
+                      strokeWidth={1.85}
+                      className="w-4 h-4"
+                    />
+                  </button>
+                </div>
               </div>
             </div>
           </div>

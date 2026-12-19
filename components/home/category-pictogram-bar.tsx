@@ -229,20 +229,17 @@ export function CategoryPictogramBar({
         {/* 1. 정돈된 에디토리얼 쇼룸 헤더 & 갤러리 바로가기 */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
-            <p className="text-hb-xs font-semibold tracking-[0.04em] text-hb-text-muted mb-2">
-              실시간 보유 재고 · 카테고리 쇼룸
-            </p>
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <h2
                 id={embedded ? "category-heading" : "featured-heading"}
-                className="text-hb-2xl sm:text-hb-3xl font-extrabold text-hb-ink tracking-[-0.032em] leading-[1.18] break-keep [text-wrap:balance]"
+                className="text-hb-2xl sm:text-hb-3xl font-bold text-hb-ink tracking-[-0.034em] leading-[1.18] break-keep [text-wrap:balance]"
               >
                 {selectedItem.key === "all"
                   ? "품목별 실매물 쇼룸"
                   : selectedItem.label}
               </h2>
               {typeof selectedCount === "number" && (
-                <span className="text-hb-sm sm:text-hb-base font-semibold text-hb-text-muted tabular-nums">
+                <span className="text-hb-sm sm:text-hb-base font-medium text-hb-text-muted tabular-nums">
                   {trimmedSearch
                     ? `검색 ${selectedCount}건`
                     : `${selectedCount}건`}

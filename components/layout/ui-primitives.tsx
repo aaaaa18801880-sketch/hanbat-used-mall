@@ -112,8 +112,8 @@ export function HanbatBrandLogo({
   dark?: boolean;
   size?: "default" | "compact";
 }) {
-  const primaryInk = dark ? "#FFFFFF" : "#111111";
-  const accentFill = dark ? "#FB927A" : "#D9381E";
+  const primaryInk = dark ? "#FFFFFF" : "#191F28";
+  const accentFill = dark ? "#7CB3FF" : "#1B64DA";
 
   return (
     <span className="inline-flex items-center gap-2 sm:gap-2.5 select-none whitespace-nowrap shrink-0">
@@ -231,21 +231,15 @@ export function SectionHeading({
       <div className="min-w-0">
         {eyebrow && (
           <p
-            className={`mb-2 inline-flex items-center gap-2 text-hb-xs font-bold tracking-[0.04em] ${
-              dark ? "text-hb-orange-light" : "text-hb-brand-text"
+            className={`mb-2 text-hb-xs font-medium tracking-[-0.01em] ${
+              dark ? "text-white/65" : "text-hb-text-muted"
             }`}
           >
-            <span
-              aria-hidden="true"
-              className={`h-[1px] w-4 shrink-0 ${
-                dark ? "bg-hb-orange-light" : "bg-hb-brand"
-              }`}
-            />
-            <span>{eyebrow}</span>
+            {eyebrow}
           </p>
         )}
         <h2
-          className={`text-hb-2xl sm:text-hb-3xl font-extrabold leading-[1.2] tracking-[-0.032em] break-keep [text-wrap:balance] ${
+          className={`text-hb-2xl sm:text-hb-3xl font-bold leading-[1.18] tracking-[-0.034em] break-keep [text-wrap:balance] ${
             dark ? "text-white" : "text-hb-ink"
           }`}
         >
@@ -253,7 +247,7 @@ export function SectionHeading({
         </h2>
         {desc && (
           <p
-            className={`mt-2.5 max-w-2xl text-hb-sm sm:text-hb-base leading-[1.6] break-keep [text-wrap:pretty] ${
+            className={`mt-2.5 max-w-2xl text-hb-sm sm:text-hb-base leading-[1.64] break-keep [text-wrap:pretty] ${
               dark ? "text-white/75" : "text-hb-text-secondary"
             }`}
           >

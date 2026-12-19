@@ -50,13 +50,13 @@ module.exports = {
         },
       },
       fontSize: {
-        "hb-xs": ["12px", { lineHeight: "1.48", letterSpacing: "-0.008em" }],
-        "hb-sm": ["14px", { lineHeight: "1.55", letterSpacing: "-0.01em" }],
-        "hb-base": ["16px", { lineHeight: "1.62", letterSpacing: "-0.012em" }],
-        "hb-lg": ["18px", { lineHeight: "1.46", letterSpacing: "-0.016em" }],
-        "hb-xl": ["21px", { lineHeight: "1.36", letterSpacing: "-0.018em" }],
-        "hb-2xl": ["27px", { lineHeight: "1.24", letterSpacing: "-0.028em" }],
-        "hb-3xl": ["34px", { lineHeight: "1.18", letterSpacing: "-0.032em" }],
+        "hb-xs": ["13px", { lineHeight: "1.48", letterSpacing: "-0.01em" }],
+        "hb-sm": ["14px", { lineHeight: "1.56", letterSpacing: "-0.012em" }],
+        "hb-base": ["16px", { lineHeight: "1.64", letterSpacing: "-0.014em" }],
+        "hb-lg": ["19px", { lineHeight: "1.44", letterSpacing: "-0.02em" }],
+        "hb-xl": ["22px", { lineHeight: "1.34", letterSpacing: "-0.024em" }],
+        "hb-2xl": ["28px", { lineHeight: "1.24", letterSpacing: "-0.03em" }],
+        "hb-3xl": ["38px", { lineHeight: "1.18", letterSpacing: "-0.034em" }],
       },
       fontFamily: {
         sans: [

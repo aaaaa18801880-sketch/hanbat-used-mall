@@ -55,13 +55,9 @@ export function HomeFaqSection({
         <ScrollReveal>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0">
-              <p className="hb-eyebrow inline-flex items-center gap-2.5">
-                <span className="h-px w-5 bg-hb-brand" aria-hidden="true" />
-                <span>자주 확인하시는 질문</span>
-              </p>
               <h2
                 id="faq-title"
-                className="mt-2 text-hb-2xl sm:text-hb-3xl font-extrabold tracking-[-0.032em] text-hb-ink leading-[1.18] break-keep [text-wrap:balance]"
+                className="text-hb-2xl sm:text-hb-3xl font-bold tracking-[-0.034em] text-hb-ink leading-[1.18] break-keep [text-wrap:balance]"
               >
                 자주 묻는 질문
               </h2>

@@ -18,6 +18,9 @@ test("기획전 히어로 배너는 6개 핵심 슬라이드로 구성되며 필
     assert.ok(!ids.has(slide.id), `중복 슬라이드 ID: ${slide.id}`);
     ids.add(slide.id);
     assert.ok(slide.stepLabel.length > 0);
+    assert.equal(slide.headlineLeadLines.length, 2);
+    assert.ok(slide.headlineLeadLines[0].length > 0);
+    assert.ok(slide.headlineLeadLines[1].length > 0);
     assert.ok(slide.headlineTop.length > 0);
     assert.ok(slide.headlineBottom.length > 0);
     assert.ok(slide.ctaLabel.length > 0);

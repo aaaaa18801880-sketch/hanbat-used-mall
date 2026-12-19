@@ -176,10 +176,10 @@ export function ShowroomTrustShowcase({
                 location: "home_showroom_trust_showcase",
               })
             }
-            className="hb-btn-primary hb-btn-pill min-h-[40px] h-10 px-5 text-hb-xs sm:text-hb-sm font-bold whitespace-nowrap"
+            className="hb-btn-primary hb-btn-pill min-h-[40px] h-10 px-5 text-hb-xs sm:text-hb-sm font-semibold whitespace-nowrap"
           >
             <span>실매물 보기</span>
-            <Icon d={ICON.arrow} className="w-3.5 h-3.5 text-hb-orange-light" />
+            <Icon d={ICON.arrow} className="w-3.5 h-3.5 text-white/80" />
           </Link>
         </div>
       </div>
@@ -214,10 +214,10 @@ export function ShowroomTrustShowcase({
 
                 <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
                   <div>
-                    <span className="inline-block font-mono text-hb-sm font-extrabold tracking-tight text-hb-brand-text tabular-nums">
+                    <span className="inline-block font-mono text-hb-sm font-bold tracking-tight text-hb-brand-text tabular-nums">
                       {String(index + 1).padStart(2, "0")}
                     </span>
-                    <h3 className="mt-1.5 text-hb-lg sm:text-hb-xl font-extrabold text-hb-ink tracking-[-0.022em] leading-[1.3] break-keep">
+                    <h3 className="mt-1.5 text-hb-lg sm:text-hb-xl font-bold text-hb-ink tracking-[-0.024em] leading-[1.3] break-keep">
                       {step.shortTitle}
                     </h3>
                   </div>
@@ -258,14 +258,10 @@ export function ShowroomTrustShowcase({
         <div className="md:hidden">
           <ScrollReveal>
             <div className="max-w-2xl mb-7">
-              <p className="hb-eyebrow inline-flex items-center gap-2.5 mb-2">
-                <span className="h-px w-5 bg-hb-brand" aria-hidden="true" />
-                <span>한밭중고전자 출고 품질 기준</span>
-              </p>
-              <h2 className="text-hb-2xl font-extrabold leading-[1.2] tracking-[-0.032em] text-hb-text-primary break-keep [text-wrap:balance]">
+              <h2 className="text-hb-2xl font-bold leading-[1.2] tracking-[-0.032em] text-hb-text-primary break-keep [text-wrap:balance]">
                 매입부터 배송·A/S까지, 4단계로 준비합니다
               </h2>
-              <p className="mt-2 text-hb-sm text-hb-text-secondary leading-[1.6] break-keep [text-wrap:pretty]">
+              <p className="mt-2 text-hb-sm text-hb-text-secondary leading-[1.64] break-keep [text-wrap:pretty]">
                 직접 확인한 정상 제품만 들여와 고압세척과 배송 전 작동 점검을 마친 뒤 직영 기사가 설치·보증합니다.
               </p>
             </div>
@@ -290,26 +286,22 @@ export function ShowroomTrustShowcase({
               {/* 상단 고정 섹션 타이틀 */}
               <div className="shrink-0 flex items-end justify-between gap-6 pb-1">
                 <div className="max-w-2xl">
-                  <p className="hb-eyebrow inline-flex items-center gap-2.5 mb-1.5">
-                    <span className="h-px w-5 bg-hb-brand" aria-hidden="true" />
-                    <span>한밭중고전자 출고 품질 기준</span>
-                  </p>
                   <h2
                     id="refurbish-process-heading"
-                    className="text-hb-2xl lg:text-hb-3xl font-extrabold leading-[1.18] tracking-[-0.032em] text-hb-text-primary break-keep [text-wrap:balance]"
+                    className="text-hb-2xl lg:text-hb-3xl font-bold leading-[1.18] tracking-[-0.034em] text-hb-text-primary break-keep [text-wrap:balance]"
                   >
                     매입부터 배송·A/S까지, 4단계로 준비합니다
                   </h2>
-                  <p className="mt-1.5 text-hb-sm text-hb-text-secondary leading-[1.55] break-keep [text-wrap:pretty]">
+                  <p className="mt-2 text-hb-sm sm:text-hb-base text-hb-text-secondary leading-[1.6] break-keep [text-wrap:pretty]">
                     직접 확인한 정상 제품만 들여와 고압세척과 배송 전 작동 점검을 마친 뒤 직영 기사가 설치·보증합니다.
                   </p>
                 </div>
 
                 {/* 우측 상단 위/아래 슬라이드 이동 컨트롤 */}
                 <div className="flex items-center gap-2 shrink-0 pb-0.5">
-                  <span className="font-mono text-hb-sm font-extrabold text-hb-brand-text tabular-nums">
+                  <span className="font-mono text-hb-sm font-bold text-hb-brand-text tabular-nums">
                     {String(activeStep + 1).padStart(2, "0")}
-                    <span className="text-hb-text-muted font-bold"> / 04</span>
+                    <span className="text-hb-text-muted font-medium"> / 04</span>
                   </span>
                   <div className="flex items-center gap-1.5 ml-1">
                     <button
@@ -389,15 +381,15 @@ export function ShowroomTrustShowcase({
                         >
                           <div>
                             <div className="flex items-baseline gap-2">
-                              <span className="font-mono text-hb-xl font-extrabold tracking-tight text-hb-brand-text tabular-nums">
+                              <span className="font-mono text-hb-xl font-bold tracking-tight text-hb-brand-text tabular-nums">
                                 {String(index + 1).padStart(2, "0")}
                               </span>
-                              <span className="font-mono text-hb-xs font-bold text-hb-text-muted tabular-nums">
+                              <span className="font-mono text-hb-xs font-medium text-hb-text-muted tabular-nums">
                                 / 04
                               </span>
                             </div>
 
-                            <h3 className="mt-2 text-hb-2xl lg:text-hb-3xl font-extrabold text-hb-ink tracking-[-0.028em] leading-[1.22] break-keep">
+                            <h3 className="mt-2 text-hb-2xl font-bold text-hb-ink tracking-[-0.03em] leading-[1.24] break-keep">
                               {step.shortTitle}
                             </h3>
 
@@ -407,10 +399,10 @@ export function ShowroomTrustShowcase({
                                   key={metric.label}
                                   className="flex items-center justify-between gap-3 py-3"
                                 >
-                                  <dt className="text-hb-xs font-semibold text-hb-text-secondary shrink-0">
+                                  <dt className="text-hb-xs font-medium text-hb-text-secondary shrink-0">
                                     {metric.label}
                                   </dt>
-                                  <dd className="text-hb-sm font-extrabold text-hb-ink text-right break-keep">
+                                  <dd className="text-hb-sm font-semibold text-hb-ink text-right break-keep">
                                     {metric.value}
                                   </dd>
                                 </div>
@@ -468,7 +460,7 @@ export function ShowroomTrustShowcase({
 
                         <div className="pt-0.5">
                           <span
-                            className={`inline-block font-mono text-hb-sm font-extrabold tracking-tight tabular-nums transition-colors ${
+                            className={`inline-block font-mono text-hb-sm font-bold tracking-tight tabular-nums transition-colors ${
                               isActive
                                 ? "text-hb-brand-text"
                                 : "text-hb-text-muted group-hover:text-hb-brand-text"
@@ -476,7 +468,7 @@ export function ShowroomTrustShowcase({
                           >
                             {String(index + 1).padStart(2, "0")}
                           </span>
-                          <h3 className="mt-1 text-hb-base lg:text-hb-lg font-extrabold text-hb-ink tracking-[-0.024em] leading-[1.28] break-keep">
+                          <h3 className="mt-1 text-hb-base lg:text-hb-lg font-bold text-hb-ink tracking-[-0.024em] leading-[1.28] break-keep">
                             {step.shortTitle}
                           </h3>
                         </div>

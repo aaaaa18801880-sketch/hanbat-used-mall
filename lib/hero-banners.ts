@@ -30,8 +30,10 @@ export function buildHeroBannerSrcSet(masterSrc: string): string {
 
 export interface HeroBannerSlide {
   id: string;
-  /** 하단 글래스 스텝 바용 짧은 단계 라벨 */
+  /** 하단 스텝 인디케이터용 짧은 라벨 */
   stepLabel: string;
+  /** 2줄 Light(300) 에디토리얼 헤드라인 */
+  headlineLeadLines: readonly [string, string];
   headlineTop: string;
   headlineBottom: string;
   ctaLabel: string;
@@ -50,9 +52,10 @@ export const HERO_BANNER_SLIDES: readonly HeroBannerSlide[] = [
   {
     id: "aircon-special",
     stepLabel: "에어컨",
-    headlineTop: "냉방부터 보증까지 확실하게",
+    headlineLeadLines: ["냉방부터 보증까지", "확실하게 준비한"],
+    headlineTop: "냉방부터 보증까지 확실하게 준비한",
     headlineBottom: "중고 에어컨 · 냉난방기",
-    ctaLabel: "중고 에어컨 실매물 보기",
+    ctaLabel: "자세히 보기",
     action: {
       kind: "link",
       href: "/gallery?category=%EC%97%90%EC%96%B4%EC%BB%A8%2F%EB%83%89%EB%82%9C%EB%B0%A9%EA%B8%B0",
@@ -67,9 +70,10 @@ export const HERO_BANNER_SLIDES: readonly HeroBannerSlide[] = [
   {
     id: "home-appliances",
     stepLabel: "가정용 가전",
-    headlineTop: "이사 · 입주 준비 끝!",
-    headlineBottom: "우리 집 중고 가전 모음",
-    ctaLabel: "중고 가정용 가전 모음",
+    headlineLeadLines: ["이사 · 입주 준비를", "합리적으로 끝내는"],
+    headlineTop: "이사 · 입주 준비를 합리적으로 끝내는",
+    headlineBottom: "우리 집 중고가전",
+    ctaLabel: "가전 모음 보기",
     action: {
       kind: "link",
       href: "/gallery",
@@ -84,9 +88,10 @@ export const HERO_BANNER_SLIDES: readonly HeroBannerSlide[] = [
   {
     id: "commercial-buyback",
     stepLabel: "업소용 · 매입",
-    headlineTop: "식당 · 카페 창업부터 폐업까지",
-    headlineBottom: "업소용 설비 · 방문 매입",
-    ctaLabel: "방문 매입 · 창업 견적 신청",
+    headlineLeadLines: ["직영 납품과 정산을", "한 번에 해결하는"],
+    headlineTop: "직영 납품과 정산을 한 번에 해결하는",
+    headlineBottom: "업소용 설비 · 매입",
+    ctaLabel: "매입 · 창업 견적",
     action: {
       kind: "link",
       href: "/purchase",
@@ -101,9 +106,10 @@ export const HERO_BANNER_SLIDES: readonly HeroBannerSlide[] = [
   {
     id: "cafe-showcase",
     stepLabel: "쇼케이스 · 제빙기",
-    headlineTop: "카페 · 호프집 필수 설비",
-    headlineBottom: "쇼케이스 · 제빙기 모음",
-    ctaLabel: "업소용 설비 실매물 보기",
+    headlineLeadLines: ["카페 · 호프집 매장에", "바로 투입하는"],
+    headlineTop: "카페 · 호프집 매장에 바로 투입하는",
+    headlineBottom: "쇼케이스 · 제빙기",
+    ctaLabel: "업소용 설비 보기",
     action: {
       kind: "link",
       href: "/gallery?category=%EC%97%85%EC%86%8C%EC%9A%A9%EA%B8%B0%EA%B8%B0",
@@ -118,9 +124,10 @@ export const HERO_BANNER_SLIDES: readonly HeroBannerSlide[] = [
   {
     id: "bundle-package",
     stepLabel: "풀세트 견적",
-    headlineTop: "원룸 · 신혼 · 입주 한 번에",
-    headlineBottom: "가전 풀세트 셀프 견적",
-    ctaLabel: "셀프 견적 계산해 보기",
+    headlineLeadLines: ["필요한 가전만 골라", "바로 확인하는"],
+    headlineTop: "필요한 가전만 골라 바로 확인하는",
+    headlineBottom: "가전 풀세트 견적",
+    ctaLabel: "셀프 견적 보기",
     action: {
       kind: "link",
       href: "/quote",
@@ -135,9 +142,10 @@ export const HERO_BANNER_SLIDES: readonly HeroBannerSlide[] = [
   {
     id: "direct-showroom",
     stepLabel: "오시는 길",
-    headlineTop: "방문해서 직접 보고 고르는",
-    headlineBottom: "중촌동 매장 오시는 길",
-    ctaLabel: "약도 · 진입 방법 보기",
+    headlineLeadLines: ["직접 보고 확인하며", "안심하고 고르는"],
+    headlineTop: "직접 보고 확인하며 안심하고 고르는",
+    headlineBottom: "중촌동 직영 전시장",
+    ctaLabel: "오시는 길 보기",
     action: {
       kind: "visitModal",
     },

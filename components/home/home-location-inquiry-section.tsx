@@ -94,7 +94,6 @@ export function HomeLocationInquirySection({
     >
       <div className="hb-container">
         <SectionHeading
-          eyebrow="대전 중촌동 오프라인 전시장"
           title={
             <span id="cta-title" className="[text-wrap:balance]">
               매장 오시는 길 · 실시간 문의
@@ -171,7 +170,7 @@ export function HomeLocationInquirySection({
                 <div className="min-w-0 space-y-0.5">
                   <p
                     id="location-title"
-                    className="text-hb-base font-extrabold text-hb-ink tracking-tight break-keep"
+                    className="text-hb-base font-bold text-hb-ink tracking-tight break-keep"
                   >
                     {STORE.roadAddress}
                   </p>

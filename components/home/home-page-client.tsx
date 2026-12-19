@@ -599,7 +599,6 @@ export default function Home({
           <div className="hb-container">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between pb-5 border-b border-hb-border">
               <SectionHeading
-                eyebrow="대전 · 세종 · 충청권 직영 출고"
                 title={<span id="review-title" className="[text-wrap:balance]">직영 배송 · 설치 현장 기록</span>}
                 desc={`가정집부터 식당·카페·사무실까지 ${STORE.name}가 직접 배송·설치한 현장 사진입니다.`}
               />
@@ -614,10 +613,10 @@ export default function Home({
                       location: "home_reviews_section",
                     })
                   }
-                  className="inline-flex items-center gap-1 rounded font-bold text-hb-ink hover:text-hb-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 transition-colors whitespace-nowrap [touch-action:manipulation]"
+                  className="inline-flex items-center gap-1 rounded font-semibold text-hb-ink hover:text-hb-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 transition-colors whitespace-nowrap [touch-action:manipulation]"
                 >
                   <span>네이버 지도 리뷰</span>
-                  <Icon d={ICON.external} className="w-3.5 h-3.5 text-hb-trust" />
+                  <Icon d={ICON.external} className="w-3.5 h-3.5 text-hb-text-muted" />
                 </a>
                 <span className="text-hb-border-strong" aria-hidden="true">
                   |
@@ -632,10 +631,10 @@ export default function Home({
                       location: "home_reviews_section",
                     })
                   }
-                  className="inline-flex items-center gap-1 rounded font-bold text-hb-ink hover:text-hb-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 transition-colors whitespace-nowrap [touch-action:manipulation]"
+                  className="inline-flex items-center gap-1 rounded font-semibold text-hb-ink hover:text-hb-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 transition-colors whitespace-nowrap [touch-action:manipulation]"
                 >
                   <span>당근 비즈 후기</span>
-                  <Icon d={ICON.external} className="w-3.5 h-3.5 text-hb-orange" />
+                  <Icon d={ICON.external} className="w-3.5 h-3.5 text-hb-text-muted" />
                 </a>
                 {reviews.length > 0 && (
                   <>
@@ -720,7 +719,7 @@ export default function Home({
                 </div>
 
                 <span className="hidden sm:inline-flex items-center gap-1.5 text-hb-xs font-medium text-hb-text-muted">
-                  <Icon d={ICON.shieldCheck} className="w-3.5 h-3.5 text-hb-orange" />
+                  <Icon d={ICON.shieldCheck} className="w-3.5 h-3.5 text-hb-trust" />
                   직영 기사 직접 운반 · 수평설치 및 작동 확인
                 </span>
               </div>

@@ -526,7 +526,7 @@ export function FeaturedProductsSection({
                   className="hb-btn-primary h-11 px-6 text-hb-sm font-semibold active:scale-[0.97]"
                 >
                   <span>전체 판매 제품 갤러리 ({totalSellingCount}건)</span>
-                  <Icon d={ICON.arrow} className="w-4 h-4 text-hb-orange-light" />
+                  <Icon d={ICON.arrow} className="w-4 h-4 text-white/80" />
                 </Link>
               </div>
             </div>
