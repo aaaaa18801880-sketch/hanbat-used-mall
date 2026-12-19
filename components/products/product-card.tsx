@@ -248,12 +248,12 @@ export function ProductCard({
 
   return (
     <article
-      className={`group relative flex flex-col min-w-0 hb-product-card rounded-lg transition-opacity duration-200 has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-hb-ink has-[h3_a:focus-visible]:ring-offset-4 has-[h3_button:focus-visible]:ring-2 has-[h3_button:focus-visible]:ring-hb-ink has-[h3_button:focus-visible]:ring-offset-4 ${
+      className={`group relative flex flex-col min-w-0 hb-product-card rounded-xl transition-opacity duration-200 has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-hb-ink has-[h3_a:focus-visible]:ring-offset-4 has-[h3_button:focus-visible]:ring-2 has-[h3_button:focus-visible]:ring-hb-ink has-[h3_button:focus-visible]:ring-offset-4 ${
         isSelected ? "ring-2 ring-hb-brand ring-offset-4" : ""
       }`}
     >
       {/* 1. 제품 실물 중심의 4:5 갤러리 플린스 포토 프레임 */}
-      <div className="hb-product-photo-stage relative aspect-[4/5] w-full overflow-hidden rounded-lg border border-hb-border/70">
+      <div className="hb-product-photo-stage relative aspect-[4/5] w-full overflow-hidden rounded-xl">
         {canUseNextImage && primaryImage ? (
           <Image
             key={primaryImage}
@@ -328,10 +328,10 @@ export function ProductCard({
                 : `${product.title} 셀프견적함에 담기`
             }
             title={inBasket ? "견적함에서 취소" : "셀프견적함에 담기"}
-            className={`absolute bottom-2.5 right-2.5 z-20 flex h-9 w-9 items-center justify-center rounded-full shadow-sm backdrop-blur-md transition-[background-color,color,transform,border-color,box-shadow] duration-150 active:scale-[0.94] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
+            className={`absolute bottom-3 right-3 z-20 flex h-9 w-9 items-center justify-center rounded-full shadow-sm backdrop-blur-md transition-[background-color,color,transform,box-shadow] duration-150 active:scale-[0.94] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
               inBasket
                 ? "bg-hb-brand text-white hover:bg-hb-orange-hover"
-                : "border border-hb-border-strong bg-white/95 text-hb-ink hover:border-hb-ink hover:bg-hb-ink hover:text-white"
+                : "bg-white/90 text-hb-ink ring-1 ring-black/5 hover:bg-hb-ink hover:text-white"
             }`}
           >
             <Icon d={inBasket ? ICON.check : ICON.plus} className="h-4 w-4" />
@@ -385,7 +385,7 @@ export function ProductCard({
       </div>
 
       {/* 2. 제품명 · 핵심 스펙 (CSS Subgrid 2번 트랙) */}
-      <div className="hb-product-info pt-3 min-w-0">
+      <div className="hb-product-info pt-3.5 min-w-0">
         <h3
           className={`hb-product-title line-clamp-2 text-hb-sm font-bold leading-[1.38] tracking-[-0.02em] transition-colors break-keep ${
             sold
@@ -415,13 +415,13 @@ export function ProductCard({
           )}
         </h3>
 
-        <p className="mt-0.5 truncate text-hb-xs leading-[1.45] text-hb-text-muted">
+        <p className="mt-1 truncate text-hb-xs leading-[1.45] text-hb-text-muted">
           {compactMetaLine}
         </p>
       </div>
 
       {/* 3. 가격 · 보증 (CSS Subgrid 3번 트랙 — 하단 기준선 정렬) */}
-      <div className="hb-product-footer mt-auto self-end w-full pt-2 min-w-0">
+      <div className="hb-product-footer mt-auto self-end w-full pt-2.5 min-w-0">
         <div className="hb-product-price-row flex items-baseline justify-between gap-2 min-w-0">
           {sold ? (
             <>

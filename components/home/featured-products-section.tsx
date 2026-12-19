@@ -207,11 +207,49 @@ export function FeaturedProductsSection({
       aria-labelledby={embedded ? "category-heading" : "featured-heading"}
       className={
         embedded
-          ? "border-t border-hb-border/70 bg-white pt-6 pb-14 sm:pt-8 sm:pb-20"
+          ? "bg-white pt-1 pb-16 sm:pt-2 sm:pb-24"
           : "border-b border-hb-border bg-white pt-10 pb-14 sm:pt-14 sm:pb-20"
       }
     >
       <div className="hb-container">
+        {/* embedded 모드: 카테고리 쇼룸과 실매물 그리드를 자연스럽게 잇는 컨테이너 정렬 인덱스 바 */}
+        {embedded && (
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-hb-border/80 pt-5 pb-1 text-hb-xs sm:text-hb-sm">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
+              <span className="font-bold text-hb-ink">
+                {selectedCategory && selectedCategory.key !== "all"
+                  ? selectedCategory.label
+                  : "전체 실매물"}
+              </span>
+              <span className="text-hb-border-strong" aria-hidden="true">
+                ·
+              </span>
+              <span className="font-medium text-hb-text-muted tabular-nums">
+                {filteredProducts.length}건 전시중
+              </span>
+              <span
+                className="hidden md:inline text-hb-border-strong"
+                aria-hidden="true"
+              >
+                ·
+              </span>
+              <span className="hidden md:inline text-hb-xs text-hb-text-muted">
+                입고 세척 및 출고 전 작동 점검 완료
+              </span>
+            </div>
+
+            <div className="flex items-center gap-4 shrink-0">
+              <Link
+                href={tableViewHref}
+                className="inline-flex items-center gap-1.5 text-hb-xs font-semibold text-hb-text-secondary hover:text-hb-ink transition-colors whitespace-nowrap rounded py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
+              >
+                <Icon d={ICON.list} className="w-3.5 h-3.5 text-hb-text-muted" />
+                <span>스펙 일람표</span>
+              </Link>
+            </div>
+          </div>
+        )}
+
         {/* 상단 실매물 쇼케이스 헤더 및 빠른 비교/일람표 액션 바 */}
         {!embedded && (
           <div className="flex flex-col gap-3.5 sm:flex-row sm:items-end sm:justify-between pb-4 border-b border-hb-border-warm">
@@ -451,21 +489,22 @@ export function FeaturedProductsSection({
           </div>
         ) : (
           <>
-            <div className="hb-product-grid mt-5 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-5 sm:gap-y-10">
+            <div className="hb-product-grid mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-5 sm:gap-y-10">
               {displayedProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
 
             {/* 하단 더보기 및 전체 갤러리 이동 바 */}
-            <div className="mt-10 pt-6 border-t border-hb-border flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="mt-12 pt-7 border-t border-hb-border/80 flex flex-col sm:flex-row items-center justify-between gap-4">
               <p className="text-hb-xs sm:text-hb-sm text-hb-text-secondary">
-                표시 중:{" "}
-                <strong className="font-mono font-bold text-hb-ink tabular-nums">
+                표시 중{" "}
+                <strong className="font-bold text-hb-ink tabular-nums">
                   {displayedProducts.length}
-                </strong>{" "}
-                / 전체{" "}
-                <strong className="font-mono font-bold text-hb-ink tabular-nums">
+                </strong>
+                <span className="mx-1 text-hb-border-strong">/</span>
+                전체{" "}
+                <strong className="font-bold text-hb-ink tabular-nums">
                   {filteredProducts.length}
                 </strong>
                 건
@@ -476,15 +515,15 @@ export function FeaturedProductsSection({
                   <button
                     type="button"
                     onClick={() => setVisibleCount((prev) => prev + 10)}
-                    className="hb-btn-outline hb-btn-pill h-11 px-5 text-hb-sm font-bold cursor-pointer active:scale-[0.96]"
+                    className="hb-btn-outline h-11 px-5 text-hb-sm font-semibold cursor-pointer active:scale-[0.97]"
                   >
-                    <span>이 화면에서 매물 더보기 (+10)</span>
+                    <span>매물 더보기 (+10)</span>
                     <Icon d={ICON.down} className="w-4 h-4" />
                   </button>
                 )}
                 <Link
                   href={galleryHref}
-                  className="hb-btn-primary hb-btn-pill h-11 px-6 text-hb-sm font-bold active:scale-[0.96]"
+                  className="hb-btn-primary h-11 px-6 text-hb-sm font-semibold active:scale-[0.97]"
                 >
                   <span>전체 판매 제품 갤러리 ({totalSellingCount}건)</span>
                   <Icon d={ICON.arrow} className="w-4 h-4 text-hb-orange-light" />
