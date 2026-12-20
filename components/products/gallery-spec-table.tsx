@@ -86,7 +86,7 @@ export function GallerySpecTable({
       tabIndex={0}
       role="region"
       aria-labelledby="gallery-spec-table-caption"
-      className="hb-spec-table-wrap rounded-xl border border-hb-border-strong bg-white shadow-2xs focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+      className="hb-spec-table-wrap rounded-md border border-hb-border-strong bg-white shadow-2xs focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
     >
       <table className="hb-spec-table text-left text-hb-xs sm:text-hb-sm">
         <caption id="gallery-spec-table-caption" className="sr-only">
@@ -177,7 +177,7 @@ export function GallerySpecTable({
                       </span>
                     )}
 
-                    <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-hb-border bg-hb-warm">
+                    <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded border border-hb-border bg-hb-canvas">
                       <SafeImg
                         src={images[0]}
                         alt={product.title}
@@ -284,7 +284,7 @@ export function GallerySpecTable({
                           판매완료
                         </span>
                       ) : priced ? (
-                        <strong className="font-mono text-hb-sm sm:text-hb-base font-extrabold text-hb-ink tabular-nums">
+                        <strong className="font-mono text-hb-sm sm:text-hb-base font-bold text-hb-ink tabular-nums">
                           {priceText}
                         </strong>
                       ) : (
@@ -299,7 +299,7 @@ export function GallerySpecTable({
                         type="button"
                         onClick={() => onQuickView(product)}
                         aria-label={`${product.title} ${isAdmin ? "수정" : "미리보기"}`}
-                        className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-hb-border bg-white px-2.5 text-hb-xs font-bold text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                        className="inline-flex min-h-[36px] items-center gap-1 rounded border border-hb-border bg-white px-2.5 text-hb-xs font-bold text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                       >
                         <Icon
                           d={isAdmin ? ICON.pen : ICON.search}
@@ -319,7 +319,7 @@ export function GallerySpecTable({
                         aria-label={`${inBasket ? "담김" : "비교"} - ${product.title} ${
                           inBasket ? "비교함 제외" : "스플릿 비교 담기"
                         }`}
-                        className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg border px-2.5 text-hb-xs font-bold transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
+                        className={`inline-flex min-h-[36px] items-center gap-1 rounded border px-2.5 text-hb-xs font-bold transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
                           inBasket
                             ? "border-hb-orange bg-hb-orange-soft text-hb-brand-text"
                             : "border-hb-border-strong bg-hb-canvas text-hb-ink hover:bg-hb-ink hover:text-white hover:border-hb-ink"

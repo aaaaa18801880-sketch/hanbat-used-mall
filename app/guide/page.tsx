@@ -69,7 +69,7 @@ function GuideBoardStaticFallback() {
           key={article.slug}
           href={`/guide/${article.slug}`}
           prefetch={false}
-          className="group flex flex-col overflow-hidden rounded-[20px] border border-hb-border bg-white transition-colors hover:border-hb-ink"
+          className="group flex flex-col overflow-hidden rounded-md border border-hb-border bg-white transition-colors hover:border-hb-ink"
         >
           <div className="relative aspect-[16/9] w-full overflow-hidden bg-hb-surface-muted border-b border-hb-border">
             <GuideThumbnailImage
@@ -172,7 +172,7 @@ export default async function GuideBoardPage() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div className="min-w-0 max-w-2xl">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h1 className="text-hb-2xl sm:text-hb-3xl font-extrabold text-hb-ink tracking-tight leading-[1.2] break-keep [text-wrap:balance]">
+                <h1 className="text-hb-2xl sm:text-hb-3xl font-bold text-hb-ink tracking-tight leading-[1.2] break-keep [text-wrap:balance]">
                   정보 게시판
                 </h1>
                 <span className="text-hb-sm text-hb-text-muted tabular-nums">

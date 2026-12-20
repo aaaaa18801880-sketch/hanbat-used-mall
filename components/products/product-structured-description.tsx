@@ -30,7 +30,7 @@ export function ProductStructuredDescription({
   if (sections.length === 0 && !fallbackMemo) {
     return (
       <div
-        className={`rounded-2xl bg-hb-canvas border border-hb-border-warm p-5 ${className}`.trim()}
+        className={`rounded-md bg-hb-canvas border border-hb-border p-5 ${className}`.trim()}
       >
         <h3 className="text-hb-base font-bold text-hb-ink mb-1.5">
           제품 상세 사양
@@ -45,7 +45,7 @@ export function ProductStructuredDescription({
   if (sections.length === 0 && fallbackMemo) {
     return (
       <div
-        className={`rounded-2xl bg-hb-canvas border border-hb-border-warm p-5 sm:p-6 ${className}`.trim()}
+        className={`rounded-md bg-hb-canvas border border-hb-border p-5 sm:p-6 ${className}`.trim()}
       >
         <h3 className="text-hb-base font-bold text-hb-ink mb-2.5">
           제품 상세 사양
@@ -63,13 +63,13 @@ export function ProductStructuredDescription({
       className={`bg-white ${
         isCompact
           ? "pt-2"
-          : "p-5 sm:p-7 rounded-2xl border border-hb-border-warm shadow-2xs"
+          : "p-5 sm:p-7 rounded-md border border-hb-border"
       } ${className}`.trim()}
     >
       {/* 상단 타이틀 (full 모드 전용) */}
       {!isCompact && (
         <div className="pb-4 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-hb-lg sm:text-hb-xl font-extrabold tracking-[-0.02em] text-hb-ink">
+          <h2 className="text-hb-lg sm:text-hb-xl font-bold tracking-[-0.024em] text-hb-ink">
             제품 상세 사양
           </h2>
           <span className="text-hb-xs font-medium text-hb-text-muted">
@@ -79,7 +79,7 @@ export function ProductStructuredDescription({
       )}
 
       {/* 카테고리별 스펙 매트릭스 (상단 굵은 구분선 + 섹션별 수평 분할) */}
-      <div className="border-t-2 border-hb-ink divide-y divide-hb-border-warm">
+      <div className="border-t-2 border-hb-ink divide-y divide-hb-border">
         {sections.map((section) => (
           <div
             key={section.id}
@@ -92,8 +92,8 @@ export function ProductStructuredDescription({
             <h3
               className={
                 isCompact
-                  ? "text-hb-sm font-extrabold tracking-[-0.02em] text-hb-ink"
-                  : "text-hb-base sm:text-hb-lg font-extrabold tracking-[-0.02em] text-hb-ink mb-4 md:mb-0"
+                  ? "text-hb-sm font-bold tracking-[-0.018em] text-hb-ink"
+                  : "text-hb-base sm:text-hb-lg font-bold tracking-[-0.02em] text-hb-ink mb-4 md:mb-0"
               }
             >
               {section.title}

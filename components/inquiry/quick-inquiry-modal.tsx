@@ -81,17 +81,17 @@ export function QuickInquiryModal() {
       panelClassName="max-w-2xl w-full"
       closeOnOverlayClick={false}
     >
-      <div className="relative rounded-3xl bg-white border border-hb-border/80 shadow-floating overflow-hidden flex flex-col max-h-[90vh]">
-        {/* 토스/증권사 스타일 여백 중심 라이트 헤더 */}
-        <div className="bg-white px-6 pt-5 pb-2 sm:px-7 sm:pt-6 flex items-center justify-between gap-3 shrink-0">
-          <h2 className="text-hb-sm font-bold text-hb-text-secondary tracking-[-0.015em]">
+      <div className="relative rounded-lg bg-white border border-hb-border shadow-floating overflow-hidden flex flex-col max-h-[90vh]">
+        {/* 스위스 에디토리얼 라이트 헤더 */}
+        <div className="bg-white px-6 pt-5 pb-3 sm:px-7 sm:pt-6 border-b border-hb-border flex items-center justify-between gap-3 shrink-0">
+          <h2 className="text-hb-base font-bold text-hb-ink tracking-[-0.015em]">
             견적 문의
           </h2>
           <button
             type="button"
             onClick={closeModal}
             aria-label="닫기"
-            className="grid h-10 w-10 place-items-center rounded-full bg-hb-canvas text-hb-text-secondary hover:bg-hb-warm hover:text-hb-ink active:scale-[0.95] transition-[background-color,color,transform] duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+            className="grid h-9 w-9 place-items-center rounded bg-hb-canvas text-hb-text-secondary hover:bg-hb-warm hover:text-hb-ink active:scale-[0.95] transition-[background-color,color,transform] duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
           >
             <Icon d={ICON.close} className="w-5 h-5" />
           </button>

@@ -143,7 +143,7 @@ export function ShowroomTrustShowcase({
 
   const bottomTrustBar = (
     <ScrollReveal delayMs={60}>
-      <div className="flex flex-col gap-3 rounded-xl border border-hb-border bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-md border border-hb-border bg-hb-canvas px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-hb-xs sm:text-hb-sm text-hb-text-secondary">
           <span className="inline-flex items-center gap-1.5 font-bold text-hb-ink">
             <Icon
@@ -176,7 +176,7 @@ export function ShowroomTrustShowcase({
                 location: "home_showroom_trust_showcase",
               })
             }
-            className="hb-btn-primary hb-btn-pill min-h-[40px] h-10 px-5 text-hb-xs sm:text-hb-sm font-semibold whitespace-nowrap"
+            className="hb-btn-primary min-h-[40px] h-10 px-5 text-hb-xs sm:text-hb-sm font-semibold whitespace-nowrap"
           >
             <span>실매물 보기</span>
             <Icon d={ICON.arrow} className="w-3.5 h-3.5 text-white/80" />
@@ -194,11 +194,11 @@ export function ShowroomTrustShowcase({
         return (
           <li key={step.id} className="flex">
             <ScrollReveal
-              delayMs={index * 75}
+              delayMs={index * 60}
               variant="up"
               className="flex w-full"
             >
-              <div className="group hb-process-card flex w-full flex-col overflow-hidden rounded-xl border border-hb-border bg-white hover:border-hb-ink/35 hover:-translate-y-0.5 transition-[border-color,transform] duration-200">
+              <div className="group hb-process-card flex w-full flex-col overflow-hidden rounded-md border border-hb-border bg-white hover:border-hb-border-strong hover:-translate-y-0.5 transition-[border-color,transform] duration-200">
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-hb-surface-muted">
                   <Image
                     src={step.imageSrc}
@@ -251,14 +251,17 @@ export function ShowroomTrustShowcase({
     <section
       id="refurbish-process-section"
       aria-label="매입부터 배송·A/S까지, 4단계로 준비합니다"
-      className="border-b border-hb-border bg-hb-canvas py-14 sm:py-16"
+      className="border-b border-hb-border bg-white py-14 sm:py-20"
     >
       <div className="hb-container">
         {/* 모바일(<md): 헤더 + 4단계 순차 등장 카드 */}
         <div className="md:hidden">
           <ScrollReveal>
             <div className="max-w-2xl mb-7">
-              <h2 className="text-hb-2xl font-bold leading-[1.2] tracking-[-0.032em] text-hb-text-primary break-keep [text-wrap:balance]">
+              <p className="text-hb-xs font-semibold text-hb-brand-text tracking-tight">
+                QUALITY STANDARD
+              </p>
+              <h2 className="mt-1 text-hb-2xl font-bold leading-[1.2] tracking-[-0.032em] text-hb-text-primary break-keep [text-wrap:balance]">
                 매입부터 배송·A/S까지, 4단계로 준비합니다
               </h2>
               <p className="mt-2 text-hb-sm text-hb-text-secondary leading-[1.64] break-keep [text-wrap:pretty]">
@@ -286,9 +289,12 @@ export function ShowroomTrustShowcase({
               {/* 상단 고정 섹션 타이틀 */}
               <div className="shrink-0 flex items-end justify-between gap-6 pb-1">
                 <div className="max-w-2xl">
+                  <p className="text-hb-xs font-semibold text-hb-brand-text tracking-tight">
+                    QUALITY STANDARD
+                  </p>
                   <h2
                     id="refurbish-process-heading"
-                    className="text-hb-2xl lg:text-hb-3xl font-bold leading-[1.18] tracking-[-0.034em] text-hb-text-primary break-keep [text-wrap:balance]"
+                    className="mt-1 text-hb-2xl lg:text-hb-3xl font-bold leading-[1.2] tracking-[-0.032em] text-hb-text-primary break-keep [text-wrap:balance]"
                   >
                     매입부터 배송·A/S까지, 4단계로 준비합니다
                   </h2>
@@ -309,7 +315,7 @@ export function ShowroomTrustShowcase({
                       onClick={() => scrollToStep(activeStep - 1)}
                       disabled={activeStep === 0}
                       aria-label="이전 출고 공정 위로 이동"
-                      className="grid h-9 w-9 place-items-center rounded-full bg-white text-hb-ink border border-hb-border shadow-2xs hover:bg-hb-ink hover:text-white hover:border-hb-ink active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-[background-color,border-color,color,transform,opacity] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                      className="grid h-9 w-9 place-items-center rounded bg-hb-canvas text-hb-ink border border-hb-border hover:bg-hb-ink hover:text-white hover:border-hb-ink active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-[background-color,border-color,color,transform,opacity] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                     >
                       <Icon d={ICON.up} className="w-4 h-4" />
                     </button>
@@ -318,7 +324,7 @@ export function ShowroomTrustShowcase({
                       onClick={() => scrollToStep(activeStep + 1)}
                       disabled={activeStep === totalSteps - 1}
                       aria-label="다음 출고 공정 아래로 이동"
-                      className="grid h-9 w-9 place-items-center rounded-full bg-white text-hb-ink border border-hb-border shadow-2xs hover:bg-hb-ink hover:text-white hover:border-hb-ink active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-[background-color,border-color,color,transform,opacity] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                      className="grid h-9 w-9 place-items-center rounded bg-hb-canvas text-hb-ink border border-hb-border hover:bg-hb-ink hover:text-white hover:border-hb-ink active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-[background-color,border-color,color,transform,opacity] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                     >
                       <Icon d={ICON.down} className="w-4 h-4" />
                     </button>
@@ -327,10 +333,10 @@ export function ShowroomTrustShowcase({
               </div>
 
               {/* 중단: 1장 단일 통합 프레임 (좌측 7열 4:3 무잘림 사진 세로 슬라이드 + 우측 5열 핵심 점검 스튜디오 패널) */}
-              <div className="hb-slide-viewport rounded-xl border border-hb-border bg-white">
+              <div className="hb-slide-viewport rounded-md border border-hb-border bg-white">
                 <div className="grid grid-cols-12 h-full w-full">
                   {/* 좌측 7열: 1장 프레임 안에서 위·아래로 매끄럽게 전환되는 4:3 실물 사진 */}
-                  <div className="relative col-span-7 h-full overflow-hidden bg-hb-surface-muted">
+                  <div className="relative col-span-7 h-full overflow-hidden bg-hb-surface-muted border-r border-hb-border">
                     {REFURBISH_STEPS.map((step, index) => {
                       const isActive = index === activeStep;
                       const isPassed = index < activeStep;
@@ -438,10 +444,10 @@ export function ShowroomTrustShowcase({
                         type="button"
                         onClick={() => scrollToStep(index)}
                         aria-current={isActive ? "step" : undefined}
-                        className={`group relative flex w-full flex-col justify-between overflow-hidden rounded-xl border px-4 py-3.5 text-left transition-[opacity,border-color,background-color,transform] duration-250 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation] ${
+                        className={`group relative flex w-full flex-col justify-between overflow-hidden rounded-md border px-4 py-3.5 text-left transition-[opacity,border-color,background-color,transform] duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation] ${
                           isActive
                             ? "border-hb-ink bg-white opacity-100 -translate-y-0.5"
-                            : "border-hb-border bg-white/80 opacity-65 hover:opacity-100 hover:border-hb-border-strong hover:bg-white"
+                            : "border-hb-border bg-hb-canvas/70 opacity-75 hover:opacity-100 hover:border-hb-border-strong hover:bg-white"
                         }`}
                       >
                         {/* 상단 스크롤 연동 진행선 */}
@@ -453,7 +459,7 @@ export function ShowroomTrustShowcase({
                             ref={(el) => {
                               stepFillRefs.current[index] = el;
                             }}
-                            className="block h-full origin-left bg-hb-brand transition-transform duration-100 ease-out will-change-transform"
+                            className="block h-full origin-left bg-hb-orange transition-transform duration-100 ease-out will-change-transform"
                             style={{ transform: "scaleX(0)" }}
                           />
                         </span>

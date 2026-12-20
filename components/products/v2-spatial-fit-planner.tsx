@@ -184,11 +184,11 @@ export function V2SpatialFitPlanner({
     <section
       id="spatial-check-section"
       aria-label="설치 및 반입 환경 간단 확인"
-      className={`rounded-2xl border border-hb-border-warm bg-white p-5 sm:p-6 shadow-2xs scroll-mt-24 ${className}`.trim()}
+      className={`rounded-md border border-hb-border bg-white p-5 sm:p-6 scroll-mt-24 ${className}`.trim()}
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4 border-b border-hb-border-warm">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4 border-b border-hb-border">
         <div>
-          <h2 className="text-hb-base sm:text-hb-lg font-extrabold tracking-[-0.02em] text-hb-ink">
+          <h2 className="text-hb-base sm:text-hb-lg font-bold tracking-[-0.02em] text-hb-ink">
             {isAircon ? "어디에 설치하시나요?" : "어떻게 반입하시나요?"}
           </h2>
           <p className="mt-1 text-hb-xs sm:text-hb-sm text-hb-text-muted break-keep">
@@ -217,7 +217,7 @@ export function V2SpatialFitPlanner({
               type="button"
               aria-pressed={active}
               onClick={() => setSelectedId(opt.id)}
-              className={`group flex min-h-[84px] sm:min-h-[92px] flex-col justify-between rounded-xl border p-3.5 sm:p-4 text-left transition-[background-color,border-color,transform] duration-150 active:scale-[0.985] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation] ${
+              className={`group flex min-h-[84px] sm:min-h-[92px] flex-col justify-between rounded-md border p-3.5 sm:p-4 text-left transition-[background-color,border-color,transform] duration-150 active:scale-[0.985] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation] ${
                 active
                   ? "border-hb-ink bg-hb-ink text-white"
                   : "border-hb-border bg-white text-hb-ink hover:border-hb-ink hover:bg-hb-canvas"
@@ -229,7 +229,7 @@ export function V2SpatialFitPlanner({
                 </span>
                 <span
                   aria-hidden="true"
-                  className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full border transition-colors ${
+                  className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded border transition-colors ${
                     active
                       ? "border-hb-orange bg-hb-orange text-white"
                       : "border-hb-border-strong bg-white text-transparent"
@@ -253,10 +253,10 @@ export function V2SpatialFitPlanner({
       {/* 선택 시 1줄 결과 + 간결 액션 */}
       {selected && (
         <div
-          className={`mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border px-4 py-3.5 ${
+          className={`mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-md border px-4 py-3.5 ${
             selected.tone === "warn"
-              ? "border-hb-orange/40 bg-hb-orange/5"
-              : "border-hb-border-warm bg-hb-canvas"
+              ? "border-hb-orange/40 bg-hb-orange-soft"
+              : "border-hb-border bg-hb-canvas"
           }`}
         >
           <p className="text-hb-xs sm:text-hb-sm font-medium text-hb-ink leading-relaxed break-keep">
@@ -265,13 +265,13 @@ export function V2SpatialFitPlanner({
           <div className="flex items-center gap-2 shrink-0">
             <a
               href={smsHref(STORE.mobile, smsBody)}
-              className="inline-flex h-9 items-center justify-center rounded-lg border border-hb-border-strong bg-white px-3 text-hb-xs font-bold text-hb-ink hover:border-hb-ink transition-colors whitespace-nowrap"
+              className="inline-flex h-9 items-center justify-center rounded border border-hb-border-strong bg-white px-3 text-hb-xs font-bold text-hb-ink hover:border-hb-ink transition-colors whitespace-nowrap"
             >
               문자 확인
             </a>
             <Link
               href={inquiryHref}
-              className="inline-flex h-9 items-center justify-center rounded-lg bg-hb-ink px-3.5 text-hb-xs font-bold text-white hover:bg-hb-orange transition-colors whitespace-nowrap"
+              className="inline-flex h-9 items-center justify-center rounded bg-hb-ink px-3.5 text-hb-xs font-bold text-white hover:bg-hb-orange transition-colors whitespace-nowrap"
             >
               이 조건으로 문의
             </Link>

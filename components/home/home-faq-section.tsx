@@ -47,7 +47,7 @@ export function HomeFaqSection({
   return (
     <section
       id="faq-section"
-      className="hb-section-deferred border-b border-hb-border bg-white py-14 sm:py-20"
+      className="hb-section-deferred border-b border-hb-border bg-hb-canvas py-14 sm:py-20"
       aria-labelledby="faq-title"
     >
       <div className="hb-container">
@@ -55,9 +55,12 @@ export function HomeFaqSection({
         <ScrollReveal>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0">
+              <p className="text-hb-xs font-semibold text-hb-brand-text tracking-tight">
+                FREQUENT QUESTIONS
+              </p>
               <h2
                 id="faq-title"
-                className="text-hb-2xl sm:text-hb-3xl font-bold tracking-[-0.034em] text-hb-ink leading-[1.18] break-keep [text-wrap:balance]"
+                className="mt-1 text-hb-2xl sm:text-hb-3xl font-bold tracking-[-0.032em] text-hb-ink leading-[1.2] break-keep [text-wrap:balance]"
               >
                 자주 묻는 질문
               </h2>
@@ -67,14 +70,14 @@ export function HomeFaqSection({
               <button
                 type="button"
                 onClick={() => onOpenInquiry("구매 문의")}
-                className="hb-btn-primary h-10 px-4 text-hb-xs sm:text-hb-sm font-bold active:scale-[0.98] cursor-pointer [touch-action:manipulation]"
+                className="hb-btn-primary h-10 px-4 text-hb-xs sm:text-hb-sm font-semibold active:scale-[0.98] cursor-pointer [touch-action:manipulation]"
               >
                 <Icon d={ICON.chat} className="h-4 w-4" />
                 <span>1:1 문의하기</span>
               </button>
               <a
                 href={telHref(STORE.tel)}
-                className="hb-btn-outline h-10 px-4 text-hb-xs sm:text-hb-sm font-bold tabular-nums [touch-action:manipulation]"
+                className="hb-btn-outline h-10 px-4 text-hb-xs sm:text-hb-sm font-semibold tabular-nums [touch-action:manipulation]"
               >
                 <Icon d={ICON.phone} className="h-4 w-4 text-hb-brand-text" />
                 <span>{STORE.tel}</span>
@@ -84,8 +87,8 @@ export function HomeFaqSection({
         </ScrollReveal>
 
         {/* 풀와이드 에디토리얼 Q/A 아코디언 리스트 */}
-        <ScrollReveal delayMs={80}>
-          <div className="mt-8 sm:mt-10 border-t-2 border-hb-ink">
+        <ScrollReveal delayMs={60}>
+          <div className="mt-8 sm:mt-10 border-t-2 border-hb-ink bg-white rounded-b-md border-x border-hb-border">
             {CORE_FAQS.map((f, i) => {
               const open = openFaq === i;
               const num = String(i + 1).padStart(2, "0");
@@ -93,7 +96,7 @@ export function HomeFaqSection({
                 <div
                   key={f.q}
                   className={`border-b border-hb-border transition-colors ${
-                    open ? "bg-hb-canvas/80" : "bg-white hover:bg-hb-canvas/40"
+                    open ? "bg-hb-canvas/60" : "bg-white hover:bg-hb-canvas/35"
                   }`}
                 >
                   <h3>
@@ -103,14 +106,14 @@ export function HomeFaqSection({
                       aria-expanded={open}
                       aria-controls={`faq-a-${i}`}
                       onClick={() => setOpenFaq(open ? null : i)}
-                      className="flex w-full items-center justify-between gap-4 sm:gap-6 px-2 py-5 sm:px-4 sm:py-6 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-ink [touch-action:manipulation]"
+                      className="flex w-full items-center justify-between gap-4 sm:gap-6 px-4 py-5 sm:px-6 sm:py-5 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-ink [touch-action:manipulation]"
                     >
                       <span className="flex items-center gap-3.5 sm:gap-5 min-w-0">
                         <span
-                          className={`grid h-8 w-8 sm:h-9 sm:w-9 shrink-0 place-items-center rounded-md font-mono text-hb-xs sm:text-hb-sm font-bold tabular-nums transition-colors ${
+                          className={`grid h-8 w-8 sm:h-9 sm:w-9 shrink-0 place-items-center rounded font-mono text-hb-xs sm:text-hb-sm font-bold tabular-nums transition-colors ${
                             open
-                              ? "bg-hb-brand text-white"
-                              : "border border-hb-border-strong bg-white text-hb-ink"
+                              ? "bg-hb-orange text-white"
+                              : "border border-hb-border-strong bg-hb-canvas text-hb-ink"
                           }`}
                           aria-hidden="true"
                         >
@@ -126,7 +129,7 @@ export function HomeFaqSection({
                         }`}
                         aria-hidden="true"
                       >
-                        <Icon d={ICON.plus} className="h-5 w-5 sm:h-6 sm:w-6" />
+                        <Icon d={ICON.plus} className="h-5 w-5" />
                       </span>
                     </button>
                   </h3>
@@ -140,10 +143,10 @@ export function HomeFaqSection({
                     className="hb-faq-panel"
                   >
                     <div className="hb-faq-panel-inner">
-                      <div className="px-2 pb-6 sm:px-4 sm:pb-7">
+                      <div className="px-4 pb-6 sm:px-6 sm:pb-6">
                         <div className="flex items-start gap-3.5 sm:gap-5 sm:pr-12">
                           <span
-                            className="grid h-8 w-8 sm:h-9 sm:w-9 shrink-0 place-items-center rounded-md bg-hb-ink text-white font-mono text-hb-xs sm:text-hb-sm font-bold"
+                            className="grid h-8 w-8 sm:h-9 sm:w-9 shrink-0 place-items-center rounded bg-hb-ink text-white font-mono text-hb-xs sm:text-hb-sm font-bold"
                             aria-hidden="true"
                           >
                             A

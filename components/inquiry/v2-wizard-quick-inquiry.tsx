@@ -681,10 +681,10 @@ export function V2InquirySectionWithWizard({
       <div
         role="status"
         aria-live="polite"
-        className="rounded-2xl border border-hb-border bg-white p-6 sm:p-8 shadow-2xs space-y-6"
+        className="rounded-md border border-hb-border bg-white p-6 sm:p-8 space-y-6"
       >
         <div className="text-center space-y-3">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-hb-trust/10 text-hb-trust">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-md border border-hb-trust/25 bg-hb-trust-soft text-hb-trust">
             <Icon d={ICON.check} className="w-6 h-6" />
           </div>
           <div className="space-y-1.5">
@@ -791,7 +791,7 @@ export function V2InquirySectionWithWizard({
         className={
           variant === "embedded"
             ? "space-y-5"
-            : "rounded-2xl border border-hb-border bg-white p-5 sm:p-7 shadow-2xs space-y-5"
+            : "rounded-md border border-hb-border bg-white p-5 sm:p-7 space-y-5"
         }
       >
         {/* 상단 슬림 프로그레스 바 + 이전 단계 */}
@@ -801,7 +801,7 @@ export function V2InquirySectionWithWizard({
               <button
                 type="button"
                 onClick={() => navigateStep(previousStep)}
-                className="inline-flex items-center gap-1.5 -ml-1.5 rounded-lg px-2 py-1 text-hb-xs sm:text-hb-sm font-semibold text-hb-text-secondary hover:bg-hb-warm hover:text-hb-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                className="inline-flex items-center gap-1.5 -ml-1.5 rounded px-2 py-1 text-hb-xs sm:text-hb-sm font-semibold text-hb-text-secondary hover:bg-hb-warm hover:text-hb-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
               >
                 <Icon d={ICON.left} className="w-4 h-4" />
                 <span>이전 단계</span>
@@ -834,10 +834,10 @@ export function V2InquirySectionWithWizard({
             aria-valuenow={progressPercent}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="h-1.5 w-full overflow-hidden rounded-full bg-hb-warm"
+            className="h-1.5 w-full overflow-hidden rounded-sm bg-hb-warm"
           >
             <div
-              className="h-full w-full origin-left rounded-full bg-hb-orange transition-transform duration-300 ease-out"
+              className="h-full w-full origin-left bg-hb-orange transition-transform duration-300 ease-out"
               style={{ transform: `scaleX(${progressPercent / 100})` }}
             />
           </div>
@@ -856,7 +856,7 @@ export function V2InquirySectionWithWizard({
             </div>
 
             {basketItems.length > 0 && (
-              <div className="rounded-2xl bg-hb-orange-subtle px-4 py-3.5 text-hb-xs sm:text-hb-sm text-hb-ink flex flex-wrap items-center justify-between gap-2.5">
+              <div className="rounded-md border border-hb-orange-border bg-hb-orange-subtle px-4 py-3.5 text-hb-xs sm:text-hb-sm text-hb-ink flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2">
                   <Icon d={ICON.bag} className="w-4 h-4 text-hb-brand-text shrink-0" />
                   <span className="font-bold">
@@ -905,7 +905,7 @@ export function V2InquirySectionWithWizard({
                       setStep1Hint(null);
                       setStep(1);
                     }}
-                    className="group flex min-h-[144px] sm:min-h-[160px] flex-col justify-between rounded-2xl border border-transparent bg-hb-canvas p-5 sm:p-6 text-left transition-[background-color,border-color,transform] duration-150 hover:border-hb-orange-border hover:bg-hb-orange-subtle/70 active:scale-[0.975] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-orange focus-visible:ring-offset-1 [touch-action:manipulation]"
+                    className="group flex min-h-[144px] sm:min-h-[160px] flex-col justify-between rounded-md border border-hb-border bg-hb-canvas p-5 sm:p-6 text-left transition-[background-color,border-color,transform] duration-150 hover:border-hb-navy hover:bg-white active:scale-[0.985] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy focus-visible:ring-offset-1 [touch-action:manipulation]"
                   >
                     <div className="flex w-full items-start justify-between gap-2">
                       <InquiryTypeTileIcon type={t} />
@@ -941,7 +941,7 @@ export function V2InquirySectionWithWizard({
             </div>
 
             {!isSell && fixedType !== "내 물건 팔기" && basketItems.length > 0 && (
-              <div className="rounded-xl border border-hb-border-strong bg-hb-canvas px-4 py-3 text-hb-xs sm:text-hb-sm text-hb-ink flex flex-wrap items-center justify-between gap-2.5">
+              <div className="rounded-md border border-hb-border-strong bg-hb-canvas px-4 py-3 text-hb-xs sm:text-hb-sm text-hb-ink flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2">
                   <Icon d={ICON.bag} className="w-4 h-4 text-hb-brand-text shrink-0" />
                   <span className="font-semibold">
@@ -991,17 +991,17 @@ export function V2InquirySectionWithWizard({
                 {selectedFiles.length === 0 ? (
                   <div className="space-y-2.5">
                     <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-                      <label className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-dashed border-hb-border-strong bg-hb-canvas p-2.5 sm:p-3 hover:border-hb-ink hover:bg-hb-warm transition-all focus-within:ring-2 focus-within:ring-hb-ink [touch-action:manipulation]">
-                        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-white">
+                      <label className="group flex cursor-pointer flex-col overflow-hidden rounded-md border border-dashed border-hb-border-strong bg-hb-canvas p-2.5 sm:p-3 hover:border-hb-ink hover:bg-hb-warm transition-all focus-within:ring-2 focus-within:ring-hb-ink [touch-action:manipulation]">
+                        <div className="relative aspect-[16/10] w-full overflow-hidden rounded bg-white border border-hb-border">
                           <SafeImg
                             src="/images/guide-slot-front.webp"
                             alt="제품 정면 사진 촬영 예시"
                             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                           />
-                          <span className="absolute left-2 top-2 inline-flex items-center rounded-full bg-white/95 px-2 py-0.5 font-mono text-hb-xs font-bold text-hb-ink shadow-xs tabular-nums">
+                          <span className="absolute left-2 top-2 inline-flex items-center rounded bg-white/95 px-2 py-0.5 font-mono text-hb-xs font-bold text-hb-ink border border-hb-border tabular-nums">
                             01
                           </span>
-                          <span className="absolute bottom-2 right-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-hb-ink shadow-sm">
+                          <span className="absolute bottom-2 right-2 inline-flex h-7 w-7 items-center justify-center rounded bg-white/95 text-hb-ink border border-hb-border">
                             <Icon d={ICON.camera} className="w-3.5 h-3.5" />
                           </span>
                         </div>
@@ -1022,17 +1022,17 @@ export function V2InquirySectionWithWizard({
                         />
                       </label>
 
-                      <label className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-dashed border-hb-orange-border bg-hb-orange-subtle p-2.5 sm:p-3 hover:border-hb-orange transition-all focus-within:ring-2 focus-within:ring-hb-ink [touch-action:manipulation]">
-                        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-white">
+                      <label className="group flex cursor-pointer flex-col overflow-hidden rounded-md border border-dashed border-hb-orange-border bg-hb-orange-subtle p-2.5 sm:p-3 hover:border-hb-orange transition-all focus-within:ring-2 focus-within:ring-hb-ink [touch-action:manipulation]">
+                        <div className="relative aspect-[16/10] w-full overflow-hidden rounded bg-white border border-hb-orange-border">
                           <SafeImg
                             src="/images/guide-slot-sticker.webp"
                             alt="모델명·연식 스티커 촬영 예시"
                             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                           />
-                          <span className="absolute left-2 top-2 inline-flex items-center rounded-full bg-hb-orange px-2 py-0.5 text-hb-xs font-bold text-white shadow-xs leading-none">
+                          <span className="absolute left-2 top-2 inline-flex items-center rounded bg-hb-orange px-2 py-0.5 text-hb-xs font-bold text-white leading-none">
                             견적 핵심
                           </span>
-                          <span className="absolute bottom-2 right-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-hb-orange text-white shadow-sm">
+                          <span className="absolute bottom-2 right-2 inline-flex h-7 w-7 items-center justify-center rounded bg-hb-orange text-white">
                             <Icon d={ICON.camera} className="w-3.5 h-3.5" />
                           </span>
                         </div>
@@ -1054,7 +1054,7 @@ export function V2InquirySectionWithWizard({
                       </label>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 rounded-xl border border-hb-border bg-white px-3.5 py-2.5 text-hb-xs">
+                    <div className="flex items-center justify-between gap-2 rounded-md border border-hb-border bg-white px-3.5 py-2.5 text-hb-xs">
                       <p className="min-w-0 text-hb-text-secondary leading-snug break-keep">
                         <strong className="font-bold text-hb-ink">
                           {nameplateGuide.title}:
@@ -1071,7 +1071,7 @@ export function V2InquirySectionWithWizard({
                     </div>
                   </div>
                 ) : (
-                  <div className="rounded-xl border border-hb-border bg-hb-canvas p-4 space-y-3">
+                  <div className="rounded-md border border-hb-border bg-hb-canvas p-4 space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-hb-sm font-bold text-hb-ink">
                         첨부 사진
@@ -1092,7 +1092,7 @@ export function V2InquirySectionWithWizard({
                       {filePreviews.map((src, i) => (
                         <div
                           key={src}
-                          className="relative aspect-square w-20 overflow-hidden rounded-xl bg-white border border-hb-border shrink-0"
+                          className="relative aspect-square w-20 overflow-hidden rounded bg-white border border-hb-border shrink-0"
                         >
                           <SafeImg
                             src={src}
@@ -1105,7 +1105,7 @@ export function V2InquirySectionWithWizard({
                             aria-label={`사진 ${i + 1} 제거`}
                             className="group/del absolute right-0 top-0 grid h-9 w-9 place-items-center cursor-pointer focus-visible:outline-none [touch-action:manipulation]"
                           >
-                            <span className="grid h-6 w-6 place-items-center rounded-full bg-hb-ink/80 text-white group-hover/del:bg-hb-orange group-focus-visible/del:ring-2 group-focus-visible/del:ring-white transition-colors">
+                            <span className="grid h-6 w-6 place-items-center rounded bg-hb-ink/85 text-white group-hover/del:bg-hb-orange group-focus-visible/del:ring-2 group-focus-visible/del:ring-white transition-colors">
                               <Icon d={ICON.close} className="w-3.5 h-3.5" />
                             </span>
                           </button>
@@ -1113,7 +1113,7 @@ export function V2InquirySectionWithWizard({
                       ))}
 
                       {selectedFiles.length < MAX_INQUIRY_PHOTOS && (
-                        <label className="flex aspect-square w-20 cursor-pointer flex-col items-center justify-center rounded-xl bg-white text-hb-xs font-semibold text-hb-text-secondary border border-dashed border-hb-border-strong hover:text-hb-brand-text hover:border-hb-orange transition-colors shrink-0 focus-within:ring-2 focus-within:ring-hb-ink [touch-action:manipulation]">
+                        <label className="flex aspect-square w-20 cursor-pointer flex-col items-center justify-center rounded bg-white text-hb-xs font-semibold text-hb-text-secondary border border-dashed border-hb-border-strong hover:text-hb-brand-text hover:border-hb-orange transition-colors shrink-0 focus-within:ring-2 focus-within:ring-hb-ink [touch-action:manipulation]">
                           <Icon d={ICON.plus} className="w-4 h-4" />
                           <span className="mt-1">사진 추가</span>
                           <input
@@ -1131,7 +1131,7 @@ export function V2InquirySectionWithWizard({
                     {sellNameplateStatus === "checking" && (
                       <div
                         role="status"
-                        className="rounded-xl border border-hb-border bg-white px-3.5 py-2.5 text-hb-xs font-medium text-hb-text-secondary"
+                        className="rounded-md border border-hb-border bg-white px-3.5 py-2.5 text-hb-xs font-medium text-hb-text-secondary"
                       >
                         모델명·제조년월 스티커가 포함됐는지 확인하고 있어요...
                       </div>
@@ -1141,7 +1141,7 @@ export function V2InquirySectionWithWizard({
                       sellNameplateStatus === "unreadable_label") && (
                       <div
                         role="status"
-                        className="rounded-xl border border-amber-300 bg-amber-50 p-3.5 space-y-2.5"
+                        className="rounded-md border border-amber-300 bg-amber-50 p-3.5 space-y-2.5"
                       >
                         <div className="space-y-1">
                           <p className="text-hb-xs sm:text-hb-sm font-bold text-amber-900 leading-snug break-keep">
@@ -1169,7 +1169,7 @@ export function V2InquirySectionWithWizard({
                             onClick={() =>
                               setShowManualYearFallback((prev) => !prev)
                             }
-                            className="h-9 rounded-lg border border-amber-300 bg-white px-3 text-hb-xs font-semibold text-amber-900 hover:bg-amber-100 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                            className="h-9 rounded border border-amber-300 bg-white px-3 text-hb-xs font-semibold text-amber-900 hover:bg-amber-100 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                           >
                             {showManualYearFallback
                               ? "연식 선택 닫기"
@@ -1180,7 +1180,7 @@ export function V2InquirySectionWithWizard({
                     )}
 
                     {sellNameplateStatus === "label_verified" && (
-                      <div className="rounded-xl border border-hb-trust/30 bg-hb-trust-soft px-3.5 py-2.5 text-hb-xs text-hb-trust leading-relaxed">
+                      <div className="rounded-md border border-hb-trust/30 bg-hb-trust-soft px-3.5 py-2.5 text-hb-xs text-hb-trust leading-relaxed">
                         <strong className="font-bold text-hb-ink">
                           명판 확인 완료 ·
                         </strong>{" "}
@@ -1197,7 +1197,7 @@ export function V2InquirySectionWithWizard({
                     )}
 
                     {sellNameplateStatus === "manual_provided" && (
-                      <div className="flex items-center justify-between gap-2 rounded-xl border border-hb-trust/30 bg-hb-trust-soft px-3.5 py-2.5 text-hb-xs text-hb-trust">
+                      <div className="flex items-center justify-between gap-2 rounded-md border border-hb-trust/30 bg-hb-trust-soft px-3.5 py-2.5 text-hb-xs text-hb-trust">
                         <span className="break-keep">
                           <strong className="font-bold text-hb-ink">
                             연식·모델 정보 입력됨 ·
@@ -1219,7 +1219,7 @@ export function V2InquirySectionWithWizard({
                     )}
 
                     {sellNameplateStatus === "unchecked" && (
-                      <div className="rounded-xl border border-hb-border bg-white px-3.5 py-2.5 space-y-2 text-hb-xs">
+                      <div className="rounded-md border border-hb-border bg-white px-3.5 py-2.5 space-y-2 text-hb-xs">
                         <p className="text-hb-text-secondary leading-snug break-keep">
                           <strong className="font-bold text-hb-ink">
                             모델명·제조년월 스티커
@@ -1231,7 +1231,7 @@ export function V2InquirySectionWithWizard({
                             <button
                               type="button"
                               onClick={() => sellExtraPhotoInputRef.current?.click()}
-                              className="h-8 rounded-lg border border-hb-border-strong bg-hb-canvas px-2.5 text-hb-xs font-semibold text-hb-ink hover:border-hb-ink cursor-pointer whitespace-nowrap"
+                              className="h-8 rounded border border-hb-border-strong bg-hb-canvas px-2.5 text-hb-xs font-semibold text-hb-ink hover:border-hb-ink cursor-pointer whitespace-nowrap"
                             >
                               스티커 사진 추가
                             </button>
@@ -1241,7 +1241,7 @@ export function V2InquirySectionWithWizard({
                             onClick={() =>
                               setShowManualYearFallback((prev) => !prev)
                             }
-                            className="h-8 rounded-lg border border-hb-border bg-white px-2.5 text-hb-xs font-semibold text-hb-text-secondary hover:text-hb-ink cursor-pointer whitespace-nowrap"
+                            className="h-8 rounded border border-hb-border bg-white px-2.5 text-hb-xs font-semibold text-hb-text-secondary hover:text-hb-ink cursor-pointer whitespace-nowrap"
                           >
                             연식·모델명 직접 선택
                           </button>
@@ -1250,7 +1250,7 @@ export function V2InquirySectionWithWizard({
                     )}
 
                     {showManualYearFallback && (
-                      <div className="rounded-xl border border-hb-border bg-white p-3.5 space-y-2.5">
+                      <div className="rounded-md border border-hb-border bg-white p-3.5 space-y-2.5">
                         <span className="block text-hb-xs font-bold text-hb-ink">
                           대략적인 제조 연식 선택
                         </span>
@@ -1267,7 +1267,7 @@ export function V2InquirySectionWithWizard({
                                     prev === chip ? "" : chip
                                   )
                                 }
-                                className={`h-8 rounded-lg border px-2.5 text-hb-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
+                                className={`h-8 rounded border px-2.5 text-hb-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
                                   active
                                     ? "border-hb-ink bg-hb-ink text-white"
                                     : "border-hb-border bg-hb-canvas text-hb-text-secondary hover:border-hb-ink"
@@ -1284,7 +1284,7 @@ export function V2InquirySectionWithWizard({
                           onChange={(e) => setManualModel(e.target.value)}
                           placeholder="모델명 (아실 때만 입력 · 예: WF21T6000KP)"
                           aria-label="모델명 직접 입력"
-                          className="w-full h-10 rounded-lg border border-hb-border-warm bg-white px-3 text-hb-xs sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted focus:border-hb-ink focus:outline-none"
+                          className="w-full h-10 rounded border border-hb-border-strong bg-white px-3 text-hb-xs sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted focus:border-hb-ink focus:outline-none"
                         />
                       </div>
                     )}
@@ -1316,21 +1316,21 @@ export function V2InquirySectionWithWizard({
                       type="button"
                       aria-pressed={active}
                       onClick={() => toggleCategory(cat)}
-                      className={`group relative flex min-h-[156px] sm:min-h-[172px] flex-col items-center justify-center rounded-2xl border px-3.5 py-5 sm:px-4 sm:py-5 text-center transition-[background-color,border-color,box-shadow,transform] duration-150 active:scale-[0.975] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-orange focus-visible:ring-offset-1 [touch-action:manipulation] ${
+                      className={`group relative flex min-h-[156px] sm:min-h-[172px] flex-col items-center justify-center rounded-md border px-3.5 py-5 sm:px-4 sm:py-5 text-center transition-[background-color,border-color,transform] duration-150 active:scale-[0.985] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy focus-visible:ring-offset-1 [touch-action:manipulation] ${
                         active
-                          ? "border-hb-orange bg-hb-orange-subtle/80 text-hb-ink shadow-xs ring-1 ring-hb-orange/20"
-                          : "border-transparent bg-hb-canvas text-hb-ink hover:border-hb-orange-border hover:bg-hb-orange-subtle/50"
+                          ? "border-hb-orange bg-hb-orange-subtle/80 text-hb-ink ring-1 ring-hb-orange/20"
+                          : "border-hb-border bg-hb-canvas text-hb-ink hover:border-hb-navy hover:bg-white"
                       }`}
                     >
                       <span
                         aria-hidden="true"
-                        className={`absolute right-3 top-3 grid h-6 w-6 shrink-0 place-items-center rounded-full border transition-colors ${
+                        className={`absolute right-3 top-3 grid h-5 w-5 shrink-0 place-items-center rounded border transition-colors ${
                           active
                             ? "border-hb-orange bg-hb-orange text-white"
-                            : "border-hb-border-strong/80 bg-white text-transparent group-hover:border-hb-orange/60"
+                            : "border-hb-border-strong bg-white text-transparent group-hover:border-hb-navy/60"
                         }`}
                       >
-                        <Icon d={ICON.check} className="w-3.5 h-3.5" />
+                        <Icon d={ICON.check} className="w-3 h-3" />
                       </span>
 
                       <CategoryJellyIcon category={cat} size="lg" />
@@ -1354,10 +1354,10 @@ export function V2InquirySectionWithWizard({
                 type="button"
                 aria-pressed={otherCategoryActive}
                 onClick={() => toggleCategory(WIZARD_OTHER_CATEGORY)}
-                className={`group flex min-h-[60px] w-full items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 text-left transition-[background-color,border-color,transform] duration-150 active:scale-[0.985] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-orange focus-visible:ring-offset-1 [touch-action:manipulation] ${
+                className={`group flex min-h-[60px] w-full items-center justify-between gap-3 rounded-md border px-4 py-2.5 text-left transition-[background-color,border-color,transform] duration-150 active:scale-[0.985] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy focus-visible:ring-offset-1 [touch-action:manipulation] ${
                   otherCategoryActive
                     ? "border-hb-orange bg-hb-orange-subtle/80 text-hb-ink ring-1 ring-hb-orange/20"
-                    : "border-transparent bg-hb-canvas text-hb-ink hover:border-hb-orange-border hover:bg-hb-orange-subtle/50"
+                    : "border-hb-border bg-hb-canvas text-hb-ink hover:border-hb-navy hover:bg-white"
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -1375,13 +1375,13 @@ export function V2InquirySectionWithWizard({
                 </div>
                 <span
                   aria-hidden="true"
-                  className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border transition-colors ${
+                  className={`grid h-5 w-5 shrink-0 place-items-center rounded border transition-colors ${
                     otherCategoryActive
                       ? "border-hb-orange bg-hb-orange text-white"
-                      : "border-hb-border-strong/80 bg-white text-transparent group-hover:border-hb-orange/60"
+                      : "border-hb-border-strong bg-white text-transparent group-hover:border-hb-navy/60"
                   }`}
                 >
-                  <Icon d={ICON.check} className="w-3.5 h-3.5" />
+                  <Icon d={ICON.check} className="w-3 h-3" />
                 </span>
               </button>
             </div>
@@ -1389,7 +1389,7 @@ export function V2InquirySectionWithWizard({
             {step1Hint && (
               <p
                 role="alert"
-                className="rounded-xl border border-hb-orange/30 bg-hb-orange/5 px-3.5 py-2.5 text-hb-xs font-semibold text-hb-brand-text"
+                className="rounded-md border border-hb-orange/30 bg-hb-orange-subtle px-3.5 py-2.5 text-hb-xs font-semibold text-hb-brand-text"
               >
                 {step1Hint}
               </p>
@@ -1400,10 +1400,10 @@ export function V2InquirySectionWithWizard({
               <button
                 type="button"
                 onClick={goToPhotoStep}
-                className={`flex h-12 sm:h-14 w-full items-center justify-center gap-2 rounded-2xl px-6 text-hb-sm sm:text-hb-base font-bold transition-[background-color,color,transform] duration-150 active:scale-[0.985] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-orange focus-visible:ring-offset-2 [touch-action:manipulation] ${
+                className={`flex h-12 sm:h-[52px] w-full items-center justify-center gap-2 rounded px-6 text-hb-sm sm:text-hb-base font-bold transition-[background-color,color,transform] duration-150 active:scale-[0.985] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-orange focus-visible:ring-offset-2 [touch-action:manipulation] ${
                   step1Cta.ready
                     ? "bg-hb-orange text-white hover:bg-hb-orange-hover"
-                    : "bg-hb-canvas text-hb-text-muted hover:bg-hb-warm"
+                    : "border border-hb-border bg-hb-canvas text-hb-text-muted hover:bg-hb-warm"
                 }`}
               >
                 <span>{step1Cta.label}</span>
@@ -1428,7 +1428,7 @@ export function V2InquirySectionWithWizard({
             {/* 사진 업로드 영역 */}
             <div className="space-y-3">
               {selectedFiles.length === 0 ? (
-                <label className="group flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-hb-border-strong bg-hb-canvas px-5 py-8 text-center cursor-pointer hover:border-hb-ink hover:bg-hb-warm transition-colors focus-within:ring-2 focus-within:ring-hb-ink [touch-action:manipulation]">
+                <label className="group flex flex-col items-center justify-center gap-2 rounded-md border border-dashed border-hb-border-strong bg-hb-canvas px-5 py-8 text-center cursor-pointer hover:border-hb-ink hover:bg-hb-warm transition-colors focus-within:ring-2 focus-within:ring-hb-ink [touch-action:manipulation]">
                   <Icon d={ICON.camera} className="w-6 h-6 text-hb-brand-text" />
                   <div className="space-y-0.5">
                     <p className="text-hb-sm font-bold text-hb-ink">
@@ -1447,7 +1447,7 @@ export function V2InquirySectionWithWizard({
                   />
                 </label>
               ) : (
-                <div className="rounded-xl border border-hb-border bg-hb-canvas p-4 space-y-3.5">
+                <div className="rounded-md border border-hb-border bg-hb-canvas p-4 space-y-3.5">
                   <div className="flex items-center justify-between">
                     <span className="text-hb-sm font-bold text-hb-ink">
                       첨부된 사진
@@ -1461,7 +1461,7 @@ export function V2InquirySectionWithWizard({
                     {filePreviews.map((src, i) => (
                       <div
                         key={src}
-                        className="relative aspect-square w-20 sm:w-24 overflow-hidden rounded-xl bg-white border border-hb-border shrink-0"
+                        className="relative aspect-square w-20 sm:w-24 overflow-hidden rounded bg-white border border-hb-border shrink-0"
                       >
                         <SafeImg
                           src={src}
@@ -1474,7 +1474,7 @@ export function V2InquirySectionWithWizard({
                           aria-label={`사진 ${i + 1} 제거`}
                           className="group/del absolute right-0 top-0 grid h-9 w-9 place-items-center cursor-pointer focus-visible:outline-none [touch-action:manipulation]"
                         >
-                          <span className="grid h-6 w-6 place-items-center rounded-full bg-hb-ink/80 text-white group-hover/del:bg-hb-orange group-focus-visible/del:ring-2 group-focus-visible/del:ring-white transition-colors">
+                          <span className="grid h-6 w-6 place-items-center rounded bg-hb-ink/85 text-white group-hover/del:bg-hb-orange group-focus-visible/del:ring-2 group-focus-visible/del:ring-white transition-colors">
                             <Icon d={ICON.close} className="w-3.5 h-3.5" />
                           </span>
                         </button>
@@ -1482,7 +1482,7 @@ export function V2InquirySectionWithWizard({
                     ))}
 
                     {selectedFiles.length < MAX_INQUIRY_PHOTOS && (
-                      <label className="flex aspect-square w-20 sm:w-24 cursor-pointer flex-col items-center justify-center rounded-xl bg-white text-hb-xs font-semibold text-hb-text-secondary border border-dashed border-hb-border-strong hover:text-hb-brand-text hover:border-hb-orange transition-colors shrink-0 focus-within:ring-2 focus-within:ring-hb-ink [touch-action:manipulation]">
+                      <label className="flex aspect-square w-20 sm:w-24 cursor-pointer flex-col items-center justify-center rounded bg-white text-hb-xs font-semibold text-hb-text-secondary border border-dashed border-hb-border-strong hover:text-hb-brand-text hover:border-hb-orange transition-colors shrink-0 focus-within:ring-2 focus-within:ring-hb-ink [touch-action:manipulation]">
                         <Icon d={ICON.plus} className="w-5 h-5" />
                         <span className="mt-1">추가</span>
                         <input
@@ -1533,7 +1533,7 @@ export function V2InquirySectionWithWizard({
 
               {/* 촬영 참고 가이드 (팔기 제외 항상 펼침 · 이미지 단독 노출) */}
               {!isSell && (
-                <div className="overflow-hidden rounded-2xl border border-hb-border bg-white">
+                <div className="overflow-hidden rounded-md border border-hb-border bg-white">
                   <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-hb-border">
                     <div className="flex items-center gap-2 text-hb-xs sm:text-hb-sm font-semibold text-hb-ink">
                       <Icon
@@ -1604,19 +1604,19 @@ export function V2InquirySectionWithWizard({
 
             {/* 선택한 항목 1줄 요약 칩 */}
             <div className="flex flex-wrap items-center gap-1.5 text-hb-xs text-hb-text-secondary">
-              <span className="inline-flex items-center rounded-full bg-hb-canvas px-3 py-1 font-semibold text-hb-ink">
+              <span className="inline-flex items-center rounded border border-hb-border bg-hb-canvas px-2.5 py-1 font-semibold text-hb-ink">
                 {selectedCategories.join(" · ") ||
                   (selectedFiles.length > 0 ? "사진 참고" : "품목 미지정")}
               </span>
               {selectedFiles.length > 0 && (
-                <span className="inline-flex items-center rounded-full bg-hb-canvas px-3 py-1 font-medium text-hb-text-secondary">
+                <span className="inline-flex items-center rounded border border-hb-border bg-hb-canvas px-2.5 py-1 font-medium text-hb-text-secondary">
                   사진 {selectedFiles.length}장
                 </span>
               )}
               {isSell &&
                 (sellModelYearPreview.effectiveYear ||
                   sellModelYearPreview.effectiveModel) && (
-                  <span className="inline-flex items-center rounded-full bg-hb-trust-soft px-3 py-1 font-semibold text-hb-trust">
+                  <span className="inline-flex items-center rounded border border-hb-trust/25 bg-hb-trust-soft px-2.5 py-1 font-semibold text-hb-trust">
                     {[
                       sellModelYearPreview.effectiveYear,
                       sellModelYearPreview.effectiveModel,
@@ -1632,7 +1632,7 @@ export function V2InquirySectionWithWizard({
               sellNameplateStatus !== "label_verified" &&
               !sellModelYearPreview.effectiveYear &&
               !sellModelYearPreview.effectiveModel && (
-                <div className="rounded-2xl bg-hb-canvas px-4 py-3.5 space-y-2.5">
+                <div className="rounded-md border border-hb-border bg-hb-canvas px-4 py-3.5 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-hb-xs font-bold text-hb-ink">
                       제조 연식 <span className="font-normal text-hb-text-muted">(선택)</span>
@@ -1656,10 +1656,10 @@ export function V2InquirySectionWithWizard({
                           onClick={() =>
                             setManualYear((prev) => (prev === chip ? "" : chip))
                           }
-                          className={`h-8 rounded-full px-3 text-hb-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-orange [touch-action:manipulation] ${
+                          className={`h-8 rounded border px-3 text-hb-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-orange [touch-action:manipulation] ${
                             active
-                              ? "bg-hb-orange text-white"
-                              : "bg-white text-hb-text-secondary hover:text-hb-ink"
+                              ? "border-hb-orange bg-hb-orange text-white"
+                              : "border-hb-border bg-white text-hb-text-secondary hover:border-hb-navy hover:text-hb-ink"
                           }`}
                         >
                           {chip}
@@ -1691,10 +1691,10 @@ export function V2InquirySectionWithWizard({
                       onClick={() =>
                         setRegion((prev) => applyQuickRegion(prev, preset))
                       }
-                      className={`h-9 rounded-full px-3.5 text-hb-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-orange [touch-action:manipulation] ${
+                      className={`h-9 rounded border px-3.5 text-hb-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-orange [touch-action:manipulation] ${
                         selected
-                          ? "bg-hb-orange text-white"
-                          : "bg-hb-canvas text-hb-text-secondary hover:bg-hb-warm hover:text-hb-ink"
+                          ? "border-hb-orange bg-hb-orange text-white"
+                          : "border-hb-border bg-hb-canvas text-hb-text-secondary hover:border-hb-navy hover:bg-white hover:text-hb-ink"
                       }`}
                     >
                       {preset}
@@ -1708,7 +1708,7 @@ export function V2InquirySectionWithWizard({
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
                 placeholder="동 이름 입력 (예: 대전 중구 중촌동)"
-                className="w-full h-12 rounded-2xl border border-transparent bg-hb-canvas px-4 text-hb-base sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted transition-colors focus:border-hb-orange focus:bg-white focus:outline-none"
+                className="w-full h-11 rounded border border-hb-border-strong bg-white px-3.5 text-hb-base sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted transition-colors focus:border-hb-navy focus:outline-none focus:ring-2 focus:ring-hb-ink/15"
               />
             </div>
 
@@ -1731,7 +1731,7 @@ export function V2InquirySectionWithWizard({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="홍길동"
-                    className="w-full h-12 rounded-2xl border border-transparent bg-hb-canvas px-4 text-hb-base sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted transition-colors focus:border-hb-orange focus:bg-white focus:outline-none"
+                    className="w-full h-11 rounded border border-hb-border-strong bg-white px-3.5 text-hb-base sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted transition-colors focus:border-hb-navy focus:outline-none focus:ring-2 focus:ring-hb-ink/15"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -1757,7 +1757,7 @@ export function V2InquirySectionWithWizard({
                     value={phone}
                     onChange={(e) => setPhone(formatPhone(e.target.value))}
                     placeholder="010-0000-0000"
-                    className="w-full h-12 rounded-2xl border border-transparent bg-hb-canvas px-4 text-hb-base sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted transition-colors focus:border-hb-orange focus:bg-white focus:outline-none tabular-nums"
+                    className="w-full h-11 rounded border border-hb-border-strong bg-white px-3.5 text-hb-base sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted transition-colors focus:border-hb-navy focus:outline-none focus:ring-2 focus:ring-hb-ink/15 tabular-nums"
                   />
                 </div>
               </div>
@@ -1789,13 +1789,13 @@ export function V2InquirySectionWithWizard({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="내 글 확인용 4자리 이상"
-                  className="w-full h-12 rounded-2xl border border-transparent bg-hb-canvas px-4 text-hb-base sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted transition-colors focus:border-hb-orange focus:bg-white focus:outline-none"
+                  className="w-full h-11 rounded border border-hb-border-strong bg-white px-3.5 text-hb-base sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted transition-colors focus:border-hb-navy focus:outline-none focus:ring-2 focus:ring-hb-ink/15"
                 />
               </div>
             </div>
 
             {/* 3. 선택 항목 (현장 상황 · 간단 메모) 접기/펼치기 */}
-            <div className="rounded-2xl bg-hb-canvas/70 px-4 py-3">
+            <div className="rounded-md border border-hb-border bg-hb-canvas px-4 py-3">
               <button
                 type="button"
                 aria-expanded={showStep3Extras}
@@ -1833,10 +1833,10 @@ export function V2InquirySectionWithWizard({
                           type="button"
                           aria-pressed={active}
                           onClick={() => toggleChip(chip)}
-                          className={`h-8 inline-flex items-center gap-1 rounded-full px-3 text-hb-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-orange [touch-action:manipulation] ${
+                          className={`h-8 inline-flex items-center gap-1 rounded border px-3 text-hb-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-orange [touch-action:manipulation] ${
                             active
-                              ? "bg-hb-orange text-white"
-                              : "bg-white text-hb-text-secondary hover:text-hb-ink"
+                              ? "border-hb-orange bg-hb-orange text-white"
+                              : "border-hb-border bg-white text-hb-text-secondary hover:border-hb-navy hover:text-hb-ink"
                           }`}
                         >
                           {active && (
@@ -1857,7 +1857,7 @@ export function V2InquirySectionWithWizard({
                     onChange={(e) => setMemo(e.target.value)}
                     placeholder="희망 날짜, 모델명 등 메모"
                     aria-label="간단 메모"
-                    className="w-full h-11 rounded-xl border border-transparent bg-white px-3.5 text-hb-sm text-hb-ink placeholder:text-hb-text-muted transition-colors focus:border-hb-orange focus:outline-none"
+                    className="w-full h-11 rounded border border-hb-border-strong bg-white px-3.5 text-hb-sm text-hb-ink placeholder:text-hb-text-muted transition-colors focus:border-hb-navy focus:outline-none focus:ring-2 focus:ring-hb-ink/15"
                   />
                 </div>
               )}
@@ -1878,7 +1878,7 @@ export function V2InquirySectionWithWizard({
                 />
                 <span
                   aria-hidden="true"
-                  className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-hb-orange peer-focus-visible:ring-offset-2 ${
+                  className={`grid h-5 w-5 shrink-0 place-items-center rounded border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-hb-orange peer-focus-visible:ring-offset-2 ${
                     agreed
                       ? "border-hb-orange bg-hb-orange text-white"
                       : "border-hb-border-strong bg-white text-transparent"
@@ -1905,7 +1905,7 @@ export function V2InquirySectionWithWizard({
               <button
                 type="submit"
                 disabled={submitting}
-                className="hb-btn-accent h-12 sm:h-14 w-full rounded-2xl px-6 text-hb-base font-bold disabled:opacity-50 [touch-action:manipulation]"
+                className="hb-btn-accent h-12 sm:h-[52px] w-full rounded px-6 text-hb-base font-bold disabled:opacity-50 [touch-action:manipulation]"
               >
                 <span>
                   {submitting

@@ -30,22 +30,42 @@ export function buildHeroBannerSrcSet(masterSrc: string): string {
 
 export interface HeroBannerSlide {
   id: string;
-  /** 하단 스텝 인디케이터용 짧은 라벨 */
+  /** 하단 탭 인디케이터용 짧은 라벨 */
   stepLabel: string;
-  /** 2줄 Light(300) 에디토리얼 헤드라인 */
+  /** 2줄 Light(300) 에디토리얼 헤드라인 (호환 유지) */
   headlineLeadLines: readonly [string, string];
   headlineTop: string;
   headlineBottom: string;
+  /** 메인 타이틀 내 브랜드 컬러 강조 키워드 */
+  headlineHighlight: string;
+  /** BALMUDA·V-ZUG 스타일 타이틀 하단 단문 서브카피 */
+  subtitle: string;
+  /** 서브카피 내 브랜드 강조 구문 */
+  subtitleHighlight: string;
   ctaLabel: string;
   action: HeroBannerAction;
   imageSrc: string;
   /** 8K 마스터(10880w) 포함 Lanczos3 반응형 Mipmap srcSet */
   imageSrcSet: string;
   imageAlt: string;
-  /** 배너 바탕 및 좌측 텍스트 보호 그라데이션 톤 */
+  /** 배너 바탕 및 좌측 텍스트 보호 톤 */
   theme: HeroBannerTheme;
   /** 상단 투명 오버레이 헤더 연동 대비 톤 (밝은 배너=light, 어두운 배너=dark) */
   headerTone: HeroHeaderTone;
+}
+
+export function splitHeroHighlight(
+  text: string,
+  highlight?: string
+): { before: string; match: string; after: string } | null {
+  if (!highlight) return null;
+  const idx = text.indexOf(highlight);
+  if (idx < 0) return null;
+  return {
+    before: text.slice(0, idx),
+    match: highlight,
+    after: text.slice(idx + highlight.length),
+  };
 }
 
 export const HERO_BANNER_SLIDES: readonly HeroBannerSlide[] = [
@@ -55,6 +75,9 @@ export const HERO_BANNER_SLIDES: readonly HeroBannerSlide[] = [
     headlineLeadLines: ["냉방부터 보증까지", "확실하게 준비한"],
     headlineTop: "냉방부터 보증까지 확실하게 준비한",
     headlineBottom: "중고 에어컨 · 냉난방기",
+    headlineHighlight: "에어컨",
+    subtitle: "고압세척과 작동 점검을 마친 실매물, 최대 8개월 무상보증.",
+    subtitleHighlight: "최대 8개월 무상보증",
     ctaLabel: "자세히 보기",
     action: {
       kind: "link",
@@ -73,6 +96,9 @@ export const HERO_BANNER_SLIDES: readonly HeroBannerSlide[] = [
     headlineLeadLines: ["이사 · 입주 준비를", "합리적으로 끝내는"],
     headlineTop: "이사 · 입주 준비를 합리적으로 끝내는",
     headlineBottom: "우리 집 중고가전",
+    headlineHighlight: "중고가전",
+    subtitle: "냉장고부터 세탁기까지, 전시장에서 직접 확인하는 생활가전.",
+    subtitleHighlight: "전시장에서 직접 확인",
     ctaLabel: "가전 모음 보기",
     action: {
       kind: "link",
@@ -91,6 +117,9 @@ export const HERO_BANNER_SLIDES: readonly HeroBannerSlide[] = [
     headlineLeadLines: ["직영 납품과 정산을", "한 번에 해결하는"],
     headlineTop: "직영 납품과 정산을 한 번에 해결하는",
     headlineBottom: "업소용 설비 · 매입",
+    headlineHighlight: "업소용 설비",
+    subtitle: "식당·주방 설비 일괄 납품과 방문 수거·현장 정산.",
+    subtitleHighlight: "방문 수거·현장 정산",
     ctaLabel: "매입 · 창업 견적",
     action: {
       kind: "link",
@@ -109,6 +138,9 @@ export const HERO_BANNER_SLIDES: readonly HeroBannerSlide[] = [
     headlineLeadLines: ["카페 · 호프집 매장에", "바로 투입하는"],
     headlineTop: "카페 · 호프집 매장에 바로 투입하는",
     headlineBottom: "쇼케이스 · 제빙기",
+    headlineHighlight: "쇼케이스",
+    subtitle: "카페·호프집 매장에 바로 설치하는 점검 완료 업소용 기기.",
+    subtitleHighlight: "점검 완료 업소용 기기",
     ctaLabel: "업소용 설비 보기",
     action: {
       kind: "link",
@@ -127,6 +159,9 @@ export const HERO_BANNER_SLIDES: readonly HeroBannerSlide[] = [
     headlineLeadLines: ["필요한 가전만 골라", "바로 확인하는"],
     headlineTop: "필요한 가전만 골라 바로 확인하는",
     headlineBottom: "가전 풀세트 견적",
+    headlineHighlight: "풀세트 견적",
+    subtitle: "필요한 품목만 담아 바로 확인하는 투명한 셀프 견적서.",
+    subtitleHighlight: "투명한 셀프 견적서",
     ctaLabel: "셀프 견적 보기",
     action: {
       kind: "link",
@@ -145,6 +180,9 @@ export const HERO_BANNER_SLIDES: readonly HeroBannerSlide[] = [
     headlineLeadLines: ["직접 보고 확인하며", "안심하고 고르는"],
     headlineTop: "직접 보고 확인하며 안심하고 고르는",
     headlineBottom: "중촌동 직영 전시장",
+    headlineHighlight: "직영 전시장",
+    subtitle: "1997년부터 대전 중촌동 1·2층에서 직접 확인하는 실매물.",
+    subtitleHighlight: "1997년부터",
     ctaLabel: "오시는 길 보기",
     action: {
       kind: "visitModal",

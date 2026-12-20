@@ -815,7 +815,7 @@ function GalleryPageContent() {
             <button
               type="button"
               onClick={handleAdminLogout}
-              className="hidden sm:inline-flex items-center rounded-lg border border-hb-border bg-hb-canvas px-3 h-10 sm:h-11 text-hb-xs font-semibold text-hb-text-secondary hover:text-hb-ink transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+              className="hidden sm:inline-flex items-center rounded border border-hb-border bg-hb-canvas px-3 h-10 sm:h-11 text-hb-xs font-semibold text-hb-text-secondary hover:text-hb-ink transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
             >
               관리자 OFF
             </button>
@@ -853,7 +853,7 @@ function GalleryPageContent() {
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3.5 sm:gap-5">
             <div className="min-w-0">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h1 className="text-hb-2xl sm:text-hb-3xl font-extrabold text-hb-ink tracking-[-0.03em] leading-[1.18]">
+                <h1 className="text-hb-2xl sm:text-hb-3xl font-bold text-hb-ink tracking-[-0.03em] leading-[1.18]">
                   {activeCategory === "전체" ? "판매 제품" : activeCategory}
                 </h1>
                 {!isLoading && (
@@ -870,7 +870,7 @@ function GalleryPageContent() {
             {/* 미니멀 통합 검색바 + 모바일 상세필터 트리거 */}
             <div className="flex items-center gap-2.5 w-full lg:w-auto shrink-0">
               <div className="relative flex-1 lg:w-[360px]">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-hb-text-muted pointer-events-none">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-hb-text-muted pointer-events-none">
                   <Icon d={ICON.search} className="w-4 h-4" />
                 </span>
                 <input
@@ -894,7 +894,7 @@ function GalleryPageContent() {
                   }}
                   placeholder="브랜드, 제품명, 모델명 검색"
                   aria-label="브랜드, 제품명 또는 모델명 검색"
-                  className="w-full h-11 pl-11 pr-9 rounded-full border border-hb-border-strong bg-white text-hb-base sm:text-hb-sm font-medium text-hb-ink placeholder:text-hb-text-muted shadow-2xs focus:border-hb-brand focus:outline-none focus:ring-2 focus:ring-hb-brand/15 transition-[border-color,box-shadow] duration-150"
+                  className="w-full h-11 pl-10 pr-9 rounded border border-hb-border-strong bg-white text-hb-base sm:text-hb-sm font-medium text-hb-ink placeholder:text-hb-text-muted focus:border-hb-ink focus:outline-none focus:ring-2 focus:ring-hb-ink/10 transition-[border-color,box-shadow] duration-150"
                 />
                 {search.trim() !== "" && (
                   <button
@@ -916,7 +916,7 @@ function GalleryPageContent() {
                 onClick={() => setMobileFilterOpen(true)}
                 aria-expanded={mobileFilterOpen}
                 aria-haspopup="dialog"
-                className={`lg:hidden h-11 px-4 inline-flex items-center gap-1.5 rounded-xl border text-hb-xs font-bold shrink-0 transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
+                className={`lg:hidden h-11 px-4 inline-flex items-center gap-1.5 rounded border text-hb-xs font-bold shrink-0 transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
                   activeFilterCount > 0
                     ? "border-hb-ink bg-hb-ink text-white"
                     : "border-hb-border-strong bg-white text-hb-ink hover:border-hb-ink"
@@ -931,7 +931,7 @@ function GalleryPageContent() {
       </section>
 
       {/* 모바일·태블릿 전용 스티키 카테고리 바 (데스크톱은 좌측 고정 사이드바로 통합) */}
-      <div className="lg:hidden sticky top-[64px] sm:top-[68px] z-30 border-b border-hb-border-warm bg-white/95 backdrop-blur-md">
+      <div className="lg:hidden sticky top-14 sm:top-16 z-30 border-b border-hb-border bg-white/95 backdrop-blur-md">
         <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 pt-1">
           <div className="relative">
             <div
@@ -968,7 +968,7 @@ function GalleryPageContent() {
                       {categoryCounts[cat] || 0}
                     </span>
                     <span
-                      className={`absolute inset-x-0 bottom-0 h-[2px] bg-hb-ink transition-opacity duration-150 ${
+                      className={`absolute inset-x-0 bottom-0 h-[2px] bg-hb-orange transition-opacity duration-150 ${
                         active ? "opacity-100" : "opacity-0"
                       }`}
                       aria-hidden="true"
@@ -1008,7 +1008,7 @@ function GalleryPageContent() {
           >
             {/* 1. 품목 카테고리 */}
             <div>
-              <h2 className="text-hb-xs font-extrabold tracking-[0.04em] text-hb-text-muted pb-2.5 border-b border-hb-border-warm">
+              <h2 className="text-hb-xs font-bold tracking-[0.04em] text-hb-text-muted pb-2.5 border-b border-hb-border">
                 카테고리
               </h2>
               <ul
@@ -1034,17 +1034,17 @@ function GalleryPageContent() {
                             prefix: `카테고리: ${cat}`,
                           });
                         }}
-                        className={`group flex w-full items-center justify-between py-1.5 text-left text-hb-sm transition-colors cursor-pointer [touch-action:manipulation] rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
+                        className={`group flex w-full items-center justify-between py-1.5 text-left text-hb-sm transition-colors cursor-pointer [touch-action:manipulation] rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
                           active
-                            ? "font-extrabold text-hb-ink"
+                            ? "font-bold text-hb-ink"
                             : "font-medium text-hb-text-secondary hover:text-hb-ink"
                         }`}
                       >
                         <span className="flex items-center gap-2.5 min-w-0">
                           <span
-                            className={`h-3.5 w-[2.5px] rounded-full transition-colors ${
+                            className={`h-3.5 w-[2px] transition-colors ${
                               active
-                                ? "bg-hb-ink"
+                                ? "bg-hb-orange"
                                 : "bg-transparent group-hover:bg-hb-border-strong"
                             }`}
                             aria-hidden="true"
@@ -1069,7 +1069,7 @@ function GalleryPageContent() {
 
             {/* 2. 판매 상태 */}
             <div>
-              <h2 className="text-hb-xs font-extrabold tracking-[0.04em] text-hb-text-muted pb-3 border-b border-hb-border-warm">
+              <h2 className="text-hb-xs font-bold tracking-[0.04em] text-hb-text-muted pb-3 border-b border-hb-border">
                 판매 상태
               </h2>
               <div className="mt-2.5 space-y-1" role="radiogroup" aria-label="판매 상태 필터">
@@ -1128,7 +1128,7 @@ function GalleryPageContent() {
 
             {/* 4. 전원 규격 */}
             <div>
-              <h2 className="text-hb-xs font-extrabold tracking-[0.04em] text-hb-text-muted pb-3 border-b border-hb-border-warm">
+              <h2 className="text-hb-xs font-bold tracking-[0.04em] text-hb-text-muted pb-3 border-b border-hb-border">
                 전원 규격
               </h2>
               <div className="mt-2.5 space-y-1" role="radiogroup" aria-label="전원 규격 필터">
@@ -1148,7 +1148,7 @@ function GalleryPageContent() {
                           prefix: `전원 규격: ${opt.label}`,
                         });
                       }}
-                      className={`flex w-full items-center justify-between py-1.5 rounded-md text-hb-sm transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
+                      className={`flex w-full items-center justify-between py-1.5 rounded text-hb-sm transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
                         active
                           ? "font-bold text-hb-ink"
                           : "font-medium text-hb-text-secondary hover:text-hb-ink"
@@ -1181,7 +1181,7 @@ function GalleryPageContent() {
             {/* 5. 가격대 (가격 표기 상품 존재 시 노출) */}
             {hasPricedProducts && (
               <div>
-                <h2 className="text-hb-xs font-extrabold tracking-[0.04em] text-hb-text-muted pb-3 border-b border-hb-border-warm">
+                <h2 className="text-hb-xs font-bold tracking-[0.04em] text-hb-text-muted pb-3 border-b border-hb-border">
                   가격대
                 </h2>
                 <div className="mt-2.5 space-y-1">
@@ -1235,7 +1235,7 @@ function GalleryPageContent() {
           {/* 우측 메인 카탈로그 영역 */}
           <div ref={catalogTopRef} className="min-w-0">
             {/* 단일 미니멀 툴바 (총 수량 + 통합 활성 필터 칩 + 정렬 + 카드/스펙표 전환) */}
-            <div className="flex items-center justify-between gap-2 sm:gap-3 pb-3 sm:pb-4 mb-4 sm:mb-7 border-b border-hb-border-warm">
+            <div className="flex items-center justify-between gap-2 sm:gap-3 pb-3 sm:pb-4 mb-4 sm:mb-7 border-b border-hb-border">
               <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
                 <p className="text-hb-xs sm:text-hb-sm text-hb-text-secondary whitespace-nowrap mr-0.5">
                   {isLoading ? (
@@ -1243,7 +1243,7 @@ function GalleryPageContent() {
                   ) : (
                     <>
                       총{" "}
-                      <strong className="font-mono text-hb-ink font-extrabold tabular-nums">
+                      <strong className="font-mono text-hb-ink font-bold tabular-nums">
                         {filteredProducts.length}
                       </strong>
                       <span className="hidden sm:inline">개 상품</span>
@@ -1258,7 +1258,7 @@ function GalleryPageContent() {
                     type="button"
                     onClick={() => removeActiveFilterChip(chip.key)}
                     aria-label={chip.ariaLabel}
-                    className="inline-flex items-center gap-1 rounded-lg border border-hb-border bg-hb-warm px-2.5 py-0.5 sm:py-1 text-hb-xs font-semibold text-hb-ink hover:border-hb-ink hover:bg-hb-border-warm transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                    className="inline-flex items-center gap-1 rounded border border-hb-border bg-hb-canvas px-2.5 py-0.5 sm:py-1 text-hb-xs font-semibold text-hb-ink hover:border-hb-ink hover:bg-hb-warm transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                   >
                     <span className="max-w-[110px] truncate">{chip.label}</span>
                     <Icon d={ICON.close} className="w-3 h-3 text-hb-text-muted shrink-0" />
@@ -1288,7 +1288,7 @@ function GalleryPageContent() {
                     announceGalleryUpdate({ sort: nextSort });
                   }}
                   aria-label="정렬 기준"
-                  className="h-8 sm:h-9 pl-2 pr-6 sm:pl-2.5 sm:pr-7 rounded-lg border border-transparent hover:border-hb-border bg-transparent text-hb-xs sm:text-hb-sm font-semibold text-hb-ink focus:border-hb-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink cursor-pointer"
+                  className="h-8 sm:h-9 pl-2 pr-6 sm:pl-2.5 sm:pr-7 rounded border border-transparent hover:border-hb-border bg-transparent text-hb-xs sm:text-hb-sm font-semibold text-hb-ink focus:border-hb-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink cursor-pointer"
                 >
                   <option value="latest">{SORT_OPTION_LABELS.latest}</option>
                   <option value="yearDesc">{SORT_OPTION_LABELS.yearDesc}</option>
@@ -1318,10 +1318,10 @@ function GalleryPageContent() {
                       setViewMode("card");
                       trackEvent("gallery_view_mode", { mode: "card" });
                     }}
-                    className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-hb-xs font-bold transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
+                    className={`inline-flex h-9 items-center gap-1.5 rounded px-2.5 text-hb-xs font-bold transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
                       viewMode === "card"
                         ? "bg-hb-ink text-white"
-                        : "text-hb-text-muted hover:text-hb-ink hover:bg-hb-warm"
+                        : "text-hb-text-muted hover:text-hb-ink hover:bg-hb-canvas"
                     }`}
                   >
                     <Icon d={ICON.grid} className="w-3.5 h-3.5" />
@@ -1334,10 +1334,10 @@ function GalleryPageContent() {
                       setViewMode("table");
                       trackEvent("gallery_view_mode", { mode: "table" });
                     }}
-                    className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-hb-xs font-bold transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
+                    className={`inline-flex h-9 items-center gap-1.5 rounded px-2.5 text-hb-xs font-bold transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
                       viewMode === "table"
                         ? "bg-hb-ink text-white"
-                        : "text-hb-text-muted hover:text-hb-ink hover:bg-hb-warm"
+                        : "text-hb-text-muted hover:text-hb-ink hover:bg-hb-canvas"
                     }`}
                   >
                     <Icon d={ICON.list} className="w-3.5 h-3.5" />
@@ -1352,7 +1352,7 @@ function GalleryPageContent() {
                       setIsSelectMode(!isSelectMode);
                       setSelectedIds(new Set());
                     }}
-                    className={`px-3 h-9 rounded-lg text-hb-xs font-bold border transition-colors flex items-center gap-1.5 cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
+                    className={`px-3 h-9 rounded text-hb-xs font-bold border transition-colors flex items-center gap-1.5 cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
                       effectiveSelectMode
                         ? "bg-hb-orange text-white border-hb-orange"
                         : "bg-white text-hb-ink border-hb-border-strong hover:border-hb-ink"
@@ -1465,7 +1465,7 @@ function GalleryPageContent() {
                     )}
                     className="hb-btn-primary h-11 px-5 text-hb-sm"
                   >
-                    <Icon d={ICON.chat} className="w-4 h-4 text-[#FF8A50]" />
+                    <Icon d={ICON.chat} className="w-4 h-4 text-hb-orange-light" />
                     <span>문자로 실물사진 요청</span>
                   </a>
                   <a
@@ -1513,7 +1513,7 @@ function GalleryPageContent() {
                     <button
                       type="button"
                       onClick={() => setVisibleLimit((prev) => prev + PAGE_STEP)}
-                      className="inline-flex h-12 min-w-[240px] items-center justify-center gap-2 rounded-xl border border-hb-ink bg-white px-8 text-hb-sm font-bold text-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.98] transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2"
+                      className="inline-flex h-12 min-w-[240px] items-center justify-center gap-2 rounded border border-hb-ink bg-white px-8 text-hb-sm font-bold text-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.98] transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2"
                     >
                       <span>
                         상품 더 보기 ({filteredProducts.length - visibleLimit}건 남음)
@@ -1531,7 +1531,7 @@ function GalleryPageContent() {
                 <span className="hb-eyebrow text-hb-brand-text">
                   미등록 매장 재고 문의
                 </span>
-                <h2 className="mt-1.5 text-hb-xl font-extrabold text-hb-ink tracking-[-0.02em]">
+                <h2 className="mt-1.5 text-hb-xl font-bold text-hb-ink tracking-[-0.02em]">
                   찾으시는 모델이나 용량·수량이 목록에 없으신가요?
                 </h2>
                 <p className="mt-1.5 text-hb-sm text-hb-text-secondary leading-relaxed break-keep">
@@ -1624,7 +1624,7 @@ function GalleryPageContent() {
         label="상세 필터 및 정렬"
         panelClassName="max-w-lg w-full"
       >
-        <div className="rounded-t-2xl sm:rounded-2xl border border-hb-border bg-white p-5 space-y-5 shadow-floating">
+        <div className="rounded-t-xl sm:rounded-lg border border-hb-border bg-white p-5 space-y-5 shadow-floating">
           <div className="flex items-center justify-between border-b border-hb-border pb-3.5">
             <h2 className="text-hb-base font-bold text-hb-ink">
               상세 필터 · 정렬
@@ -1633,7 +1633,7 @@ function GalleryPageContent() {
               type="button"
               onClick={() => setMobileFilterOpen(false)}
               aria-label="필터 닫기"
-              className="grid h-9 w-9 place-items-center rounded-xl border border-hb-border bg-hb-canvas text-hb-ink hover:bg-hb-warm transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+              className="grid h-9 w-9 place-items-center rounded border border-hb-border bg-hb-canvas text-hb-ink hover:bg-hb-warm transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
             >
               <Icon d={ICON.close} className="w-4 h-4" />
             </button>
@@ -1660,7 +1660,7 @@ function GalleryPageContent() {
                     prefix: `판매 상태 필터 적용`,
                   });
                 }}
-                className="w-full h-11 px-3.5 rounded-xl border border-hb-border bg-hb-canvas text-hb-base font-bold text-hb-ink focus:border-hb-ink focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink/10 tabular-nums"
+                className="w-full h-11 px-3.5 rounded border border-hb-border bg-hb-canvas text-hb-base font-bold text-hb-ink focus:border-hb-ink focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink/10 tabular-nums"
               >
                 <option value="all">전체 상태 ({statusCounts.all})</option>
                 <option value="selling">판매중만 ({statusCounts.selling})</option>
@@ -1692,7 +1692,7 @@ function GalleryPageContent() {
                     prefix: `전원 규격: ${voltageLabel}`,
                   });
                 }}
-                className="w-full h-11 px-3.5 rounded-xl border border-hb-border bg-hb-canvas text-hb-base font-bold text-hb-ink focus:border-hb-ink focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink/10 tabular-nums"
+                className="w-full h-11 px-3.5 rounded border border-hb-border bg-hb-canvas text-hb-base font-bold text-hb-ink focus:border-hb-ink focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink/10 tabular-nums"
               >
                 {VOLTAGE_FILTER_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -1719,7 +1719,7 @@ function GalleryPageContent() {
                     setPriceRange(nextPrice);
                     setVisibleLimit(PAGE_STEP);
                   }}
-                  className="w-full h-11 px-3.5 rounded-xl border border-hb-border bg-hb-canvas text-hb-base font-bold text-hb-ink focus:border-hb-ink focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink/10"
+                  className="w-full h-11 px-3.5 rounded border border-hb-border bg-hb-canvas text-hb-base font-bold text-hb-ink focus:border-hb-ink focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink/10"
                 >
                   {PRICE_RANGE_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -1746,7 +1746,7 @@ function GalleryPageContent() {
                   setSort(nextSort);
                   announceGalleryUpdate({ sort: nextSort });
                 }}
-                className="w-full h-11 px-3.5 rounded-xl border border-hb-border bg-hb-canvas text-hb-base font-bold text-hb-ink focus:border-hb-ink focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink/10"
+                className="w-full h-11 px-3.5 rounded border border-hb-border bg-hb-canvas text-hb-base font-bold text-hb-ink focus:border-hb-ink focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink/10"
               >
                 <option value="latest">{SORT_OPTION_LABELS.latest}</option>
                 <option value="yearDesc">{SORT_OPTION_LABELS.yearDesc}</option>

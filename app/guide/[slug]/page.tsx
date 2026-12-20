@@ -302,8 +302,8 @@ export default async function GuideDetailPage({
         {/* 본문(66ch 리딩 컬럼) + 우측 보조 레일 */}
         <div className="mx-auto w-full max-w-[1080px] px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_292px] gap-10 lg:gap-12 items-start">
           {/* 왼쪽 본문 컬럼 (가독성 높은 화이트 에디토리얼 시트) */}
-          <article className="min-w-0 max-w-[68ch] space-y-9 rounded-2xl border border-hb-border bg-white p-5 sm:p-8 shadow-2xs">
-            <div className="rounded-xl bg-hb-canvas overflow-hidden border border-hb-border">
+          <article className="min-w-0 max-w-[68ch] space-y-9 rounded-md border border-hb-border bg-white p-5 sm:p-8 shadow-2xs">
+            <div className="rounded-md bg-hb-canvas overflow-hidden border border-hb-border">
               <GuideThumbnailImage
                 src={resolvedThumb.src}
                 alt={resolvedThumb.alt}
@@ -319,7 +319,7 @@ export default async function GuideDetailPage({
 
             {/* 핵심 기준 3가지 (무박스 서피스 대비 요약 블록) */}
             {article.keyPoints.length > 0 && (
-              <div className="rounded-xl bg-hb-canvas border border-hb-border px-5 py-4 sm:px-6 sm:py-5 space-y-2.5">
+              <div className="rounded-md bg-hb-canvas border border-hb-border px-5 py-4 sm:px-6 sm:py-5 space-y-2.5">
                 <p className="hb-eyebrow text-hb-brand-text">
                   핵심 요약 3가지
                 </p>
@@ -396,7 +396,7 @@ export default async function GuideDetailPage({
                       tabIndex={0}
                       role="region"
                       aria-labelledby={tableCaptionId}
-                      className="my-5 overflow-x-auto rounded-xl border border-hb-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                      className="my-5 overflow-x-auto rounded-md border border-hb-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                     >
                       <table className="w-full min-w-[440px] border-collapse text-left text-hb-xs sm:text-hb-sm">
                         <caption
@@ -461,7 +461,7 @@ export default async function GuideDetailPage({
                   )}
 
                   {section.tip && (
-                    <div className="rounded-xl bg-hb-canvas border border-hb-border px-5 py-4 sm:px-6 sm:py-5 space-y-2.5">
+                    <div className="rounded-md bg-hb-canvas border border-hb-border px-5 py-4 sm:px-6 sm:py-5 space-y-2.5">
                       <p className="text-hb-sm sm:text-hb-base font-bold text-hb-ink">
                         {section.tip.title}
                       </p>
@@ -524,7 +524,7 @@ export default async function GuideDetailPage({
 
             {/* 하단 참고 출처 및 정보 검증 안내 (접힘형 세부 안내로 본문 끝 시선 피로 완화) */}
             {article.verification && (
-              <details className="rounded-xl bg-hb-canvas border border-hb-border px-4 py-3.5 text-hb-xs text-hb-text-secondary">
+              <details className="rounded-md bg-hb-canvas border border-hb-border px-4 py-3.5 text-hb-xs text-hb-text-secondary">
                 <summary className="cursor-pointer font-semibold text-hb-text-secondary hover:text-hb-ink select-none flex flex-wrap items-center justify-between gap-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]">
                   <span className="inline-flex items-center gap-1.5">
                     <Icon
@@ -586,7 +586,7 @@ export default async function GuideDetailPage({
                   <Link
                     href={`/guide/${prev.slug}`}
                     prefetch={false}
-                    className="group rounded-xl border border-hb-border bg-hb-canvas p-4 hover:bg-hb-warm hover:border-hb-border-strong transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                    className="group rounded-md border border-hb-border bg-hb-canvas p-4 hover:bg-hb-warm hover:border-hb-border-strong transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                   >
                     <p className="text-hb-xs font-bold text-hb-text-muted flex items-center gap-1">
                       <Icon d={ICON.left} className="w-3.5 h-3.5" />
@@ -604,7 +604,7 @@ export default async function GuideDetailPage({
                   <Link
                     href={`/guide/${next.slug}`}
                     prefetch={false}
-                    className="group rounded-xl border border-hb-border bg-hb-canvas p-4 hover:bg-hb-warm hover:border-hb-border-strong transition-colors sm:text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                    className="group rounded-md border border-hb-border bg-hb-canvas p-4 hover:bg-hb-warm hover:border-hb-border-strong transition-colors sm:text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                   >
                     <p className="text-hb-xs font-bold text-hb-text-muted flex items-center sm:justify-end gap-1">
                       <span>다음 글</span>
@@ -620,8 +620,8 @@ export default async function GuideDetailPage({
           </article>
 
           {/* 오른쪽 사이드바: 주제 맞춤 전환 데스크 + 연관 글 */}
-          <aside className="space-y-6 lg:sticky lg:top-24">
-            <div className="rounded-2xl border border-hb-border bg-white p-5 shadow-2xs space-y-3">
+          <aside className="space-y-6 lg:sticky lg:top-20">
+            <div className="rounded-md border border-hb-border bg-white p-5 shadow-2xs space-y-3">
               <p className="hb-eyebrow text-hb-brand-text">
                 {conversion.eyebrow}
               </p>
@@ -664,7 +664,7 @@ export default async function GuideDetailPage({
               </p>
             </div>
 
-            <div className="rounded-2xl border border-hb-border bg-white p-5 shadow-2xs space-y-3">
+            <div className="rounded-md border border-hb-border bg-white p-5 shadow-2xs space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="text-hb-sm font-bold text-hb-ink">
                   함께 보면 좋은 글
@@ -684,9 +684,9 @@ export default async function GuideDetailPage({
                       <Link
                         href={`/guide/${item.slug}`}
                         prefetch={false}
-                        className="group flex items-start gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation]"
+                        className="group flex items-start gap-3 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation]"
                       >
-                        <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-lg border border-hb-border bg-hb-warm">
+                        <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded border border-hb-border bg-hb-warm">
                           <GuideThumbnailImage
                             src={relThumb.src}
                             alt={relThumb.alt}
@@ -720,7 +720,7 @@ export default async function GuideDetailPage({
           className="mx-auto w-full max-w-[1080px] px-4 sm:px-6 lg:px-8 mt-12 scroll-mt-24"
         >
           {conversion.intent === "sell" ? (
-            <div className="rounded-2xl border border-hb-border bg-white overflow-hidden shadow-2xs">
+            <div className="rounded-md border border-hb-border bg-white overflow-hidden shadow-2xs">
               <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
                 <div className="p-6 sm:p-8 lg:col-span-7 space-y-3">
                   <span className="hb-eyebrow">{conversion.eyebrow}</span>
@@ -772,7 +772,7 @@ export default async function GuideDetailPage({
               </div>
             </div>
           ) : (
-            <div className="rounded-2xl border border-hb-border bg-white p-5 sm:p-8 shadow-2xs space-y-6">
+            <div className="rounded-md border border-hb-border bg-white p-5 sm:p-8 shadow-2xs space-y-6">
               <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-hb-border">
                 <div className="space-y-1.5">
                   <span className="hb-eyebrow">{conversion.eyebrow}</span>
@@ -808,7 +808,7 @@ export default async function GuideDetailPage({
                   ))}
                 </div>
               ) : (
-                <div className="rounded-xl border border-hb-border bg-hb-canvas p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="rounded-md border border-hb-border bg-hb-canvas p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <p className="text-hb-sm text-hb-text-secondary">
                     전시장 실시간 재고는 전체 매물 갤러리에서 확인하실 수 있습니다.
                   </p>

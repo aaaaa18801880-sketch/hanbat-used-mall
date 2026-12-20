@@ -96,9 +96,9 @@ export function GuideEngagementHeaderMeta({
   if (!topRank && !showViews && !showHelpful) return null;
 
   return (
-    <div className="inline-flex flex-wrap items-center gap-3 text-hb-xs text-[#64748B]">
+    <div className="inline-flex flex-wrap items-center gap-3 text-hb-xs text-hb-text-muted">
       {topRank && (
-        <span className="font-bold text-[#C84312]">인기 {topRank}위</span>
+        <span className="font-bold text-hb-brand-text">인기 {topRank}위</span>
       )}
       {showViews && (
         <span className="tabular-nums font-medium">
@@ -106,7 +106,7 @@ export function GuideEngagementHeaderMeta({
         </span>
       )}
       {showHelpful && (
-        <span className="tabular-nums font-semibold text-[#C84312]">
+        <span className="tabular-nums font-semibold text-hb-brand-text">
           도움됨 {stat.helpfulCount.toLocaleString("ko-KR")}
         </span>
       )}
@@ -301,14 +301,14 @@ export function GuideEngagementPanel({
   return (
     <section
       aria-label="가이드 유용성 평가"
-      className="border-t border-b border-[#E2DDD3] py-5"
+      className="border-t border-b border-hb-border py-5"
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <h2 className="text-hb-base font-bold text-[#141A23]">
+          <h2 className="text-hb-base font-bold text-hb-ink">
             이 안내 글이 도움이 되셨나요?
           </h2>
-          <p className="text-hb-xs sm:text-hb-sm text-[#475569]">
+          <p className="text-hb-xs sm:text-hb-sm text-hb-text-secondary">
             {stat.helpfulCount > 0 || stat.views > 0
               ? `누적 조회 ${stat.views.toLocaleString("ko-KR")}회 · ${stat.helpfulCount.toLocaleString("ko-KR")}명에게 도움이 되었습니다.`
               : "실제 현장 점검이나 설치 준비에 유용했다면 아래 버튼을 눌러 주세요."}
@@ -320,10 +320,10 @@ export function GuideEngagementPanel({
           onClick={handleToggleHelpful}
           disabled={submitting}
           aria-pressed={hasVoted}
-          className={`inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-hb-sm font-bold transition-colors min-h-[44px] shrink-0 disabled:opacity-60 ${
+          className={`inline-flex items-center justify-center gap-2 rounded border px-4 py-2.5 text-hb-sm font-bold transition-colors min-h-[44px] shrink-0 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
             hasVoted
-              ? "border-[#C84312] bg-[#FFF4EE] text-[#C84312]"
-              : "border-[#CBD5E1] bg-white text-[#141A23] hover:border-[#141A23]"
+              ? "border-hb-orange bg-hb-orange-subtle text-hb-brand-text"
+              : "border-hb-border-strong bg-white text-hb-ink hover:border-hb-ink"
           }`}
         >
           <Icon d={ICON.thumbUp} className="w-4 h-4" />
@@ -340,7 +340,7 @@ export function GuideEngagementPanel({
         <p
           role="status"
           aria-live="polite"
-          className="mt-2.5 text-hb-xs font-medium text-[#475569]"
+          className="mt-2.5 text-hb-xs font-medium text-hb-text-secondary"
         >
           {feedbackMessage}
         </p>

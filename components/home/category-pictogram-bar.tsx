@@ -221,25 +221,28 @@ export function CategoryPictogramBar({
       aria-label="취급 품목 및 쇼룸 카테고리"
       className={
         embedded
-          ? "bg-white pt-16 pb-6 sm:pt-24 sm:pb-8"
-          : "bg-white pt-16 pb-8 sm:pt-24 sm:pb-10"
+          ? "bg-hb-canvas pt-14 pb-6 sm:pt-20 sm:pb-8"
+          : "bg-hb-canvas pt-14 pb-8 sm:pt-20 sm:pb-10"
       }
     >
       <div className="hb-container">
         {/* 1. 정돈된 에디토리얼 쇼룸 헤더 & 갤러리 바로가기 */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <p className="text-hb-xs font-semibold text-hb-brand-text tracking-tight">
+              SHOWROOM CATALOG
+            </p>
+            <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <h2
                 id={embedded ? "category-heading" : "featured-heading"}
-                className="text-hb-2xl sm:text-hb-3xl font-bold text-hb-ink tracking-[-0.034em] leading-[1.18] break-keep [text-wrap:balance]"
+                className="text-hb-2xl sm:text-hb-3xl font-bold text-hb-ink tracking-[-0.032em] leading-[1.2] break-keep [text-wrap:balance]"
               >
                 {selectedItem.key === "all"
                   ? "품목별 실매물 쇼룸"
                   : selectedItem.label}
               </h2>
               {typeof selectedCount === "number" && (
-                <span className="text-hb-sm sm:text-hb-base font-medium text-hb-text-muted tabular-nums">
+                <span className="font-mono text-hb-sm sm:text-hb-base font-semibold text-hb-text-muted tabular-nums">
                   {trimmedSearch
                     ? `검색 ${selectedCount}건`
                     : `${selectedCount}건`}
@@ -265,7 +268,7 @@ export function CategoryPictogramBar({
               href={cardViewHref}
               className="group inline-flex items-center gap-1.5 py-1 text-hb-xs sm:text-hb-sm font-semibold text-hb-ink hover:text-hb-brand-text transition-colors whitespace-nowrap rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-4 [touch-action:manipulation]"
             >
-              <span className="border-b border-hb-ink/25 pb-0.5 transition-colors group-hover:border-hb-brand-text">
+              <span className="border-b border-hb-ink/30 pb-0.5 transition-colors group-hover:border-hb-brand-text">
                 전체 갤러리 보기
               </span>
               <Icon
@@ -277,14 +280,14 @@ export function CategoryPictogramBar({
         </div>
 
         {/* 2. 아키텍처 스튜디오 카테고리 쇼룸 레일 */}
-        <div className="relative mt-7 sm:mt-9">
+        <div className="relative mt-7 sm:mt-8">
           <div
             ref={setRailRef}
             onMouseDown={handleRailMouseDown}
             onClickCapture={handleRailClickCapture}
             onDragStart={(e) => e.preventDefault()}
             data-dragging={isDragging ? "true" : "false"}
-            className={`flex items-start gap-3.5 sm:gap-4 lg:grid lg:grid-cols-8 lg:gap-5 overflow-x-auto lg:overflow-visible [overscroll-behavior-x:contain] snap-x snap-mandatory scrollbar-none py-1 pl-1 pr-8 lg:px-0 -mx-1 lg:mx-0 select-none ${
+            className={`flex items-start gap-3 sm:gap-3.5 lg:grid lg:grid-cols-8 lg:gap-4 overflow-x-auto lg:overflow-visible [overscroll-behavior-x:contain] snap-x snap-mandatory scrollbar-none py-1 pl-1 pr-8 lg:px-0 -mx-1 lg:mx-0 select-none ${
               isDragging
                 ? "scroll-auto cursor-grabbing"
                 : "scroll-smooth cursor-pointer"
@@ -300,16 +303,16 @@ export function CategoryPictogramBar({
                   aria-pressed={isSelected}
                   data-active={isSelected ? "true" : "false"}
                   onClick={(e) => handleCategoryClick(item, e.currentTarget)}
-                  className={`group snap-start shrink-0 w-[92px] sm:w-[112px] lg:w-full flex flex-col items-center text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-4 rounded-2xl py-1 [touch-action:manipulation] ${
+                  className={`group snap-start shrink-0 w-[92px] sm:w-[112px] lg:w-full flex flex-col items-center text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 rounded-md py-1 [touch-action:manipulation] ${
                     isDragging ? "cursor-grabbing" : "cursor-pointer"
                   }`}
                 >
                   {/* 정제된 스튜디오 플린스 타일 */}
                   <span
-                    className={`hb-showroom-tile-stage relative block w-[86px] h-[86px] sm:w-[106px] sm:h-[106px] lg:w-full lg:h-auto lg:aspect-square rounded-2xl overflow-hidden hb-studio-backdrop transition-[transform,box-shadow] duration-200 ease-out group-active:scale-[0.97] after:pointer-events-none after:absolute after:inset-0 after:z-[2] after:rounded-2xl after:transition-shadow after:duration-200 ${
+                    className={`hb-showroom-tile-stage relative block w-[86px] h-[86px] sm:w-[106px] sm:h-[106px] lg:w-full lg:h-auto lg:aspect-square rounded-md overflow-hidden bg-white border transition-[transform,border-color,box-shadow] duration-200 ease-out group-active:scale-[0.98] ${
                       isSelected
-                        ? "shadow-card-hover after:ring-1 after:ring-inset after:ring-hb-ink/35"
-                        : "after:ring-1 after:ring-inset after:ring-black/5 group-hover:-translate-y-0.5 group-hover:shadow-card-hover group-hover:after:ring-hb-ink/15"
+                        ? "border-hb-ink shadow-card"
+                        : "border-hb-border group-hover:-translate-y-0.5 group-hover:border-hb-border-strong group-hover:shadow-card-hover"
                     }`}
                   >
                     <Image
@@ -322,13 +325,13 @@ export function CategoryPictogramBar({
                       className={`hb-showroom-tile-img object-cover transition-[transform,opacity] duration-300 ease-out ${
                         isSelected
                           ? "scale-[1.03] opacity-100"
-                          : "opacity-90 group-hover:opacity-100 group-hover:scale-[1.05]"
+                          : "opacity-90 group-hover:opacity-100 group-hover:scale-[1.04]"
                       }`}
                     />
                   </span>
 
                   <span
-                    className={`mt-3 block w-full text-hb-xs sm:text-hb-sm leading-snug tracking-[-0.018em] truncate transition-colors ${
+                    className={`mt-2.5 block w-full text-hb-xs sm:text-hb-sm leading-snug tracking-[-0.016em] truncate transition-colors ${
                       isSelected
                         ? "font-bold text-hb-ink"
                         : "font-medium text-hb-text-secondary group-hover:text-hb-ink"
@@ -337,10 +340,10 @@ export function CategoryPictogramBar({
                     {item.label}
                   </span>
                   <span
-                    className={`mt-0.5 block text-hb-xs leading-none tabular-nums transition-colors ${
+                    className={`mt-0.5 block font-mono text-hb-xs leading-none tabular-nums transition-colors ${
                       isSelected
-                        ? "font-semibold text-hb-brand-text"
-                        : "font-normal text-hb-text-muted/80 group-hover:text-hb-text-muted"
+                        ? "font-bold text-hb-brand-text"
+                        : "font-normal text-hb-text-muted group-hover:text-hb-text-secondary"
                     }`}
                   >
                     {typeof count === "number"
@@ -351,9 +354,9 @@ export function CategoryPictogramBar({
                   </span>
                   <span
                     aria-hidden="true"
-                    className={`mt-2 block h-[2px] rounded-full transition-[width,opacity] duration-200 ${
+                    className={`mt-2 block h-[2px] transition-[width,opacity] duration-200 ${
                       isSelected
-                        ? "w-6 bg-hb-ink opacity-100"
+                        ? "w-6 bg-hb-orange opacity-100"
                         : "w-0 bg-hb-border-strong opacity-0 group-hover:w-4 group-hover:opacity-60"
                     }`}
                   />
@@ -365,13 +368,13 @@ export function CategoryPictogramBar({
           {/* 모바일·태블릿 가로 스크롤 안내 우측 소프트 페이드 */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white to-transparent lg:hidden"
+            className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-hb-canvas to-transparent lg:hidden"
           />
         </div>
 
         {/* 3. 세부 품목 선택 시 노출되는 절제된 검수·보증 요약 바 */}
         {selectedItem.key !== "all" && (
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-xl border border-hb-border/80 bg-hb-canvas/70 px-4 py-3 sm:px-5">
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-md border border-hb-border bg-white px-4 py-3 sm:px-5">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
               <span className="inline-flex items-center gap-1.5 text-hb-xs font-bold text-hb-trust whitespace-nowrap shrink-0">
                 <Icon d={ICON.shieldCheck} className="w-3.5 h-3.5 shrink-0" />
@@ -403,7 +406,7 @@ export function CategoryPictogramBar({
               )}
               <Link
                 href={cardViewHref}
-                className="inline-flex h-8 items-center justify-center gap-1 rounded-lg bg-hb-ink px-3 text-hb-xs font-semibold text-white hover:bg-hb-navy-hover active:scale-[0.97] transition-[background-color,transform] duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
+                className="inline-flex h-8 items-center justify-center gap-1 rounded bg-hb-ink px-3 text-hb-xs font-semibold text-white hover:bg-hb-navy-hover active:scale-[0.98] transition-[background-color,transform] duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
               >
                 <span>{selectedItem.label} 상세 필터</span>
                 <Icon d={ICON.right} className="w-3.5 h-3.5" />

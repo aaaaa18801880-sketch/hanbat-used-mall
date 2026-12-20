@@ -88,7 +88,7 @@ export function showUndoToast(
             onUndo();
             toast.success(restoredMessage);
           }}
-          className="shrink-0 rounded-lg border border-hb-brand/30 bg-hb-orange-subtle px-2.5 py-1 text-hb-xs font-bold text-hb-brand-text hover:bg-hb-brand hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+          className="shrink-0 rounded border border-hb-brand/30 bg-hb-orange-subtle px-2.5 py-1 text-hb-xs font-semibold text-hb-brand-text hover:bg-hb-brand hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
         >
           {undoLabel}
         </button>
@@ -112,8 +112,8 @@ export function HanbatBrandLogo({
   dark?: boolean;
   size?: "default" | "compact";
 }) {
-  const primaryInk = dark ? "#FFFFFF" : "#191F28";
-  const accentFill = dark ? "#7CB3FF" : "#1B64DA";
+  const primaryInk = dark ? "#FFFFFF" : "#17212D";
+  const accentFill = dark ? "#F58458" : "#E8521A";
 
   return (
     <span className="inline-flex items-center gap-2 sm:gap-2.5 select-none whitespace-nowrap shrink-0">
@@ -128,15 +128,15 @@ export function HanbatBrandLogo({
             : "h-8 w-8 sm:h-9 sm:w-9 shrink-0"
         }
       >
-        {/* 정밀 가전 아키텍처 H 모노그램 */}
-        <rect x="5" y="5" width="9" height="30" rx="1.5" fill={primaryInk} />
+        {/* 스위스 인더스트리얼 H 모노그램 */}
+        <rect x="5" y="5" width="9" height="30" rx="1" fill={primaryInk} />
         <rect x="11" y="17.5" width="18" height="7" fill={primaryInk} />
-        <rect x="26" y="17.5" width="9" height="17.5" rx="1.5" fill={primaryInk} />
-        <rect x="26" y="5" width="9" height="9" rx="1.5" fill={accentFill} />
+        <rect x="26" y="17.5" width="9" height="17.5" rx="1" fill={primaryInk} />
+        <rect x="26" y="5" width="9" height="9" rx="1" fill={accentFill} />
       </svg>
       <span className="flex flex-col justify-center">
         <span
-          className={`font-extrabold tracking-[-0.04em] leading-none transition-colors duration-200 ${
+          className={`font-bold tracking-[-0.036em] leading-none transition-colors duration-200 ${
             size === "compact"
               ? "text-hb-lg"
               : "text-hb-lg sm:text-hb-xl"
@@ -488,7 +488,7 @@ export function Modal({
           onClose();
         }
       }}
-      className={`hb-dialog m-auto w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain bg-transparent p-0 border-0 rounded-2xl focus:outline-none ${
+      className={`hb-dialog m-auto w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain bg-transparent p-0 border-0 rounded-lg focus:outline-none ${
         sheet ? "hb-dialog-sheet" : ""
       } ${panelClassName}`}
     >

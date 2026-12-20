@@ -317,7 +317,7 @@ export function SelfQuoteClient({
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="min-w-0">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h1 className="text-hb-2xl sm:text-hb-3xl font-extrabold tracking-tight text-hb-ink">
+                <h1 className="text-hb-2xl sm:text-hb-3xl font-bold tracking-tight text-hb-ink">
                   셀프견적
                 </h1>
                 <span className="text-hb-sm text-hb-text-muted tabular-nums">
@@ -371,14 +371,14 @@ export function SelfQuoteClient({
                 </span>
               </div>
 
-              <div className="rounded-2xl border border-hb-border bg-white shadow-card overflow-hidden">
-                {/* 1단 품목 원형 스튜디오 이미지 버튼 바 */}
+              <div className="rounded-md border border-hb-border bg-white overflow-hidden">
+                {/* 1단 품목 사각 스튜디오 이미지 타일 바 */}
                 <div
                   role="tablist"
                   aria-label="제품 품목 필터"
-                  className="bg-hb-canvas/75 border-b border-hb-border px-3 py-5 sm:px-5 sm:py-6"
+                  className="bg-hb-canvas border-b border-hb-border px-3 py-4 sm:px-5 sm:py-5"
                 >
-                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-x-2 gap-y-4 sm:gap-3">
+                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-x-2.5 gap-y-4 sm:gap-3">
                     {categoryTabs.map((tab) => {
                       const active = selectedCategory === tab.key;
                       const thumb = CATEGORY_STUDIO_THUMBNAILS[tab.key];
@@ -389,13 +389,13 @@ export function SelfQuoteClient({
                           role="tab"
                           aria-selected={active}
                           onClick={() => handleSelectCategory(tab.key)}
-                          className="group flex flex-col items-center text-center cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-brand focus-visible:ring-offset-2 rounded-2xl py-0.5"
+                          className="group relative flex flex-col items-center text-center cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 rounded-md pb-2"
                         >
                           <span
-                            className={`relative block w-[72px] h-[72px] sm:w-[84px] sm:h-[84px] rounded-full overflow-hidden bg-white transition-all duration-200 ${
+                            className={`relative block w-[72px] h-[72px] sm:w-[82px] sm:h-[82px] rounded-md overflow-hidden bg-white border transition-colors duration-150 ${
                               active
-                                ? "ring-2 ring-hb-brand ring-offset-2 ring-offset-hb-canvas shadow-sm"
-                                : "ring-1 ring-hb-border group-hover:ring-hb-border-strong"
+                                ? "border-hb-ink ring-1 ring-hb-ink"
+                                : "border-hb-border group-hover:border-hb-ink/50"
                             }`}
                           >
                             {thumb && (
@@ -405,15 +405,15 @@ export function SelfQuoteClient({
                                 width={168}
                                 height={168}
                                 loading="eager"
-                                className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.06]"
+                                className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
                               />
                             )}
                           </span>
                           <span
-                            className={`mt-2.5 text-hb-xs sm:text-hb-sm font-bold tracking-[-0.02em] whitespace-nowrap leading-tight transition-colors ${
+                            className={`mt-2 text-hb-xs sm:text-hb-sm font-bold tracking-[-0.02em] whitespace-nowrap leading-tight transition-colors ${
                               active
-                                ? "text-hb-brand-text"
-                                : "text-hb-ink group-hover:text-hb-brand-text"
+                                ? "text-hb-ink"
+                                : "text-hb-text-secondary group-hover:text-hb-ink"
                             }`}
                           >
                             {tab.label}
@@ -421,6 +421,12 @@ export function SelfQuoteClient({
                           <span className="mt-1 font-mono text-hb-xs text-hb-text-muted tabular-nums leading-none">
                             {tab.count}
                           </span>
+                          <span
+                            aria-hidden="true"
+                            className={`mt-1.5 h-[2px] w-7 transition-opacity ${
+                              active ? "bg-hb-orange opacity-100" : "opacity-0"
+                            }`}
+                          />
                         </button>
                       );
                     })}
@@ -432,7 +438,7 @@ export function SelfQuoteClient({
                   <div
                     role="group"
                     aria-label={`${activeCategoryLabel} 소분류 필터`}
-                    className="border-b border-hb-border-warm bg-white px-3.5 py-2.5 sm:px-5"
+                    className="border-b border-hb-border bg-white px-3.5 py-2.5 sm:px-5"
                   >
                     <div className="flex flex-wrap items-center gap-1.5">
                       {subcategoryTabs.map((sub) => {
@@ -446,16 +452,16 @@ export function SelfQuoteClient({
                               setSelectedSubcategory(sub.id);
                               setVisibleLimit(INITIAL_VISIBLE_QUOTE_ITEMS);
                             }}
-                            className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 py-1 text-hb-xs leading-none whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
+                            className={`inline-flex min-h-[34px] items-center gap-1.5 rounded border px-3 py-1 text-hb-xs leading-none whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
                               active
-                                ? "border-hb-orange-border bg-hb-orange-subtle text-hb-brand-text font-semibold"
-                                : "border-hb-border bg-hb-canvas/60 text-hb-text-secondary font-medium hover:border-hb-border-strong hover:text-hb-ink"
+                                ? "border-hb-ink bg-hb-ink text-white font-bold"
+                                : "border-hb-border bg-hb-canvas text-hb-text-secondary font-medium hover:border-hb-ink hover:text-hb-ink"
                             }`}
                           >
                             <span>{sub.label}</span>
                             <span
-                              className={`text-hb-xs tabular-nums ${
-                                active ? "text-hb-brand-text/80" : "text-hb-text-muted"
+                              className={`font-mono text-hb-xs tabular-nums ${
+                                active ? "text-white/80" : "text-hb-text-muted"
                               }`}
                             >
                               {sub.count}
@@ -467,9 +473,9 @@ export function SelfQuoteClient({
                   </div>
                 )}
 
-                {/* 통합 필 검색 바 */}
-                <div className="border-b border-hb-border-warm bg-white px-3.5 py-3 sm:px-5">
-                  <div className="relative flex items-center rounded-full border border-hb-border bg-hb-canvas/70 transition-colors focus-within:border-hb-ink/40 focus-within:bg-white">
+                {/* 통합 검색 바 */}
+                <div className="border-b border-hb-border bg-white px-3.5 py-3 sm:px-5">
+                  <div className="relative flex items-center rounded border border-hb-border-strong bg-hb-canvas/60 transition-colors focus-within:border-hb-ink focus-within:bg-white">
                     <Icon
                       d={ICON.search}
                       className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-hb-text-muted"
@@ -490,7 +496,7 @@ export function SelfQuoteClient({
                         type="button"
                         onClick={() => setSearchQuery("")}
                         aria-label="검색어 지우기"
-                        className="absolute right-1 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center rounded-full text-hb-text-muted hover:bg-hb-warm hover:text-hb-ink transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                        className="absolute right-1 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center rounded text-hb-text-muted hover:bg-hb-warm hover:text-hb-ink transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                       >
                         <Icon d={ICON.close} className="w-3.5 h-3.5" />
                       </button>
@@ -499,7 +505,7 @@ export function SelfQuoteClient({
                 </div>
 
                 {/* 제품 리스트 */}
-                <div className="max-h-[680px] overflow-y-auto divide-y divide-hb-border-warm">
+                <div className="max-h-[680px] overflow-y-auto divide-y divide-hb-border">
                   {filteredProducts.length === 0 ? (
                     <div className="px-4 py-20 text-center">
                       <p className="text-hb-base font-semibold text-hb-ink">
@@ -564,7 +570,7 @@ export function SelfQuoteClient({
                           <Link
                             href={`/${product.id}`}
                             prefetch={false}
-                            className="group h-[92px] w-[92px] sm:h-[112px] sm:w-[112px] shrink-0 overflow-hidden rounded-xl border border-hb-border-warm bg-hb-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                            className="group h-[92px] w-[92px] sm:h-[112px] sm:w-[112px] shrink-0 overflow-hidden rounded-md border border-hb-border bg-hb-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                           >
                             <SafeImg
                               src={firstImg}
@@ -602,9 +608,9 @@ export function SelfQuoteClient({
                                 ? `${product.title} 수량 추가 (현재 ${inBasket.quantity || 1}대)`
                                 : `${product.title} 견적에 담기`
                             }
-                            className={`inline-flex h-11 min-w-[44px] sm:h-12 sm:min-w-[48px] shrink-0 items-center justify-center rounded-full border transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
+                            className={`inline-flex h-11 min-w-[44px] sm:h-11 sm:min-w-[48px] shrink-0 items-center justify-center rounded border transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
                               inBasket
-                                ? "border-hb-brand bg-hb-brand text-white hover:bg-hb-orange-hover px-4"
+                                ? "border-hb-orange bg-hb-orange text-white hover:bg-hb-orange-hover px-3.5"
                                 : "border-hb-border-strong bg-white text-hb-ink hover:border-hb-ink hover:bg-hb-canvas px-3"
                             }`}
                           >
@@ -626,7 +632,7 @@ export function SelfQuoteClient({
                             onClick={() =>
                               setVisibleLimit((prev) => prev + QUOTE_VISIBLE_STEP)
                             }
-                            className="hb-btn-outline h-10 px-5 text-hb-sm font-bold rounded-full cursor-pointer [touch-action:manipulation]"
+                            className="hb-btn-outline h-10 px-5 text-hb-sm font-bold cursor-pointer [touch-action:manipulation]"
                           >
                             매물 더 보기 ({visibleLimit}/{filteredProducts.length})
                           </button>
@@ -639,7 +645,7 @@ export function SelfQuoteClient({
             </div>
 
             {/* 우측 5컬럼: 통합 스티키 견적함 카드 */}
-            <aside className="lg:col-span-5 lg:sticky lg:top-24">
+            <aside className="lg:col-span-5 lg:sticky lg:top-20">
               <div className="flex items-baseline justify-between gap-2 mb-3.5">
                 <h2 className="text-hb-lg sm:text-hb-xl font-bold tracking-tight text-hb-ink">
                   견적제품
@@ -662,11 +668,11 @@ export function SelfQuoteClient({
                 )}
               </div>
 
-              <div className="rounded-2xl border border-hb-border bg-white shadow-card overflow-hidden flex flex-col">
+              <div className="rounded-md border border-hb-border bg-white overflow-hidden flex flex-col">
                 {/* 담긴 제품 리스트 영역 */}
                 {basketItems.length === 0 ? (
                   <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
-                    <div className="grid h-12 w-12 place-items-center rounded-full bg-hb-canvas border border-hb-border text-hb-text-muted mb-4">
+                    <div className="grid h-12 w-12 place-items-center rounded bg-hb-canvas border border-hb-border text-hb-text-muted mb-4">
                       <Icon d={ICON.plus} className="w-5 h-5" />
                     </div>
                     <p className="text-hb-base font-semibold text-hb-ink">
@@ -677,7 +683,7 @@ export function SelfQuoteClient({
                     </p>
                   </div>
                 ) : (
-                  <ul className="divide-y divide-hb-border-warm max-h-[380px] overflow-y-auto px-5 sm:px-6">
+                  <ul className="divide-y divide-hb-border max-h-[380px] overflow-y-auto px-5 sm:px-6">
                     {basketItems.map((item) => {
                       const qty = item.quantity || 1;
                       const sold = isProductSold(item.status);
@@ -690,7 +696,7 @@ export function SelfQuoteClient({
                           key={item.id}
                           className="flex items-start gap-4 py-4"
                         >
-                          <div className="h-[76px] w-[76px] sm:h-[82px] sm:w-[82px] shrink-0 overflow-hidden rounded-xl border border-hb-border-warm bg-hb-canvas">
+                          <div className="h-[76px] w-[76px] sm:h-[82px] sm:w-[82px] shrink-0 overflow-hidden rounded border border-hb-border bg-hb-canvas">
                             <SafeImg
                               src={item.imageUrl}
                               alt={item.title}
@@ -724,7 +730,7 @@ export function SelfQuoteClient({
                                 type="button"
                                 onClick={() => removeQuoteBasketItem(item.id)}
                                 aria-label={`${item.title} 삭제`}
-                                className="-mr-1.5 -mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-full text-hb-text-muted hover:bg-hb-warm hover:text-hb-ink transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                                className="-mr-1.5 -mt-1 grid h-8 w-8 shrink-0 place-items-center rounded text-hb-text-muted hover:bg-hb-warm hover:text-hb-ink transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                               >
                                 <Icon d={ICON.close} className="w-3.5 h-3.5" />
                               </button>
@@ -732,7 +738,7 @@ export function SelfQuoteClient({
 
                             <div className="mt-2.5 flex justify-end">
                               {/* 수량 스테퍼 */}
-                              <div className="inline-flex items-center rounded-full border border-hb-border-strong bg-white overflow-hidden">
+                              <div className="inline-flex items-center rounded border border-hb-border-strong bg-white overflow-hidden">
                                 <button
                                   type="button"
                                   onClick={() =>
@@ -773,7 +779,7 @@ export function SelfQuoteClient({
                 )}
 
                 {/* 통합 하단 요약 + 실행 푸터 (금액 계산 없음) */}
-                <div className="border-t border-hb-border bg-hb-canvas/75 p-5 sm:p-6">
+                <div className="border-t border-hb-border bg-hb-canvas p-5 sm:p-6">
                   <dl className="space-y-2.5 text-hb-sm">
                     <div className="flex items-center justify-between">
                       <dt className="text-hb-text-secondary">총 견적품목</dt>
@@ -784,7 +790,7 @@ export function SelfQuoteClient({
 
                     <div className="pt-2.5 border-t border-hb-border flex items-baseline justify-between">
                       <dt className="font-bold text-hb-ink">총 견적수량</dt>
-                      <dd className="font-mono text-hb-xl sm:text-hb-2xl font-extrabold text-hb-brand-text tabular-nums">
+                      <dd className="font-mono text-hb-xl sm:text-hb-2xl font-bold text-hb-brand-text tabular-nums">
                         {summary.totalUnits}대
                       </dd>
                     </div>
@@ -802,7 +808,7 @@ export function SelfQuoteClient({
                         });
                         setDocOpen(true);
                       }}
-                      className="hb-btn-accent w-full rounded-full min-h-[48px] px-6 text-hb-base font-bold disabled:bg-hb-warm disabled:text-hb-text-muted disabled:border disabled:border-hb-border disabled:shadow-none disabled:cursor-not-allowed disabled:active:scale-100"
+                      className="hb-btn-accent w-full min-h-[48px] px-6 text-hb-base font-bold disabled:bg-hb-warm disabled:text-hb-text-muted disabled:border disabled:border-hb-border disabled:shadow-none disabled:cursor-not-allowed disabled:active:scale-100"
                     >
                       견적서 작성
                     </button>
@@ -816,7 +822,7 @@ export function SelfQuoteClient({
                       rel="noopener noreferrer"
                       onClick={handleDirectKakaoClick}
                       aria-disabled={basketItems.length === 0}
-                      className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full px-3 text-hb-sm font-semibold transition-colors whitespace-nowrap [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
+                      className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded px-3 text-hb-sm font-semibold transition-colors whitespace-nowrap [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
                         basketItems.length === 0
                           ? "border border-hb-border bg-white text-hb-text-muted pointer-events-none opacity-65"
                           : "border border-transparent bg-hb-kakao text-hb-kakao-text hover:bg-hb-kakao-hover"
@@ -833,7 +839,7 @@ export function SelfQuoteClient({
                       href={smsHref(STORE.mobile, quickShareMessage)}
                       onClick={handleDirectSmsClick}
                       aria-disabled={basketItems.length === 0}
-                      className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full border px-3 text-hb-sm font-semibold transition-colors whitespace-nowrap [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
+                      className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded border px-3 text-hb-sm font-semibold transition-colors whitespace-nowrap [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
                         basketItems.length === 0
                           ? "border-hb-border bg-white text-hb-text-muted pointer-events-none opacity-65"
                           : "border-hb-border-strong bg-white text-hb-ink hover:border-hb-ink hover:bg-hb-surface"

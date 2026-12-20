@@ -36,7 +36,7 @@ export function DetailCollapsibleSection({
       )}
       <details
         open={defaultOpen}
-        className="group overflow-hidden rounded-2xl border border-hb-border bg-white shadow-2xs"
+        className="group overflow-hidden rounded-md border border-hb-border bg-white"
       >
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4 transition-colors hover:bg-hb-canvas [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-ink [&::-webkit-details-marker]:hidden">
           <div className="min-w-0">
@@ -55,7 +55,7 @@ export function DetailCollapsibleSection({
             )}
           </div>
 
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-hb-border bg-hb-canvas px-3 py-1.5 text-hb-xs font-bold text-hb-ink group-hover:border-hb-ink/40">
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded border border-hb-border bg-hb-canvas px-3 py-1.5 text-hb-xs font-bold text-hb-ink group-hover:border-hb-ink/40">
             <span className="group-open:hidden">펼쳐보기</span>
             <span className="hidden group-open:inline">접기</span>
             <Icon

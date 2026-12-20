@@ -34,15 +34,18 @@ export function HomeGuideShowcase({
     <section
       id="home-guide-section"
       aria-labelledby="home-guide-heading"
-      className="hb-section-deferred-compact border-b border-hb-border bg-hb-canvas py-14 sm:py-20"
+      className="hb-section-deferred-compact border-b border-hb-border bg-white py-14 sm:py-20"
     >
       <div className="hb-container">
         <ScrollReveal>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0">
+              <p className="text-hb-xs font-semibold text-hb-brand-text tracking-tight">
+                APPLIANCE GUIDES
+              </p>
               <h2
                 id="home-guide-heading"
-                className="text-hb-2xl sm:text-hb-3xl font-bold leading-[1.18] tracking-[-0.034em] text-hb-ink break-keep [text-wrap:balance]"
+                className="mt-1 text-hb-2xl sm:text-hb-3xl font-bold leading-[1.2] tracking-[-0.032em] text-hb-ink break-keep [text-wrap:balance]"
               >
                 구매 전 확인하면 좋은 정보게시판
               </h2>
@@ -55,7 +58,7 @@ export function HomeGuideShowcase({
                   location: "home_guide_showcase_all",
                 })
               }
-              className="hb-btn-primary hb-btn-pill min-h-[44px] h-11 px-5 text-hb-xs sm:text-hb-sm font-semibold shrink-0 self-start sm:self-auto whitespace-nowrap [touch-action:manipulation]"
+              className="hb-btn-primary min-h-[42px] h-11 px-5 text-hb-xs sm:text-hb-sm font-semibold shrink-0 self-start sm:self-auto whitespace-nowrap [touch-action:manipulation]"
             >
               <span>정보 게시판 전체 보기 ({totalCount}편)</span>
               <Icon d={ICON.arrow} className="h-4 w-4 text-white/80" />
@@ -63,7 +66,7 @@ export function HomeGuideShowcase({
           </div>
         </ScrollReveal>
 
-        {/* 3열 아키텍처 헤어라인 브로드시트 (반복 카드 박스 제거) */}
+        {/* 3열 아키텍처 헤어라인 브로드시트 */}
         <div className="mt-8 grid grid-cols-1 md:grid-cols-3 border-y border-hb-ink/15 divide-y md:divide-y-0 md:divide-x divide-hb-border bg-white">
           {compactGuides.map((article, index) => (
             <ScrollReveal

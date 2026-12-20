@@ -133,7 +133,7 @@ export default function PurchasePage() {
           {/* 경량 3단계 진행 절차 */}
           <ol
             aria-label="방문 매입 진행 절차"
-            className="mt-4 pt-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-0 sm:divide-x divide-hb-border-warm border-t border-hb-border-warm"
+            className="mt-4 pt-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-0 sm:divide-x divide-hb-border border-t border-hb-border"
           >
             {BUYBACK_STEPS.map((item, idx) => (
               <li
@@ -174,9 +174,9 @@ export default function PurchasePage() {
           <section
             id="purchase-form"
             aria-labelledby="purchase-form-heading"
-            className="scroll-mt-24 rounded-2xl border border-hb-border bg-white p-5 sm:p-7 shadow-2xs lg:col-span-8"
+            className="scroll-mt-24 rounded-md border border-hb-border bg-white p-5 sm:p-7 lg:col-span-8"
           >
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-hb-border-warm">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-hb-border">
               <h2
                 id="purchase-form-heading"
                 className="text-hb-base sm:text-hb-lg font-bold text-hb-ink"
@@ -197,8 +197,8 @@ export default function PurchasePage() {
           </section>
 
           {/* 우측 4컬럼: 카톡·전화 바로 문의 + 공식 매입 안내문 */}
-          <aside className="space-y-5 lg:col-span-4 lg:sticky lg:top-[92px]">
-            <div className="rounded-2xl border border-hb-border bg-white p-5 sm:p-6 shadow-2xs">
+          <aside className="space-y-5 lg:col-span-4 lg:sticky lg:top-20">
+            <div className="rounded-md border border-hb-border bg-white p-5 sm:p-6">
               <h2 className="text-hb-base sm:text-hb-lg font-bold text-hb-ink break-keep">
                 카톡 · 전화로 바로 문의하기
               </h2>
@@ -206,7 +206,7 @@ export default function PurchasePage() {
                 입력이 번거롭거나 품목이 많다면 카톡으로 사진만 보내주셔도 됩니다.
               </p>
 
-              <dl className="mt-4 border-y border-hb-border-warm divide-y divide-hb-border-warm text-hb-xs sm:text-hb-sm">
+              <dl className="mt-4 border-y border-hb-border divide-y divide-hb-border text-hb-xs sm:text-hb-sm">
                 <div className="flex items-center justify-between py-2.5">
                   <dt className="font-medium text-hb-text-muted">대표전화</dt>
                   <dd>
@@ -264,10 +264,10 @@ export default function PurchasePage() {
         {/* 2순위: 매입 가능 / 어려운 경우 비주얼 비교 */}
         <section
           aria-label="매입 가능 및 제외 기준"
-          className="overflow-hidden rounded-2xl border border-hb-border bg-white shadow-2xs grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-hb-border-warm"
+          className="overflow-hidden rounded-md border border-hb-border bg-white grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-hb-border"
         >
           <div className="flex flex-col">
-            <div className="relative aspect-[16/9] w-full overflow-hidden bg-hb-warm border-b border-hb-border-warm">
+            <div className="relative aspect-[16/9] w-full overflow-hidden bg-hb-warm border-b border-hb-border">
               <Image
                 src="/images/purchase/eligible-appliances.jpg"
                 alt="깨끗하게 관리된 최신형 냉장고, 드럼세탁기, 스탠드 에어컨"
@@ -278,7 +278,7 @@ export default function PurchasePage() {
               />
             </div>
             <div className="p-5 sm:p-7 flex-1">
-              <div className="flex items-baseline justify-between gap-2 pb-3 border-b border-hb-border-warm">
+              <div className="flex items-baseline justify-between gap-2 pb-3 border-b border-hb-border">
                 <h2 className="text-hb-base sm:text-hb-lg font-bold text-hb-ink">
                   매입 가능한 가전
                 </h2>
@@ -286,7 +286,7 @@ export default function PurchasePage() {
                   우선 매입
                 </span>
               </div>
-              <ul className="mt-1 divide-y divide-hb-border-warm text-hb-sm text-hb-text-secondary leading-relaxed">
+              <ul className="mt-1 divide-y divide-hb-border text-hb-sm text-hb-text-secondary leading-relaxed">
                 {SELL_ELIGIBLE_CRITERIA.map((line, idx) => (
                   <li
                     key={line}
@@ -303,7 +303,7 @@ export default function PurchasePage() {
           </div>
 
           <div className="flex flex-col">
-            <div className="relative aspect-[16/9] w-full overflow-hidden bg-hb-warm border-b border-hb-border-warm">
+            <div className="relative aspect-[16/9] w-full overflow-hidden bg-hb-warm border-b border-hb-border">
               <Image
                 src="/images/purchase/excluded-appliances.jpg"
                 alt="부식되고 외관이 파손된 노후 냉장고와 세탁기"
@@ -314,7 +314,7 @@ export default function PurchasePage() {
               />
             </div>
             <div className="p-5 sm:p-7 flex-1">
-              <div className="flex items-baseline justify-between gap-2 pb-3 border-b border-hb-border-warm">
+              <div className="flex items-baseline justify-between gap-2 pb-3 border-b border-hb-border">
                 <h2 className="text-hb-base sm:text-hb-lg font-bold text-hb-ink">
                   매입이 어려운 경우
                 </h2>
@@ -322,7 +322,7 @@ export default function PurchasePage() {
                   제외 · 협의
                 </span>
               </div>
-              <ul className="mt-1 divide-y divide-hb-border-warm text-hb-sm text-hb-text-secondary leading-relaxed">
+              <ul className="mt-1 divide-y divide-hb-border text-hb-sm text-hb-text-secondary leading-relaxed">
                 {SELL_EXCLUDED_CRITERIA.map((line, idx) => (
                   <li
                     key={line}
@@ -342,9 +342,9 @@ export default function PurchasePage() {
         {/* 3순위: 자주 묻는 질문 (비주얼 가이드 3열) */}
         <section
           aria-labelledby="purchase-faq-title"
-          className="rounded-2xl border border-hb-border bg-white p-5 sm:p-7 shadow-2xs"
+          className="rounded-md border border-hb-border bg-white p-5 sm:p-7"
         >
-          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-4 border-b border-hb-border-warm">
+          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-4 border-b border-hb-border">
             <h2
               id="purchase-faq-title"
               className="text-hb-lg sm:text-hb-xl font-bold text-hb-ink"
@@ -359,7 +359,7 @@ export default function PurchasePage() {
           <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-6">
             {BUYBACK_FAQS.map((item, idx) => (
               <article key={item.q} className="flex flex-col">
-                <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-hb-border-warm bg-hb-warm">
+                <div className="relative aspect-[16/9] w-full overflow-hidden rounded-md border border-hb-border bg-hb-warm">
                   <Image
                     src={item.image}
                     alt={item.imageAlt}

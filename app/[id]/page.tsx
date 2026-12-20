@@ -487,8 +487,8 @@ export default async function ProductDetailPage({
           </div>
 
           {/* 블록 2: 구매·문의 콘솔 BuyBox (모바일에서 사진 바로 다음 2번째로 즉시 노출, 데스크톱에서는 우측 5컬럼 Sticky) */}
-          <div className="lg:col-start-8 lg:col-span-5 lg:row-start-1 lg:row-span-2 min-w-0 self-start lg:sticky lg:top-24">
-            <div className="rounded-2xl border border-hb-border bg-white p-5 sm:p-7 shadow-2xs">
+          <div className="lg:col-start-8 lg:col-span-5 lg:row-start-1 lg:row-span-2 min-w-0 self-start lg:sticky lg:top-20">
+            <div className="rounded-md border border-hb-border bg-white p-5 sm:p-7">
               {/* 상단 카테고리 · 상태 · 등록일 헤더 (무박스 에디토리얼 메타) */}
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <Link
@@ -526,7 +526,7 @@ export default async function ProductDetailPage({
               </h1>
 
               {/* 가격 및 기본 보증·증빙 요약 (내부 중첩 박스 제거 → 여백과 헤어라인) */}
-              <div className="mt-4 pb-4 border-b border-hb-border-warm">
+              <div className="mt-4 pb-4 border-b border-hb-border">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <div>
                     {sold ? (
@@ -567,7 +567,7 @@ export default async function ProductDetailPage({
               </div>
 
               {/* 3, 4, 5. 상태 및 모델명 · 외관 상태 및 검수 정보 · 핵심 스펙 요약 */}
-              <dl className="border-b border-hb-border-warm divide-y divide-hb-border-warm text-hb-xs sm:text-hb-sm">
+              <dl className="border-b border-hb-border divide-y divide-hb-border text-hb-xs sm:text-hb-sm">
                 <div className="flex items-center justify-between gap-3 py-3">
                   <dt className="font-medium text-hb-text-muted shrink-0">
                     모델명 / 코드
@@ -674,7 +674,7 @@ export default async function ProductDetailPage({
                 {Array.from({ length: 4 }).map((_, i) => (
                   <div
                     key={i}
-                    className="aspect-[4/5] rounded-xl bg-hb-canvas animate-pulse"
+                    className="aspect-[4/5] rounded-md bg-hb-warm animate-pulse"
                   />
                 ))}
               </div>
@@ -700,7 +700,7 @@ export default async function ProductDetailPage({
             {categoryFaqs.map((faq) => (
               <div
                 key={faq.q}
-                className="rounded-xl border border-hb-border bg-white p-4 shadow-2xs"
+                className="rounded-md border border-hb-border bg-white p-4"
               >
                 <dt className="flex items-start gap-2 text-hb-sm sm:text-hb-base font-bold text-hb-ink">
                   <span className="text-hb-brand-text font-bold">Q.</span>
@@ -751,7 +751,7 @@ export default async function ProductDetailPage({
                   key={guide.slug}
                   href={`/guide/${guide.slug}`}
                   prefetch={false}
-                  className="group overflow-hidden rounded-2xl border border-hb-border bg-white shadow-2xs hover:border-hb-ink transition-colors flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                  className="group overflow-hidden rounded-md border border-hb-border bg-white hover:border-hb-ink transition-colors flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                 >
                   <div className="relative aspect-video w-full overflow-hidden bg-hb-warm">
                     <Image

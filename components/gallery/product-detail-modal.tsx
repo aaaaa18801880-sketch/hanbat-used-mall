@@ -374,13 +374,13 @@ export function ProductDetailModal({
         closeOnOverlayClick={!isEditing && !isZoomOpen}
         closeOnEsc={!isEditing && !isZoomOpen}
       >
-        <div className="bg-white rounded-xl shadow-2xl border border-[#E2DDD3] flex flex-col overflow-hidden max-h-[90vh] w-full">
+        <div className="bg-white rounded-lg shadow-floating border border-hb-border flex flex-col overflow-hidden max-h-[90vh] w-full">
           {/* 모달 상단 헤더 */}
-          <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#E2DDD3] bg-white sticky top-0 z-20">
+          <div className="flex items-center justify-between px-5 py-3.5 border-b border-hb-border bg-white sticky top-0 z-20">
             <div className="flex flex-wrap items-center gap-1.5">
               {!isEditing ? (
                 <>
-                  <span className="text-hb-xs font-bold text-[#334155] bg-[#FAF9F6] border border-[#E2DDD3] px-2.5 py-1 rounded-lg">
+                  <span className="text-hb-xs font-bold text-hb-text-secondary bg-hb-canvas border border-hb-border px-2.5 py-1 rounded">
                     {categoryLabel}
                   </span>
                   <ProductStatusBadge
@@ -388,13 +388,13 @@ export function ProductDetailModal({
                     createdAt={product.created_at}
                   />
                   {product.condition_grade && (
-                    <span className="rounded-lg border border-[#FADCD0] bg-[#FFF4EE] px-2 py-0.5 text-hb-xs font-bold text-[#C84312]">
+                    <span className="rounded border border-hb-orange-border bg-hb-orange-soft px-2 py-0.5 text-hb-xs font-bold text-hb-brand-text">
                       {product.condition_grade}
                     </span>
                   )}
                 </>
               ) : (
-                <span className="text-hb-xs font-bold text-[#C84312] bg-[#FFF4EE] border border-[#FADCD0] px-2.5 py-1 rounded-lg">
+                <span className="text-hb-xs font-bold text-hb-brand-text bg-hb-orange-soft border border-hb-orange-border px-2.5 py-1 rounded">
                   상품 정보 및 사진 편집 모드
                 </span>
               )}
@@ -404,7 +404,7 @@ export function ProductDetailModal({
               {!isEditing && (
                 <CopyPromoPostButton
                   product={product}
-                  className="hidden sm:inline-flex items-center gap-1 rounded border border-[#E2DDD3] bg-[#FAF9F6] px-2.5 py-1.5 text-hb-xs font-bold text-[#141A23] hover:border-[#141A23]"
+                  className="hidden sm:inline-flex items-center gap-1 rounded border border-hb-border bg-hb-canvas px-2.5 py-1.5 text-hb-xs font-bold text-hb-ink hover:border-hb-ink"
                 />
               )}
               {isAdmin && !isEditing && (
@@ -412,14 +412,14 @@ export function ProductDetailModal({
                   <button
                     type="button"
                     onClick={() => setIsEditing(true)}
-                    className="inline-flex items-center gap-1 text-hb-xs font-bold text-[#141A23] bg-[#F5F3EE] hover:bg-[#ECE8DF] border border-[#E2DDD3] px-2.5 py-1.5 rounded transition-colors"
+                    className="inline-flex items-center gap-1 text-hb-xs font-bold text-hb-ink bg-hb-canvas hover:bg-hb-warm border border-hb-border px-2.5 py-1.5 rounded transition-colors cursor-pointer"
                   >
                     <Icon d={ICON.pen} className="w-3.5 h-3.5" /> 수정
                   </button>
                   <button
                     type="button"
                     onClick={() => onDeleteProduct(product.id)}
-                    className="inline-flex items-center gap-1 text-hb-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 px-2.5 py-1.5 rounded transition-colors"
+                    className="inline-flex items-center gap-1 text-hb-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 px-2.5 py-1.5 rounded transition-colors cursor-pointer"
                   >
                     삭제
                   </button>
@@ -429,7 +429,7 @@ export function ProductDetailModal({
                 type="button"
                 onClick={handleCloseDetail}
                 aria-label="닫기"
-                className="text-[#64748B] hover:text-[#141A23] transition-colors p-1"
+                className="text-hb-text-muted hover:text-hb-ink transition-colors p-1 rounded cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
               >
                 <Icon d={ICON.close} className="w-5 h-5" />
               </button>
@@ -442,7 +442,7 @@ export function ProductDetailModal({
               <>
                 <div
                   onClick={() => displayImages[idx] && setIsZoomOpen(true)}
-                  className="relative w-full h-[300px] sm:h-[370px] bg-[#FAF9F6] border-b border-[#E2DDD3] flex items-center justify-center p-3 overflow-hidden cursor-zoom-in group select-none"
+                  className="relative w-full h-[300px] sm:h-[370px] bg-hb-canvas border-b border-hb-border flex items-center justify-center p-3 overflow-hidden cursor-zoom-in group select-none"
                   title="클릭하여 전체화면으로 확대"
                 >
                   <SafeImg
@@ -456,15 +456,15 @@ export function ProductDetailModal({
                   />
 
                   {sold && (
-                    <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#141A23]/45 pointer-events-none">
-                      <span className="px-5 py-2 rounded-sm bg-[#141A23]/90 text-white text-hb-sm font-bold tracking-[0.2em] border border-white/20">
+                    <div className="absolute inset-0 z-10 flex items-center justify-center bg-hb-ink/50 pointer-events-none">
+                      <span className="px-5 py-2 rounded bg-hb-ink/90 text-white text-hb-sm font-bold tracking-[0.18em] border border-white/20">
                         판매완료
                       </span>
                     </div>
                   )}
 
                   {displayImages[idx] && (
-                    <div className="absolute top-3 right-3 z-10 bg-black/65 text-white text-hb-xs font-semibold px-2.5 py-1 rounded-full flex items-center gap-1.5 pointer-events-none">
+                    <div className="absolute top-3 right-3 z-10 bg-hb-ink/80 text-white text-hb-xs font-semibold px-2.5 py-1 rounded flex items-center gap-1.5 pointer-events-none">
                       <Icon d={ICON.search} className="w-3.5 h-3.5" />
                       <span>클릭하여 확대</span>
                     </div>
@@ -479,7 +479,7 @@ export function ProductDetailModal({
                           go(-1);
                         }}
                         aria-label="이전 사진"
-                        className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/95 text-[#141A23] shadow-md flex items-center justify-center hover:bg-white z-10"
+                        className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded bg-white/95 text-hb-ink border border-hb-border shadow-xs flex items-center justify-center hover:bg-white hover:border-hb-ink z-10 cursor-pointer"
                       >
                         <Icon d={ICON.left} className="w-4 h-4" />
                       </button>
@@ -490,11 +490,11 @@ export function ProductDetailModal({
                           go(1);
                         }}
                         aria-label="다음 사진"
-                        className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/95 text-[#141A23] shadow-md flex items-center justify-center hover:bg-white z-10"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded bg-white/95 text-hb-ink border border-hb-border shadow-xs flex items-center justify-center hover:bg-white hover:border-hb-ink z-10 cursor-pointer"
                       >
                         <Icon d={ICON.right} className="w-4 h-4" />
                       </button>
-                      <span className="absolute bottom-3 right-3 bg-black/75 text-white text-hb-xs font-semibold px-2.5 py-1 rounded-full z-10 pointer-events-none">
+                      <span className="absolute bottom-3 right-3 bg-hb-ink/80 text-white font-mono text-hb-xs font-semibold px-2.5 py-1 rounded z-10 pointer-events-none tabular-nums">
                         {idx + 1} / {displayImages.length}
                       </span>
                     </>
@@ -502,17 +502,17 @@ export function ProductDetailModal({
                 </div>
 
                 {displayImages.length > 1 && (
-                  <div className="flex gap-2 p-3 bg-[#FAF9F6] border-b border-[#E2DDD3] overflow-x-auto">
+                  <div className="flex gap-2 p-3 bg-hb-canvas border-b border-hb-border overflow-x-auto">
                     {displayImages.map((img, i) => (
                       <button
                         key={img + i}
                         type="button"
                         onClick={() => setIdx(i)}
                         aria-label={`${i + 1}번 사진 보기`}
-                        className={`relative w-14 h-14 shrink-0 rounded overflow-hidden bg-white border transition-[border-color,opacity] duration-150 ${
+                        className={`relative w-14 h-14 shrink-0 rounded overflow-hidden bg-white border transition-[border-color,opacity] duration-150 cursor-pointer ${
                           i === idx
-                            ? "border-[#C84312] ring-2 ring-[#C84312]/30"
-                            : "border-[#E2DDD3] opacity-60 hover:opacity-100"
+                            ? "border-hb-orange ring-2 ring-hb-orange/30"
+                            : "border-hb-border opacity-60 hover:opacity-100"
                         }`}
                       >
                         <SafeImg
@@ -538,7 +538,7 @@ export function ProductDetailModal({
                         {editExistingImages.length + editNewFiles.length}/
                         {MAX_PHOTOS}장)
                       </span>
-                      <span className="text-hb-xs font-semibold text-[#C84312]">
+                      <span className="text-hb-xs font-semibold text-hb-brand-text">
                         맨 앞(1번) 사진이 대표 이미지입니다
                       </span>
                     </div>
@@ -547,23 +547,23 @@ export function ProductDetailModal({
                       {editExistingImages.map((imgUrl, i) => (
                         <div
                           key={imgUrl + i}
-                          className="relative flex flex-col overflow-hidden rounded border border-[#E2DDD3] bg-[#FAF9F6]"
+                          className="relative flex flex-col overflow-hidden rounded border border-hb-border bg-hb-canvas"
                         >
-                          <div className="relative aspect-square w-full bg-[#F5F3EE]">
+                          <div className="relative aspect-square w-full bg-hb-warm">
                             <SafeImg
                               src={imgUrl}
                               alt={`기존 사진 ${i + 1}`}
                               className="h-full w-full object-cover"
                             />
                             {i === 0 ? (
-                              <span className="absolute left-1.5 top-1.5 rounded-sm bg-[#C84312] px-1.5 py-0.5 text-hb-xs font-bold text-white">
+                              <span className="absolute left-1.5 top-1.5 rounded-sm bg-hb-orange px-1.5 py-0.5 text-hb-xs font-bold text-white">
                                 대표
                               </span>
                             ) : (
                               <button
                                 type="button"
                                 onClick={() => makePrimaryExistingImage(i)}
-                                className="absolute left-1.5 top-1.5 rounded-sm bg-[#141A23]/85 px-1.5 py-0.5 text-hb-xs font-bold text-white hover:bg-[#C84312]"
+                                className="absolute left-1.5 top-1.5 rounded-sm bg-hb-ink/85 px-1.5 py-0.5 text-hb-xs font-bold text-white hover:bg-hb-orange"
                               >
                                 대표 지정
                               </button>
@@ -572,17 +572,17 @@ export function ProductDetailModal({
                               type="button"
                               onClick={() => removeExistingImage(i)}
                               aria-label="사진 삭제"
-                              className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-black/70 text-white hover:bg-red-600"
+                              className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded bg-black/70 text-white hover:bg-red-600"
                             >
                               <Icon d={ICON.close} className="w-3 h-3" />
                             </button>
                           </div>
-                          <div className="grid grid-cols-2 divide-x divide-[#E2DDD3] border-t border-[#E2DDD3] bg-white text-hb-xs font-bold text-[#334155]">
+                          <div className="grid grid-cols-2 divide-x divide-hb-border border-t border-hb-border bg-white text-hb-xs font-bold text-hb-text-secondary">
                             <button
                               type="button"
                               disabled={i === 0}
                               onClick={() => moveExistingImage(i, i - 1)}
-                              className="py-1 hover:bg-[#F5F3EE] disabled:opacity-30"
+                              className="py-1 hover:bg-hb-canvas disabled:opacity-30"
                             >
                               ← 앞으로
                             </button>
@@ -590,7 +590,7 @@ export function ProductDetailModal({
                               type="button"
                               disabled={i === editExistingImages.length - 1}
                               onClick={() => moveExistingImage(i, i + 1)}
-                              className="py-1 hover:bg-[#F5F3EE] disabled:opacity-30"
+                              className="py-1 hover:bg-hb-canvas disabled:opacity-30"
                             >
                               뒤로 →
                             </button>
@@ -601,7 +601,7 @@ export function ProductDetailModal({
                       {editNewPreviews.map((preview, i) => (
                         <div
                           key={preview}
-                          className="relative aspect-square overflow-hidden rounded border border-[#C84312] bg-[#F5F3EE]"
+                          className="relative aspect-square overflow-hidden rounded border border-hb-orange bg-hb-warm"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
@@ -609,14 +609,14 @@ export function ProductDetailModal({
                             alt={`추가 사진 ${i + 1}`}
                             className="h-full w-full object-cover"
                           />
-                          <span className="absolute left-1.5 top-1.5 rounded-sm bg-[#141A23] px-1.5 py-0.5 text-hb-xs font-bold text-white">
+                          <span className="absolute left-1.5 top-1.5 rounded-sm bg-hb-ink px-1.5 py-0.5 text-hb-xs font-bold text-white">
                             신규 추가
                           </span>
                           <button
                             type="button"
                             onClick={() => removeNewEditFile(i)}
                             aria-label="추가 사진 삭제"
-                            className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-black/70 text-white hover:bg-red-600"
+                            className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded bg-black/70 text-white hover:bg-red-600"
                           >
                             <Icon d={ICON.close} className="w-3 h-3" />
                           </button>
@@ -625,7 +625,7 @@ export function ProductDetailModal({
                             onClick={() => rotateNewEditFile(i, 90)}
                             title="시계방향 90도 회전"
                             aria-label="시계방향 90도 회전"
-                            className="absolute bottom-1.5 right-1.5 grid h-6 w-6 place-items-center rounded-full bg-black/75 text-white hover:bg-[#C84312] shadow-sm transition-colors"
+                            className="absolute bottom-1.5 right-1.5 grid h-6 w-6 place-items-center rounded bg-black/75 text-white hover:bg-hb-orange shadow-sm transition-colors"
                           >
                             <Icon d={ICON.rotate} className="w-3.5 h-3.5" />
                           </button>
@@ -634,7 +634,7 @@ export function ProductDetailModal({
 
                       {editExistingImages.length + editNewFiles.length <
                         MAX_PHOTOS && (
-                        <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded border border-dashed border-[#CFC8BA] bg-[#FAF9F6] text-hb-xs font-semibold text-[#64748B] hover:border-[#141A23] hover:text-[#141A23]">
+                        <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded border border-dashed border-hb-border-strong bg-hb-canvas text-hb-xs font-semibold text-hb-text-muted hover:border-hb-ink hover:text-hb-ink">
                           <Icon d={ICON.plus} className="h-5 w-5" />
                           <span>사진 추가</span>
                           <input
@@ -725,15 +725,15 @@ export function ProductDetailModal({
               ) : (
                 <>
                   <div>
-                    <h2 className="text-hb-xl font-bold text-[#141A23] leading-snug tracking-tight">
+                    <h2 className="text-hb-xl font-bold text-hb-ink leading-snug tracking-tight">
                       {product.title}
                     </h2>
                     {specCapsules.length > 0 && (
-                      <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-hb-xs font-medium text-[#64748B]">
+                      <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-hb-xs font-medium text-hb-text-muted">
                         {specCapsules.map((tag, idx) => (
                           <React.Fragment key={tag}>
                             {idx > 0 && (
-                              <span aria-hidden="true" className="text-[#CBD5E1]">
+                              <span aria-hidden="true" className="text-hb-border-strong">
                                 ·
                               </span>
                             )}
@@ -743,32 +743,32 @@ export function ProductDetailModal({
                       </p>
                     )}
                     {modelName && (
-                      <p className="mt-1.5 text-hb-sm font-medium text-[#64748B]">
+                      <p className="mt-1.5 text-hb-sm font-medium text-hb-text-muted">
                         모델명{" "}
-                        <span className="font-mono font-semibold text-[#141A23]">
+                        <span className="font-mono font-semibold text-hb-ink">
                           {modelName}
                         </span>
                       </p>
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-end justify-between gap-3 border-y border-[#EAE8E2] py-3.5">
+                  <div className="flex flex-wrap items-end justify-between gap-3 border-y border-hb-border py-3.5">
                     <div>
-                      <span className="text-hb-xs font-semibold text-[#64748B] block mb-0.5">
+                      <span className="text-hb-xs font-semibold text-hb-text-muted block mb-0.5">
                         판매 가격
                       </span>
                       {sold ? (
-                        <p className="text-hb-2xl font-bold text-[#94A3B8]">
+                        <p className="text-hb-2xl font-bold text-hb-text-muted">
                           판매완료
                         </p>
                       ) : hasProductPrice(product.price) ? (
-                        <p className="text-hb-2xl font-bold tracking-tight text-[#C84312] tabular-nums">
+                        <p className="text-hb-2xl font-bold tracking-tight text-hb-ink tabular-nums">
                           {formatProductPrice(product.price, categoryLabel)}
                         </p>
                       ) : (
                         <a
                           href={telHref(STORE.tel)}
-                          className="inline-flex items-center gap-2 text-hb-xl font-bold text-[#C84312] hover:text-[#A9370D]"
+                          className="inline-flex items-center gap-2 text-hb-xl font-bold text-hb-brand-text hover:text-hb-orange-hover"
                         >
                           <span className="underline underline-offset-4">
                             {formatProductPrice(product.price, categoryLabel)}
@@ -778,20 +778,20 @@ export function ProductDetailModal({
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <span className="text-hb-xs font-medium text-[#64748B] tabular-nums">
+                      <span className="text-hb-xs font-medium text-hb-text-muted tabular-nums">
                         조회{" "}
-                        <strong className="font-semibold text-[#141A23]">
+                        <strong className="font-semibold text-hb-ink">
                           {product.views || 0}
                         </strong>
                         회
                       </span>
-                      <span aria-hidden="true" className="text-[#D8D3C8]">
+                      <span aria-hidden="true" className="text-hb-border-strong">
                         |
                       </span>
                       <Link
                         href={`/${product.id}`}
                         prefetch={false}
-                        className="text-hb-xs font-bold text-[#141A23] hover:text-[#C84312] underline underline-offset-4 transition-colors"
+                        className="text-hb-xs font-bold text-hb-ink hover:text-hb-brand-text underline underline-offset-4 transition-colors"
                       >
                         개별 상세페이지 →
                       </Link>
@@ -826,7 +826,7 @@ export function ProductDetailModal({
 
                   {/* 구조화된 제품 상세 사양표 */}
                   {isLoadingDetail ? (
-                    <div className="mt-4 h-24 rounded-xl bg-hb-canvas animate-pulse" />
+                    <div className="mt-4 h-24 rounded-md bg-hb-canvas animate-pulse" />
                   ) : resolvedDescription ? (
                     <ProductStructuredDescription
                       description={resolvedDescription}
@@ -842,7 +842,7 @@ export function ProductDetailModal({
           </div>
 
           {/* 모달 하단 액션 바 (전화 / 문자 / 카톡 / 온라인 문의) */}
-          <div className="p-4 border-t border-[#E2DDD3] bg-white shrink-0">
+          <div className="p-4 border-t border-hb-border bg-white shrink-0">
             {isEditing ? (
               <div className="grid grid-cols-2 gap-2.5">
                 <button
@@ -868,14 +868,14 @@ export function ProductDetailModal({
                   href={telHref(STORE.tel)}
                   className="hb-btn-primary h-11 text-hb-sm"
                 >
-                  <Icon d={ICON.phone} className="w-4 h-4 text-[#FF8A50]" />
+                  <Icon d={ICON.phone} className="w-4 h-4 text-hb-orange-light" />
                   <span>전화 문의</span>
                 </a>
                 <a
                   href={smsHref(STORE.mobile, modalSmsBody)}
                   className="hb-btn-outline h-11 text-hb-sm"
                 >
-                  <Icon d={ICON.chat} className="w-3.5 h-3.5 text-[#C84312]" />
+                  <Icon d={ICON.chat} className="w-3.5 h-3.5 text-hb-brand-text" />
                   <span>문자 문의</span>
                 </a>
                 <button
@@ -912,7 +912,7 @@ export function ProductDetailModal({
                   }}
                   className="hb-btn-outline h-11 text-hb-sm cursor-pointer"
                 >
-                  <Icon d={ICON.pen} className="w-3.5 h-3.5 text-[#C84312]" />
+                  <Icon d={ICON.pen} className="w-3.5 h-3.5 text-hb-brand-text" />
                   <span>{sold ? "유사매물 문의" : "온라인 문의"}</span>
                 </button>
               </div>
@@ -937,13 +937,13 @@ export function ProductDetailModal({
             onClick={(e) => e.stopPropagation()}
             className="mb-3 flex w-full items-center justify-between text-white"
           >
-            <span className="text-hb-sm font-semibold bg-white/15 px-3 py-1 rounded-full tabular-nums">
+            <span className="text-hb-sm font-mono font-semibold bg-white/15 px-3 py-1 rounded tabular-nums">
               {idx + 1} / {displayImages.length}
             </span>
             <button
               type="button"
               onClick={() => setIsZoomOpen(false)}
-              className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 flex items-center justify-center text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="w-10 h-10 rounded bg-white/15 hover:bg-white/30 flex items-center justify-center text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
               aria-label="닫기"
               autoFocus
             >
@@ -971,7 +971,7 @@ export function ProductDetailModal({
                   e.stopPropagation();
                   go(-1);
                 }}
-                className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/20 hover:bg-white/35 text-white flex items-center justify-center z-20"
+                className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded bg-white/20 hover:bg-white/35 text-white flex items-center justify-center z-20 cursor-pointer"
                 aria-label="이전 사진"
               >
                 <Icon d={ICON.left} className="w-6 h-6" />
@@ -982,7 +982,7 @@ export function ProductDetailModal({
                   e.stopPropagation();
                   go(1);
                 }}
-                className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/20 hover:bg-white/35 text-white flex items-center justify-center z-20"
+                className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded bg-white/20 hover:bg-white/35 text-white flex items-center justify-center z-20 cursor-pointer"
                 aria-label="다음 사진"
               >
                 <Icon d={ICON.right} className="w-6 h-6" />

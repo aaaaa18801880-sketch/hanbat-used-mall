@@ -8,6 +8,7 @@ import {
   clampBannerDragOffset,
   getWrappedBannerIndex,
   resolveBannerSwipeDelta,
+  splitHeroHighlight,
 } from "../lib/hero-banners";
 
 test("기획전 히어로 배너는 6개 핵심 슬라이드로 구성되며 필수 필드와 헤더 톤이 채워져 있다", () => {
@@ -23,6 +24,15 @@ test("기획전 히어로 배너는 6개 핵심 슬라이드로 구성되며 필
     assert.ok(slide.headlineLeadLines[1].length > 0);
     assert.ok(slide.headlineTop.length > 0);
     assert.ok(slide.headlineBottom.length > 0);
+    assert.ok(slide.subtitle.length > 0);
+    assert.ok(
+      splitHeroHighlight(slide.headlineBottom, slide.headlineHighlight),
+      `타이틀 강조 키워드 불일치: ${slide.id}`
+    );
+    assert.ok(
+      splitHeroHighlight(slide.subtitle, slide.subtitleHighlight),
+      `서브카피 강조 구문 불일치: ${slide.id}`
+    );
     assert.ok(slide.ctaLabel.length > 0);
     assert.ok(slide.imageSrc.startsWith("/"));
     const assetPath = path.join(process.cwd(), "public", slide.imageSrc);
@@ -32,6 +42,16 @@ test("기획전 히어로 배너는 6개 핵심 슬라이드로 구성되며 필
     );
     assert.ok(slide.headerTone === "light" || slide.headerTone === "dark");
   }
+});
+
+test("splitHeroHighlight는 텍스트 내 강조 구간을 정확히 분리하고 미일치 시 null을 반환한다", () => {
+  assert.deepEqual(splitHeroHighlight("중고 에어컨 · 냉난방기", "에어컨"), {
+    before: "중고 ",
+    match: "에어컨",
+    after: " · 냉난방기",
+  });
+  assert.equal(splitHeroHighlight("우리 집 중고가전", "없는단어"), null);
+  assert.equal(splitHeroHighlight("우리 집 중고가전", ""), null);
 });
 
 test("getWrappedBannerIndex는 6개 슬라이드의 앞/뒤 순환 이동을 정확히 계산한다", () => {

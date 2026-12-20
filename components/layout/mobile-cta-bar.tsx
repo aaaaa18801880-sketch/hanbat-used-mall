@@ -63,9 +63,9 @@ export function MobileCtaBar({
       <div
         role="region"
         aria-label="상품 상세 모바일 구매·문의 바"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-hb-border/80 bg-white/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)] shadow-floating lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-hb-border bg-white/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        <div className="grid h-16 grid-cols-[auto_auto_1fr] items-center gap-2 px-3 py-2">
+        <div className="grid h-14 grid-cols-[auto_auto_1fr] items-center gap-1.5 px-3 py-1.5">
           <a
             href={telHref(STORE.tel)}
             onClick={() =>
@@ -74,9 +74,9 @@ export function MobileCtaBar({
               })
             }
             aria-label="전화 상담"
-            className="flex h-12 min-w-[56px] items-center justify-center gap-1 rounded-2xl bg-hb-surface-muted px-3 text-hb-xs font-bold text-hb-ink active:scale-[0.96] active:bg-hb-muted transition-[background-color,transform] duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
+            className="flex h-10 min-w-[54px] items-center justify-center gap-1 rounded border border-hb-border-strong bg-hb-canvas px-2.5 text-hb-xs font-bold text-hb-ink active:scale-[0.97] active:bg-hb-muted transition-[background-color,transform] duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
           >
-            <Icon d={ICON.phone} className="h-4 w-4 text-hb-brand-text shrink-0" />
+            <Icon d={ICON.phone} className="h-3.5 w-3.5 text-hb-ink shrink-0" />
             <span>전화</span>
           </a>
           <button
@@ -91,9 +91,9 @@ export function MobileCtaBar({
                 }
               )
             }
-            className="flex h-12 min-w-[60px] items-center justify-center gap-1 rounded-2xl bg-hb-kakao px-3 text-hb-xs font-bold text-hb-kakao-text active:scale-[0.96] active:bg-hb-kakao-hover transition-[background-color,transform] duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
+            className="flex h-10 min-w-[58px] items-center justify-center gap-1 rounded bg-hb-kakao px-2.5 text-hb-xs font-bold text-hb-kakao-text active:scale-[0.97] active:bg-hb-kakao-hover transition-[background-color,transform] duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
           >
-            <Icon d={ICON.chat} className="h-4 w-4 shrink-0" />
+            <Icon d={ICON.chat} className="h-3.5 w-3.5 shrink-0" />
             <span>카톡</span>
           </button>
           <button
@@ -114,10 +114,10 @@ export function MobileCtaBar({
                 category: productContext.category,
               });
             }}
-            className="flex h-12 items-center justify-center gap-1.5 rounded-2xl bg-hb-orange hover:bg-hb-orange-hover px-4 text-hb-sm font-bold text-white whitespace-nowrap active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
+            className="flex h-10 items-center justify-center gap-1.5 rounded bg-hb-orange hover:bg-hb-orange-hover px-3.5 text-hb-sm font-bold text-white whitespace-nowrap active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
           >
             <span>{sold ? "유사매물 문의" : "이 매물 문의"}</span>
-            <Icon d={ICON.arrow} className="h-4 w-4 shrink-0" />
+            <Icon d={ICON.arrow} className="h-3.5 w-3.5 shrink-0" />
           </button>
         </div>
       </div>
@@ -126,24 +126,24 @@ export function MobileCtaBar({
 
   const resolvedPrimaryLabel = primaryActionLabel || "간편 견적 문의";
   const primaryBtnClass = accentPrimary
-    ? "flex h-12 items-center justify-center gap-1.5 rounded-2xl bg-hb-orange hover:bg-hb-orange-hover px-4 text-hb-sm font-bold text-white transition-[transform,background-color] duration-150 active:scale-[0.97] whitespace-nowrap cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
-    : "flex h-12 items-center justify-center gap-1.5 rounded-2xl bg-hb-orange hover:bg-hb-orange-hover px-4 text-hb-sm font-bold text-white transition-[transform,background-color] duration-150 active:scale-[0.97] whitespace-nowrap cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]";
+    ? "flex h-10 items-center justify-center gap-1.5 rounded bg-hb-orange hover:bg-hb-orange-hover px-3.5 text-hb-sm font-bold text-white transition-[transform,background-color] duration-150 active:scale-[0.98] whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+    : "flex h-10 items-center justify-center gap-1.5 rounded bg-hb-ink hover:bg-hb-navy-hover px-3.5 text-hb-sm font-bold text-white transition-[transform,background-color] duration-150 active:scale-[0.98] whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]";
 
   return (
     <div
       role="region"
       aria-label="모바일 빠른 상담 바"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-hb-border/80 bg-white/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)] shadow-floating lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-hb-border bg-white/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      <div className="grid h-16 grid-cols-[auto_auto_1fr] items-center gap-2 px-3 py-2">
+      <div className="grid h-14 grid-cols-[auto_auto_1fr] items-center gap-1.5 px-3 py-1.5">
         <a
           href={telHref(STORE.tel)}
           onClick={() =>
             trackEvent("click_tel_consult", { location: "mobile_cta_bar" })
           }
-          className="flex h-12 min-w-[56px] items-center justify-center gap-1 rounded-2xl bg-hb-surface-muted px-3 text-hb-xs font-bold text-hb-ink transition-[transform,background-color] duration-150 active:scale-[0.96] active:bg-hb-muted whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
+          className="flex h-10 min-w-[54px] items-center justify-center gap-1 rounded border border-hb-border-strong bg-hb-canvas px-2.5 text-hb-xs font-bold text-hb-ink transition-[transform,background-color] duration-150 active:scale-[0.97] active:bg-hb-muted whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
         >
-          <Icon d={ICON.phone} className="w-4 h-4 text-hb-brand-text shrink-0" />
+          <Icon d={ICON.phone} className="w-3.5 h-3.5 text-hb-ink shrink-0" />
           <span>{phoneLabel === "전화상담" ? "전화" : phoneLabel}</span>
         </a>
         <a
@@ -153,9 +153,9 @@ export function MobileCtaBar({
           onClick={() =>
             trackEvent("click_kakao_consult", { location: "mobile_cta_bar" })
           }
-          className="flex h-12 min-w-[60px] items-center justify-center gap-1 rounded-2xl bg-hb-kakao px-3 text-hb-xs font-bold text-hb-kakao-text transition-[transform,background-color] duration-150 active:scale-[0.96] active:bg-hb-kakao-hover whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
+          className="flex h-10 min-w-[58px] items-center justify-center gap-1 rounded bg-hb-kakao px-2.5 text-hb-xs font-bold text-hb-kakao-text transition-[transform,background-color] duration-150 active:scale-[0.97] active:bg-hb-kakao-hover whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
         >
-          <Icon d={ICON.chat} className="w-4 h-4 shrink-0" />
+          <Icon d={ICON.chat} className="w-3.5 h-3.5 shrink-0" />
           <span>{kakaoLabel === "카톡상담" ? "카톡" : kakaoLabel}</span>
         </a>
         {primaryActionHref ? (

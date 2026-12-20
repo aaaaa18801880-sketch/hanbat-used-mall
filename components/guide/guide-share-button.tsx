@@ -46,12 +46,12 @@ export function GuideShareButton({
       onMouseLeave={() => {
         if (copied) setCopied(false);
       }}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2DDD3] bg-white px-3 py-1.5 text-hb-xs font-bold text-[#141A23] hover:border-[#141A23] transition-colors cursor-pointer"
+      className="inline-flex items-center gap-1.5 rounded border border-hb-border bg-white px-3 py-1.5 text-hb-xs font-bold text-hb-ink hover:border-hb-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
       aria-label="이 가이드 링크 복사하기"
     >
       <Icon
         d={copied ? ICON.check : ICON.copy}
-        className={`w-3.5 h-3.5 ${copied ? "text-[#0F766E]" : "text-[#E8521A]"}`}
+        className={`w-3.5 h-3.5 ${copied ? "text-hb-trust" : "text-hb-orange"}`}
       />
       <span>{copied ? "링크 복사됨" : "링크 공유"}</span>
     </button>

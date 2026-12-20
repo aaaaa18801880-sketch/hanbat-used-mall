@@ -109,14 +109,14 @@ export function QuoteBasketFloatingBar() {
       <aside
         ref={asideRef}
         aria-label="셀프견적함 빠른 이동 및 취소"
-        className={`fixed bottom-[calc(70px+env(safe-area-inset-bottom))] lg:bottom-6 left-2.5 right-2.5 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-40 hb-glass-dark text-white shadow-floating transition-[max-width,background-color,box-shadow] duration-200 ${
+        className={`fixed bottom-[calc(64px+env(safe-area-inset-bottom))] lg:bottom-6 left-2.5 right-2.5 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-40 hb-glass-dark text-white shadow-floating rounded-lg transition-[max-width,background-color,box-shadow] duration-200 ${
           expanded
-            ? "sm:w-[calc(100vw-32px)] sm:max-w-[560px] rounded-2xl"
-            : "sm:w-auto sm:max-w-[calc(100vw-48px)] rounded-2xl sm:rounded-full"
+            ? "sm:w-[calc(100vw-32px)] sm:max-w-[560px]"
+            : "sm:w-auto sm:max-w-[calc(100vw-48px)]"
         }`}
       >
         {expanded && (
-          <div className="border-b border-white/15 p-4 max-h-[340px] overflow-y-auto space-y-2.5 bg-hb-ink rounded-t-2xl">
+          <div className="border-b border-white/15 p-4 max-h-[340px] overflow-y-auto space-y-2.5 bg-hb-ink rounded-t-lg">
             <div className="flex items-center justify-between gap-2 pb-1">
               <span className="text-hb-xs sm:text-hb-sm font-bold text-white">
                 셀프견적에 담은 제품{" "}
@@ -136,7 +136,7 @@ export function QuoteBasketFloatingBar() {
                   type="button"
                   onClick={() => setExpanded(false)}
                   aria-label="견적함 목록 닫기"
-                  className="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-white/80 hover:bg-white/20 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
+                  className="grid h-9 w-9 place-items-center rounded bg-white/10 text-white/80 hover:bg-white/20 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
                 >
                   <Icon d={ICON.close} className="w-4 h-4" />
                 </button>
@@ -150,9 +150,9 @@ export function QuoteBasketFloatingBar() {
                 return (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between gap-2.5 rounded-xl bg-white/5 px-3 py-2 text-hb-xs border border-white/10"
+                    className="flex items-center justify-between gap-2.5 rounded-md bg-white/5 px-3 py-2 text-hb-xs border border-white/10"
                   >
-                    <div className="h-10 w-10 shrink-0 overflow-hidden rounded-md border border-white/15 bg-white">
+                    <div className="h-10 w-10 shrink-0 overflow-hidden rounded border border-white/15 bg-white">
                       <SafeImg
                         src={item.imageUrl}
                         alt={item.title}
@@ -177,7 +177,7 @@ export function QuoteBasketFloatingBar() {
                     </div>
 
                     {/* 수량 조절 */}
-                    <div className="flex items-center rounded-md border border-white/20 bg-white/10 shrink-0 overflow-hidden">
+                    <div className="flex items-center rounded border border-white/20 bg-white/10 shrink-0 overflow-hidden">
                       <button
                         type="button"
                         onClick={() =>
@@ -210,7 +210,7 @@ export function QuoteBasketFloatingBar() {
                         handleRemoveItemWithUndo(item.id, item.title)
                       }
                       aria-label={`${item.title} 견적 담기 취소`}
-                      className="inline-flex h-9 shrink-0 items-center gap-1 rounded-md border border-white/15 bg-white/10 px-2.5 text-hb-xs font-semibold text-white/90 hover:border-red-400 hover:bg-red-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors cursor-pointer [touch-action:manipulation]"
+                      className="inline-flex h-9 shrink-0 items-center gap-1 rounded border border-white/15 bg-white/10 px-2.5 text-hb-xs font-semibold text-white/90 hover:border-red-400 hover:bg-red-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors cursor-pointer [touch-action:manipulation]"
                     >
                       <Icon d={ICON.close} className="w-3 h-3" />
                       <span>취소</span>
@@ -225,7 +225,7 @@ export function QuoteBasketFloatingBar() {
               <Link
                 href="/quote"
                 onClick={() => setExpanded(false)}
-                className="flex w-full h-11 items-center justify-center gap-2 rounded-xl bg-hb-orange px-4 text-hb-sm font-bold text-white hover:bg-hb-orange-hover transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
+                className="flex w-full h-11 items-center justify-center gap-2 rounded bg-hb-orange px-4 text-hb-sm font-bold text-white hover:bg-hb-orange-hover transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
               >
                 <Icon d={ICON.fileText} className="w-4 h-4" />
                 <span>셀프견적으로 이동하여 견적서 작성 ({items.length}종)</span>
@@ -243,7 +243,7 @@ export function QuoteBasketFloatingBar() {
                     setExpanded(false);
                     setQuoteDocOpen(true);
                   }}
-                  className="flex min-h-[38px] items-center justify-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2.5 py-2 text-hb-xs font-semibold text-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors cursor-pointer [touch-action:manipulation]"
+                  className="flex min-h-[38px] items-center justify-center gap-1 rounded border border-white/20 bg-white/10 px-2.5 py-2 text-hb-xs font-semibold text-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors cursor-pointer [touch-action:manipulation]"
                 >
                   <span>PDF 바로보기</span>
                 </button>
@@ -257,7 +257,7 @@ export function QuoteBasketFloatingBar() {
                     setExpanded(false);
                     setCompareOpen(true);
                   }}
-                  className="flex min-h-[38px] items-center justify-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2.5 py-2 text-hb-xs font-semibold text-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors cursor-pointer [touch-action:manipulation]"
+                  className="flex min-h-[38px] items-center justify-center gap-1 rounded border border-white/20 bg-white/10 px-2.5 py-2 text-hb-xs font-semibold text-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors cursor-pointer [touch-action:manipulation]"
                 >
                   <span>스펙 비교({Math.min(3, items.length)})</span>
                 </button>
@@ -271,7 +271,7 @@ export function QuoteBasketFloatingBar() {
                       4000
                     )
                   }
-                  className="flex min-h-[38px] items-center justify-center gap-1 rounded-lg bg-hb-kakao px-2.5 py-2 text-hb-xs font-bold text-hb-kakao-text hover:bg-hb-kakao-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors cursor-pointer [touch-action:manipulation]"
+                  className="flex min-h-[38px] items-center justify-center gap-1 rounded bg-hb-kakao px-2.5 py-2 text-hb-xs font-bold text-hb-kakao-text hover:bg-hb-kakao-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors cursor-pointer [touch-action:manipulation]"
                 >
                   <Icon d={ICON.chat} className="w-3.5 h-3.5" />
                   <span>카톡 상담</span>
@@ -281,7 +281,7 @@ export function QuoteBasketFloatingBar() {
                   onClick={() => {
                     trackEvent("click_quote_basket_sms", { count: items.length });
                   }}
-                  className="flex min-h-[38px] items-center justify-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2.5 py-2 text-hb-xs font-semibold text-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors [touch-action:manipulation]"
+                  className="flex min-h-[38px] items-center justify-center gap-1 rounded border border-white/20 bg-white/10 px-2.5 py-2 text-hb-xs font-semibold text-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors [touch-action:manipulation]"
                 >
                   <span>문자 전송</span>
                 </a>
@@ -291,18 +291,18 @@ export function QuoteBasketFloatingBar() {
         )}
 
         {/* 하단 상시 도크 바 */}
-        <div className="flex items-center justify-between gap-2 px-3 py-2 sm:px-4 sm:py-2">
+        <div className="flex items-center justify-between gap-2 px-3 py-2 sm:px-3.5 sm:py-2">
           {/* 모바일(<sm): 좌측 목록/취소 토글 + 우측 셀프견적 이동 CTA */}
           <div className="flex sm:hidden w-full items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => setExpanded((v) => !v)}
               aria-expanded={expanded}
-              className="flex min-h-[38px] min-w-0 flex-1 items-center gap-2 text-left text-hb-xs font-bold text-white cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
+              className="flex min-h-[38px] min-w-0 flex-1 items-center gap-2 text-left text-hb-xs font-bold text-white cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
             >
               <span
                 key={`mobile-badge-${items.length}-${totalUnits}`}
-                className="hb-elastic-pop inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-hb-orange px-1.5 font-mono text-hb-xs font-extrabold text-white tabular-nums"
+                className="hb-elastic-pop inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded bg-hb-orange px-1.5 font-mono text-hb-xs font-bold text-white tabular-nums"
               >
                 {items.length}
               </span>
@@ -317,7 +317,7 @@ export function QuoteBasketFloatingBar() {
             <Link
               href="/quote"
               onClick={() => setExpanded(false)}
-              className="inline-flex h-9 shrink-0 items-center gap-1 rounded-xl bg-hb-orange px-3.5 text-hb-xs font-bold text-white hover:bg-hb-orange-hover whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
+              className="inline-flex h-9 shrink-0 items-center gap-1 rounded bg-hb-orange px-3.5 text-hb-xs font-bold text-white hover:bg-hb-orange-hover whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
             >
               <span>셀프견적 이동</span>
               <Icon d={ICON.right} className="w-3.5 h-3.5" />
@@ -330,17 +330,17 @@ export function QuoteBasketFloatingBar() {
               type="button"
               onClick={() => setExpanded((v) => !v)}
               aria-expanded={expanded}
-              className="inline-flex min-h-[36px] items-center gap-2 text-left text-hb-sm font-bold text-white hover:text-hb-orange-light transition-colors shrink-0 cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
+              className="inline-flex min-h-[36px] items-center gap-2 text-left text-hb-sm font-bold text-white hover:text-hb-orange-light transition-colors shrink-0 cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
             >
               <span
                 key={`desktop-badge-${items.length}-${totalUnits}`}
-                className="hb-elastic-pop inline-flex h-6 min-w-[24px] items-center justify-center rounded-full bg-hb-orange px-1.5 font-mono text-hb-xs font-extrabold text-white tabular-nums"
+                className="hb-elastic-pop inline-flex h-6 min-w-[24px] items-center justify-center rounded bg-hb-orange px-1.5 font-mono text-hb-xs font-bold text-white tabular-nums"
               >
                 {items.length}
               </span>
               <span className="whitespace-nowrap">
                 셀프견적함{" "}
-                <span className="text-hb-xs font-medium text-white/75">
+                <span className="text-hb-xs font-medium text-white/75 tabular-nums">
                   ({totalUnits}대)
                 </span>
               </span>
@@ -356,7 +356,7 @@ export function QuoteBasketFloatingBar() {
                 {items.slice(0, 2).map((item) => (
                   <span
                     key={item.id}
-                    className="inline-flex max-w-[180px] items-center gap-1.5 rounded-full border border-white/15 bg-white/10 pl-2.5 pr-1 py-0.5 text-hb-xs text-white/90"
+                    className="inline-flex max-w-[180px] items-center gap-1.5 rounded border border-white/15 bg-white/10 pl-2 pr-1 py-0.5 text-hb-xs text-white/90"
                   >
                     <span className="truncate">{item.title}</span>
                     <button
@@ -366,7 +366,7 @@ export function QuoteBasketFloatingBar() {
                       }
                       aria-label={`${item.title} 즉시 취소`}
                       title="이 제품 담기 취소"
-                      className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/15 text-white hover:bg-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors cursor-pointer [touch-action:manipulation]"
+                      className="grid h-6 w-6 shrink-0 place-items-center rounded bg-white/15 text-white hover:bg-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors cursor-pointer [touch-action:manipulation]"
                     >
                       <Icon d={ICON.close} className="w-3 h-3" />
                     </button>
@@ -376,7 +376,7 @@ export function QuoteBasketFloatingBar() {
                   <button
                     type="button"
                     onClick={() => setExpanded(true)}
-                    className="inline-flex h-8 items-center rounded-full bg-white/10 px-2.5 font-mono text-hb-xs font-bold text-white/85 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer whitespace-nowrap [touch-action:manipulation]"
+                    className="inline-flex h-8 items-center rounded bg-white/10 px-2.5 font-mono text-hb-xs font-bold text-white/85 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer whitespace-nowrap [touch-action:manipulation]"
                   >
                     +{items.length - 2}건
                   </button>
@@ -389,21 +389,21 @@ export function QuoteBasketFloatingBar() {
             <button
               type="button"
               onClick={handleClearBasketWithUndo}
-              className="inline-flex h-8 items-center rounded-full border border-white/20 px-3 text-hb-xs font-semibold text-white/80 hover:border-white/40 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
+              className="inline-flex h-8 items-center rounded border border-white/20 px-2.5 text-hb-xs font-semibold text-white/80 hover:border-white/40 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
             >
               전체 취소
             </button>
             <button
               type="button"
               onClick={() => setExpanded((v) => !v)}
-              className="inline-flex h-8 items-center gap-1 rounded-full border border-white/20 bg-white/10 px-3 text-hb-xs font-semibold text-white hover:bg-white/20 transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
+              className="inline-flex h-8 items-center gap-1 rounded border border-white/20 bg-white/10 px-2.5 text-hb-xs font-semibold text-white hover:bg-white/20 transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
             >
               <span>{expanded ? "목록 접기" : "목록 · 비교"}</span>
             </button>
             <Link
               href="/quote"
               onClick={() => setExpanded(false)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-hb-orange px-4 text-hb-xs sm:text-hb-sm font-bold text-white hover:bg-hb-orange-hover transition-colors whitespace-nowrap shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
+              className="inline-flex h-9 items-center gap-1.5 rounded bg-hb-orange px-3.5 text-hb-xs sm:text-hb-sm font-bold text-white hover:bg-hb-orange-hover transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
             >
               <Icon d={ICON.fileText} className="w-3.5 h-3.5" />
               <span>셀프견적으로 이동</span>
@@ -475,7 +475,7 @@ export function FloatingQuickWing() {
       aria-label="빠른 상담 및 상단 이동"
       aria-hidden={!isScrolled}
       inert={!isScrolled}
-      className={`fixed bottom-6 right-5 z-40 hidden lg:flex flex-col items-center gap-2.5 select-none transition-[opacity,transform] duration-200 ${
+      className={`fixed bottom-6 right-5 z-40 hidden lg:flex flex-col items-center gap-2 select-none transition-[opacity,transform] duration-200 ${
         isScrolled
           ? "opacity-100 translate-y-0"
           : "pointer-events-none opacity-0 translate-y-3"
@@ -492,7 +492,7 @@ export function FloatingQuickWing() {
         }
         title="카카오톡 1:1 상담"
         aria-label="카카오톡 1:1 상담"
-        className="grid h-12 w-12 place-items-center rounded-full bg-hb-kakao text-hb-kakao-text shadow-floating border border-hb-kakao-hover/80 hover:scale-105 active:scale-95 transition-[transform,filter] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
+        className="grid h-11 w-11 place-items-center rounded-md bg-hb-kakao text-hb-kakao-text shadow-card border border-hb-kakao-hover hover:bg-hb-kakao-hover active:scale-95 transition-[transform,background-color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
       >
         <Icon d={ICON.chat} className="w-5 h-5" />
       </a>
@@ -502,7 +502,7 @@ export function FloatingQuickWing() {
         onClick={scrollToTop}
         title="맨 위로 이동"
         aria-label="맨 위로 이동"
-        className="grid h-11 w-11 place-items-center rounded-full border border-hb-border-strong bg-white/95 text-hb-ink backdrop-blur-md shadow-card hover:border-hb-ink hover:bg-white hover:scale-105 active:scale-95 transition-[transform,border-color,background-color] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
+        className="grid h-10 w-10 place-items-center rounded-md border border-hb-border-strong bg-white/95 text-hb-ink shadow-2xs hover:border-hb-ink hover:bg-white active:scale-95 transition-[transform,border-color,background-color] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
       >
         <Icon d={ICON.up} className="w-4 h-4" />
       </button>

@@ -58,25 +58,18 @@ export function ProductStatusBadge({
   return (
     <div className={`inline-flex flex-wrap items-center gap-1.5 ${className}`}>
       <span
-        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-hb-xs font-semibold backdrop-blur-md shadow-xs ${
+        className={`inline-flex items-center rounded px-2 py-0.5 text-hb-xs font-semibold ${
           sold
-            ? "bg-hb-ink-soft/90 text-white"
+            ? "bg-hb-ink-soft text-white"
             : reserved
-            ? "bg-hb-brand-text/95 text-white"
-            : "bg-hb-ink/90 text-white"
+            ? "bg-hb-brand-text text-white"
+            : "bg-hb-ink text-white"
         }`}
       >
-        {!sold && (
-          <span
-            className={`h-1.5 w-1.5 rounded-full ${
-              reserved ? "bg-white" : "bg-hb-teal"
-            }`}
-          />
-        )}
-        <span>{label}</span>
+        {label}
       </span>
       {isFresh && (
-        <span className="inline-flex items-center rounded-full bg-hb-orange-subtle border border-hb-orange-border px-2 py-0.5 text-hb-xs font-bold text-hb-brand-text shadow-2xs">
+        <span className="inline-flex items-center rounded bg-hb-orange-subtle border border-hb-orange-border px-2 py-0.5 text-hb-xs font-semibold text-hb-brand-text">
           신규입고
         </span>
       )}

@@ -111,7 +111,7 @@ export function SeasonalEventClient({
             <div className="max-w-2xl">
               <h1
                 id="seasonal-hero-title"
-                className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight break-keep"
+                className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-tight break-keep"
               >
                 <span className="block">{config.headlineTop}</span>
                 <span className={`mt-1 block ${theme.heroAccentTextClass}`}>
@@ -127,7 +127,7 @@ export function SeasonalEventClient({
                 <button
                   type="button"
                   onClick={() => handleOpenGeneralInquiry("hero_primary_cta")}
-                  className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-6 py-3 text-hb-sm sm:text-hb-base font-bold whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${theme.primaryBtnClass}`}
+                  className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded px-6 py-3 text-hb-sm sm:text-hb-base font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${theme.primaryBtnClass}`}
                 >
                   <Icon d={ICON.pen} className="w-4 h-4" />
                   <span>맞춤 상담 남기기</span>
@@ -138,7 +138,7 @@ export function SeasonalEventClient({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackAdAction("hero_kakao_cta")}
-                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#FEE500] px-5 py-3 text-hb-sm sm:text-hb-base font-bold text-[#191600] whitespace-nowrap shrink-0 hover:bg-[#F5DC00] transition-colors"
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded bg-hb-kakao px-5 py-3 text-hb-sm sm:text-hb-base font-bold text-hb-kakao-text whitespace-nowrap shrink-0 hover:bg-hb-kakao-hover transition-colors"
                 >
                   <Icon d={ICON.chat} className="w-4 h-4" />
                   <span>카카오톡 상담</span>
@@ -154,10 +154,10 @@ export function SeasonalEventClient({
           aria-labelledby="seasonal-guide-heading"
           className="hb-container pt-10 sm:pt-14"
         >
-          <div className="border-b border-hb-border-warm pb-4">
+          <div className="border-b border-hb-border pb-4">
             <h2
               id="seasonal-guide-heading"
-              className="text-hb-2xl sm:text-hb-3xl font-extrabold text-hb-ink break-keep"
+              className="text-hb-2xl sm:text-hb-3xl font-bold text-hb-ink break-keep"
             >
               {config.sectionHeading}
             </h2>
@@ -187,18 +187,18 @@ export function SeasonalEventClient({
                         scenario: scenario.id,
                       });
                     }}
-                    className={`w-full lg:flex-1 flex flex-col justify-center text-left rounded-2xl border px-5 py-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
+                    className={`w-full lg:flex-1 flex flex-col justify-center text-left rounded-md border px-5 py-4 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
                       isSelected
                         ? theme.activeScenarioClass
-                        : "border-hb-border-warm bg-white text-hb-ink hover:border-hb-ink/40"
+                        : "border-hb-border bg-white text-hb-ink hover:border-hb-ink/40"
                     }`}
                   >
                     <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-hb-base font-extrabold break-keep">
+                      <span className="text-hb-base font-bold break-keep">
                         {scenario.label}
                       </span>
                       <span
-                        className={`text-hb-xs font-bold tabular-nums shrink-0 ${
+                        className={`text-hb-xs font-mono font-bold tabular-nums shrink-0 ${
                           isSelected
                             ? "text-white/75"
                             : "text-hb-text-secondary"
@@ -222,11 +222,11 @@ export function SeasonalEventClient({
             {/* 우측: 선택된 공간의 추천 스펙 · 설치 전 확인사항 · 바로 상담 */}
             <div
               aria-live="polite"
-              className="lg:col-span-8 rounded-2xl border border-hb-border-warm bg-white p-6 sm:p-8 flex flex-col justify-between"
+              className="lg:col-span-8 rounded-md border border-hb-border bg-white p-6 sm:p-8 flex flex-col justify-between"
             >
               <div>
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-hb-border-warm pb-4">
-                  <h3 className="text-hb-xl sm:text-hb-2xl font-extrabold text-hb-ink break-keep">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-hb-border pb-4">
+                  <h3 className="text-hb-xl sm:text-hb-2xl font-bold text-hb-ink break-keep">
                     {activeScenario.recommendedItem}
                   </h3>
                   <span
@@ -262,11 +262,11 @@ export function SeasonalEventClient({
                 </div>
               </div>
 
-              <div className="mt-8 pt-5 border-t border-hb-border-warm flex flex-wrap items-center justify-between gap-4">
+              <div className="mt-8 pt-5 border-t border-hb-border flex flex-wrap items-center justify-between gap-4">
                 <button
                   type="button"
                   onClick={() => handleOpenScenarioInquiry(activeScenario)}
-                  className={`inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl px-6 py-2.5 text-hb-sm font-bold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${theme.primaryBtnClass}`}
+                  className={`inline-flex min-h-[46px] items-center justify-center gap-2 rounded px-6 py-2.5 text-hb-sm font-bold whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${theme.primaryBtnClass}`}
                 >
                   <Icon d={ICON.pen} className="w-4 h-4" />
                   <span>이 조건으로 상담하기</span>
@@ -296,17 +296,17 @@ export function SeasonalEventClient({
         >
           <h2
             id="consultation-steps-heading"
-            className="text-hb-xl sm:text-hb-2xl font-extrabold text-hb-ink"
+            className="text-hb-xl sm:text-hb-2xl font-bold text-hb-ink"
           >
             상담 후 진행 안내
           </h2>
 
-          <ol className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-6 border-t border-hb-border-warm pt-6">
+          <ol className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-6 border-t border-hb-border pt-6">
             {CONSULTATION_STEPS.map((step) => (
               <li key={step.stepNumber} className="space-y-1.5">
-                <p className="text-hb-base font-extrabold text-hb-ink">
+                <p className="text-hb-base font-bold text-hb-ink">
                   <span
-                    className={`mr-1.5 tabular-nums ${theme.accentTextClass}`}
+                    className={`mr-1.5 font-mono tabular-nums ${theme.accentTextClass}`}
                   >
                     {step.stepNumber}.
                   </span>
@@ -326,13 +326,13 @@ export function SeasonalEventClient({
           className="hb-container pt-12 sm:pt-14"
         >
           <div
-            className={`rounded-2xl ${theme.ctaBandBgClass} px-6 py-8 sm:px-9 sm:py-10 text-white`}
+            className={`rounded-md ${theme.ctaBandBgClass} px-6 py-8 sm:px-9 sm:py-10 text-white`}
           >
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="max-w-2xl">
                 <h2
                   id="seasonal-bottom-cta"
-                  className="text-hb-xl sm:text-hb-2xl font-extrabold break-keep"
+                  className="text-hb-xl sm:text-hb-2xl font-bold break-keep"
                 >
                   공간과 예산만 알려주시면 매장 실매물로 맞춰 드립니다.
                 </h2>
@@ -345,7 +345,7 @@ export function SeasonalEventClient({
                 <button
                   type="button"
                   onClick={() => handleOpenGeneralInquiry("bottom_cta")}
-                  className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-6 py-3 text-hb-sm sm:text-hb-base font-bold whitespace-nowrap transition-colors ${theme.primaryBtnClass}`}
+                  className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded px-6 py-3 text-hb-sm sm:text-hb-base font-bold whitespace-nowrap transition-colors cursor-pointer ${theme.primaryBtnClass}`}
                 >
                   <Icon d={ICON.pen} className="w-4 h-4" />
                   <span>간편 견적 남기기</span>
@@ -353,7 +353,7 @@ export function SeasonalEventClient({
                 <a
                   href={telHref(STORE.tel)}
                   onClick={() => trackAdAction("bottom_tel_cta")}
-                  className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-5 py-3 text-hb-sm sm:text-hb-base font-bold tabular-nums whitespace-nowrap transition-colors ${theme.secondaryBtnClass}`}
+                  className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded px-5 py-3 text-hb-sm sm:text-hb-base font-bold tabular-nums whitespace-nowrap transition-colors ${theme.secondaryBtnClass}`}
                 >
                   <Icon d={ICON.phone} className="w-4 h-4" />
                   <span>전화 상담 {STORE.tel}</span>
@@ -365,12 +365,12 @@ export function SeasonalEventClient({
       </main>
 
       {/* 모바일 하단 고정 문의 바 */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-hb-border-warm bg-white/95 px-3 py-2.5 backdrop-blur md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-hb-border bg-white/95 px-3 py-2 backdrop-blur md:hidden">
         <div className="grid grid-cols-3 gap-2">
           <a
             href={telHref(STORE.tel)}
             onClick={() => trackAdAction("mobile_sticky_tel")}
-            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-hb-border-warm bg-white text-hb-xs font-bold text-hb-ink"
+            className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded border border-hb-border-strong bg-white text-hb-xs font-bold text-hb-ink"
           >
             <Icon d={ICON.phone} className="w-4 h-4" />
             <span>전화상담</span>
@@ -380,7 +380,7 @@ export function SeasonalEventClient({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => trackAdAction("mobile_sticky_kakao")}
-            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#FEE500] text-hb-xs font-bold text-[#191600]"
+            className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded bg-hb-kakao text-hb-xs font-bold text-hb-kakao-text"
           >
             <Icon d={ICON.chat} className="w-4 h-4" />
             <span>카톡상담</span>
@@ -388,7 +388,7 @@ export function SeasonalEventClient({
           <button
             type="button"
             onClick={() => handleOpenGeneralInquiry("mobile_sticky")}
-            className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl text-hb-xs font-bold ${theme.primaryBtnClass}`}
+            className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded text-hb-xs font-bold cursor-pointer ${theme.primaryBtnClass}`}
           >
             <Icon d={ICON.pen} className="w-4 h-4" />
             <span>간편견적</span>

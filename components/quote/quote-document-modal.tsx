@@ -243,7 +243,7 @@ export function QuoteDocumentModal({
       label="온라인 견적서"
       panelClassName="max-w-4xl"
     >
-      <div className="flex max-h-[90dvh] flex-col overflow-hidden rounded-2xl border border-hb-border-strong bg-white shadow-floating">
+      <div className="flex max-h-[90dvh] flex-col overflow-hidden rounded-lg border border-hb-border-strong bg-white shadow-floating">
         {/* 상단 모달 헤더 */}
         <div className="print:hidden flex items-center justify-between gap-3 border-b border-hb-border bg-white px-5 py-4 sm:px-7">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -259,7 +259,7 @@ export function QuoteDocumentModal({
             type="button"
             onClick={onClose}
             aria-label="견적서 창 닫기"
-            className="grid h-9 w-9 place-items-center rounded-xl border border-hb-border bg-hb-canvas text-hb-text-secondary hover:bg-hb-warm hover:text-hb-ink transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+            className="grid h-9 w-9 place-items-center rounded border border-hb-border bg-hb-canvas text-hb-text-secondary hover:bg-hb-warm hover:text-hb-ink transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
           >
             <Icon d={ICON.close} className="w-5 h-5" />
           </button>
@@ -268,7 +268,7 @@ export function QuoteDocumentModal({
         {/* 스크롤 본문: A4 공식 견적서 시트 */}
         <div className="flex-1 overflow-y-auto bg-hb-warm p-3 sm:p-6">
           {items.length === 0 ? (
-            <div className="rounded-xl border border-hb-border bg-white px-6 py-12 text-center">
+            <div className="rounded-md border border-hb-border bg-white px-6 py-12 text-center">
               <p className="text-hb-base font-bold text-hb-ink">
                 견적서에 담길 매물이 없습니다.
               </p>
@@ -292,7 +292,7 @@ export function QuoteDocumentModal({
                       SINCE {STORE.since} · 대전 직영 중고 가전·업소용 주방기기 전문
                     </p>
                   </div>
-                  <h3 className="shrink-0 whitespace-nowrap text-hb-2xl font-extrabold tracking-[0.28em] text-hb-ink sm:text-right">
+                  <h3 className="shrink-0 whitespace-nowrap text-hb-2xl font-bold tracking-[0.28em] text-hb-ink sm:text-right">
                     견적서
                   </h3>
                 </div>

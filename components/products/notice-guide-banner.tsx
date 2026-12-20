@@ -30,23 +30,23 @@ export function CategoryNoticeGuideBanner({
     return (
       <>
         <div
-          className={`relative overflow-hidden rounded-xl border border-[#E6E1D6] bg-[#FAF9F6] px-4 py-3.5 sm:px-5 sm:py-4 transition-colors duration-200 ${className}`}
+          className={`relative overflow-hidden rounded-md border border-hb-border bg-hb-canvas px-4 py-3.5 sm:px-5 sm:py-4 transition-colors duration-200 ${className}`}
         >
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-4">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5 text-hb-xs">
-                <span className="font-bold text-[#C84312]">{guide.kicker}</span>
-                <span aria-hidden="true" className="text-[#CFC7BA]">
+                <span className="font-bold text-hb-brand-text">{guide.kicker}</span>
+                <span aria-hidden="true" className="text-hb-border-strong">
                   ·
                 </span>
-                <span className="font-semibold text-[#526071]">
+                <span className="font-semibold text-hb-text-secondary">
                   {guide.title}
                 </span>
               </div>
-              <h3 className="mt-0.5 sm:mt-1 text-hb-sm sm:text-hb-base font-bold text-[#141A23] tracking-tight leading-snug break-keep">
+              <h3 className="mt-0.5 sm:mt-1 text-hb-sm sm:text-hb-base font-bold text-hb-ink tracking-tight leading-snug break-keep">
                 {guide.headline}
               </h3>
-              <p className="hidden sm:block mt-0.5 text-hb-xs sm:text-hb-sm text-[#526071] leading-relaxed break-keep">
+              <p className="hidden sm:block mt-0.5 text-hb-xs sm:text-hb-sm text-hb-text-secondary leading-relaxed break-keep">
                 {guide.summary}
               </p>
             </div>
@@ -55,16 +55,16 @@ export function CategoryNoticeGuideBanner({
               <button
                 type="button"
                 onClick={() => setIsModalOpen(true)}
-                className="inline-flex items-center gap-1.5 h-8 sm:h-9 px-3 rounded-lg border border-[#DCD6CA] bg-white text-hb-xs font-bold text-[#141A23] hover:border-[#141A23] transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center gap-1.5 h-8 sm:h-9 px-3 rounded border border-hb-border-strong bg-white text-hb-xs font-semibold text-hb-ink hover:border-hb-ink transition-colors whitespace-nowrap cursor-pointer"
               >
-                <Icon d={ICON.search} className="w-3.5 h-3.5 text-[#C84312]" />
+                <Icon d={ICON.search} className="w-3.5 h-3.5 text-hb-brand-text" />
                 <span>안내문 보기</span>
               </button>
               <a
                 href={telHref(STORE.tel)}
-                className="inline-flex items-center gap-1.5 h-8 sm:h-9 px-3 rounded-lg bg-[#141A23] text-hb-xs font-bold text-white hover:bg-[#222933] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 h-8 sm:h-9 px-3 rounded bg-hb-ink text-hb-xs font-semibold text-white hover:bg-hb-navy-hover transition-colors whitespace-nowrap"
               >
-                <Icon d={ICON.phone} className="w-3.5 h-3.5 text-[#FF8A50]" />
+                <Icon d={ICON.phone} className="w-3.5 h-3.5 text-hb-orange-light" />
                 <span>{guide.ctaLabel}</span>
               </a>
             </div>
@@ -87,23 +87,23 @@ export function CategoryNoticeGuideBanner({
     return (
       <>
         <div
-          className={`flex items-center justify-between gap-3 rounded-xl border border-[#E6E1D6] bg-[#FAF9F6] px-3.5 py-2.5 text-hb-xs ${className}`}
+          className={`flex items-center justify-between gap-3 rounded-md border border-hb-border bg-hb-canvas px-3.5 py-2.5 text-hb-xs ${className}`}
         >
           <div className="flex items-center gap-2 min-w-0">
-            <span className="font-bold text-[#C84312] shrink-0">
+            <span className="font-bold text-hb-brand-text shrink-0">
               {guide.kicker}
             </span>
-            <span aria-hidden="true" className="text-[#CFC7BA] shrink-0">
+            <span aria-hidden="true" className="text-hb-border-strong shrink-0">
               ·
             </span>
-            <span className="font-medium text-[#141A23] truncate">
+            <span className="font-medium text-hb-ink truncate">
               {guide.inlineText}
             </span>
           </div>
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="text-hb-xs font-bold text-[#C84312] underline underline-offset-4 shrink-0 hover:text-[#141A23] whitespace-nowrap cursor-pointer"
+            className="text-hb-xs font-bold text-hb-brand-text underline underline-offset-4 shrink-0 hover:text-hb-ink whitespace-nowrap cursor-pointer"
           >
             안내문 보기
           </button>
@@ -120,30 +120,30 @@ export function CategoryNoticeGuideBanner({
     );
   }
 
-  // 3. 카드 형태 (상품 상세 페이지 및 상품 상세 모달 — 해당 품목 전용 단일 안내)
+  // 3. 카드 형태 (상품 상세 페이지 및 상품 상세 모달)
   return (
     <>
       <div
-        className={`rounded-2xl border border-[#E6E1D6] bg-white overflow-hidden ${className}`}
+        className={`rounded-md border border-hb-border bg-white overflow-hidden ${className}`}
       >
-        <div className="flex items-center justify-between gap-2 px-5 py-3.5 border-b border-[#E6E1D6] bg-[#FAF9F6]">
+        <div className="flex items-center justify-between gap-2 px-5 py-3.5 border-b border-hb-border bg-hb-canvas">
           <div className="flex items-center gap-2 min-w-0 text-hb-xs">
-            <span className="font-bold text-[#C84312] shrink-0">
+            <span className="font-bold text-hb-brand-text shrink-0">
               {guide.kicker}
             </span>
-            <span aria-hidden="true" className="text-[#CFC7BA] shrink-0">
+            <span aria-hidden="true" className="text-hb-border-strong shrink-0">
               ·
             </span>
-            <span className="font-bold text-[#141A23] truncate">
+            <span className="font-bold text-hb-ink truncate">
               {guide.title}
             </span>
           </div>
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="inline-flex items-center gap-1 text-hb-xs font-bold text-[#141A23] hover:text-[#C84312] hover:underline underline-offset-4 shrink-0 whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-1 text-hb-xs font-bold text-hb-ink hover:text-hb-brand-text hover:underline underline-offset-4 shrink-0 whitespace-nowrap cursor-pointer"
           >
-            <Icon d={ICON.search} className="w-3.5 h-3.5 text-[#C84312]" />
+            <Icon d={ICON.search} className="w-3.5 h-3.5 text-hb-brand-text" />
             <span>크게 보기</span>
           </button>
         </div>
@@ -152,10 +152,10 @@ export function CategoryNoticeGuideBanner({
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="group relative block w-full overflow-hidden rounded-xl border border-[#E6E1D6] bg-[#F7F5F0] cursor-pointer transition-[border-color] duration-200 hover:border-[#141A23]"
+            className="group relative block w-full overflow-hidden rounded border border-hb-border bg-hb-canvas cursor-pointer transition-[border-color] duration-200 hover:border-hb-ink"
           >
             <div
-              className={`relative ${guide.aspectClass} w-full overflow-hidden bg-[#F7F5F0]`}
+              className={`relative ${guide.aspectClass} w-full overflow-hidden bg-hb-canvas`}
             >
               <SafeImg
                 src={guide.imageSrc}
@@ -166,17 +166,17 @@ export function CategoryNoticeGuideBanner({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E6E1D6] border-t border-[#E6E1D6] bg-[#FAF9F6] text-hb-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-hb-border border-t border-hb-border bg-hb-canvas text-hb-xs">
           {guide.highlights.map((item) => (
             <div key={item.title} className="p-3.5 sm:p-4">
               <span
                 className={`font-bold block mb-0.5 tabular-nums ${
-                  item.tone === "brand" ? "text-[#C84312]" : "text-[#141A23]"
+                  item.tone === "brand" ? "text-hb-brand-text" : "text-hb-ink"
                 }`}
               >
                 {item.title}
               </span>
-              <p className="text-hb-xs text-[#334155] leading-snug break-keep">
+              <p className="text-hb-xs text-hb-text-secondary leading-snug break-keep">
                 {item.desc}
               </p>
             </div>
@@ -215,8 +215,8 @@ export function NoticeGuideModal({
       panelClassName="max-w-3xl"
       closeOnOverlayClick={false}
     >
-      <div className="flex max-h-[92vh] w-full flex-col overflow-hidden rounded-2xl border border-[#E6E1D6] bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-white/10 bg-[#141A23] px-5 py-4 text-white">
+      <div className="flex max-h-[92vh] w-full flex-col overflow-hidden rounded-lg border border-hb-border bg-white shadow-floating">
+        <div className="flex items-center justify-between border-b border-white/10 bg-hb-ink px-5 py-4 text-white">
           <div className="min-w-0">
             <h3 className="text-hb-base font-bold truncate">
               {guide.modalTitle}
@@ -229,33 +229,33 @@ export function NoticeGuideModal({
             type="button"
             onClick={onClose}
             aria-label="닫기"
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer"
           >
             <Icon d={ICON.close} className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto bg-[#FAF9F6] p-3 sm:p-4 flex items-center justify-center">
-          <div className="rounded-xl border border-[#E6E1D6] bg-white p-1.5 overflow-hidden max-w-full">
+        <div className="flex-1 overflow-y-auto bg-hb-canvas p-3 sm:p-4 flex items-center justify-center">
+          <div className="rounded border border-hb-border bg-white p-1.5 overflow-hidden max-w-full">
             <SafeImg
               src={guide.imageSrc}
               alt={guide.imageAlt}
               eager
-              className="max-h-[calc(92vh-180px)] w-auto max-w-full h-auto object-contain mx-auto rounded-lg"
+              className="max-h-[calc(92vh-180px)] w-auto max-w-full h-auto object-contain mx-auto rounded"
             />
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E6E1D6] bg-white px-5 py-3.5">
-          <span className="text-hb-xs text-[#4E5968] hidden sm:inline">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hb-border bg-white px-5 py-3.5">
+          <span className="text-hb-xs text-hb-text-secondary hidden sm:inline">
             {guide.modalFooterNote}
           </span>
           <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
             <a
               href={telHref(STORE.tel)}
-              className="hb-btn-primary h-10 px-4 text-hb-sm font-bold whitespace-nowrap"
+              className="hb-btn-primary h-10 px-4 text-hb-sm font-semibold whitespace-nowrap"
             >
-              <Icon d={ICON.phone} className="w-4 h-4 text-[#FF8A50]" />
+              <Icon d={ICON.phone} className="w-4 h-4 text-hb-orange-light" />
               <span>전화 상담 ({STORE.tel})</span>
             </a>
             <a

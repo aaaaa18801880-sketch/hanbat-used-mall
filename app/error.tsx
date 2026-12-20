@@ -22,7 +22,7 @@ export default function GlobalErrorPage({
       <SiteHeader />
 
       <main id="main-content" tabIndex={-1} className="hb-container py-16 sm:py-24 flex-1 flex items-center justify-center focus:outline-none">
-        <div className="max-w-md w-full rounded-2xl border border-hb-border bg-white p-8 sm:p-10 text-center shadow-2xs">
+        <div className="max-w-md w-full rounded-md border border-hb-border bg-white p-8 sm:p-10 text-center shadow-2xs">
           <p className="hb-eyebrow justify-center">일시적 오류 안내</p>
           <h1 className="mt-2 text-hb-xl font-bold text-hb-ink">
             화면을 불러오는 중 일시적인 문제가 발생했습니다.

@@ -89,11 +89,12 @@ export function HomeLocationInquirySection({
   return (
     <section
       id="inquiry-section"
-      className="hb-section-deferred border-b border-hb-border bg-hb-canvas py-14 sm:py-20"
+      className="hb-section-deferred border-b border-hb-border bg-white py-14 sm:py-20"
       aria-labelledby="cta-title"
     >
       <div className="hb-container">
         <SectionHeading
+          eyebrow="SHOWROOM & INQUIRY"
           title={
             <span id="cta-title" className="[text-wrap:balance]">
               매장 오시는 길 · 실시간 문의
@@ -106,14 +107,14 @@ export function HomeLocationInquirySection({
           <div
             id="location-section"
             aria-labelledby="location-title"
-            className="scroll-mt-24 lg:col-span-7 min-w-0 flex flex-col overflow-hidden rounded-2xl border border-hb-border bg-white shadow-2xs"
+            className="scroll-mt-24 lg:col-span-7 min-w-0 flex flex-col overflow-hidden rounded-md border border-hb-border bg-white"
           >
             {/* 상단 단일 뷰 전환 헤더 */}
             <div className="flex items-center justify-between gap-2 border-b border-hb-border bg-white px-4 py-3 sm:px-5">
               <div
                 role="tablist"
                 aria-label="매장 안내 보기 방식"
-                className="grid w-full grid-cols-2 sm:inline-flex sm:w-auto items-center gap-0.5 rounded-xl bg-hb-canvas p-0.5"
+                className="grid w-full grid-cols-2 sm:inline-flex sm:w-auto items-center gap-0.5 rounded bg-hb-canvas p-0.5 border border-hb-border"
               >
                 {(
                   [
@@ -129,9 +130,9 @@ export function HomeLocationInquirySection({
                       role="tab"
                       aria-selected={active}
                       onClick={() => setMapMode(tab.id)}
-                      className={`min-h-[34px] sm:min-h-0 rounded-lg px-3 py-1.5 text-hb-xs font-bold whitespace-nowrap transition-colors cursor-pointer text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
+                      className={`min-h-[34px] sm:min-h-0 rounded px-3 py-1.5 text-hb-xs font-bold whitespace-nowrap transition-colors cursor-pointer text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
                         active
-                          ? "bg-white text-hb-ink shadow-2xs"
+                          ? "bg-hb-ink text-white"
                           : "text-hb-text-secondary hover:text-hb-ink"
                       }`}
                     >
@@ -182,7 +183,7 @@ export function HomeLocationInquirySection({
                 <button
                   type="button"
                   onClick={handleCopyAddress}
-                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-hb-border-strong bg-white px-3.5 text-hb-xs font-bold text-hb-ink transition-[border-color,background-color,color,transform] duration-150 hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.97] cursor-pointer w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded border border-hb-border-strong bg-white px-3.5 text-hb-xs font-semibold text-hb-ink transition-[border-color,background-color,color,transform] duration-150 hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.98] cursor-pointer w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 >
                   <Icon d={ICON.copy} className="w-3.5 h-3.5 shrink-0" />
                   <span>주소 복사</span>
@@ -194,7 +195,7 @@ export function HomeLocationInquirySection({
                   href={STORE.naverMap}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center justify-center gap-1 rounded-xl border border-hb-border bg-hb-canvas px-3 text-hb-xs font-semibold text-hb-ink whitespace-nowrap transition-[border-color,background-color,color,transform] duration-150 hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                  className="inline-flex h-10 items-center justify-center gap-1 rounded border border-hb-border bg-hb-canvas px-3 text-hb-xs font-semibold text-hb-ink whitespace-nowrap transition-[border-color,background-color,color,transform] duration-150 hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 >
                   <span>네이버 지도</span>
                   <Icon d={ICON.external} className="w-3 h-3 shrink-0 opacity-55" />
@@ -203,7 +204,7 @@ export function HomeLocationInquirySection({
                   href={STORE_NAVIGATION.kakaoTo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center justify-center gap-1 rounded-xl border border-hb-border bg-hb-canvas px-3 text-hb-xs font-semibold text-hb-ink whitespace-nowrap transition-[border-color,background-color,color,transform] duration-150 hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                  className="inline-flex h-10 items-center justify-center gap-1 rounded border border-hb-border bg-hb-canvas px-3 text-hb-xs font-semibold text-hb-ink whitespace-nowrap transition-[border-color,background-color,color,transform] duration-150 hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 >
                   <span>카카오맵</span>
                   <Icon d={ICON.external} className="w-3 h-3 shrink-0 opacity-55" />
@@ -211,7 +212,7 @@ export function HomeLocationInquirySection({
                 <a
                   href={STORE_NAVIGATION.tmapUrl}
                   onClick={handleTmapClick}
-                  className="inline-flex h-10 items-center justify-center gap-1 rounded-xl border border-hb-border bg-hb-canvas px-3 text-hb-xs font-semibold text-hb-ink whitespace-nowrap transition-[border-color,background-color,color,transform] duration-150 hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                  className="inline-flex h-10 items-center justify-center gap-1 rounded border border-hb-border bg-hb-canvas px-3 text-hb-xs font-semibold text-hb-ink whitespace-nowrap transition-[border-color,background-color,color,transform] duration-150 hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 >
                   <span>티맵 길안내</span>
                   <Icon d={ICON.external} className="w-3 h-3 shrink-0 opacity-55" />
@@ -220,7 +221,7 @@ export function HomeLocationInquirySection({
                   href={STORE.daangnLocalProfile}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center justify-center gap-1 rounded-xl border border-hb-border bg-hb-canvas px-3 text-hb-xs font-semibold text-hb-ink whitespace-nowrap transition-[border-color,background-color,color,transform] duration-150 hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                  className="inline-flex h-10 items-center justify-center gap-1 rounded border border-hb-border bg-hb-canvas px-3 text-hb-xs font-semibold text-hb-ink whitespace-nowrap transition-[border-color,background-color,color,transform] duration-150 hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 >
                   <span>당근 비즈</span>
                   <Icon d={ICON.external} className="w-3 h-3 shrink-0 opacity-55" />
@@ -231,7 +232,7 @@ export function HomeLocationInquirySection({
 
           {/* 우측 (5열): 실시간 고객 문의 현황 보드 */}
           <div className="lg:col-span-5 min-w-0 flex flex-col justify-between">
-            <div className="rounded-2xl border border-hb-border bg-white shadow-2xs overflow-hidden flex-1 flex flex-col justify-between">
+            <div className="rounded-md border border-hb-border bg-white overflow-hidden flex-1 flex flex-col justify-between">
               <div>
                 <div className="bg-white border-b border-hb-border px-4 py-3.5 sm:px-5">
                   <div className="flex items-center justify-between gap-2">

@@ -9,7 +9,7 @@ export default function NotFoundPage() {
       <SiteHeader />
 
       <main id="main-content" tabIndex={-1} className="hb-container py-16 sm:py-24 flex-1 flex items-center justify-center focus:outline-none">
-        <div className="max-w-md w-full rounded-2xl border border-hb-border bg-white p-8 sm:p-10 text-center shadow-2xs">
+        <div className="max-w-md w-full rounded-md border border-hb-border bg-white p-8 sm:p-10 text-center shadow-2xs">
           <p className="hb-eyebrow justify-center">페이지 안내</p>
           <h1 className="mt-2 text-hb-xl sm:text-hb-2xl font-bold text-hb-ink">
             찾으시는 페이지를 찾을 수 없습니다.

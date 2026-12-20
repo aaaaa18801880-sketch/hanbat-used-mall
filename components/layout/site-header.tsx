@@ -140,7 +140,7 @@ export function SiteHeader({
     <>
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-hb-ink focus:px-4 focus:py-2.5 focus:text-hb-sm focus:font-bold focus:text-white focus:shadow-floating"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded focus:bg-hb-ink focus:px-4 focus:py-2.5 focus:text-hb-sm focus:font-semibold focus:text-white focus:shadow-floating"
       >
         본문 바로가기
       </a>
@@ -150,12 +150,12 @@ export function SiteHeader({
         data-scrolled={isScrolled ? "true" : "false"}
         className={`hb-header w-full transition-[background-color,border-color,box-shadow] duration-200 ${headerPositionClass} ${headerSurfaceClass}`}
       >
-        <div className="mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:px-10 flex h-14 sm:h-16 lg:h-[68px] items-center justify-between gap-4 lg:gap-8">
+        <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8 flex h-14 sm:h-16 items-center justify-between gap-4 lg:gap-8">
           {/* Zone 1: Brand Wordmark */}
           <div className="flex items-center shrink-0">
             <Link
               href="/"
-              className={`inline-flex items-center py-1 rounded-xl focus-visible:outline-none focus-visible:ring-2 ${
+              className={`inline-flex items-center py-1 rounded focus-visible:outline-none focus-visible:ring-2 ${
                 isDarkHeroOverlay
                   ? "focus-visible:ring-white"
                   : "focus-visible:ring-hb-ink"
@@ -192,7 +192,7 @@ export function SiteHeader({
                   key={item.label}
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
-                  className={`hb-tab-indicator relative px-3.5 py-2 text-hb-sm font-semibold tracking-[-0.016em] rounded-full transition-[color,transform] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 ${
+                  className={`hb-tab-indicator relative px-3.5 py-2 text-hb-sm font-semibold tracking-[-0.014em] rounded transition-[color,transform] duration-150 active:scale-[0.98] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 ${
                     isDarkHeroOverlay
                       ? "focus-visible:ring-white"
                       : "focus-visible:ring-hb-navy"
@@ -209,17 +209,17 @@ export function SiteHeader({
             {basketCount > 0 && (
               <Link
                 href="/quote"
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 h-9 text-hb-xs sm:text-hb-sm font-bold active:scale-[0.97] transition-[background-color,color,transform] duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 [touch-action:manipulation] ${
+                className={`inline-flex items-center gap-1.5 rounded border px-3 h-9 text-hb-xs sm:text-hb-sm font-semibold active:scale-[0.98] transition-[background-color,color,border-color,transform] duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 [touch-action:manipulation] ${
                   isDarkHeroOverlay
-                    ? "bg-white/15 text-white backdrop-blur-sm hover:bg-white/25 focus-visible:ring-white"
-                    : "bg-hb-surface-muted text-hb-ink hover:bg-hb-muted focus-visible:ring-hb-navy"
+                    ? "border-white/20 bg-white/10 text-white hover:bg-white/20 focus-visible:ring-white"
+                    : "border-hb-border bg-hb-canvas text-hb-ink hover:border-hb-navy focus-visible:ring-hb-navy"
                 }`}
                 title="담아둔 관심 매물 셀프견적서 확인하기"
               >
                 <Icon d={ICON.bag} className="w-4 h-4 shrink-0" />
                 <span className="hidden sm:inline">견적함</span>
                 <span
-                  className={`inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-hb-xs font-bold tabular-nums leading-none ${
+                  className={`inline-flex h-[18px] min-w-[18px] items-center justify-center rounded px-1 text-hb-xs font-bold tabular-nums leading-none ${
                     isDarkHeroOverlay
                       ? "bg-hb-orange-light text-hb-ink"
                       : "bg-hb-orange text-white"
@@ -235,7 +235,7 @@ export function SiteHeader({
               onClick={() =>
                 trackEvent("click_tel_consult", { location: "site_header" })
               }
-              className={`hidden xl:inline-flex items-center gap-1.5 rounded-full px-2.5 h-9 text-hb-sm font-semibold active:scale-[0.97] transition-colors whitespace-nowrap shrink-0 tabular-nums focus-visible:outline-none focus-visible:ring-2 [touch-action:manipulation] ${
+              className={`hidden xl:inline-flex items-center gap-1.5 rounded px-2.5 h-9 text-hb-sm font-semibold active:scale-[0.98] transition-colors whitespace-nowrap shrink-0 tabular-nums focus-visible:outline-none focus-visible:ring-2 [touch-action:manipulation] ${
                 isDarkHeroOverlay
                   ? "text-white/90 hover:text-white focus-visible:ring-white"
                   : "text-hb-text-secondary hover:text-hb-ink focus-visible:ring-hb-navy"
@@ -245,7 +245,7 @@ export function SiteHeader({
               <Icon
                 d={ICON.phone}
                 className={`w-4 h-4 shrink-0 ${
-                  isDarkHeroOverlay ? "text-hb-orange-light" : "text-hb-brand-text"
+                  isDarkHeroOverlay ? "text-hb-orange-light" : "text-hb-text-muted"
                 }`}
               />
               <span>{STORE.tel}</span>
@@ -263,10 +263,10 @@ export function SiteHeader({
                   type: isPurchase ? "내 물건 팔기" : "구매 문의",
                 });
               }}
-              className={`hidden lg:inline-flex items-center justify-center gap-1.5 rounded-full h-10 px-5 text-hb-sm font-bold tracking-[-0.012em] whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.97] transition-[background-color,color,transform,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 [touch-action:manipulation] ${
+              className={`hidden lg:inline-flex items-center justify-center gap-1.5 rounded h-10 px-4 text-hb-sm font-semibold tracking-[-0.012em] whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.98] transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 [touch-action:manipulation] ${
                 isDarkHeroOverlay
-                  ? "bg-white text-hb-ink shadow-xs hover:bg-hb-surface-muted focus-visible:ring-white"
-                  : "hb-btn-accent hb-btn-pill focus-visible:ring-hb-navy"
+                  ? "bg-white text-hb-ink hover:bg-hb-canvas focus-visible:ring-white"
+                  : "hb-btn-primary focus-visible:ring-hb-navy"
               }`}
             >
               <span>간편 견적</span>
@@ -282,10 +282,10 @@ export function SiteHeader({
                 })
               }
               aria-label="대표전화 상담 연결"
-              className={`inline-flex lg:hidden items-center gap-1 h-9 px-3.5 rounded-full text-hb-xs font-bold active:scale-[0.97] transition-[background-color,color,transform] duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 [touch-action:manipulation] ${
+              className={`inline-flex lg:hidden items-center gap-1 h-9 px-3 rounded border text-hb-xs font-semibold active:scale-[0.98] transition-[background-color,color,border-color,transform] duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 [touch-action:manipulation] ${
                 isDarkHeroOverlay
-                  ? "bg-white/15 text-white backdrop-blur-sm hover:bg-white/25 focus-visible:ring-white"
-                  : "bg-hb-surface-muted text-hb-ink hover:bg-hb-muted focus-visible:ring-hb-navy"
+                  ? "border-white/25 bg-white/10 text-white hover:bg-white/20 focus-visible:ring-white"
+                  : "border-hb-border-strong bg-white text-hb-ink hover:border-hb-navy focus-visible:ring-hb-navy"
               }`}
             >
               <Icon
@@ -300,10 +300,10 @@ export function SiteHeader({
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
-              className={`grid h-9 w-9 place-items-center rounded-xl lg:hidden focus-visible:outline-none focus-visible:ring-2 active:scale-[0.96] transition-[background-color,color,transform] duration-150 shrink-0 [touch-action:manipulation] ${
+              className={`grid h-9 w-9 place-items-center rounded border lg:hidden focus-visible:outline-none focus-visible:ring-2 active:scale-[0.96] transition-[background-color,color,border-color,transform] duration-150 shrink-0 [touch-action:manipulation] ${
                 isDarkHeroOverlay
-                  ? "bg-white/15 text-white backdrop-blur-sm hover:bg-white/25 focus-visible:ring-white"
-                  : "bg-hb-surface-muted text-hb-ink hover:bg-hb-muted focus-visible:ring-hb-navy"
+                  ? "border-white/25 bg-white/10 text-white hover:bg-white/20 focus-visible:ring-white"
+                  : "border-hb-border-strong bg-white text-hb-ink hover:border-hb-navy focus-visible:ring-hb-navy"
               }`}
               aria-label="전체 메뉴 열기"
               aria-expanded={menuOpen}
@@ -328,26 +328,26 @@ export function SiteHeader({
         onClose={() => {
           if (menuOpen) setMenuOpen(false);
         }}
-        className="hb-drawer lg:hidden w-full max-w-full max-h-[86dvh] rounded-t-[28px] bg-white p-0 border-0 shadow-floating overscroll-contain flex-col open:flex"
+        className="hb-drawer lg:hidden w-full max-w-full max-h-[86dvh] rounded-t-xl bg-white p-0 border-0 shadow-floating overscroll-contain flex-col open:flex"
       >
         {/* Drag Handle + Viewing Header */}
-        <div className="pt-2.5 pb-3 px-5 border-b border-hb-border bg-white rounded-t-[28px]">
+        <div className="pt-2.5 pb-3 px-5 border-b border-hb-border bg-white rounded-t-xl">
           <div
             aria-hidden="true"
-            className="mx-auto mb-3 h-1 w-10 rounded-full bg-hb-border-strong"
+            className="mx-auto mb-3 h-1 w-10 rounded bg-hb-border-strong"
           />
           <div className="flex items-center justify-between gap-3">
             <Link
               href="/"
               onClick={() => setMenuOpen(false)}
-              className="inline-flex items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+              className="inline-flex items-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
             >
               <HanbatBrandLogo size="compact" />
             </Link>
             <button
               type="button"
               onClick={() => setMenuOpen(false)}
-              className="grid h-10 w-10 place-items-center rounded-full bg-hb-surface-muted text-hb-ink hover:bg-hb-muted active:scale-[0.95] transition-[background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+              className="grid h-10 w-10 place-items-center rounded border border-hb-border bg-hb-canvas text-hb-ink hover:border-hb-navy active:scale-[0.96] transition-[border-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
               aria-label="메뉴 닫기"
             >
               <Icon d={ICON.close} className="w-5 h-5" />
@@ -361,10 +361,10 @@ export function SiteHeader({
           aria-label="모바일 메뉴 목록"
         >
           <div>
-            <p className="text-hb-xs font-bold text-hb-text-muted mb-1.5 px-1">
+            <p className="text-hb-xs font-semibold text-hb-text-muted mb-1.5 px-1">
               주요 메뉴
             </p>
-            <ul className="divide-y divide-hb-border/70">
+            <ul className="divide-y divide-hb-border">
               {HEADER_NAV.map((item) => {
                 const isActive =
                   item.matchPrefix && pathname?.startsWith(item.matchPrefix);
@@ -373,7 +373,7 @@ export function SiteHeader({
                     <Link
                       href={item.href}
                       onClick={() => setMenuOpen(false)}
-                      className={`flex min-h-[48px] items-center justify-between px-1 py-3 text-hb-base font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-navy ${
+                      className={`flex min-h-[48px] items-center justify-between px-1 py-3 text-hb-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-navy ${
                         isActive
                           ? "text-hb-brand-text"
                           : "text-hb-ink hover:text-hb-brand-text"
@@ -392,7 +392,7 @@ export function SiteHeader({
           </div>
 
           <div>
-            <p className="text-hb-xs font-bold text-hb-text-muted mb-2 px-1">
+            <p className="text-hb-xs font-semibold text-hb-text-muted mb-2 px-1">
               품목별 바로가기
             </p>
             <div className="grid grid-cols-2 gap-2">
@@ -401,19 +401,19 @@ export function SiteHeader({
                   key={cat.label}
                   href={cat.href}
                   onClick={() => setMenuOpen(false)}
-                  className="flex min-h-[48px] items-center justify-between rounded-2xl bg-hb-surface-muted px-3.5 py-2.5 text-hb-sm font-semibold text-hb-ink hover:bg-hb-muted active:scale-[0.97] transition-[background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
+                  className="flex min-h-[46px] items-center justify-between rounded border border-hb-border bg-hb-canvas px-3.5 py-2.5 text-hb-sm font-medium text-hb-ink hover:border-hb-navy active:scale-[0.98] transition-[border-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
                 >
                   <span className="truncate">{cat.label}</span>
                   <Icon
                     d={ICON.right}
-                    className="w-3.5 h-3.5 text-hb-brand-text shrink-0"
+                    className="w-3.5 h-3.5 text-hb-text-muted shrink-0"
                   />
                 </Link>
               ))}
             </div>
           </div>
 
-          <div className="rounded-2xl bg-hb-surface-muted p-4 text-hb-xs text-hb-text-secondary space-y-1">
+          <div className="rounded-md border border-hb-border bg-hb-canvas p-4 text-hb-xs text-hb-text-secondary space-y-1">
             <p className="text-hb-sm font-bold text-hb-ink">
               {STORE.name} 직영 매장 · {STORE.since}년 개업
             </p>
@@ -433,9 +433,9 @@ export function SiteHeader({
             onClick={() =>
               trackEvent("click_tel_consult", { location: "mobile_drawer" })
             }
-            className="hb-btn-primary h-12 rounded-2xl text-hb-sm [touch-action:manipulation]"
+            className="hb-btn-primary h-12 rounded text-hb-sm [touch-action:manipulation]"
           >
-            <Icon d={ICON.phone} className="w-4 h-4 text-hb-orange-light" />
+            <Icon d={ICON.phone} className="w-4 h-4 text-white/80" />
             <span>전화 상담</span>
           </a>
           <a
@@ -445,7 +445,7 @@ export function SiteHeader({
             onClick={() =>
               trackEvent("click_kakao_consult", { location: "mobile_drawer" })
             }
-            className="hb-btn-kakao h-12 rounded-2xl text-hb-sm [touch-action:manipulation]"
+            className="hb-btn-kakao h-12 rounded text-hb-sm [touch-action:manipulation]"
           >
             <Icon d={ICON.chat} className="w-4 h-4" />
             <span>카톡 상담</span>

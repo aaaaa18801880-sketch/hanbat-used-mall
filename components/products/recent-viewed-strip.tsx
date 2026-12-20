@@ -51,21 +51,21 @@ export function RecentViewedStrip({
     return (
       <section
         aria-label="최근 본 매물"
-        className={`border-y border-[#E6E5E0] bg-white py-3.5 ${className}`}
+        className={`border-y border-hb-border bg-white py-3.5 ${className}`}
       >
         <div className="flex items-center justify-between gap-2 mb-2.5">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="text-hb-xs font-bold text-[#141A23] tabular-nums">
+            <span className="text-hb-xs font-bold text-hb-ink tabular-nums">
               최근 본 매물 ({items.length})
             </span>
-            <span className="hidden sm:inline text-hb-xs text-[#7B8492] truncate">
+            <span className="hidden sm:inline text-hb-xs text-hb-text-muted truncate">
               확인한 매물을 바로 비교·견적함에 담을 수 있습니다
             </span>
           </div>
           <button
             type="button"
             onClick={() => clearRecentViewedProducts()}
-            className="shrink-0 text-hb-xs font-medium text-[#64748B] hover:text-[#141A23] underline underline-offset-2 cursor-pointer"
+            className="shrink-0 text-hb-xs font-medium text-hb-text-secondary hover:text-hb-ink underline underline-offset-2 cursor-pointer"
           >
             기록 비우기
           </button>
@@ -78,14 +78,14 @@ export function RecentViewedStrip({
             return (
               <div
                 key={item.id}
-                className="group flex w-[235px] sm:w-[255px] shrink-0 items-center gap-2.5 rounded-xl border border-[#E6E1D6] bg-[#FAF9F6] p-2 hover:border-[#CFC7BA] transition-colors"
+                className="group flex w-[235px] sm:w-[255px] shrink-0 items-center gap-2.5 rounded-md border border-hb-border bg-hb-canvas p-2 hover:border-hb-border-strong transition-colors"
               >
                 <Link
                   href={`/${item.id}`}
                   prefetch={false}
                   className="flex min-w-0 flex-1 items-center gap-2.5"
                 >
-                  <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-[#EAE5DC] bg-white p-1">
+                  <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded border border-hb-border bg-white p-1">
                     <SafeImg
                       src={item.imageUrl}
                       alt={item.title}
@@ -95,10 +95,10 @@ export function RecentViewedStrip({
                     />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <span className="block text-hb-xs font-semibold text-[#64748B] truncate">
+                    <span className="block text-hb-xs font-semibold text-hb-text-muted truncate">
                       {item.category}
                     </span>
-                    <p className="truncate text-hb-xs font-semibold text-[#141A23] group-hover:underline underline-offset-2">
+                    <p className="truncate text-hb-xs font-semibold text-hb-ink group-hover:underline underline-offset-2">
                       {item.title}
                     </p>
                   </div>
@@ -126,10 +126,10 @@ export function RecentViewedStrip({
                         toast("비교·견적함에서 뺐습니다.");
                       }
                     }}
-                    className={`rounded-md px-2 py-0.5 text-hb-xs font-bold transition-colors cursor-pointer ${
+                    className={`rounded px-2 py-0.5 text-hb-xs font-bold transition-colors cursor-pointer ${
                       inBasket
-                        ? "bg-[#C84312] text-white"
-                        : "border border-[#E2DDD3] bg-[#FAF9F6] text-[#141A23] hover:border-[#141A23]"
+                        ? "bg-hb-orange text-white"
+                        : "border border-hb-border-strong bg-white text-hb-ink hover:border-hb-ink"
                     }`}
                     aria-label={
                       inBasket
@@ -143,7 +143,7 @@ export function RecentViewedStrip({
                     type="button"
                     onClick={() => removeRecentViewedProduct(item.id)}
                     aria-label={`${item.title} 최근 본 목록에서 삭제`}
-                    className="text-hb-xs text-[#94A3B8] hover:text-[#141A23] cursor-pointer"
+                    className="text-hb-xs text-hb-text-muted hover:text-hb-ink cursor-pointer"
                   >
                     삭제
                   </button>
@@ -159,21 +159,21 @@ export function RecentViewedStrip({
   return (
     <section
       aria-label="최근 본 매물"
-      className={`rounded-2xl border border-[#E2DDD3] bg-white p-4 sm:p-5 shadow-2xs ${className}`}
+      className={`rounded-md border border-hb-border bg-white p-4 sm:p-5 ${className}`}
     >
       <div className="flex items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
-          <h2 className="text-hb-base font-bold text-[#141A23]">
+          <h2 className="text-hb-base font-bold text-hb-ink">
             최근 본 매물 ({items.length})
           </h2>
-          <span className="hidden sm:inline text-hb-xs text-[#64748B]">
+          <span className="hidden sm:inline text-hb-xs text-hb-text-muted">
             로그인 없이 현재 기기에만 안전하게 저장됩니다
           </span>
         </div>
         <button
           type="button"
           onClick={() => clearRecentViewedProducts()}
-          className="inline-flex min-h-6 items-center text-hb-xs font-semibold text-[#64748B] hover:text-[#141A23] underline underline-offset-2 cursor-pointer"
+          className="inline-flex min-h-6 items-center text-hb-xs font-semibold text-hb-text-secondary hover:text-hb-ink underline underline-offset-2 cursor-pointer"
         >
           기록 비우기
         </button>
@@ -185,7 +185,7 @@ export function RecentViewedStrip({
           return (
             <div
               key={item.id}
-              className="group relative flex w-[168px] sm:w-[186px] shrink-0 flex-col overflow-hidden rounded-xl border border-[#E2DDD3] bg-[#FAF9F6] hover:border-[#141A23] transition-colors"
+              className="group relative flex w-[168px] sm:w-[186px] shrink-0 flex-col overflow-hidden rounded-md border border-hb-border bg-hb-canvas hover:border-hb-ink transition-colors"
             >
               <button
                 type="button"
@@ -194,13 +194,13 @@ export function RecentViewedStrip({
                   removeRecentViewedProduct(item.id);
                 }}
                 aria-label={`${item.title} 최근 본 목록에서 삭제`}
-                className="absolute right-1.5 top-1.5 z-10 grid h-6 w-6 place-items-center rounded-full bg-black/60 text-white hover:bg-red-600 cursor-pointer"
+                className="absolute right-1.5 top-1.5 z-10 grid h-6 w-6 place-items-center rounded bg-hb-ink/75 text-white hover:bg-red-600 cursor-pointer"
               >
                 <Icon d={ICON.close} className="w-3 h-3" />
               </button>
 
               <Link href={`/${item.id}`} prefetch={false} className="flex flex-1 flex-col">
-                <div className="relative aspect-square w-full overflow-hidden bg-white p-2 border-b border-[#EFECE6]">
+                <div className="relative aspect-square w-full overflow-hidden bg-white p-2 border-b border-hb-border">
                   <SafeImg
                     src={item.imageUrl}
                     alt={item.title}
@@ -209,21 +209,21 @@ export function RecentViewedStrip({
                     }`}
                   />
                   {sold && (
-                    <span className="absolute bottom-1.5 left-1.5 rounded-md bg-[#141A23]/85 px-1.5 py-0.5 text-hb-xs font-bold text-white">
+                    <span className="absolute bottom-1.5 left-1.5 rounded bg-hb-ink/90 px-1.5 py-0.5 text-hb-xs font-bold text-white">
                       판매완료
                     </span>
                   )}
                 </div>
                 <div className="p-2.5 flex flex-1 flex-col justify-between bg-white">
                   <div>
-                    <span className="block text-hb-xs font-semibold text-[#64748B] truncate">
+                    <span className="block text-hb-xs font-semibold text-hb-text-muted truncate">
                       {item.category}
                     </span>
-                    <p className="mt-0.5 line-clamp-1 text-hb-xs font-bold text-[#141A23] group-hover:text-[#C84312]">
+                    <p className="mt-0.5 line-clamp-1 text-hb-xs font-bold text-hb-ink group-hover:text-hb-brand-text">
                       {item.title}
                     </p>
                   </div>
-                  <strong className="mt-1.5 block text-hb-sm font-bold text-[#141A23] tabular-nums">
+                  <strong className="mt-1.5 block font-mono text-hb-sm font-bold text-hb-ink tabular-nums">
                     {sold
                       ? "판매완료"
                       : formatProductPrice(item.price, item.category)}

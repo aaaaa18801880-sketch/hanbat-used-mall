@@ -39,9 +39,9 @@ export function InquiryPasswordModal({
 
   return (
     <Modal label="비밀글 확인" onClose={onClose} panelClassName="max-w-sm">
-      <div className="bg-white rounded-2xl shadow-xl border border-[#E6E1D6] p-6 sm:p-7 text-center w-full">
-        <h3 className="font-bold text-[#141A23] text-hb-lg">비밀글 확인</h3>
-        <p className="mt-1.5 text-hb-sm text-[#64748B] mb-5 break-keep">
+      <div className="bg-white rounded-lg shadow-floating border border-hb-border p-6 sm:p-7 text-center w-full">
+        <h3 className="font-bold text-hb-ink text-hb-lg">비밀글 확인</h3>
+        <p className="mt-1.5 text-hb-sm text-hb-text-muted mb-5 break-keep">
           작성 시 설정한 비밀번호를 입력해 주세요.
         </p>
         <form onSubmit={onSubmit} className="space-y-4">
@@ -56,12 +56,12 @@ export function InquiryPasswordModal({
               autoFocus
               className="hb-input text-center tracking-widest"
             />
-            <label className="mt-2.5 inline-flex items-center gap-1.5 text-hb-xs text-[#64748B] cursor-pointer select-none">
+            <label className="mt-2.5 inline-flex items-center gap-1.5 text-hb-xs text-hb-text-muted cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={showPassword}
                 onChange={(e) => onToggleShowPassword(e.target.checked)}
-                className="h-3.5 w-3.5 accent-[#141A23]"
+                className="h-3.5 w-3.5 accent-hb-ink"
               />
               <span>비밀번호 표시</span>
             </label>
@@ -131,18 +131,18 @@ export function InquiryDetailModal({
       panelClassName="max-w-2xl"
       closeOnEsc={!enlargedImage}
     >
-      <div className="bg-white rounded-2xl shadow-2xl border border-[#E6E1D6] max-h-[90vh] flex flex-col w-full overflow-hidden">
-        <div className="px-6 py-4 flex items-center justify-between gap-3 border-b border-[#ECE7DC] bg-white">
+      <div className="bg-white rounded-lg shadow-floating border border-hb-border max-h-[90vh] flex flex-col w-full overflow-hidden">
+        <div className="px-6 py-4 flex items-center justify-between gap-3 border-b border-hb-border bg-white">
           <div className="flex items-center gap-2 min-w-0 text-hb-xs font-semibold">
-            <span className="text-[#C84312] whitespace-nowrap">
+            <span className="text-hb-brand-text whitespace-nowrap">
               {item.is_notice ? "공지사항" : getInquiryTypeLabel(item.inquiry_type)}
             </span>
             {!item.is_notice && (
               <>
-                <span className="text-[#CBD2DC]" aria-hidden="true">
+                <span className="text-hb-border-strong" aria-hidden="true">
                   ·
                 </span>
-                <span className="text-[#4E5968] whitespace-nowrap">
+                <span className="text-hb-text-secondary whitespace-nowrap">
                   {item.status || "접수"}
                 </span>
               </>
@@ -152,22 +152,22 @@ export function InquiryDetailModal({
             type="button"
             onClick={onClose}
             aria-label="상세 닫기"
-            className="grid h-9 w-9 -mr-1.5 place-items-center rounded-lg text-[#64748B] hover:bg-[#FAF9F6] hover:text-[#141A23] transition-colors shrink-0"
+            className="grid h-9 w-9 -mr-1.5 place-items-center rounded text-hb-text-muted hover:bg-hb-canvas hover:text-hb-ink transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
           >
             <Icon d={ICON.close} className="w-5 h-5" />
           </button>
         </div>
 
         <div className="p-6 overflow-y-auto space-y-5 text-hb-base">
-          <div className="border-b border-[#ECE7DC] pb-4">
-            <h2 className="text-hb-lg sm:text-hb-xl font-bold text-[#141A23] break-keep leading-snug">
+          <div className="border-b border-hb-border pb-4">
+            <h2 className="text-hb-lg sm:text-hb-xl font-bold text-hb-ink break-keep leading-snug">
               {item.category || "문의드립니다."}
             </h2>
-            <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-hb-xs sm:text-hb-sm text-[#64748B]">
+            <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-hb-xs sm:text-hb-sm text-hb-text-muted">
               <span>
-                작성자 <strong className="font-semibold text-[#141A23]">{authorLabel}</strong>
+                작성자 <strong className="font-semibold text-hb-ink">{authorLabel}</strong>
               </span>
-              <span className="text-[#CBD2DC]" aria-hidden="true">
+              <span className="text-hb-border-strong" aria-hidden="true">
                 ·
               </span>
               <span className="tabular-nums">
@@ -175,12 +175,12 @@ export function InquiryDetailModal({
               </span>
               {isAdmin && item.phone && (
                 <>
-                  <span className="text-[#CBD2DC]" aria-hidden="true">
+                  <span className="text-hb-border-strong" aria-hidden="true">
                     ·
                   </span>
                   <a
                     href={telHref(item.phone)}
-                    className="font-mono font-bold text-[#141A23] underline tabular-nums"
+                    className="font-mono font-bold text-hb-ink underline tabular-nums"
                   >
                     {item.phone}
                   </a>
@@ -193,7 +193,7 @@ export function InquiryDetailModal({
             description={item.description}
             isAdmin={isAdmin}
             conditionHeading={`접수 내용 (${getInquiryTypeLabel(item.inquiry_type)})`}
-            plainClassName="bg-[#FAF9F6] p-4 rounded-xl border border-[#ECE7DC] text-hb-sm sm:text-hb-base text-[#141A23] whitespace-pre-wrap leading-relaxed"
+            plainClassName="bg-hb-canvas p-4 rounded-md border border-hb-border text-hb-sm sm:text-hb-base text-hb-ink whitespace-pre-wrap leading-relaxed"
           />
 
           {item.images && item.images.length > 0 && (
@@ -203,7 +203,7 @@ export function InquiryDetailModal({
                   key={imgUrl + idx}
                   type="button"
                   onClick={() => onEnlargeImage(imgUrl)}
-                  className="aspect-square rounded-xl overflow-hidden border border-[#E6E1D6] bg-[#FAF9F6] hover:border-[#141A23] transition-colors"
+                  className="aspect-square rounded-md overflow-hidden border border-hb-border bg-hb-canvas hover:border-hb-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                 >
                   <SafeImg
                     src={imgUrl}
@@ -216,22 +216,22 @@ export function InquiryDetailModal({
           )}
 
           {item.admin_reply && (
-            <div className="bg-[#FDF8F4] rounded-xl p-5 border border-[#F0D5C6]">
-              <h3 className="font-bold text-[#141A23] text-hb-sm mb-2">
+            <div className="bg-hb-orange-subtle rounded-md p-5 border border-hb-orange-border">
+              <h3 className="font-bold text-hb-ink text-hb-sm mb-2">
                 {STORE.name} 답변
               </h3>
-              <p className="text-hb-sm text-[#334155] whitespace-pre-wrap leading-relaxed">
+              <p className="text-hb-sm text-hb-text-secondary whitespace-pre-wrap leading-relaxed">
                 {item.admin_reply}
               </p>
             </div>
           )}
 
           {!item.is_notice && isAdmin && (
-            <div className="bg-[#FAF9F6] rounded-xl p-4 border border-[#E6E1D6] space-y-3">
+            <div className="bg-hb-canvas rounded-md p-4 border border-hb-border space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <label
                   htmlFor="admin-status-select"
-                  className="text-hb-sm font-bold text-[#141A23]"
+                  className="text-hb-sm font-bold text-hb-ink"
                 >
                   진행 상태
                 </label>
@@ -239,7 +239,7 @@ export function InquiryDetailModal({
                   id="admin-status-select"
                   value={item.status || "접수"}
                   onChange={(e) => onStatusUpdate(item.id, e.target.value)}
-                  className="rounded-lg border border-[#DDD7CA] bg-white px-3 py-1.5 text-hb-sm font-semibold text-[#141A23]"
+                  className="rounded border border-hb-border-strong bg-white px-3 py-1.5 text-hb-sm font-semibold text-hb-ink"
                 >
                   {INQUIRY_ADMIN_STATUS_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -250,7 +250,7 @@ export function InquiryDetailModal({
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                <span className="text-hb-xs font-semibold text-[#64748B] mr-1">
+                <span className="text-hb-xs font-semibold text-hb-text-muted mr-1">
                   빠른 답변:
                 </span>
                 {INQUIRY_REPLY_TEMPLATES.map((tpl) => (
@@ -258,7 +258,7 @@ export function InquiryDetailModal({
                     key={tpl.label}
                     type="button"
                     onClick={() => onChangeReply(tpl.text)}
-                    className="rounded-lg border border-[#E6E1D6] bg-white px-2.5 py-1 text-hb-xs font-semibold text-[#141A23] hover:border-[#141A23] transition-colors"
+                    className="rounded border border-hb-border bg-white px-2.5 py-1 text-hb-xs font-semibold text-hb-ink hover:border-hb-ink transition-colors"
                   >
                     {tpl.label}
                   </button>
@@ -286,7 +286,7 @@ export function InquiryDetailModal({
             </div>
           )}
 
-          <div className="flex items-center justify-between pt-4 border-t border-[#ECE7DC]">
+          <div className="flex items-center justify-between pt-4 border-t border-hb-border">
             <div className="flex gap-2">
               {canManage && (
                 <>
@@ -300,7 +300,7 @@ export function InquiryDetailModal({
                   <button
                     type="button"
                     onClick={onDelete}
-                    className="rounded-xl border border-red-200 bg-red-50 px-4 h-10 text-hb-sm font-bold text-red-700 hover:bg-red-100 transition-colors"
+                    className="rounded border border-red-200 bg-red-50 px-4 h-10 text-hb-sm font-bold text-red-700 hover:bg-red-100 transition-colors"
                   >
                     삭제
                   </button>
@@ -352,9 +352,9 @@ export function InquiryEditModal({
     >
       <form
         onSubmit={onSubmit}
-        className="bg-white rounded-2xl p-6 shadow-2xl border border-[#E6E1D6] space-y-4 w-full"
+        className="bg-white rounded-lg p-6 shadow-floating border border-hb-border space-y-4 w-full"
       >
-        <h3 className="text-hb-lg font-bold text-[#141A23]">게시글 수정</h3>
+        <h3 className="text-hb-lg font-bold text-hb-ink">게시글 수정</h3>
         <div>
           <label htmlFor="edit-inquiry-title" className="hb-label">
             제목
@@ -427,7 +427,7 @@ export function InquiryImageLightbox({
             onClick={onClose}
             aria-label="확대 이미지 닫기"
             autoFocus
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="flex h-10 w-10 items-center justify-center rounded bg-white/15 text-white hover:bg-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <Icon d={ICON.close} className="w-6 h-6" />
           </button>

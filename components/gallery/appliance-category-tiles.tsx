@@ -239,11 +239,11 @@ export function ApplianceCategoryTiles({
       aria-label="가전 품목별 시각 탐색"
       className="mb-6 sm:mb-8 pb-5 sm:pb-6 border-b border-hb-border"
     >
-      {/* 1단: 스튜디오 원형 썸네일 품목 셸프 */}
+      {/* 1단: 스튜디오 정사각 썸네일 품목 셸프 (메인 쇼룸과 동일 스위스 규격) */}
       <div
         role="tablist"
         aria-label="주요 가전 품목 선택"
-        className="flex items-start justify-start sm:justify-center gap-4 sm:gap-6 lg:gap-9 overflow-x-auto scrollbar-none py-2 px-1"
+        className="flex items-start justify-start sm:justify-center gap-3.5 sm:gap-5 lg:gap-7 overflow-x-auto scrollbar-none py-1.5 px-1"
       >
         {CATEGORIES_WITH_ALL.map((cat) => {
           const isActive = activeCategory === cat;
@@ -258,13 +258,13 @@ export function ApplianceCategoryTiles({
               role="tab"
               aria-selected={isActive}
               onClick={() => onSelectCategory(cat)}
-              className="group flex flex-col items-center shrink-0 min-w-[88px] sm:min-w-[108px] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-brand focus-visible:ring-offset-2 rounded-2xl"
+              className="group flex flex-col items-center shrink-0 min-w-[84px] sm:min-w-[100px] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 rounded-md py-0.5"
             >
               <span
-                className={`relative block w-20 h-20 sm:w-[96px] sm:h-[96px] rounded-full overflow-hidden bg-hb-canvas transition-all duration-200 ${
+                className={`relative block w-20 h-20 sm:w-[92px] sm:h-[92px] rounded-md overflow-hidden bg-white border transition-[transform,border-color,box-shadow] duration-200 ${
                   isActive
-                    ? "ring-2 ring-hb-brand ring-offset-2 ring-offset-white shadow-sm"
-                    : "ring-1 ring-hb-border group-hover:ring-hb-border-strong"
+                    ? "border-hb-ink shadow-card"
+                    : "border-hb-border group-hover:-translate-y-0.5 group-hover:border-hb-border-strong group-hover:shadow-card-hover"
                 }`}
               >
                 {thumb ? (
@@ -276,7 +276,7 @@ export function ApplianceCategoryTiles({
                     loading="eager"
                     decoding="async"
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.05]"
+                    className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
                   />
                 ) : (
                   <span className="flex w-full h-full items-center justify-center">
@@ -289,29 +289,43 @@ export function ApplianceCategoryTiles({
               </span>
 
               <span
-                className={`mt-2.5 text-hb-sm sm:text-hb-base font-bold tracking-[-0.02em] whitespace-nowrap leading-tight transition-colors ${
+                className={`mt-2.5 text-hb-xs sm:text-hb-sm font-bold tracking-[-0.018em] whitespace-nowrap leading-tight transition-colors ${
                   isActive
-                    ? "text-hb-brand-text"
-                    : "text-hb-ink group-hover:text-hb-brand-text"
+                    ? "text-hb-ink"
+                    : "text-hb-text-secondary group-hover:text-hb-ink"
                 }`}
               >
                 {shortLabel}
               </span>
-              <span className="mt-1 font-mono text-hb-xs text-hb-text-muted tabular-nums leading-none">
+              <span
+                className={`mt-0.5 font-mono text-hb-xs tabular-nums leading-none ${
+                  isActive
+                    ? "font-bold text-hb-brand-text"
+                    : "text-hb-text-muted"
+                }`}
+              >
                 {count}건
               </span>
+              <span
+                aria-hidden="true"
+                className={`mt-1.5 block h-[2px] transition-[width,opacity] duration-200 ${
+                  isActive
+                    ? "w-6 bg-hb-orange opacity-100"
+                    : "w-0 bg-hb-border-strong opacity-0 group-hover:w-4 group-hover:opacity-60"
+                }`}
+              />
             </button>
           );
         })}
       </div>
 
-      {/* 2단: 세부 유형 필터 바 (품목 선택 시 깔끔한 단일 행 세그먼트 버튼 노출) */}
+      {/* 2단: 세부 유형 필터 바 (스위스 4px 각 세그먼트 버튼) */}
       {subTypeOptions.length > 0 && (
         <div className="mt-4 pt-4 border-t border-hb-border">
           <div
             role="tablist"
             aria-label={`${activeCategory} 세부 유형 선택`}
-            className="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto scrollbar-none pb-0.5"
+            className="flex items-center justify-start sm:justify-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5"
           >
             {subTypeOptions.map((opt) => {
               const isSelected = activeSubType === opt.value;
@@ -324,9 +338,9 @@ export function ApplianceCategoryTiles({
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => onSelectSubType(opt.value)}
-                  className={`inline-flex items-center gap-1.5 min-h-[38px] rounded-full px-4 py-1.5 text-hb-xs sm:text-hb-sm font-semibold whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 active:scale-[0.97] ${
+                  className={`inline-flex items-center gap-1.5 min-h-[36px] rounded px-3.5 py-1.5 text-hb-xs sm:text-hb-sm font-semibold whitespace-nowrap shrink-0 transition-[background-color,border-color,color,transform] duration-150 cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 active:scale-[0.98] ${
                     isSelected
-                      ? "bg-hb-ink text-white shadow-2xs"
+                      ? "bg-hb-ink text-white border border-hb-ink"
                       : "bg-hb-canvas text-hb-text-secondary border border-hb-border hover:border-hb-border-strong hover:text-hb-ink"
                   }`}
                 >

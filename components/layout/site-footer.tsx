@@ -47,7 +47,7 @@ export function SiteFooter({
                         location: "site_footer",
                       })
                     }
-                    className="rounded text-hb-2xl sm:text-hb-3xl font-extrabold tracking-tight text-white hover:text-hb-orange-light transition-colors tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+                    className="rounded text-hb-2xl sm:text-hb-3xl font-bold tracking-tight text-white hover:text-hb-orange-light transition-colors tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                   >
                     {STORE.tel}
                   </a>
@@ -58,12 +58,12 @@ export function SiteFooter({
                         location: "site_footer_mobile",
                       })
                     }
-                    className="rounded text-hb-base font-bold text-white/90 hover:text-white transition-colors tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+                    className="rounded text-hb-base font-semibold text-white/85 hover:text-white transition-colors tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                   >
                     직통 {STORE.mobile}
                   </a>
                 </div>
-                <p className="text-hb-sm text-white/80">
+                <p className="text-hb-sm text-white/75">
                   영업시간 {STORE.hours} · {STORE.closed} · 세금계산서 발행
                 </p>
               </div>
@@ -74,7 +74,7 @@ export function SiteFooter({
                   onClick={() =>
                     trackEvent("click_tel_consult", { location: "site_footer" })
                   }
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-white/15 hover:bg-white/20 border border-white/15 px-5 py-2 text-hb-sm font-bold text-white transition-colors tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation]"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded bg-white/10 hover:bg-white/20 border border-white/15 px-5 py-2 text-hb-sm font-semibold text-white transition-colors tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation]"
                 >
                   <Icon d={ICON.phone} className="w-4 h-4 text-white/80" />
                   전화 연결
@@ -88,7 +88,7 @@ export function SiteFooter({
                       location: "site_footer",
                     })
                   }
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-hb-kakao hover:bg-hb-kakao-hover px-5 py-2 text-hb-sm font-bold text-hb-kakao-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation]"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded bg-hb-kakao hover:bg-hb-kakao-hover px-5 py-2 text-hb-sm font-semibold text-hb-kakao-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation]"
                 >
                   <Icon d={ICON.chat} className="w-4 h-4" />
                   카톡 상담
@@ -96,8 +96,8 @@ export function SiteFooter({
               </div>
             </div>
 
-            {/* 우측 5컬럼: 오프라인 매장 안내 카드 (고대비 시안성 강화) */}
-            <div className="lg:col-span-5 rounded-2xl border border-white/15 bg-white/[0.05] p-5 sm:p-6">
+            {/* 우측 5컬럼: 오프라인 매장 안내 블록 */}
+            <div className="lg:col-span-5 rounded-md border border-white/15 bg-white/[0.04] p-5 sm:p-6">
               <p className="text-hb-xs font-semibold text-white/60">
                 오프라인 매장 안내
               </p>
@@ -105,13 +105,13 @@ export function SiteFooter({
                 <li className="text-hb-base sm:text-hb-lg font-bold text-white break-keep">
                   {STORE.roadAddress}
                 </li>
-                <li className="text-hb-sm text-white/80">
+                <li className="text-hb-sm text-white/75">
                   지번: {STORE.jibunAddress} ({STORE.addressNote})
                 </li>
-                <li className="text-hb-sm text-white/80 tabular-nums">
+                <li className="text-hb-sm text-white/75 tabular-nums">
                   영업시간: {STORE.hours} · {STORE.closed}
                 </li>
-                <li className="pt-1.5 text-hb-sm font-semibold text-white/90">
+                <li className="pt-1.5 text-hb-sm font-medium text-white/85">
                   매장 앞 전용 주차 · 실물 확인 가능
                 </li>
               </ul>
