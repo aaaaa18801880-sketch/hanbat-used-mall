@@ -229,17 +229,19 @@ export function CategoryPictogramBar({
         {/* 1. 정돈된 에디토리얼 쇼룸 헤더 & 갤러리 바로가기 */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
-            <p className="text-hb-xs font-semibold text-hb-brand-text tracking-tight">
-              SHOWROOM CATALOG
-            </p>
-            <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <h2
                 id={embedded ? "category-heading" : "featured-heading"}
                 className="text-hb-2xl sm:text-hb-3xl font-bold text-hb-ink tracking-[-0.032em] leading-[1.2] break-keep [text-wrap:balance]"
               >
-                {selectedItem.key === "all"
-                  ? "품목별 실매물 쇼룸"
-                  : selectedItem.label}
+                {selectedItem.key === "all" ? (
+                  <>
+                    품목별{" "}
+                    <span className="hb-heading-accent">실매물 쇼룸</span>
+                  </>
+                ) : (
+                  selectedItem.label
+                )}
               </h2>
               {typeof selectedCount === "number" && (
                 <span className="font-mono text-hb-sm sm:text-hb-base font-semibold text-hb-text-muted tabular-nums">
@@ -269,7 +271,7 @@ export function CategoryPictogramBar({
               className="group inline-flex items-center gap-1.5 py-1 text-hb-xs sm:text-hb-sm font-semibold text-hb-ink hover:text-hb-brand-text transition-colors whitespace-nowrap rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-4 [touch-action:manipulation]"
             >
               <span className="border-b border-hb-ink/30 pb-0.5 transition-colors group-hover:border-hb-brand-text">
-                전체 갤러리 보기
+                전체 제품 목록
               </span>
               <Icon
                 d={ICON.arrow}
@@ -307,31 +309,27 @@ export function CategoryPictogramBar({
                     isDragging ? "cursor-grabbing" : "cursor-pointer"
                   }`}
                 >
-                  {/* 정제된 스튜디오 플린스 타일 */}
+                  {/* 테두리 없는 스튜디오 플로팅 썸네일 */}
                   <span
-                    className={`hb-showroom-tile-stage relative block w-[86px] h-[86px] sm:w-[106px] sm:h-[106px] lg:w-full lg:h-auto lg:aspect-square rounded-md overflow-hidden bg-white border transition-[transform,border-color,box-shadow] duration-200 ease-out group-active:scale-[0.98] ${
-                      isSelected
-                        ? "border-hb-ink shadow-card"
-                        : "border-hb-border group-hover:-translate-y-0.5 group-hover:border-hb-border-strong group-hover:shadow-card-hover"
-                    }`}
+                    className="hb-showroom-tile-stage relative block w-[88px] h-[88px] sm:w-[108px] sm:h-[108px] lg:w-full lg:h-auto lg:aspect-square overflow-hidden transition-transform duration-300 ease-out group-hover:-translate-y-1 group-active:scale-[0.98]"
                   >
                     <Image
                       src={`${item.imageSrc}?v=2`}
                       alt={item.imageAlt}
                       fill
                       draggable={false}
-                      sizes="(max-width: 640px) 86px, (max-width: 1024px) 106px, 144px"
+                      sizes="(max-width: 640px) 88px, (max-width: 1024px) 108px, 144px"
                       referrerPolicy="no-referrer"
-                      className={`hb-showroom-tile-img object-cover transition-[transform,opacity] duration-300 ease-out ${
+                      className={`hb-showroom-tile-img object-contain p-1 transition-[transform,opacity] duration-300 ease-out ${
                         isSelected
-                          ? "scale-[1.03] opacity-100"
-                          : "opacity-90 group-hover:opacity-100 group-hover:scale-[1.04]"
+                          ? "scale-[1.06] opacity-100"
+                          : "opacity-85 group-hover:opacity-100 group-hover:scale-[1.06]"
                       }`}
                     />
                   </span>
 
                   <span
-                    className={`mt-2.5 block w-full text-hb-xs sm:text-hb-sm leading-snug tracking-[-0.016em] truncate transition-colors ${
+                    className={`mt-2 block w-full text-hb-xs sm:text-hb-sm leading-snug tracking-[-0.018em] truncate transition-colors ${
                       isSelected
                         ? "font-bold text-hb-ink"
                         : "font-medium text-hb-text-secondary group-hover:text-hb-ink"
@@ -342,7 +340,7 @@ export function CategoryPictogramBar({
                   <span
                     className={`mt-0.5 block font-mono text-hb-xs leading-none tabular-nums transition-colors ${
                       isSelected
-                        ? "font-bold text-hb-brand-text"
+                        ? "font-bold hb-heading-accent"
                         : "font-normal text-hb-text-muted group-hover:text-hb-text-secondary"
                     }`}
                   >
@@ -354,9 +352,9 @@ export function CategoryPictogramBar({
                   </span>
                   <span
                     aria-hidden="true"
-                    className={`mt-2 block h-[2px] transition-[width,opacity] duration-200 ${
+                    className={`mt-2 block h-[2px] rounded-full transition-[width,opacity] duration-200 ${
                       isSelected
-                        ? "w-6 bg-hb-orange opacity-100"
+                        ? "w-7 hb-showroom-tile-active-bar opacity-100"
                         : "w-0 bg-hb-border-strong opacity-0 group-hover:w-4 group-hover:opacity-60"
                     }`}
                   />

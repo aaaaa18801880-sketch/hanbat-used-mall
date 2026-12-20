@@ -49,7 +49,7 @@ export const SHOWROOM_CATEGORIES: ShowroomCategoryItem[] = [
     key: "all",
     label: "전체 실매물",
     subLabel: "가정·업소 전 품목",
-    tagline: "고압세척과 배송 전 작동 점검을 마친 직영 실매물",
+    tagline: "고압세척과 배송 전 작동 점검을 마친 전시장 실매물",
     specPoint: "현장 확인 · 고압세척 · 작동 점검",
     imageSrc: "/images/showroom/all.jpg",
     imageAlt: "에어컨·냉장고·세탁기 전 품목 스튜디오 대표 이미지",
@@ -75,7 +75,7 @@ export const SHOWROOM_CATEGORIES: ShowroomCategoryItem[] = [
   },
   {
     key: "fridge",
-    label: "냉장고·김치냉장",
+    label: "냉장고·냉동고",
     subLabel: "양문·4도어·김치냉장고",
     tagline: "도어 패킹 밀착과 냉장·냉동 온도 확인 완료",
     specPoint: "도어패킹 · 냉각 온도 점검",
@@ -172,7 +172,7 @@ export function getShowroomCategoryWarrantyLabel(
   item: ShowroomCategoryItem
 ): string {
   if (item.key === "all") {
-    return "직영 무상 A/S 보증";
+    return "매장 무상 A/S 보증";
   }
   return getCategoryWarrantyInfo(item.filterCategory).compactLabel;
 }

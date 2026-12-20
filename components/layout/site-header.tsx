@@ -415,7 +415,7 @@ export function SiteHeader({
 
           <div className="rounded-md border border-hb-border bg-hb-canvas p-4 text-hb-xs text-hb-text-secondary space-y-1">
             <p className="text-hb-sm font-bold text-hb-ink">
-              {STORE.name} 직영 매장 · {STORE.since}년 개업
+              {STORE.name} · {STORE.since}년 개업
             </p>
             <p>
               {STORE.address} ({STORE.addressNote})

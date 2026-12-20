@@ -5,19 +5,15 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Icon, ICON } from "../../lib/icons";
-import {
-  STORE,
-  getCategoryWarrantyInfo,
-  telHref,
-  trackEvent,
-} from "../../lib/site";
-import { CountUpNumber, ScrollReveal } from "../motion/showroom-motion";
+import type { HeroBannerTheme } from "../../lib/hero-banners";
+import { STORE, telHref, trackEvent } from "../../lib/site";
+import { ScrollReveal } from "../motion/showroom-motion";
 
 interface IntentShowcaseCard {
   id: string;
-  index: string;
   href: string;
-  kickerNode: React.ReactNode;
+  kicker: string;
+  mobileTitle: string;
   titleLine1: string;
   titleLine2: string;
   descLine1: string;
@@ -31,39 +27,44 @@ interface IntentShowcaseCard {
 export function HomeIntentRouter({
   sellingCount,
   bizCount,
+  heroTheme = "glacial-blue",
 }: {
-  sellingCount: number;
-  bizCount: number;
+  sellingCount?: number;
+  bizCount?: number;
+  heroTheme?: HeroBannerTheme;
 }) {
-  const airconWarranty = getCategoryWarrantyInfo("에어컨/냉난방기").compactLabel;
-  const majorWarranty = getCategoryWarrantyInfo("냉장고").compactLabel;
+  void sellingCount;
+  void bizCount;
 
   const cards: readonly IntentShowcaseCard[] = [
     {
+      id: "buyback",
+      href: "/purchase#purchase-form",
+      kicker: "가정용·폐업 방문 매입",
+      mobileTitle: "방문 매입",
+      titleLine1: "처분할 가전·집기,",
+      titleLine2: "사진 한 장이면 방문 수거",
+      descLine1: "제조 10년 이내 가정용·폐업 집기",
+      descLine2: "직접 방문해 현장에서 바로 정산합니다",
+      ctaLabel: "매입 견적 보내기",
+      imageSrc: "/images/intent/buyback-3d.webp",
+      imageAlt:
+        "화이트 드럼세탁기와 샴페인 베이지 냉장고가 나란히 배치된 스튜디오 사진",
+      onTrack: () =>
+        trackEvent("begin_buyback_inquiry", {
+          action: "purchase_page",
+          location: "home_intent_router",
+        }),
+    },
+    {
       id: "showroom",
-      index: "01",
       href: "/gallery",
-      kickerNode: (
-        <>
-          전시장 실매물 구매{" "}
-          {sellingCount > 0 ? (
-            <>
-              <span className="text-hb-border-strong" aria-hidden="true">
-                ·
-              </span>{" "}
-              <CountUpNumber
-                value={sellingCount}
-                suffix="대 전시중"
-                className="font-mono font-bold text-hb-ink tabular-nums"
-              />
-            </>
-          ) : null}
-        </>
-      ),
+      kicker: "전시장 실매물",
+      mobileTitle: "실매물 구매",
       titleLine1: "고압세척·점검 마친",
-      titleLine2: "가정용 실매물 바로 보기",
-      descLine1: `에어컨 ${airconWarranty} 지원`,
-      descLine2: `주요가전 ${majorWarranty} · 직영 배송`,
+      titleLine2: "전시장 실매물 바로 보기",
+      descLine1: "에어컨 최대 8개월 무상보증 지원",
+      descLine2: "주요가전 최대 4개월 무상보증 · 직접 배송",
       ctaLabel: "실매물 보러 가기",
       imageSrc: "/images/intent/showroom-3d.webp",
       imageAlt:
@@ -76,25 +77,9 @@ export function HomeIntentRouter({
     },
     {
       id: "commercial",
-      index: "02",
       href: "/gallery?category=%EC%97%85%EC%86%8C%EC%9A%A9%EA%B8%B0%EA%B8%B0",
-      kickerNode: (
-        <>
-          식당·카페 창업 설비{" "}
-          {bizCount > 0 ? (
-            <>
-              <span className="text-hb-border-strong" aria-hidden="true">
-                ·
-              </span>{" "}
-              <CountUpNumber
-                value={bizCount}
-                suffix="대 전시중"
-                className="font-mono font-bold text-hb-ink tabular-nums"
-              />
-            </>
-          ) : null}
-        </>
-      ),
+      kicker: "식당·카페 창업 설비",
+      mobileTitle: "업소용 설비",
       titleLine1: "매장 오픈에 필요한",
       titleLine2: "업소용 주방·냉장 설비",
       descLine1: "45박스·쇼케이스·제빙기 일괄 구비",
@@ -109,49 +94,29 @@ export function HomeIntentRouter({
           location: "home_intent_router",
         }),
     },
-    {
-      id: "buyback",
-      index: "03",
-      href: "/purchase#purchase-form",
-      kickerNode: "가정용·폐업 방문 매입",
-      titleLine1: "처분할 가전·집기,",
-      titleLine2: "사진 한 장이면 직영 방문 수거",
-      descLine1: "제조 10년 이내 가정용·폐업 집기",
-      descLine2: "직접 방문해 현장에서 바로 정산합니다",
-      ctaLabel: "매입 견적 보내기",
-      imageSrc: "/images/intent/buyback-3d.webp",
-      imageAlt:
-        "화이트 드럼세탁기와 샴페인 베이지 냉장고가 나란히 배치된 스튜디오 사진",
-      onTrack: () =>
-        trackEvent("begin_buyback_inquiry", {
-          action: "purchase_page",
-          location: "home_intent_router",
-        }),
-    },
   ];
 
   return (
     <section
       id="buyback-summary-section"
       aria-labelledby="intent-router-heading"
-      className="border-b border-hb-border bg-white py-14 sm:py-20"
+      data-theme={heroTheme}
+      className="hb-intent-theme py-12 sm:py-16 md:py-24"
     >
       <div className="hb-container">
         <ScrollReveal>
-          <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between pb-6 border-b border-hb-border">
-            <div>
-              <p className="text-hb-xs font-semibold text-hb-brand-text tracking-tight">
-                SERVICE OVERVIEW
-              </p>
-              <h2
-                id="intent-router-heading"
-                className="mt-1 text-hb-2xl sm:text-hb-3xl font-bold tracking-[-0.032em] leading-[1.2] text-hb-ink break-keep [text-wrap:balance]"
-              >
-                구매부터 업소용 설비·방문 매입까지
-              </h2>
-            </div>
+          <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+            <h2
+              id="intent-router-heading"
+              className="hb-intent-display break-keep"
+            >
+              구매부터 매입·창업까지{" "}
+              <span className="hb-intent-heading-accent">
+                한 번에 해결하세요
+              </span>
+            </h2>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-hb-xs sm:text-hb-sm text-hb-text-secondary shrink-0">
+            <div className="hb-intent-meta flex flex-wrap items-center gap-x-2.5 sm:gap-x-3.5 gap-y-1 text-hb-xs sm:text-hb-sm shrink-0">
               <a
                 href={STORE.kakaoChat}
                 target="_blank"
@@ -162,84 +127,90 @@ export function HomeIntentRouter({
                     location: "home_intent_router",
                   })
                 }
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded px-1 font-semibold text-hb-ink hover:text-hb-brand-text hover:underline underline-offset-4 whitespace-nowrap transition-colors [touch-action:manipulation]"
+                className="hb-intent-meta-link inline-flex min-h-[36px] items-center gap-1.5 rounded px-0.5 font-semibold whitespace-nowrap [touch-action:manipulation]"
               >
-                <Icon d={ICON.chat} className="w-3.5 h-3.5 text-hb-brand-text" />
+                <Icon d={ICON.chat} className="w-3.5 h-3.5 opacity-75" />
                 <span>카카오톡 간편 견적</span>
               </a>
 
-              <span className="text-hb-border-strong" aria-hidden="true">
-                |
+              <span className="hb-intent-meta-dot" aria-hidden="true">
+                ·
               </span>
 
               <a
                 href={telHref(STORE.mobile)}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded px-1 font-mono font-semibold text-hb-ink hover:text-hb-brand-text tabular-nums hover:underline underline-offset-4 whitespace-nowrap transition-colors [touch-action:manipulation]"
+                className="hb-intent-meta-link inline-flex min-h-[36px] items-center gap-1.5 rounded px-0.5 font-mono font-semibold tabular-nums whitespace-nowrap [touch-action:manipulation]"
               >
-                <Icon d={ICON.phone} className="w-3.5 h-3.5 text-hb-brand-text" />
+                <Icon d={ICON.phone} className="w-3.5 h-3.5 opacity-75" />
                 <span>매입 직통 {STORE.mobile}</span>
               </a>
             </div>
           </div>
         </ScrollReveal>
 
-        <div className="mt-8 sm:mt-10 grid grid-cols-1 md:grid-cols-3 gap-7 lg:gap-8 items-start">
-          {cards.map((card, index) => (
-            <ScrollReveal
-              key={card.id}
-              delayMs={index * 60}
-              variant="up"
-              className="flex"
-            >
+        <ScrollReveal variant="up" className="mt-6 sm:mt-9 md:mt-11">
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-5 md:gap-7 lg:gap-8 items-start">
+            {cards.map((card) => (
               <Link
+                key={card.id}
                 href={card.href}
                 onClick={card.onTrack}
-                className="group block w-full rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-4"
+                className="hb-intent-card group block w-full rounded-xl text-left active:scale-[0.99] [touch-action:manipulation]"
               >
                 <article className="flex flex-col">
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md border border-hb-border bg-hb-canvas">
+                  <div className="hb-intent-card-media relative aspect-[4/3] w-full overflow-hidden rounded-lg md:rounded-xl">
                     <Image
                       src={card.imageSrc}
                       alt={card.imageAlt}
                       fill
-                      sizes="(max-width: 768px) 100vw, 390px"
+                      sizes="(max-width: 768px) 34vw, 390px"
                       quality={90}
                       referrerPolicy="no-referrer"
                       className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                     />
                   </div>
 
-                  <div className="pt-4 sm:pt-5">
-                    <div className="flex items-center gap-2 text-hb-xs font-medium text-hb-text-muted">
-                      <span className="font-mono font-bold text-hb-brand-text tabular-nums">
-                        {card.index}
-                      </span>
-                      <span>{card.kickerNode}</span>
-                    </div>
-
-                    <h3 className="mt-2 text-hb-lg sm:text-hb-xl font-bold tracking-[-0.024em] leading-[1.3] text-hb-ink group-hover:text-hb-brand-text transition-colors break-keep">
-                      <span className="block">{card.titleLine1}</span>
-                      <span className="block">{card.titleLine2}</span>
-                    </h3>
-
-                    <p className="mt-2.5 text-hb-sm text-hb-text-secondary leading-[1.6] break-keep">
-                      <span className="block">{card.descLine1}</span>
-                      <span className="block">{card.descLine2}</span>
+                  <div className="pt-2.5 sm:pt-4 md:pt-5">
+                    <p className="hb-intent-kicker hidden md:block text-hb-xs font-medium tracking-[-0.01em]">
+                      {card.kicker}
                     </p>
 
-                    <span className="mt-4 inline-flex items-center gap-1.5 text-hb-sm font-semibold text-hb-ink group-hover:text-hb-brand-text group-hover:underline underline-offset-4 transition-colors">
+                    <h3 className="hb-intent-card-title-color md:mt-2 text-hb-sm sm:text-hb-base md:text-hb-xl font-bold tracking-[-0.028em] leading-[1.32] break-keep">
+                      <span className="flex items-center justify-between gap-1 md:hidden">
+                        <span>{card.mobileTitle}</span>
+                        <Icon
+                          d={ICON.right}
+                          strokeWidth={2}
+                          className="w-3.5 h-3.5 shrink-0 opacity-75"
+                        />
+                      </span>
+                      <span className="hidden md:block">
+                        {card.titleLine1}
+                        <br />
+                        {card.titleLine2}
+                      </span>
+                    </h3>
+
+                    <p className="hb-intent-card-desc hb-intent-card-desc-color hidden md:block mt-2.5">
+                      {card.descLine1}
+                      <br />
+                      {card.descLine2}
+                    </p>
+
+                    <span className="hb-intent-card-cta hidden md:inline-flex items-center gap-1 mt-4 text-hb-sm font-semibold tracking-[-0.015em]">
                       <span>{card.ctaLabel}</span>
                       <Icon
                         d={ICON.right}
-                        className="w-3.5 h-3.5 transition-transform duration-200 ease-out group-hover:translate-x-0.5"
+                        strokeWidth={2}
+                        className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
                       />
                     </span>
                   </div>
                 </article>
               </Link>
-            </ScrollReveal>
-          ))}
-        </div>
+            ))}
+          </div>
+        </ScrollReveal>
       </div>
     </section>
   );

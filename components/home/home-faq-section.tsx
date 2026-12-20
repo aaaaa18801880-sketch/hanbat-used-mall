@@ -12,15 +12,15 @@ const CORE_FAQS: ReadonlyArray<{
 }> = [
   {
     q: "당근 등 개인 직거래 대신 매장에서 구매하면 어떤 점이 더 좋나요?",
-    a: `개인 직거래는 용달 섭외와 무거운 가전 운반을 직접 해야 하고, 집에 가져와서 고장 나도 환불이나 수리를 받기 어렵습니다. ${STORE.name}에서는 매장 직영 기사가 집 안까지 직접 배송하고 수평·배관 설치까지 안전하게 마무리해 드립니다. 현장 확인 후 고압세척과 배송 전 작동 점검을 마친 제품만 판매하며, 에어컨 최대 8개월, 일반 가전 최대 4개월간 무상 A/S를 보증해 드리니 안심하고 쓰실 수 있습니다.`,
+    a: `개인 직거래는 용달 섭외와 무거운 가전 운반을 직접 해야 하고, 집에 가져와서 고장 나도 환불이나 수리를 받기 어렵습니다. ${STORE.name}에서는 매장 기사가 집 안까지 직접 배송하고 수평·배관 설치까지 안전하게 마무리해 드립니다. 현장 확인 후 고압세척과 배송 전 작동 점검을 마친 제품만 판매하며, 에어컨 최대 8개월, 일반 가전 최대 4개월간 무상 A/S를 보증해 드리니 안심하고 쓰실 수 있습니다.`,
   },
   {
     q: "대전 외에 세종, 청주 등 인근 지역도 배송과 방문 매입이 되나요?",
-    a: "네, 가능합니다. 대전 전 지역은 물론 세종, 청주, 천안, 공주, 계룡, 논산 등 충청권 전역에 직영 기사가 직접 배송·설치해 드리며, 이사나 폐업 시 방문 매입도 함께 진행합니다. 그 외 지역도 안전한 화물 택배로 배송을 지원합니다.",
+    a: "네, 가능합니다. 대전 전 지역은 물론 세종, 청주, 천안, 공주, 계룡, 논산 등 충청권 전역에 매장 기사가 직접 배송·설치해 드리며, 이사나 폐업 시 방문 매입도 함께 진행합니다. 그 외 지역도 안전한 화물 택배로 배송을 지원합니다.",
   },
   {
     q: "사용하다가 고장 나면 A/S는 어떻게 신청하나요?",
-    a: `대표전화(${STORE.tel})나 카카오톡으로 증상을 남겨주시면 직영 기사가 확인 후 방문 점검과 수리를 진행합니다. 보증 기간(에어컨 최대 8개월, 일반 가전 최대 4개월) 내 정상 사용 중 발생한 기능 이상은 무상으로 수리해 드리며, 수리가 어려운 경우 동급 제품으로 교환해 드립니다. (※ 출고 확인 기준 적용)`,
+    a: `대표전화(${STORE.tel})나 카카오톡으로 증상을 남겨주시면 매장 기사가 확인 후 방문 점검과 수리를 진행합니다. 보증 기간(에어컨 최대 8개월, 일반 가전 최대 4개월) 내 정상 사용 중 발생한 기능 이상은 무상으로 수리해 드리며, 수리가 어려운 경우 동급 제품으로 교환해 드립니다. (※ 출고 확인 기준 적용)`,
   },
   {
     q: "새로 사면서 기존에 쓰던 가전을 처분하거나 폐가전 수거도 가능한가요?",
@@ -55,14 +55,11 @@ export function HomeFaqSection({
         <ScrollReveal>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0">
-              <p className="text-hb-xs font-semibold text-hb-brand-text tracking-tight">
-                FREQUENT QUESTIONS
-              </p>
               <h2
                 id="faq-title"
-                className="mt-1 text-hb-2xl sm:text-hb-3xl font-bold tracking-[-0.032em] text-hb-ink leading-[1.2] break-keep [text-wrap:balance]"
+                className="text-hb-2xl sm:text-hb-3xl font-bold tracking-[-0.032em] text-hb-ink leading-[1.2] break-keep [text-wrap:balance]"
               >
-                자주 묻는 질문
+                자주 묻는 <span className="hb-heading-accent">질문</span>
               </h2>
             </div>
 

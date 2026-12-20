@@ -94,10 +94,10 @@ export function HomeLocationInquirySection({
     >
       <div className="hb-container">
         <SectionHeading
-          eyebrow="SHOWROOM & INQUIRY"
           title={
             <span id="cta-title" className="[text-wrap:balance]">
-              매장 오시는 길 · 실시간 문의
+              매장 오시는 길 ·{" "}
+              <span className="hb-heading-accent">실시간 문의</span>
             </span>
           }
         />
@@ -142,7 +142,7 @@ export function HomeLocationInquirySection({
                 })}
               </div>
               <span className="hidden sm:inline text-hb-xs font-medium text-hb-text-muted whitespace-nowrap">
-                1·2층 직영 전시장 · 매장 앞 주차
+                1·2층 오프라인 전시장 · 매장 앞 주차
               </span>
             </div>
 
@@ -157,7 +157,7 @@ export function HomeLocationInquirySection({
                   src="/images/store-exterior-front-760w.webp"
                   srcSet="/images/store-exterior-front-760w.webp 760w, /images/store-exterior-front-1520w.webp 1520w"
                   sizes="(max-width: 1024px) 100vw, 720px"
-                  alt={`${STORE.name} ${STORE.roadAddress} 1·2층 직영 전시장 외관 전경`}
+                  alt={`${STORE.name} ${STORE.roadAddress} 1·2층 전시장 외관 전경`}
                   loading="lazy"
                   decoding="async"
                   referrerPolicy="no-referrer"

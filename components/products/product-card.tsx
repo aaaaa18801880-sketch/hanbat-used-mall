@@ -136,6 +136,7 @@ export function ProductCard({
   isAdmin = false,
   onDelete,
   eager = false,
+  variant = "default",
 }: {
   product: ProductItem;
   onSelect?: (product: ProductItem) => void;
@@ -145,7 +146,9 @@ export function ProductCard({
   isAdmin?: boolean;
   onDelete?: (id: string) => void;
   eager?: boolean;
+  variant?: "default" | "minimal";
 }) {
+  const isMinimal = variant === "minimal";
   const images = splitImages(product.image_url);
   const primaryImage = images[0];
   const secondaryImage = images.length > 1 ? images[1] : null;
@@ -253,7 +256,11 @@ export function ProductCard({
       }`}
     >
       {/* 1. 제품 실물 중심의 4:5 갤러리 플린스 포토 프레임 */}
-      <div className="hb-product-photo-stage relative aspect-[4/5] w-full overflow-hidden rounded-md">
+      <div
+        className={`hb-product-photo-stage relative aspect-[4/5] w-full overflow-hidden ${
+          isMinimal ? "rounded-lg" : "rounded-md"
+        }`}
+      >
         {canUseNextImage && primaryImage ? (
           <Image
             key={primaryImage}
@@ -316,7 +323,7 @@ export function ProductCard({
           </div>
         )}
 
-        {/* 우하단 스위스 사각 견적 담기 버튼 */}
+        {/* 우하단 견적 담기 버튼 (minimal 모드에서는 데스크톱 호버 시 부드럽게 표시) */}
         {!sold && !isSelectMode && (
           <button
             type="button"
@@ -328,10 +335,18 @@ export function ProductCard({
                 : `${product.title} 셀프견적함에 담기`
             }
             title={inBasket ? "견적함에서 취소" : "셀프견적함에 담기"}
-            className={`absolute bottom-2.5 right-2.5 z-20 flex h-9 w-9 items-center justify-center rounded border transition-[background-color,color,border-color,transform] duration-150 active:scale-[0.95] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
-              inBasket
-                ? "border-hb-brand bg-hb-brand text-white hover:bg-hb-orange-hover"
-                : "border-hb-border-strong bg-white/95 text-hb-ink hover:border-hb-ink hover:bg-hb-ink hover:text-white"
+            className={`absolute bottom-2.5 right-2.5 z-20 flex items-center justify-center border transition-[background-color,color,border-color,opacity,transform] duration-200 active:scale-[0.95] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
+              isMinimal
+                ? `h-8 w-8 rounded-full backdrop-blur-sm ${
+                    inBasket
+                      ? "border-hb-brand bg-hb-brand text-white hover:bg-hb-orange-hover opacity-100"
+                      : "border-hb-ink/10 bg-white/90 text-hb-ink shadow-xs hover:border-hb-ink hover:bg-hb-ink hover:text-white lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
+                  }`
+                : `h-9 w-9 rounded ${
+                    inBasket
+                      ? "border-hb-brand bg-hb-brand text-white hover:bg-hb-orange-hover"
+                      : "border-hb-border-strong bg-white/95 text-hb-ink hover:border-hb-ink hover:bg-hb-ink hover:text-white"
+                  }`
             }`}
           >
             <Icon d={inBasket ? ICON.check : ICON.plus} className="h-4 w-4" />
@@ -385,9 +400,15 @@ export function ProductCard({
       </div>
 
       {/* 2. 제품명 · 핵심 스펙 (CSS Subgrid 2번 트랙) */}
-      <div className="hb-product-info pt-3.5 min-w-0">
+      <div
+        className={`hb-product-info min-w-0 ${
+          isMinimal ? "pt-4 px-1 text-center" : "pt-3.5"
+        }`}
+      >
         <h3
-          className={`hb-product-title line-clamp-2 text-hb-sm font-bold leading-[1.38] tracking-[-0.02em] transition-colors break-keep ${
+          className={`hb-product-title line-clamp-2 font-bold leading-[1.38] tracking-[-0.022em] transition-colors break-keep ${
+            isMinimal ? "text-hb-sm sm:text-hb-base" : "text-hb-sm"
+          } ${
             sold
               ? "text-hb-text-muted"
               : "text-hb-ink group-hover:text-hb-brand-text"
@@ -400,7 +421,9 @@ export function ProductCard({
                 isSelectMode ? "선택" : "상세 보기"
               }`}
               onClick={() => onSelect(product)}
-              className="text-left focus-visible:outline-none after:absolute after:inset-0 after:z-10 cursor-pointer [touch-action:manipulation]"
+              className={`${
+                isMinimal ? "text-center" : "text-left"
+              } focus-visible:outline-none after:absolute after:inset-0 after:z-10 cursor-pointer [touch-action:manipulation]`}
             >
               {cardHeadingTitle}
             </button>
@@ -415,40 +438,90 @@ export function ProductCard({
           )}
         </h3>
 
-        <p className="mt-1 truncate text-hb-xs leading-[1.45] text-hb-text-muted">
+        <p
+          className={`truncate text-hb-xs leading-[1.48] text-hb-text-muted ${
+            isMinimal ? "mt-1.5" : "mt-1"
+          }`}
+        >
           {compactMetaLine}
         </p>
       </div>
 
       {/* 3. 가격 · 보증 (CSS Subgrid 3번 트랙 — 하단 기준선 정렬) */}
-      <div className="hb-product-footer mt-auto self-end w-full pt-2.5 min-w-0">
-        <div className="hb-product-price-row flex items-baseline justify-between gap-2 min-w-0">
-          {sold ? (
-            <>
-              <span className="text-hb-sm font-bold text-hb-text-muted">
-                판매완료
-              </span>
-              <span className="truncate text-hb-xs text-hb-text-muted">
-                유사매물 문의
-              </span>
-            </>
-          ) : (
-            <>
-              {hasProductPrice(product.price) ? (
-                <span className="text-hb-base font-bold text-hb-ink tabular-nums whitespace-nowrap tracking-[-0.02em]">
-                  {formatProductPrice(product.price, categoryLabel)}
+      <div
+        className={`hb-product-footer mt-auto self-end w-full min-w-0 ${
+          isMinimal ? "pt-2.5 px-1 text-center" : "pt-2.5"
+        }`}
+      >
+        {isMinimal ? (
+          <div className="flex flex-col items-center sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-center gap-x-1.5 gap-y-0.5 text-center min-w-0">
+            {sold ? (
+              <>
+                <span className="text-hb-sm font-bold text-hb-text-muted">
+                  판매완료
                 </span>
-              ) : (
-                <span className="text-hb-sm font-bold text-hb-brand-text whitespace-nowrap tracking-[-0.016em]">
-                  가격 상담
+                <span
+                  className="hidden sm:inline text-hb-border-strong"
+                  aria-hidden="true"
+                >
+                  ·
                 </span>
-              )}
-              <span className="hb-product-warranty truncate text-hb-xs font-medium text-hb-trust tabular-nums">
-                {warrantyHighlight.accent} {warrantyHighlight.label}
-              </span>
-            </>
-          )}
-        </div>
+                <span className="text-hb-xs text-hb-text-muted">
+                  유사매물 문의
+                </span>
+              </>
+            ) : (
+              <>
+                {hasProductPrice(product.price) ? (
+                  <span className="text-hb-sm sm:text-hb-base font-bold text-hb-ink tabular-nums whitespace-nowrap tracking-[-0.02em]">
+                    {formatProductPrice(product.price, categoryLabel)}
+                  </span>
+                ) : (
+                  <span className="text-hb-sm font-semibold text-hb-ink whitespace-nowrap tracking-[-0.016em]">
+                    가격 상담
+                  </span>
+                )}
+                <span
+                  className="hidden sm:inline text-hb-border-strong"
+                  aria-hidden="true"
+                >
+                  ·
+                </span>
+                <span className="text-hb-xs font-medium text-hb-trust tabular-nums whitespace-nowrap">
+                  {warrantyHighlight.accent} {warrantyHighlight.label}
+                </span>
+              </>
+            )}
+          </div>
+        ) : (
+          <div className="hb-product-price-row flex items-baseline justify-between gap-2 min-w-0">
+            {sold ? (
+              <>
+                <span className="text-hb-sm font-bold text-hb-text-muted">
+                  판매완료
+                </span>
+                <span className="truncate text-hb-xs text-hb-text-muted">
+                  유사매물 문의
+                </span>
+              </>
+            ) : (
+              <>
+                {hasProductPrice(product.price) ? (
+                  <span className="text-hb-base font-bold text-hb-ink tabular-nums whitespace-nowrap tracking-[-0.02em]">
+                    {formatProductPrice(product.price, categoryLabel)}
+                  </span>
+                ) : (
+                  <span className="text-hb-sm font-bold text-hb-brand-text whitespace-nowrap tracking-[-0.016em]">
+                    가격 상담
+                  </span>
+                )}
+                <span className="hb-product-warranty truncate text-hb-xs font-medium text-hb-trust tabular-nums">
+                  {warrantyHighlight.accent} {warrantyHighlight.label}
+                </span>
+              </>
+            )}
+          </div>
+        )}
 
         {!sold && !isSelectMode && inBasket && (
           <div className="relative z-20 mt-2">

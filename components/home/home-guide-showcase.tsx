@@ -40,14 +40,12 @@ export function HomeGuideShowcase({
         <ScrollReveal>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0">
-              <p className="text-hb-xs font-semibold text-hb-brand-text tracking-tight">
-                APPLIANCE GUIDES
-              </p>
               <h2
                 id="home-guide-heading"
-                className="mt-1 text-hb-2xl sm:text-hb-3xl font-bold leading-[1.2] tracking-[-0.032em] text-hb-ink break-keep [text-wrap:balance]"
+                className="text-hb-2xl sm:text-hb-3xl font-bold leading-[1.2] tracking-[-0.032em] text-hb-ink break-keep [text-wrap:balance]"
               >
-                구매 전 확인하면 좋은 정보게시판
+                구매 전 확인하면 좋은{" "}
+                <span className="hb-heading-accent">정보게시판</span>
               </h2>
             </div>
 

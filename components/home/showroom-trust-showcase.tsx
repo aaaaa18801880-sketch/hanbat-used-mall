@@ -150,7 +150,7 @@ export function ShowroomTrustShowcase({
               d={ICON.shieldCheck}
               className="w-4 h-4 shrink-0 text-hb-trust"
             />
-            <span>직영 기사 방문 A/S 보증</span>
+            <span>매장 기사 방문 A/S 보증</span>
           </span>
           <span className="text-hb-border-strong" aria-hidden="true">
             ·
@@ -163,7 +163,7 @@ export function ShowroomTrustShowcase({
             href={telHref(STORE.tel)}
             className="rounded font-mono font-bold text-hb-ink hover:text-hb-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 transition-colors tabular-nums [touch-action:manipulation]"
           >
-            직영 문의 {STORE.tel}
+            전화 문의 {STORE.tel}
           </a>
         </div>
 
@@ -258,15 +258,10 @@ export function ShowroomTrustShowcase({
         <div className="md:hidden">
           <ScrollReveal>
             <div className="max-w-2xl mb-7">
-              <p className="text-hb-xs font-semibold text-hb-brand-text tracking-tight">
-                QUALITY STANDARD
-              </p>
-              <h2 className="mt-1 text-hb-2xl font-bold leading-[1.2] tracking-[-0.032em] text-hb-text-primary break-keep [text-wrap:balance]">
-                매입부터 배송·A/S까지, 4단계로 준비합니다
+              <h2 className="text-hb-2xl font-bold leading-[1.2] tracking-[-0.032em] text-hb-text-primary break-keep [text-wrap:balance]">
+                매입부터 배송·A/S까지,{" "}
+                <span className="hb-heading-accent">4단계로 준비합니다</span>
               </h2>
-              <p className="mt-2 text-hb-sm text-hb-text-secondary leading-[1.64] break-keep [text-wrap:pretty]">
-                직접 확인한 정상 제품만 들여와 고압세척과 배송 전 작동 점검을 마친 뒤 직영 기사가 설치·보증합니다.
-              </p>
             </div>
           </ScrollReveal>
           <div className="space-y-6">
@@ -289,18 +284,13 @@ export function ShowroomTrustShowcase({
               {/* 상단 고정 섹션 타이틀 */}
               <div className="shrink-0 flex items-end justify-between gap-6 pb-1">
                 <div className="max-w-2xl">
-                  <p className="text-hb-xs font-semibold text-hb-brand-text tracking-tight">
-                    QUALITY STANDARD
-                  </p>
                   <h2
                     id="refurbish-process-heading"
-                    className="mt-1 text-hb-2xl lg:text-hb-3xl font-bold leading-[1.2] tracking-[-0.032em] text-hb-text-primary break-keep [text-wrap:balance]"
+                    className="text-hb-2xl lg:text-hb-3xl font-bold leading-[1.2] tracking-[-0.032em] text-hb-text-primary break-keep [text-wrap:balance]"
                   >
-                    매입부터 배송·A/S까지, 4단계로 준비합니다
+                    매입부터 배송·A/S까지,{" "}
+                    <span className="hb-heading-accent">4단계로 준비합니다</span>
                   </h2>
-                  <p className="mt-2 text-hb-sm sm:text-hb-base text-hb-text-secondary leading-[1.6] break-keep [text-wrap:pretty]">
-                    직접 확인한 정상 제품만 들여와 고압세척과 배송 전 작동 점검을 마친 뒤 직영 기사가 설치·보증합니다.
-                  </p>
                 </div>
 
                 {/* 우측 상단 위/아래 슬라이드 이동 컨트롤 */}

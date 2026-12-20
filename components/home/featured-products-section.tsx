@@ -85,7 +85,7 @@ const CATEGORY_QUALITY_FACTS: Record<string, CategoryQualityFact> = {
     points: [
       "화면 출력 및 외관 상태 실물 확인",
       "단자 입출력 및 리모컨·전원 작동 점검",
-      "품목별 출고 확인 및 직영 A/S 상담 지원",
+      "품목별 출고 확인 및 A/S 상담 지원",
     ],
     icon: "small",
   },
@@ -212,44 +212,6 @@ export function FeaturedProductsSection({
       }
     >
       <div className="hb-container">
-        {/* embedded 모드: 카테고리 쇼룸과 실매물 그리드를 자연스럽게 잇는 컨테이너 정렬 인덱스 바 */}
-        {embedded && (
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-hb-border pt-5 pb-1 text-hb-xs sm:text-hb-sm">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
-              <span className="font-bold text-hb-ink">
-                {selectedCategory && selectedCategory.key !== "all"
-                  ? selectedCategory.label
-                  : "전체 실매물"}
-              </span>
-              <span className="text-hb-border-strong" aria-hidden="true">
-                ·
-              </span>
-              <span className="font-mono font-medium text-hb-text-muted tabular-nums">
-                {filteredProducts.length}건 전시중
-              </span>
-              <span
-                className="hidden md:inline text-hb-border-strong"
-                aria-hidden="true"
-              >
-                ·
-              </span>
-              <span className="hidden md:inline text-hb-xs text-hb-text-muted">
-                입고 세척 및 출고 전 작동 점검 완료
-              </span>
-            </div>
-
-            <div className="flex items-center gap-4 shrink-0">
-              <Link
-                href={tableViewHref}
-                className="inline-flex items-center gap-1.5 text-hb-xs font-semibold text-hb-text-secondary hover:text-hb-ink transition-colors whitespace-nowrap rounded py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
-              >
-                <Icon d={ICON.list} className="w-3.5 h-3.5 text-hb-text-muted" />
-                <span>스펙 일람표</span>
-              </Link>
-            </div>
-          </div>
-        )}
-
         {/* 상단 실매물 쇼케이스 헤더 및 빠른 비교/일람표 액션 바 */}
         {!embedded && (
           <div className="flex flex-col gap-3.5 sm:flex-row sm:items-end sm:justify-between pb-4 border-b border-hb-border">
@@ -391,16 +353,16 @@ export function FeaturedProductsSection({
         {/* 로딩 스켈레톤 상태 (ProductCard 4:5 프레임과 동일 비율로 CLS 방지) */}
         {loading ? (
           <div
-            className="hb-product-grid mt-5 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-6 sm:gap-x-5 sm:gap-y-8"
+            className="hb-product-grid hb-product-grid-minimal mt-7 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
             aria-hidden="true"
           >
             {Array.from({ length: 8 }).map((_, idx) => (
-              <div key={idx} className="animate-pulse rounded-md border border-hb-border bg-white overflow-hidden">
-                <div className="aspect-[4/5] bg-hb-warm" />
-                <div className="p-3.5 sm:p-4 space-y-2.5">
-                  <div className="h-3.5 w-1/3 rounded bg-hb-surface-muted" />
-                  <div className="h-4 w-11/12 rounded bg-hb-surface-muted" />
-                  <div className="h-3.5 w-2/3 rounded bg-hb-surface-muted" />
+              <div key={idx} className="animate-pulse">
+                <div className="aspect-[4/5] rounded-lg bg-hb-warm" />
+                <div className="pt-4 px-2 flex flex-col items-center space-y-2">
+                  <div className="h-4 w-4/5 rounded bg-hb-surface-muted" />
+                  <div className="h-3 w-3/5 rounded bg-hb-surface-muted" />
+                  <div className="h-3.5 w-1/2 rounded bg-hb-surface-muted" />
                 </div>
               </div>
             ))}
@@ -489,46 +451,35 @@ export function FeaturedProductsSection({
           </div>
         ) : (
           <>
-            <div className="hb-product-grid mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-6 sm:gap-x-5 sm:gap-y-8">
+            <div className="hb-product-grid hb-product-grid-minimal mt-7 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
               {displayedProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  variant="minimal"
+                />
               ))}
             </div>
 
-            {/* 하단 더보기 및 전체 갤러리 이동 바 */}
-            <div className="mt-12 pt-7 border-t border-hb-border/80 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <p className="text-hb-xs sm:text-hb-sm text-hb-text-secondary">
-                표시 중{" "}
-                <strong className="font-bold text-hb-ink tabular-nums">
-                  {displayedProducts.length}
-                </strong>
-                <span className="mx-1 text-hb-border-strong">/</span>
-                전체{" "}
-                <strong className="font-bold text-hb-ink tabular-nums">
-                  {filteredProducts.length}
-                </strong>
-                건
-              </p>
-
-              <div className="flex flex-wrap items-center gap-2.5">
-                {filteredProducts.length > visibleCount && (
-                  <button
-                    type="button"
-                    onClick={() => setVisibleCount((prev) => prev + 10)}
-                    className="hb-btn-outline h-11 px-5 text-hb-sm font-semibold cursor-pointer active:scale-[0.97]"
-                  >
-                    <span>매물 더보기 (+10)</span>
-                    <Icon d={ICON.down} className="w-4 h-4" />
-                  </button>
-                )}
-                <Link
-                  href={galleryHref}
-                  className="hb-btn-primary h-11 px-6 text-hb-sm font-semibold active:scale-[0.97]"
+            {/* 하단 더보기 및 전체 제품 목록 이동 버튼 */}
+            <div className="mt-12 flex flex-wrap items-center justify-center gap-2.5">
+              {filteredProducts.length > visibleCount && (
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((prev) => prev + 10)}
+                  className="hb-btn-outline h-11 bg-white px-5 text-hb-sm font-semibold cursor-pointer active:scale-[0.97]"
                 >
-                  <span>전체 판매 제품 갤러리 ({totalSellingCount}건)</span>
-                  <Icon d={ICON.arrow} className="w-4 h-4 text-white/80" />
-                </Link>
-              </div>
+                  <span>매물 더보기 (+10)</span>
+                  <Icon d={ICON.down} className="w-4 h-4" />
+                </button>
+              )}
+              <Link
+                href={galleryHref}
+                className="hb-btn-primary h-11 px-6 text-hb-sm font-semibold active:scale-[0.97]"
+              >
+                <span>전체 제품 목록 ({totalSellingCount}건)</span>
+                <Icon d={ICON.arrow} className="w-4 h-4 text-white/80" />
+              </Link>
             </div>
           </>
         )}

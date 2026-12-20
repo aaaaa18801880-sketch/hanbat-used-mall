@@ -51,7 +51,11 @@ function getSlideScrims(theme: HeroBannerSlide["theme"]): SlideScrims {
       return {
         mobileBackdropStyle: {
           background:
-            "linear-gradient(180deg, rgba(240,241,238,0.88) 0%, rgba(240,241,238,0.52) 44%, rgba(240,241,238,0.04) 76%, rgba(240,241,238,0.72) 100%)",
+            "linear-gradient(180deg, rgba(20,24,28,0.68) 0%, rgba(20,24,28,0.42) 48%, rgba(20,24,28,0.06) 76%, rgba(244,243,240,0.78) 100%)",
+        },
+        desktopScrimStyle: {
+          background:
+            "linear-gradient(96deg, rgba(20,24,28,0.34) 0%, rgba(20,24,28,0.2) 34%, rgba(20,24,28,0) 60%)",
         },
         topEdgeStyle: {
           background:
@@ -113,19 +117,19 @@ function getSlideScrims(theme: HeroBannerSlide["theme"]): SlideScrims {
       return {
         mobileBackdropStyle: {
           background:
-            "linear-gradient(180deg, rgba(16,22,30,0.84) 0%, rgba(16,22,30,0.56) 48%, rgba(16,22,30,0.22) 78%, rgba(16,22,30,0.82) 100%)",
+            "linear-gradient(180deg, rgba(12,18,26,0.92) 0%, rgba(12,18,26,0.72) 48%, rgba(12,18,26,0.34) 76%, rgba(12,18,26,0.9) 100%)",
         },
         desktopScrimStyle: {
           background:
-            "linear-gradient(96deg, rgba(16,22,30,0.8) 0%, rgba(16,22,30,0.52) 42%, rgba(16,22,30,0.12) 72%, rgba(16,22,30,0) 100%)",
+            "linear-gradient(92deg, rgba(13,19,27,0.97) 0%, rgba(13,19,27,0.93) 22%, rgba(13,19,27,0.76) 40%, rgba(13,19,27,0.34) 58%, rgba(13,19,27,0.06) 76%, rgba(13,19,27,0.14) 90%, rgba(13,19,27,0.78) 100%)",
         },
         topEdgeStyle: {
           background:
-            "linear-gradient(180deg, rgba(14,20,30,0.58) 0%, rgba(14,20,30,0) 100%)",
+            "linear-gradient(180deg, rgba(12,18,26,0.76) 0%, rgba(12,18,26,0.28) 55%, rgba(12,18,26,0) 100%)",
         },
         bottomEdgeStyle: {
           background:
-            "linear-gradient(0deg, rgba(14,20,30,0.82) 0%, rgba(14,20,30,0.36) 58%, rgba(14,20,30,0) 100%)",
+            "linear-gradient(0deg, rgba(12,18,26,0.9) 0%, rgba(12,18,26,0.46) 56%, rgba(12,18,26,0) 100%)",
         },
       };
   }
@@ -528,7 +532,7 @@ export function HeroPromoCarousel({
                   : undefined,
                 opacity: Math.max(0.7, 1 - dragProgress * 0.3),
               }}
-              className={`max-w-[32rem] sm:max-w-[44%] lg:max-w-[46%] ${
+              className={`max-w-[36rem] sm:max-w-[50%] lg:max-w-[52%] ${
                 isDragging
                   ? "transition-none"
                   : "transition-[opacity,transform] duration-300 ease-out"
@@ -539,28 +543,14 @@ export function HeroPromoCarousel({
                 className="hb-hero-enter"
               >
                 <h1 id="hero-title" className="hb-banner-h1">
-                  {(() => {
-                    const displayTitle = activeSlide.headlineBottom.replace(
-                      / · /g,
-                      "\u00A0· "
-                    );
-                    const parts = splitHeroHighlight(
-                      displayTitle,
-                      activeSlide.headlineHighlight
-                    );
-                    if (!parts) return displayTitle;
-                    return (
-                      <>
-                        {parts.before}
-                        <span className="hb-banner-h1-accent">
-                          {parts.match}
-                        </span>
-                        {parts.after}
-                      </>
-                    );
-                  })()}
+                  <span className="block whitespace-nowrap">
+                    {activeSlide.headlineTop}
+                  </span>
+                  <span className="hb-banner-h1-accent block mt-1 whitespace-nowrap">
+                    {activeSlide.headlineBottom.replace(/ · /g, "\u00A0· ")}
+                  </span>
                 </h1>
-                <p className="hb-banner-subtitle mt-3.5 sm:mt-4 max-w-[28ch]">
+                <p className="hb-banner-subtitle mt-3.5 sm:mt-4 max-w-[44ch]">
                   {(() => {
                     const parts = splitHeroHighlight(
                       activeSlide.subtitle,
@@ -582,7 +572,7 @@ export function HeroPromoCarousel({
 
               <div
                 key={`cta-${activeSlide.id}`}
-                className="mt-7 sm:mt-9 flex items-center hb-hero-enter-delay"
+                className="mt-6 sm:mt-8 flex items-center hb-hero-enter-delay"
               >
                 {activeSlide.action.kind === "link" ? (
                   <Link
@@ -599,14 +589,19 @@ export function HeroPromoCarousel({
                         }
                       )
                     }
-                    className="hb-banner-cta group/cta inline-flex h-11 items-center gap-3 rounded-full px-6 sm:px-7 text-hb-sm font-medium tracking-[-0.01em] transition-[background-color,color,border-color,transform] duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
+                    className="hb-banner-cta group/cta inline-flex h-12 sm:h-14 items-center gap-3 rounded-full pl-6 pr-2.5 sm:pl-7 sm:pr-3 text-hb-sm sm:text-hb-base font-semibold tracking-[-0.015em] transition-[background-color,color,border-color,transform] duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
                   >
                     <span>{activeSlide.ctaLabel}</span>
-                    <Icon
-                      d={ICON.arrow}
-                      strokeWidth={1.6}
-                      className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover/cta:translate-x-0.5"
-                    />
+                    <span
+                      aria-hidden="true"
+                      className="hb-banner-cta-arrow grid h-7 w-7 sm:h-8 sm:w-8 shrink-0 place-items-center rounded-full transition-transform duration-200 group-hover/cta:translate-x-0.5"
+                    >
+                      <Icon
+                        d={ICON.arrow}
+                        strokeWidth={1.8}
+                        className="w-3.5 h-3.5 sm:w-4 sm:h-4"
+                      />
+                    </span>
                   </Link>
                 ) : (
                   <button
@@ -617,14 +612,19 @@ export function HeroPromoCarousel({
                       });
                       onOpenVisitModal();
                     }}
-                    className="hb-banner-cta group/cta inline-flex h-11 items-center gap-3 rounded-full px-6 sm:px-7 text-hb-sm font-medium tracking-[-0.01em] transition-[background-color,color,border-color,transform] duration-200 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
+                    className="hb-banner-cta group/cta inline-flex h-12 sm:h-14 items-center gap-3 rounded-full pl-6 pr-2.5 sm:pl-7 sm:pr-3 text-hb-sm sm:text-hb-base font-semibold tracking-[-0.015em] transition-[background-color,color,border-color,transform] duration-200 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
                   >
                     <span>{activeSlide.ctaLabel}</span>
-                    <Icon
-                      d={ICON.arrow}
-                      strokeWidth={1.6}
-                      className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover/cta:translate-x-0.5"
-                    />
+                    <span
+                      aria-hidden="true"
+                      className="hb-banner-cta-arrow grid h-7 w-7 sm:h-8 sm:w-8 shrink-0 place-items-center rounded-full transition-transform duration-200 group-hover/cta:translate-x-0.5"
+                    >
+                      <Icon
+                        d={ICON.arrow}
+                        strokeWidth={1.8}
+                        className="w-3.5 h-3.5 sm:w-4 sm:h-4"
+                      />
+                    </span>
                   </button>
                 )}
               </div>

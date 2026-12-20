@@ -541,6 +541,7 @@ export default function Home({
         <HomeIntentRouter
           sellingCount={sellingCount}
           bizCount={bizCount}
+          heroTheme={activeHeroSlide.theme}
         />
 
         {/* ════════════════════════════════════════════════════════════
@@ -597,9 +598,12 @@ export default function Home({
           <div className="hb-container">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between pb-5 border-b border-hb-border">
               <SectionHeading
-                eyebrow="FIELD PROOF"
-                title={<span id="review-title" className="[text-wrap:balance]">직영 배송 · 설치 현장 기록</span>}
-                desc={`가정집부터 식당·카페·사무실까지 ${STORE.name}가 직접 배송·설치한 현장 사진입니다.`}
+                title={
+                  <span id="review-title" className="[text-wrap:balance]">
+                    배송 · 설치{" "}
+                    <span className="hb-heading-accent">현장 기록</span>
+                  </span>
+                }
               />
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 shrink-0 text-hb-xs sm:text-hb-sm">
                 <a
@@ -716,11 +720,6 @@ export default function Home({
                     상가·식당 (업소용·냉난방)
                   </button>
                 </div>
-
-                <span className="hidden sm:inline-flex items-center gap-1.5 text-hb-xs font-medium text-hb-text-muted">
-                  <Icon d={ICON.shieldCheck} className="w-3.5 h-3.5 text-hb-trust" />
-                  직영 기사 직접 운반 · 수평설치 및 작동 확인
-                </span>
               </div>
             )}
 
@@ -892,7 +891,7 @@ export default function Home({
             <div className="mb-3 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <span className="text-hb-xs font-bold text-hb-orange-light">
-                  직영 배송 · 설치 현장 기록
+                  배송 · 설치 현장 기록
                 </span>
                 <p className="truncate text-hb-base font-bold">
                   {lightbox.review.title}
