@@ -37,11 +37,11 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
   },
   title: {
-    default: `${STORE.name} | 대전 중고가전·업소용 주방기기 판매·당일매입 (무상A/S 최대 8개월)`,
+    default: `${STORE.name} | 대전 중고가전·중고에어컨 직영매장`,
     template: `%s | ${STORE.name}`,
   },
   description:
-    `[실매물 가격 문의 · 에어컨 ${AIRCON_WARRANTY.compactLabel}] ${STORE.since}년 개업 대전 중촌동 1·2층 직영 쇼룸. 고압세척과 배송 전 작동 점검을 마친 중고 냉장고·세탁기·에어컨·업소용 45박스 냉장고·제빙기·쇼케이스 판매 및 이사·폐업 당일 현금 방문매입. (세금계산서 100% 발행)`,
+    `${STORE.name}(hanbatmall.com) 공식 홈페이지. ${STORE.since}년 개업 대전 중구 중촌동 1·2층 직영매장. 에어컨·냉난방기(${AIRCON_WARRANTY.compactLabel})·중고가전·업소용 주방기기 판매·매입·렌탈 상담. 세금계산서 100% 정식 발행.`,
   keywords: [
     "대전 중고가전",
     "대전 중고가전 매입",
@@ -108,7 +108,10 @@ export const metadata: Metadata = {
   verification: {
     google: "5Q8KVRdeLBQYI9x7EUnX4dQ1N6rmRqD3D4IydPLDbKU",
     other: {
-      "naver-site-verification": "28b921dfd15b72fe192b25063353615683ea4864",
+      "naver-site-verification": [
+        "28b921dfd15b72fe192b25063353615683ea4864",
+        "18fc4bff1ce2a4a8965886616fecc19b2da42ae7",
+      ],
     },
   },
 };

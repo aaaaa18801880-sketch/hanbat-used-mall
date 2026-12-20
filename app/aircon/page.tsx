@@ -26,6 +26,7 @@ import {
   AirconBottomCtas,
   AirconHeroCtas,
   AirconInquiryButton,
+  AirconQuickTemplatePanel,
 } from "../../components/aircon/aircon-landing-actions";
 
 export const revalidate = 7200;
@@ -37,7 +38,7 @@ const HERO_IMAGE = "/images/banners/hero-aircon-v8-1600w.webp";
 
 export const metadata: Metadata = {
   title: "대전 중고에어컨·냉난방기 판매·매입·렌탈",
-  description: `${STORE.since}년 개업 ${STORE.address} ${STORE.name} 직영 매장. 가정용·업소용 중고에어컨·냉난방기 실매물 조회, ${AIRCON_WARRANTY.compactLabel}, 판매·매입·렌탈 상담.`,
+  description: `${STORE.since}년 개업 ${STORE.address} ${STORE.name} 직영 매장. 가정용·업소용 중고에어컨·냉난방기 실매물 조회, ${AIRCON_WARRANTY.compactLabel}, 판매·매입·렌탈 상담, 전자세금계산서 발행.`,
   alternates: {
     canonical: "/aircon",
   },
@@ -86,7 +87,7 @@ export default async function AirconLandingPage() {
     "@context": "https://schema.org",
     "@type": "Service",
     name: `${STORE.name} 중고에어컨·냉난방기 판매·매입·렌탈`,
-    description: `${STORE.since}년 개업 대전 중구 중촌동 직영 매장. 가정용·업소용 중고에어컨·냉난방기 실매물 판매, 당일 매입, 렌탈 상담. ${AIRCON_WARRANTY.detailLabel}.`,
+    description: `${STORE.since}년 개업 대전 중구 중촌동 직영 매장. 가정용·업소용 중고에어컨·냉난방기 실매물 판매, 매입, 렌탈 상담. ${AIRCON_WARRANTY.detailLabel}.`,
     url: `${STORE.url}/aircon`,
     areaServed: "대전광역시, 세종특별자치시, 충청남도, 충청북도",
     provider: {
@@ -134,64 +135,105 @@ export default async function AirconLandingPage() {
 
           <div className="relative hb-container py-12 sm:py-16 lg:py-20">
             <div className="max-w-2xl">
-              <p className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1 text-hb-xs font-bold text-hb-orange-light tabular-nums">
-                <Icon d={ICON.snowflake} className="w-3.5 h-3.5 shrink-0" />
-                {STORE.since}년 개업 · 대전 중촌동 1·2층 직영 매장
+              <p className="text-hb-xs sm:text-hb-sm font-medium text-hb-orange-light tabular-nums">
+                {STORE.since}년 개업 · 대전 중촌동 1·2층 직영 매장 · 영업 {STORE.hours}
               </p>
               <h1
                 id="aircon-hero-title"
-                className="mt-4 text-hb-2xl sm:text-hb-3xl font-extrabold tracking-tight leading-tight break-keep"
+                className="mt-3 text-hb-2xl sm:text-hb-3xl font-semibold tracking-tight leading-tight break-keep"
               >
                 중고 에어컨 · 냉난방기
                 <span className="mt-1 block text-hb-orange-light">
-                  판매 · 매입 · 렌탈 전문 상담
+                  판매 · 매입 · 렌탈 직영 상담
                 </span>
               </h1>
               <p className="mt-4 text-hb-sm sm:text-hb-base text-white/85 leading-relaxed break-keep">
                 {AIRCON_WARRANTY.detailLabel}. 가정용 벽걸이·스탠드부터 업소용 대형·천장형 냉난방기까지 고압세척과 냉방·누설 점검을 마친 실매물만 안내해 드립니다.
               </p>
               <AirconHeroCtas />
+              <p className="mt-4 text-hb-xs text-white/75 break-keep">
+                출장 중에도 사진·지역·평수만 남겨주시면 확인 즉시 회신드립니다.
+              </p>
             </div>
           </div>
         </section>
 
-        {/* 2. 핵심 신뢰 지표 바 */}
+        {/* 2. 핵심 신뢰 지표 + 1인·소상공인 특화 안내 */}
         <section className="bg-white border-b border-hb-border">
-          <div className="hb-container py-6">
-            <dl className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-              <div className="rounded-xl border border-hb-border bg-hb-canvas p-4">
-                <dt className="text-hb-xs font-semibold text-hb-text-muted">
+          <div className="hb-container py-7">
+            <dl className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="rounded-md border border-hb-border bg-hb-canvas p-4">
+                <dt className="text-hb-xs font-medium text-hb-text-muted">
                   사후 무상 A/S
                 </dt>
-                <dd className="mt-1 text-hb-base sm:text-hb-lg font-extrabold text-hb-brand-text tabular-nums break-keep">
+                <dd className="mt-1 text-hb-base sm:text-hb-lg font-semibold text-hb-brand-text tabular-nums break-keep">
                   {AIRCON_WARRANTY.compactLabel}
                 </dd>
               </div>
-              <div className="rounded-xl border border-hb-border bg-hb-canvas p-4">
-                <dt className="text-hb-xs font-semibold text-hb-text-muted">
+              <div className="rounded-md border border-hb-border bg-hb-canvas p-4">
+                <dt className="text-hb-xs font-medium text-hb-text-muted">
                   출고 전 점검
                 </dt>
-                <dd className="mt-1 text-hb-base sm:text-hb-lg font-extrabold text-hb-ink break-keep">
+                <dd className="mt-1 text-hb-base sm:text-hb-lg font-semibold text-hb-ink break-keep">
                   고압세척 · 가스 누설 점검
                 </dd>
               </div>
-              <div className="rounded-xl border border-hb-border bg-hb-canvas p-4">
-                <dt className="text-hb-xs font-semibold text-hb-text-muted">
+              <div className="rounded-md border border-hb-border bg-hb-canvas p-4">
+                <dt className="text-hb-xs font-medium text-hb-text-muted">
                   상담 범위
                 </dt>
-                <dd className="mt-1 text-hb-base sm:text-hb-lg font-extrabold text-hb-ink break-keep">
+                <dd className="mt-1 text-hb-base sm:text-hb-lg font-semibold text-hb-ink break-keep">
                   판매 · 매입 · 렌탈
                 </dd>
               </div>
-              <div className="rounded-xl border border-hb-border bg-hb-canvas p-4">
-                <dt className="text-hb-xs font-semibold text-hb-text-muted">
-                  증빙 · 방문
+              <div className="rounded-md border border-hb-border bg-hb-canvas p-4">
+                <dt className="text-hb-xs font-medium text-hb-text-muted">
+                  방문 안내
                 </dt>
-                <dd className="mt-1 text-hb-base sm:text-hb-lg font-extrabold text-hb-ink break-keep">
-                  세금계산서 · 전용 주차
+                <dd className="mt-1 text-hb-base sm:text-hb-lg font-semibold text-hb-ink break-keep">
+                  매장 앞 전용 주차장
                 </dd>
               </div>
             </dl>
+
+            <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-3 pt-5 border-t border-hb-border text-hb-sm text-hb-text-secondary">
+              <p className="flex items-start gap-2 break-keep">
+                <Icon
+                  d={ICON.check}
+                  className="w-4 h-4 mt-0.5 shrink-0 text-hb-trust"
+                />
+                <span>
+                  <strong className="font-semibold text-hb-ink">
+                    전자세금계산서 100% 정식 발행
+                  </strong>{" "}
+                  · 사업자·관공서 지출 증빙 지원
+                </span>
+              </p>
+              <p className="flex items-start gap-2 break-keep">
+                <Icon
+                  d={ICON.check}
+                  className="w-4 h-4 mt-0.5 shrink-0 text-hb-trust"
+                />
+                <span>
+                  <strong className="font-semibold text-hb-ink">
+                    대량·세트·렌탈 맞춤 견적
+                  </strong>{" "}
+                  · 식당·사무실·창업 현장 수량별 상담
+                </span>
+              </p>
+              <p className="flex items-start gap-2 break-keep">
+                <Icon
+                  d={ICON.check}
+                  className="w-4 h-4 mt-0.5 shrink-0 text-hb-trust"
+                />
+                <span>
+                  <strong className="font-semibold text-hb-ink">
+                    기존 제품 매입·철거 동시 상담
+                  </strong>{" "}
+                  · 교체·폐업 일정에 맞춘 원스톱 안내
+                </span>
+              </p>
+            </div>
           </div>
         </section>
 
@@ -205,7 +247,7 @@ export default async function AirconLandingPage() {
               <div>
                 <h2
                   id="aircon-inventory-title"
-                  className="text-hb-xl sm:text-hb-2xl font-extrabold text-hb-ink tracking-tight break-keep"
+                  className="text-hb-xl sm:text-hb-2xl font-semibold text-hb-ink tracking-tight break-keep"
                 >
                   현재 보유 에어컨 · 냉난방기 실매물
                 </h2>
@@ -215,7 +257,7 @@ export default async function AirconLandingPage() {
               </div>
               <Link
                 href={AIRCON_GALLERY_HREF}
-                className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl border border-hb-border-strong bg-white hover:bg-hb-surface-muted px-4 py-2 text-hb-sm font-bold text-hb-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded border border-hb-border-strong bg-white hover:bg-hb-surface-muted px-4 py-2 text-hb-sm font-semibold text-hb-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
               >
                 전체 에어컨 매물 보기
                 <Icon d={ICON.arrow} className="w-4 h-4 shrink-0" />
@@ -233,8 +275,8 @@ export default async function AirconLandingPage() {
                 ))}
               </div>
             ) : (
-              <div className="rounded-2xl border border-hb-border bg-white p-8 sm:p-10 text-center">
-                <p className="text-hb-base font-bold text-hb-ink break-keep">
+              <div className="rounded-md border border-hb-border bg-white p-8 sm:p-10 text-center">
+                <p className="text-hb-base font-semibold text-hb-ink break-keep">
                   신규 입고 매물을 정리 중입니다.
                 </p>
                 <p className="mt-2 text-hb-sm text-hb-text-secondary break-keep">
@@ -243,7 +285,7 @@ export default async function AirconLandingPage() {
                 <div className="mt-5 flex justify-center">
                   <Link
                     href={AIRCON_GALLERY_HREF}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-hb-navy hover:bg-hb-navy-hover px-5 py-2.5 text-hb-sm font-bold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded bg-hb-navy hover:bg-hb-navy-hover px-5 py-2.5 text-hb-sm font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                   >
                     전체 판매 제품 둘러보기
                     <Icon d={ICON.arrow} className="w-4 h-4 shrink-0" />
@@ -262,7 +304,7 @@ export default async function AirconLandingPage() {
           <div className="hb-container">
             <h2
               id="aircon-lanes-title"
-              className="text-hb-xl sm:text-hb-2xl font-extrabold text-hb-ink tracking-tight break-keep"
+              className="text-hb-xl sm:text-hb-2xl font-semibold text-hb-ink tracking-tight break-keep"
             >
               필요하신 상담을 바로 선택해 주세요
             </h2>
@@ -271,12 +313,11 @@ export default async function AirconLandingPage() {
             </p>
 
             <div className="mt-7 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-              <article className="flex flex-col rounded-2xl border border-hb-border bg-hb-canvas p-6">
-                <span className="inline-flex w-fit items-center gap-1.5 rounded-lg bg-hb-orange-subtle px-2.5 py-1 text-hb-xs font-bold text-hb-brand-text">
-                  <Icon d={ICON.snowflake} className="w-3.5 h-3.5 shrink-0" />
+              <article className="flex flex-col rounded-md border border-hb-border bg-hb-canvas p-6">
+                <p className="text-hb-xs font-semibold text-hb-brand-text">
                   구매 · 설치
-                </span>
-                <h3 className="mt-3 text-hb-lg font-extrabold text-hb-ink break-keep">
+                </p>
+                <h3 className="mt-2 text-hb-lg font-semibold text-hb-ink break-keep">
                   가정용 · 업소용 실매물 구매
                 </h3>
                 <p className="mt-2 flex-1 text-hb-sm text-hb-text-secondary leading-relaxed break-keep">
@@ -293,12 +334,11 @@ export default async function AirconLandingPage() {
                 </div>
               </article>
 
-              <article className="flex flex-col rounded-2xl border border-hb-border bg-hb-canvas p-6">
-                <span className="inline-flex w-fit items-center gap-1.5 rounded-lg bg-hb-trust-soft px-2.5 py-1 text-hb-xs font-bold text-hb-trust">
-                  <Icon d={ICON.shieldCheck} className="w-3.5 h-3.5 shrink-0" />
+              <article className="flex flex-col rounded-md border border-hb-border bg-hb-canvas p-6">
+                <p className="text-hb-xs font-semibold text-hb-trust">
                   렌탈 상담
-                </span>
-                <h3 className="mt-3 text-hb-lg font-extrabold text-hb-ink break-keep">
+                </p>
+                <h3 className="mt-2 text-hb-lg font-semibold text-hb-ink break-keep">
                   에어컨 · 냉난방기 렌탈
                 </h3>
                 <p className="mt-2 flex-1 text-hb-sm text-hb-text-secondary leading-relaxed break-keep">
@@ -314,12 +354,11 @@ export default async function AirconLandingPage() {
                 </div>
               </article>
 
-              <article className="flex flex-col rounded-2xl border border-hb-border bg-hb-canvas p-6">
-                <span className="inline-flex w-fit items-center gap-1.5 rounded-lg bg-hb-surface-muted px-2.5 py-1 text-hb-xs font-bold text-hb-ink">
-                  <Icon d={ICON.truck} className="w-3.5 h-3.5 shrink-0" />
+              <article className="flex flex-col rounded-md border border-hb-border bg-hb-canvas p-6">
+                <p className="text-hb-xs font-semibold text-hb-text-secondary">
                   매입 · 철거
-                </span>
-                <h3 className="mt-3 text-hb-lg font-extrabold text-hb-ink break-keep">
+                </p>
+                <h3 className="mt-2 text-hb-lg font-semibold text-hb-ink break-keep">
                   에어컨 · 냉난방기 매입·처분
                 </h3>
                 <p className="mt-2 flex-1 text-hb-sm text-hb-text-secondary leading-relaxed break-keep">
@@ -328,7 +367,7 @@ export default async function AirconLandingPage() {
                 <div className="mt-5">
                   <Link
                     href="/purchase#purchase-form"
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-hb-border-strong bg-white hover:bg-hb-canvas px-5 py-2.5 text-hb-sm font-bold text-hb-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded border border-hb-border-strong bg-white hover:bg-hb-canvas px-5 py-2.5 text-hb-sm font-semibold text-hb-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                   >
                     사진으로 매입 신청
                     <Icon d={ICON.arrow} className="w-4 h-4 shrink-0" />
@@ -339,14 +378,16 @@ export default async function AirconLandingPage() {
           </div>
         </section>
 
-        {/* 5. 매장 방문 · 직통 상담 */}
+        {/* 5. 10초 카톡·문자 간편 양식 */}
         <section className="bg-hb-canvas py-12 sm:py-16">
-          <div className="hb-container">
-            <div className="rounded-2xl border border-hb-border bg-white p-7 sm:p-10 text-center">
-              <p className="text-hb-xs font-bold text-hb-brand-text tabular-nums">
+          <div className="hb-container space-y-6">
+            <AirconQuickTemplatePanel />
+
+            <div className="rounded-md border border-hb-border bg-white p-7 sm:p-10 text-center">
+              <p className="text-hb-xs font-semibold text-hb-brand-text tabular-nums">
                 {STORE.roadAddress} ({STORE.addressNote})
               </p>
-              <h2 className="mt-2 text-hb-xl sm:text-hb-2xl font-extrabold text-hb-ink tracking-tight break-keep">
+              <h2 className="mt-2 text-hb-xl sm:text-hb-2xl font-semibold text-hb-ink tracking-tight break-keep">
                 매장 방문 전 전화·카톡으로 재고를 먼저 확인해 보세요
               </h2>
               <p className="mt-2 text-hb-sm text-hb-text-secondary tabular-nums break-keep">
