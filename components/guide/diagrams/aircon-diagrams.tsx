@@ -1,5 +1,5 @@
 // 파일 경로: components/guide/diagrams/aircon-diagrams.tsx
-import React, { useId } from "react";
+import React from "react";
 import { DiagramFigure } from "./diagram-shared";
 import {
   AirconDrainLeakPhotoDiagram,
@@ -9,7 +9,6 @@ import {
 } from "../guide-photo-hotspot-diagram";
 
 export function AirconRepairTimelineDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="성수기(6~8월) 신형 인버터 에어컨 수리 대기 구조 도해"
@@ -19,11 +18,8 @@ export function AirconRepairTimelineDiagram() {
         viewBox="0 0 760 270"
         className="w-full min-w-[540px] h-auto block font-sans"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="성수기 신형 인버터 에어컨 3~4주 수리 소요 타임라인 비교 도해"
       >
-        <title id={titleId}>
-          성수기 신형 인버터 에어컨 3~4주 수리 소요 타임라인 비교 도해
-        </title>
 
         {/* 상단: 신형 인버터 타임라인 */}
         <text x="16" y="24" fontSize="13" fontWeight="700" fill="#141A23">
@@ -113,7 +109,6 @@ export function AirconRepairTimelineDiagram() {
 /*  7. 에어컨 냉매 순환 4대 부품과 고장 연결 도해 (8번 글)                */
 /* ------------------------------------------------------------------ */
 export function AirconCyclePartsDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="에어컨 냉매 순환 4대 부품과 고장이 이어지는 위치"
@@ -122,12 +117,9 @@ export function AirconCyclePartsDiagram() {
       <svg
         viewBox="0 0 760 300"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="실내기 증발기와 팽창밸브, 실외기 압축기와 응축기 4단계 냉매 순환과 부품별 고장 연결 도해"
         className="w-full min-w-[600px] h-auto select-none"
       >
-        <title id={titleId}>
-          실내기 증발기와 팽창밸브, 실외기 압축기와 응축기 4단계 냉매 순환과 부품별 고장 연결 도해
-        </title>
 
         {/* 실내/실외 배경 영역 구분 */}
         <rect x="12" y="10" width="350" height="278" rx="12" fill="#EFF6FF" stroke="#BFDBFE" />
@@ -259,7 +251,6 @@ export function PcbFailureCausesDiagram() {
 /*  10. 천장형 vs 스탠드형 설치 공정·비용 비교 도해 (11번 글)             */
 /* ------------------------------------------------------------------ */
 export function CeilingVsStandInstallDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="스탠드형 vs 천장형 에어컨 시공 구조·설치비 차이"
@@ -268,12 +259,9 @@ export function CeilingVsStandInstallDiagram() {
       <svg
         viewBox="0 0 760 278"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="스탠드형 에어컨의 바닥 설치 구조와 천장형 에어컨의 전산볼트 매립·드레인 펌프 시공 구조 비교"
         className="w-full min-w-[600px] h-auto select-none"
       >
-        <title id={titleId}>
-          스탠드형 에어컨의 바닥 설치 구조와 천장형 에어컨의 전산볼트 매립·드레인 펌프 시공 구조 비교
-        </title>
 
         {/* 좌측: 스탠드형 */}
         <rect x="16" y="14" width="350" height="250" rx="12" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.5" />
@@ -366,7 +354,6 @@ export function CeilingVsStandInstallDiagram() {
 /*  11. 냉난방기 제상 기능 & 길가 실외기 빙판 사고 도해 (12번 글)         */
 /* ------------------------------------------------------------------ */
 export function DefrostCycleWalkwayDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="겨울 난방 '제상 운전' 원리와 길가 실외기 빙판·수증기 위험"
@@ -375,12 +362,9 @@ export function DefrostCycleWalkwayDiagram() {
       <svg
         viewBox="0 0 760 278"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="냉난방기 겨울 제상 운전 3단계와 길가 설치 시 제상수 결빙, 수증기 오인 신고, 안전한 설치 기준 도해"
         className="w-full min-w-[600px] h-auto select-none"
       >
-        <title id={titleId}>
-          냉난방기 겨울 제상 운전 3단계와 길가 설치 시 제상수 결빙, 수증기 오인 신고, 안전한 설치 기준 도해
-        </title>
 
         {/* 상단 3단계 흐름 */}
         <rect x="16" y="12" width="226" height="84" rx="10" fill="#EFF6FF" stroke="#93C5FD" />
@@ -481,7 +465,6 @@ export function DefrostCycleWalkwayDiagram() {
 /*  12. 정속형 vs 인버터 운전 출력 그래프 비교 도해 (13번 글)             */
 /* ------------------------------------------------------------------ */
 export function FixedSpeedVsInverterDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="정속형(ON/OFF) vs 인버터(주파수 가변) 콤프레샤 출력 비교"
@@ -490,12 +473,9 @@ export function FixedSpeedVsInverterDiagram() {
       <svg
         viewBox="0 0 760 274"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="정속형 에어컨과 인버터 에어컨의 시간에 따른 콤프레샤 출력 변화 및 장단점 비교"
         className="w-full min-w-[600px] h-auto select-none"
       >
-        <title id={titleId}>
-          정속형 에어컨과 인버터 에어컨의 시간에 따른 콤프레샤 출력 변화 및 장단점 비교
-        </title>
 
         {/* 좌측: 정속형 */}
         <rect x="16" y="14" width="350" height="246" rx="12" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.5" />
@@ -587,7 +567,6 @@ export function FixedSpeedVsInverterDiagram() {
 /*  19. 에어컨 냉매(가스) 소모품 오해 & 3대 누설 지점 도해 (20번 글)      */
 /* ------------------------------------------------------------------ */
 export function RefrigerantLeakMythDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="에어컨 냉매 배관 누설 지점"
@@ -596,12 +575,9 @@ export function RefrigerantLeakMythDiagram() {
       <svg
         viewBox="0 0 760 250"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="에어컨 폐쇄 냉매 배관에서 냉매 누설이 발생하는 연결 너트, 배관 꺾임, 서비스 밸브 코어 3곳 도해"
         className="w-full min-w-[600px] h-auto select-none"
       >
-        <title id={titleId}>
-          에어컨 폐쇄 냉매 배관에서 냉매 누설이 발생하는 연결 너트, 배관 꺾임, 서비스 밸브 코어 3곳 도해
-        </title>
 
         {/* 상단 사실 배너 */}
         <rect x="16" y="12" width="728" height="44" rx="8" fill="#141A23" />
@@ -665,7 +641,6 @@ export function RefrigerantLeakMythDiagram() {
 /*  20. 공간 환경별 적정 에어컨 평형 보정 공식 도해 (21번 글)             */
 /* ------------------------------------------------------------------ */
 export function AirconPyeongSizingDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="똑같은 '실평수 20평(66㎡)'인데 환경별로 필요한 에어컨 평형 차이"
@@ -674,12 +649,9 @@ export function AirconPyeongSizingDiagram() {
       <svg
         viewBox="0 0 760 326"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="실평수 20평 공간에서 일반 가정 사무실(1배), 통유리 카페(1.5배), 일반 음식점(2배), 숯불·닥트 고깃집(3~4배)별 권장 에어컨 평형 비례 비교 도해"
         className="w-full min-w-[620px] h-auto select-none"
       >
-        <title id={titleId}>
-          실평수 20평 공간에서 일반 가정 사무실(1배), 통유리 카페(1.5배), 일반 음식점(2배), 숯불·닥트 고깃집(3~4배)별 권장 에어컨 평형 비례 비교 도해
-        </title>
 
         <text x="20" y="32" fontSize="12.5" fontWeight="700" fill="#141A23">
           기준 공간: 바닥 실평수 20평 (66㎡) 기준 업종별 권장 에어컨 평형 비교
@@ -768,7 +740,6 @@ export function AirconPyeongSizingDiagram() {
 /*  23. 인버터 에어컨 24시간 vs 껐다켜기 전력 곡선 도해 (24번 글)         */
 /* ------------------------------------------------------------------ */
 export function InverterDutyCycleDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="인버터 에어컨을 켰다 껐다 반복할 때 vs 일정 온도로 유지할 때 전력 소모 그래프"
@@ -777,12 +748,9 @@ export function InverterDutyCycleDiagram() {
       <svg
         viewBox="0 0 760 250"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="인버터 에어컨 초기 기동 피크 전력과 유지 운전 전력 비교 및 외출 시간 기준표 도해"
         className="w-full min-w-[600px] h-auto select-none"
       >
-        <title id={titleId}>
-          인버터 에어컨 초기 기동 피크 전력과 유지 운전 전력 비교 및 외출 시간 기준표 도해
-        </title>
 
         {/* 그래프 박스 */}
         <rect x="16" y="14" width="440" height="222" rx="12" fill="#FFFFFF" stroke="#E2E6EC" strokeWidth="1.5" />
@@ -895,7 +863,6 @@ export function AirconPipeComparisonDiagram() {
 /*  29. 대형 1대 단독 설치 vs 중·소형 여러 대 분산 설치 비교 도해 (30번 글) */
 /* ------------------------------------------------------------------ */
 export function AirconSingleVsMultiDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="동일 총용량(예: 40평 기준) 대형 1대 단독 vs 중형 2대 분산 배치 평면 기류 비교"
@@ -904,12 +871,9 @@ export function AirconSingleVsMultiDiagram() {
       <svg
         viewBox="0 0 760 296"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="대형 에어컨 1대 집중 배치 시 기류 사각지대와 중소형 2대 대각선 분산 배치 시 온도 균일화 비교 평면도"
         className="w-full min-w-[600px] h-auto select-none"
       >
-        <title id={titleId}>
-          대형 에어컨 1대 집중 배치 시 기류 사각지대와 중소형 2대 대각선 분산 배치 시 온도 균일화 비교 평면도
-        </title>
 
         {/* 좌측: 대형 1대 단독 배치 */}
         <rect x="16" y="14" width="356" height="268" rx="12" fill="#FFFFFF" stroke="#E2E6EC" strokeWidth="1.5" />
@@ -1028,7 +992,6 @@ export function AirconSingleVsMultiDiagram() {
 /*  34. 에어컨 이전설치 비용 급증 4대 현장 변수 (34번 글)                    */
 /* ------------------------------------------------------------------ */
 export function AirconRelocationCostFactorsDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="에어컨 이전설치 시 기본설치비 외 견적을 키우는 4가지 현장 변수"
@@ -1037,12 +1000,9 @@ export function AirconRelocationCostFactorsDiagram() {
       <svg
         viewBox="0 0 760 270"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="에어컨 이전설치 시 추가 비용이 커지는 4가지 현장 변수 (배관 연장, 앵글 및 위험수당, 코어 타공, 매립배관 질소세척) 도해"
         className="w-full min-w-[560px] h-auto select-none"
       >
-        <title id={titleId}>
-          에어컨 이전설치 시 추가 비용이 커지는 4가지 현장 변수 (배관 연장, 앵글 및 위험수당, 코어 타공, 매립배관 질소세척) 도해
-        </title>
 
         {/* 상단 기준선 */}
         <rect x="16" y="14" width="728" height="44" rx="10" fill="#141A23" />
@@ -1615,7 +1575,6 @@ export function Aircon2in1VsSinglesDiagram() {
 /*  20. R-22 vs R-410A vs R-32 냉매 세대교체 비교 도해 (54번 글)         */
 /* ------------------------------------------------------------------ */
 export function RefrigerantTypesComparisonDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="에어컨 냉매 3세대 비교: R-22(구형) vs R-410A vs R-32(차세대)"
@@ -1625,11 +1584,8 @@ export function RefrigerantTypesComparisonDiagram() {
         viewBox="0 0 760 278"
         className="w-full h-auto"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="R-22, R-410A, R-32 에어컨 냉매 환경규제·특성·중고 구매 주의사항 비교"
       >
-        <title id={titleId}>
-          R-22, R-410A, R-32 에어컨 냉매 환경규제·특성·중고 구매 주의사항 비교
-        </title>
 
         {/* 1열: R-22 */}
         <rect x="16" y="16" width="234" height="246" rx="12" fill="#FEF2F2" stroke="#FCA5A5" />
@@ -1741,7 +1697,6 @@ export function RefrigerantTypesComparisonDiagram() {
 /*  21. 냉방전용 vs 냉난방기 명판 · 사방밸브 구분 도해 (58번 글)         */
 /* ------------------------------------------------------------------ */
 export function CoolingVsHeatpumpNameplateDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="외관만 보고 속기 쉬운 냉방전용 에어컨 vs 냉난방기(히트펌프) 판별법"
@@ -1751,11 +1706,8 @@ export function CoolingVsHeatpumpNameplateDiagram() {
         viewBox="0 0 760 264"
         className="w-full h-auto"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="명판 스펙과 사방밸브 유무로 구분하는 냉방전용 vs 냉난방기 구조 비교"
       >
-        <title id={titleId}>
-          명판 스펙과 사방밸브 유무로 구분하는 냉방전용 vs 냉난방기 구조 비교
-        </title>
 
         {/* 왼쪽: 냉방전용 */}
         <rect x="16" y="16" width="356" height="232" rx="12" fill="#F8FAFC" stroke="#CBD5E1" />
@@ -1833,7 +1785,6 @@ export function CoolingVsHeatpumpNameplateDiagram() {
 /*  22. 빌라·구옥·원룸 설치 전 3대 제약 체크 도해 (61번 글)             */
 /* ------------------------------------------------------------------ */
 export function VillaInstallConstraintsDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="아파트와 다른 빌라 · 구옥 · 원룸 에어컨·가전 설치 전 3대 현장 제약"
@@ -1843,11 +1794,8 @@ export function VillaInstallConstraintsDiagram() {
         viewBox="0 0 760 264"
         className="w-full h-auto"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="타공 불가·외벽 앵글 금지 조례·주택용 3kW 차단기 한계 3대 체크포인트"
       >
-        <title id={titleId}>
-          타공 불가·외벽 앵글 금지 조례·주택용 3kW 차단기 한계 3대 체크포인트
-        </title>
 
         {/* 카드 1: 타공 */}
         <rect x="16" y="18" width="232" height="228" rx="12" fill="#FFFBF7" stroke="#FDBA74" />
@@ -1956,7 +1904,6 @@ export function VillaInstallConstraintsDiagram() {
 /*  63. 동배관 살두께(0.8T KS 정품 vs 얇은 박육관) 하자 비교 도해          */
 /* ------------------------------------------------------------------ */
 export function ThinVsStandardCopperPipeDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="KS 정품 후육 동관(0.8T~) vs 저가 얇은 동관(박육관) 단면 · 하자 비교"
@@ -1966,11 +1913,8 @@ export function ThinVsStandardCopperPipeDiagram() {
         viewBox="0 0 760 270"
         className="w-full min-w-[560px] h-auto block font-sans"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="KS 표준 두께 동배관과 저가 얇은 동배관 단면 두께·꺾임·플레어 누설 비교 도해"
       >
-        <title id={titleId}>
-          KS 표준 두께 동배관과 저가 얇은 동배관 단면 두께·꺾임·플레어 누설 비교 도해
-        </title>
 
         {/* 좌측: KS 표준 정품 동배관 */}
         <rect x="16" y="14" width="354" height="242" rx="12" fill="#F0FDFA" stroke="#5EEAD4" />
@@ -2068,7 +2012,6 @@ export function ThinVsStandardCopperPipeDiagram() {
 /*  64. 에어컨 배관 길이(최소 2~3m · 기본 5~7m · 장배관) 구간별 도해     */
 /* ------------------------------------------------------------------ */
 export function AirconPipeLengthProfileDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="실내기~실외기 배관 길이 구간별 냉매·진동·성능 영향"
@@ -2078,11 +2021,8 @@ export function AirconPipeLengthProfileDiagram() {
         viewBox="0 0 760 255"
         className="w-full min-w-[560px] h-auto block font-sans"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="에어컨 배관 길이 구간별 최소 길이, 표준 길이, 연장 추가 충전 비교 도해"
       >
-        <title id={titleId}>
-          에어컨 배관 길이 구간별 최소 길이, 표준 길이, 연장 추가 충전 비교 도해
-        </title>
 
         {/* 구간 1: 너무 짧은 구간 */}
         <rect x="16" y="16" width="228" height="222" rx="12" fill="#FFF7ED" stroke="#FDBA74" />
@@ -2191,7 +2131,6 @@ export function AirconPipeLengthProfileDiagram() {
 /*  65. 보온재 개별 보온 vs 합보온·두께·결로 예방 비교 도해               */
 /* ------------------------------------------------------------------ */
 export function PipeInsulationThicknessDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="에어컨 배관 '개별 보온 + 적정 두께 마감' vs '부실 합보온·결로' 단면 비교"
@@ -2201,11 +2140,8 @@ export function PipeInsulationThicknessDiagram() {
         viewBox="0 0 760 250"
         className="w-full min-w-[560px] h-auto block font-sans"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="개별 보온과 합보온 비교 및 보온재 두께 부족·자외선 노출 결로 발생 도해"
       >
-        <title id={titleId}>
-          개별 보온과 합보온 비교 및 보온재 두께 부족·자외선 노출 결로 발생 도해
-        </title>
 
         {/* 좌측: 정석 개별 보온 */}
         <rect x="16" y="14" width="354" height="222" rx="12" fill="#F0FDFA" stroke="#5EEAD4" />

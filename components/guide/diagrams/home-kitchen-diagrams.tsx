@@ -1,5 +1,5 @@
 // 파일 경로: components/guide/diagrams/home-kitchen-diagrams.tsx
-import React, { useId } from "react";
+import React from "react";
 import { STORE, STORE_MERCHANT_POLICY } from "../../../lib/site";
 import { DiagramFigure } from "./diagram-shared";
 import {
@@ -11,7 +11,6 @@ import {
 /*  13. 냉장고 냉동실 정상 · 냉장실 미지근 원인 단면 도해 (14번 글)      */
 /* ------------------------------------------------------------------ */
 export function FridgeFreezerAirflowDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="냉동실은 얼어있는데 냉장실만 안 시원한 이유 (덕트 결빙 단면)"
@@ -20,12 +19,9 @@ export function FridgeFreezerAirflowDiagram() {
       <svg
         viewBox="0 0 760 278"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="정상 작동 시 냉기 순환과 증발기 성에 막힘 시 냉장실 온도 상승 단면 비교 도해"
         className="w-full min-w-[600px] h-auto select-none"
       >
-        <title id={titleId}>
-          정상 작동 시 냉기 순환과 증발기 성에 막힘 시 냉장실 온도 상승 단면 비교 도해
-        </title>
 
         {/* 좌측: 정상 순환 */}
         <rect x="16" y="14" width="350" height="250" rx="12" fill="#F0FDFA" stroke="#5EEAD4" strokeWidth="1.5" />
@@ -135,7 +131,6 @@ export function WasherTubInspectionDiagram() {
 /*  15. 냉장고 눕혀 운반 금지 & 오일 역류 안정 도해 (16번 글)            */
 /* ------------------------------------------------------------------ */
 export function FridgeTiltOilReturnDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="냉장고를 눕혀 옮기면 안 되는 이유 (컴프레서 오일 역류 원리)"
@@ -144,12 +139,9 @@ export function FridgeTiltOilReturnDiagram() {
       <svg
         viewBox="0 0 760 250"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="냉장고를 수직으로 운반할 때와 눕혀서 운반할 때 컴프레서 오일 역류 차이 도해"
         className="w-full min-w-[600px] h-auto select-none"
       >
-        <title id={titleId}>
-          냉장고를 수직으로 운반할 때와 눕혀서 운반할 때 컴프레서 오일 역류 차이 도해
-        </title>
 
         {/* 좌측: 눕혀 운반 */}
         <rect x="16" y="14" width="350" height="222" rx="12" fill="#FEF2F2" stroke="#FCA5A5" strokeWidth="1.5" />
@@ -217,7 +209,6 @@ export function FridgeTiltOilReturnDiagram() {
 /*  16. 업소용 45박스 직냉식 vs 간냉식 & 주방 배치 도해 (17번 글)       */
 /* ------------------------------------------------------------------ */
 export function Commercial45BoxCoolingDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="업소용 45박스 직냉식 vs 간냉식 내부 단면도 & 주방 응축기·화구 배치 기준"
@@ -226,12 +217,9 @@ export function Commercial45BoxCoolingDiagram() {
       <svg
         viewBox="0 0 760 296"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="업소용 45박스 직냉식과 간냉식의 내부 냉각 단면도 및 상부 기계실·화구 이격 배치 도해"
         className="w-full min-w-[560px] h-auto select-none"
       >
-        <title id={titleId}>
-          업소용 45박스 직냉식과 간냉식의 내부 냉각 단면도 및 상부 기계실·화구 이격 배치 도해
-        </title>
 
         {/* 좌측: 직냉식 단면 */}
         <rect x="16" y="14" width="350" height="186" rx="12" fill="#EFF6FF" stroke="#93C5FD" strokeWidth="1.5" />
@@ -342,7 +330,6 @@ export function IcemakerHeatRejectionDiagram() {
 /*  18. 업소용 식기세척기 3대 필수 인프라 도해 (19번 글)                  */
 /* ------------------------------------------------------------------ */
 export function CommercialDishwasherSetupDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="업소용 도어형 식기세척기 주방 배관 · 전기 · 배수 구배 입면 배치도"
@@ -351,12 +338,9 @@ export function CommercialDishwasherSetupDiagram() {
       <svg
         viewBox="0 0 760 288"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="업소용 식기세척기 작업 동선 및 온수기, 전용 차단기, 세제 펌프, 바닥 트렌치 자연배수 경사 입면도"
         className="w-full min-w-[560px] h-auto select-none"
       >
-        <title id={titleId}>
-          업소용 식기세척기 작업 동선 및 온수기, 전용 차단기, 세제 펌프, 바닥 트렌치 자연배수 경사 입면도
-        </title>
 
         {/* 주방 바닥 기준선 */}
         <line x1="16" y1="224" x2="744" y2="224" stroke="#475569" strokeWidth="2.5" />
@@ -459,7 +443,6 @@ export function CommercialDishwasherSetupDiagram() {
 /*  21. 히트펌프 건조기 vs 히터식 & 콘덴서 막힘 점검 도해 (22번 글)        */
 /* ------------------------------------------------------------------ */
 export function DryerHeatpumpCondenserDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="인버터 히트펌프 건조기 공기 순환 단면도와 하부 콘덴서 보풀 막힘 위치"
@@ -468,12 +451,9 @@ export function DryerHeatpumpCondenserDiagram() {
       <svg
         viewBox="0 0 760 282"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="히터식 건조기와 인버터 히트펌프 건조기 단면 공기 순환 비교 및 하부 콘덴서 핀 보풀 막힘 위치 도해"
         className="w-full min-w-[560px] h-auto select-none"
       >
-        <title id={titleId}>
-          히터식 건조기와 인버터 히트펌프 건조기 단면 공기 순환 비교 및 하부 콘덴서 핀 보풀 막힘 위치 도해
-        </title>
 
         {/* 좌측: 히터식 vs 히트펌프식 비교 */}
         <rect x="16" y="14" width="332" height="254" rx="12" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.5" />
@@ -592,7 +572,6 @@ export function DryerHeatpumpCondenserDiagram() {
 /*  22. 중고 김치냉장고 뚜껑형 vs 스탠드형 & 부식 점검 도해 (23번 글)        */
 /* ------------------------------------------------------------------ */
 export function KimchiFridgeCoolingDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="김치냉장고 뚜껑형(직접냉각) vs 스탠드형(순환냉각)과 중고 치명상 체크 위치"
@@ -601,12 +580,9 @@ export function KimchiFridgeCoolingDiagram() {
       <svg
         viewBox="0 0 760 250"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="김치냉장고 뚜껑형과 스탠드형 냉각 구조 비교 및 내통 모서리 부식·가스켓 점검 포인트 도해"
         className="w-full min-w-[600px] h-auto select-none"
       >
-        <title id={titleId}>
-          김치냉장고 뚜껑형과 스탠드형 냉각 구조 비교 및 내통 모서리 부식·가스켓 점검 포인트 도해
-        </title>
 
         {/* 좌측: 뚜껑형 */}
         <rect x="16" y="14" width="354" height="222" rx="12" fill="#FFFFFF" stroke="#1D4ED8" strokeWidth="1.5" />
@@ -692,7 +668,6 @@ export function KimchiFridgeCoolingDiagram() {
 /*  26. 음료 쇼케이스 결로·자연증발 & 토핑냉장고 체크 도해 (27번 글)     */
 /* ------------------------------------------------------------------ */
 export function ShowcaseCondensationDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="음료 쇼케이스 유리 결로·자연증발 접시 & 토핑냉장고 매립 통풍 단면도"
@@ -701,12 +676,9 @@ export function ShowcaseCondensationDiagram() {
       <svg
         viewBox="0 0 760 282"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="음료 쇼케이스 복층유리 단면 비교, 하부 핫가스 자연증발 접시 단면, 토핑냉장고 매립 평면 통풍 도해"
         className="w-full min-w-[560px] h-auto select-none"
       >
-        <title id={titleId}>
-          음료 쇼케이스 복층유리 단면 비교, 하부 핫가스 자연증발 접시 단면, 토핑냉장고 매립 평면 통풍 도해
-        </title>
 
         {/* Point 1: 복층유리 단면 */}
         <rect x="16" y="14" width="234" height="254" rx="12" fill="#FFFFFF" stroke="#1D4ED8" strokeWidth="1.5" />
@@ -826,7 +798,6 @@ export function ShowcaseCondensationDiagram() {
 /*  33. 업소용 냉장고 수리비 vs 검수 중고 교체 손익분기 (33번 글)            */
 /* ------------------------------------------------------------------ */
 export function CommercialFridgeRepairRoiDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="업소용 45박스 냉장고 고장 비용 구간별 수리 vs 중고 교체 판단 지표"
@@ -835,12 +806,9 @@ export function CommercialFridgeRepairRoiDiagram() {
       <svg
         viewBox="0 0 760 268"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="업소용 냉장고 수리 비용 구간별 계속 수리 권장과 검수 중고 교체 손익분기 비교 차트"
         className="w-full min-w-[560px] h-auto select-none"
       >
-        <title id={titleId}>
-          업소용 냉장고 수리 비용 구간별 계속 수리 권장과 검수 중고 교체 손익분기 비교 차트
-        </title>
 
         {/* 1. 소모품 수리 구간 */}
         <rect x="16" y="18" width="232" height="232" rx="12" fill="#ECFDF5" stroke="#6EE7B7" strokeWidth="1.5" />
@@ -1685,7 +1653,6 @@ export function KitchenfitVsFreestandingDiagram() {
 /*  29. 컴프레서 기기 벽면 이격거리 및 방열 원리 도해 (52번 글)          */
 /* ------------------------------------------------------------------ */
 export function CompressorVentilationClearanceDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="벽 · 가구장에 딱 맞춘 컴프레서 기기 vs 권장 이격 거리를 확보한 설치 비교"
@@ -1695,11 +1662,8 @@ export function CompressorVentilationClearanceDiagram() {
         viewBox="0 0 760 286"
         className="w-full h-auto"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="컴프레서 기기 밀착 설치 시 열풍 재흡입 악순환과 기기별 최소 이격 거리 비교"
       >
-        <title id={titleId}>
-          컴프레서 기기 밀착 설치 시 열풍 재흡입 악순환과 기기별 최소 이격 거리 비교
-        </title>
 
         {/* 왼쪽: 벽·장에 딱 맞춘 설치 */}
         <rect x="16" y="16" width="356" height="254" rx="12" fill="#FEF2F2" stroke="#FCA5A5" />
@@ -1786,7 +1750,6 @@ export function CompressorVentilationClearanceDiagram() {
 /*  30. 가스식 vs 전기식 튀김기 & K급 소화기 의무 기준 도해 (55번 글)     */
 /* ------------------------------------------------------------------ */
 export function CommercialFryerKClassDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="업소용 가스 튀김기 vs 전기 튀김기 비교 및 K급 소화기 의무 기준"
@@ -1796,11 +1759,8 @@ export function CommercialFryerKClassDiagram() {
         viewBox="0 0 760 264"
         className="w-full h-auto"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="업소용 가스 튀김기와 전기 튀김기 비교 및 소방청 K급 소화기 설치 기준"
       >
-        <title id={titleId}>
-          업소용 가스 튀김기와 전기 튀김기 비교 및 소방청 K급 소화기 설치 기준
-        </title>
 
         <rect x="16" y="16" width="234" height="232" rx="12" fill="#FFFBF7" stroke="#FDBA74" />
         <rect x="16" y="16" width="234" height="36" rx="12" fill="#EA580C" />
@@ -1906,7 +1866,6 @@ export function CommercialFryerKClassDiagram() {
 /*  31. 주방 후드·덕트 시로코팬 vs 인라인팬 & 화재 예방 도해 (56번 글)    */
 /* ------------------------------------------------------------------ */
 export function KitchenHoodDuctFanDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="식당 주방 배기팬(시로코팬 vs 인라인팬) 및 덕트 기름때 화재 예방"
@@ -1916,11 +1875,8 @@ export function KitchenHoodDuctFanDiagram() {
         viewBox="0 0 760 264"
         className="w-full h-auto"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="시로코팬 vs 인라인팬 비교 및 그리스필터·불연 덕트 화재 예방 구조"
       >
-        <title id={titleId}>
-          시로코팬 vs 인라인팬 비교 및 그리스필터·불연 덕트 화재 예방 구조
-        </title>
 
         <rect x="16" y="16" width="356" height="232" rx="12" fill="#EFF6FF" stroke="#93C5FD" />
         <rect x="16" y="16" width="356" height="36" rx="12" fill="#1D4ED8" />
@@ -1997,7 +1953,6 @@ export function KitchenHoodDuctFanDiagram() {
 /*  32. 제빙기·쇼케이스 공랭식 vs 수랭식 비교 도해 (57번 글)            */
 /* ------------------------------------------------------------------ */
 export function AirVsWaterCooledDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="업소용 제빙기 · 쇼케이스 냉각 방식 비교: 공랭식 vs 수랭식"
@@ -2007,11 +1962,8 @@ export function AirVsWaterCooledDiagram() {
         viewBox="0 0 760 260"
         className="w-full h-auto"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="공랭식 제빙기와 수랭식 제빙기의 냉각 원리·수도요금·여름 제빙 성능 비교"
       >
-        <title id={titleId}>
-          공랭식 제빙기와 수랭식 제빙기의 냉각 원리·수도요금·여름 제빙 성능 비교
-        </title>
 
         <rect x="16" y="16" width="356" height="228" rx="12" fill="#F0FDFA" stroke="#5EEAD4" />
         <rect x="16" y="16" width="356" height="36" rx="12" fill="#0F766E" />
@@ -2079,7 +2031,6 @@ export function AirVsWaterCooledDiagram() {
 /*  33. 전기 순간온수기 vs 저장식 온수기 & 밸브·양극봉 도해 (59번 글)    */
 /* ------------------------------------------------------------------ */
 export function WaterHeaterInstantVsStorageDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="카페 · 식당 전기 순간온수기 vs 저장식(저탕식 30~100L) 비교 & 필수 안전부품"
@@ -2089,11 +2040,8 @@ export function WaterHeaterInstantVsStorageDiagram() {
         viewBox="0 0 760 270"
         className="w-full h-auto"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="전기 순간온수기 vs 저장식 온수기 소비전력과 감압·안전밸브·마그네슘 양극봉 구조"
       >
-        <title id={titleId}>
-          전기 순간온수기 vs 저장식 온수기 소비전력과 감압·안전밸브·마그네슘 양극봉 구조
-        </title>
 
         <rect x="16" y="16" width="234" height="238" rx="12" fill="#FEF2F2" stroke="#FCA5A5" />
         <rect x="16" y="16" width="234" height="36" rx="12" fill="#DC2626" />
@@ -2195,7 +2143,6 @@ export function WaterHeaterInstantVsStorageDiagram() {
 /*  34. 도어 패킹 테스트 & 세제 혼합 금지 안전 세척 도해 (60번 글)        */
 /* ------------------------------------------------------------------ */
 export function GasketMoldSafeCleaningDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="냉장고·세탁기 도어 패킹(고무가스켓) 밀착 점검 2가지와 세제 혼합 금지 수칙"
@@ -2205,11 +2152,8 @@ export function GasketMoldSafeCleaningDiagram() {
         viewBox="0 0 760 260"
         className="w-full h-auto"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="지폐 테스트·손전등 테스트로 패킹 밀착 확인과 락스+구연산 혼용 금지 수칙"
       >
-        <title id={titleId}>
-          지폐 테스트·손전등 테스트로 패킹 밀착 확인과 락스+구연산 혼용 금지 수칙
-        </title>
 
         <rect x="16" y="16" width="356" height="228" rx="12" fill="#EFF6FF" stroke="#93C5FD" />
         <rect x="16" y="16" width="356" height="36" rx="12" fill="#1D4ED8" />

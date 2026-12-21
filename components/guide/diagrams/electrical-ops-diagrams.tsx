@@ -1,5 +1,5 @@
 // 파일 경로: components/guide/diagrams/electrical-ops-diagrams.tsx
-import React, { useId } from "react";
+import React from "react";
 import { getCategoryWarrantyInfo, STORE } from "../../../lib/site";
 import { DiagramFigure } from "./diagram-shared";
 import {
@@ -7,7 +7,6 @@ import {
 } from "../guide-photo-hotspot-diagram";
 
 export function VoltageBreakerDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="분전함(두꺼비집) 차단기 가닥수로 보는 단상 220V vs 삼상 380V 구분"
@@ -17,11 +16,8 @@ export function VoltageBreakerDiagram() {
         viewBox="0 0 760 300"
         className="w-full min-w-[540px] h-auto block font-sans"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="단상 220V 2선식과 삼상 380V 4선식 분전함 차단기 배선 비교 도해"
       >
-        <title id={titleId}>
-          단상 220V 2선식과 삼상 380V 4선식 분전함 차단기 배선 비교 도해
-        </title>
 
         {/* 왼쪽: 단상 220V */}
         <rect x="16" y="14" width="352" height="272" rx="12" fill="#F8FAFC" stroke="#CBD2DC" />
@@ -126,7 +122,6 @@ export function VoltageBreakerDiagram() {
 }
 
 export function StartupPowerBudgetDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="소형 카페·식당 설비 총 전력(kW) 합산과 기존 5kW 상가 초과 예시"
@@ -136,11 +131,8 @@ export function StartupPowerBudgetDiagram() {
         viewBox="0 0 760 250"
         className="w-full min-w-[540px] h-auto block font-sans"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="업소용 주방설비 소비전력 합산 및 계약전력 5kW 대비 부족 시뮬레이션 도해"
       >
-        <title id={titleId}>
-          업소용 주방설비 소비전력 합산 및 계약전력 5kW 대비 부족 시뮬레이션 도해
-        </title>
 
         <text x="16" y="26" fontSize="13" fontWeight="700" fill="#141A23">
           매장 설비별 예상 전력 합계: 약 12.5kW (동시 사용 75~80% 기준 실필요 9.5~10kW)
@@ -212,7 +204,6 @@ export function StartupPowerBudgetDiagram() {
 }
 
 export function KwVsKwhDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="분전함 순간 피크전력(kW) vs 월 누적 사용량(kWh) 및 요금 구조 계통도"
@@ -222,11 +213,8 @@ export function KwVsKwhDiagram() {
         viewBox="0 0 760 278"
         className="w-full min-w-[560px] h-auto block font-sans"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="계약전력 kW 순간 출력 게이지와 월 사용량 kWh 계량기 및 주택용 누진제 vs 상가 일반용 요금 곡선 도해"
       >
-        <title id={titleId}>
-          계약전력 kW 순간 출력 게이지와 월 사용량 kWh 계량기 및 주택용 누진제 vs 상가 일반용 요금 곡선 도해
-        </title>
 
         {/* 좌측: 계약전력 kW (순간 출력 게이지) */}
         <rect x="16" y="14" width="352" height="250" rx="12" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.5" />
@@ -338,7 +326,6 @@ export function ClearanceBlueprintDiagram() {
 }
 
 export function UsedVsStoreFlowDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="개인 간 직거래 vs 직영 전문 매장 구매 과정 · 총소유비용(TCO) 비교 도해"
@@ -348,11 +335,8 @@ export function UsedVsStoreFlowDiagram() {
         viewBox="0 0 760 286"
         className="w-full min-w-[560px] h-auto block font-sans"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="개인 간 직거래와 직영 전문 매장의 배송 설치, A/S 보증 흐름 및 실질 총소유비용 비교 도해"
       >
-        <title id={titleId}>
-          개인 간 직거래와 직영 전문 매장의 배송 설치, A/S 보증 흐름 및 실질 총소유비용 비교 도해
-        </title>
 
         {/* 상단: 개인 직거래 */}
         <text x="16" y="24" fontSize="12" fontWeight="700" fill="#64748B">
@@ -470,7 +454,6 @@ export function UsedVsStoreFlowDiagram() {
 /*  6-2. 방문 매입 시 기사 현장 감가 포인트 단면 도해 (7번 글)              */
 /* ------------------------------------------------------------------ */
 export function BuybackInspectionPointsDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="방문 매입 시 기사가 현장에서 확인하는 4대 감가·우대 체크 위치"
@@ -479,12 +462,9 @@ export function BuybackInspectionPointsDiagram() {
       <svg
         viewBox="0 0 760 276"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="중고가전 방문 매입 시 냉장고 명판·선반·하부 부식 및 에어컨 펌프다운 점검 위치 도해"
         className="w-full min-w-[560px] h-auto select-none"
       >
-        <title id={titleId}>
-          중고가전 방문 매입 시 냉장고 명판·선반·하부 부식 및 에어컨 펌프다운 점검 위치 도해
-        </title>
 
         {/* 좌측: 냉장고/세탁기 점검 도면 */}
         <rect x="16" y="14" width="356" height="248" rx="12" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.5" />
@@ -581,7 +561,6 @@ export function BuybackInspectionPointsDiagram() {
 /*  27. 창·폐업 시 중고 매입가 방어되는 규격 vs 감가 요인 도해 (28번 글)     */
 /* ------------------------------------------------------------------ */
 export function ApplianceResaleValueDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="나중에 되팔 때 제값 받는 표준 규격 도면 vs 감가·매입 불가 유형"
@@ -590,12 +569,9 @@ export function ApplianceResaleValueDiagram() {
       <svg
         viewBox="0 0 760 284"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="창업 가전 재판매 환금성 높은 표준 치수 도면과 매입 감가·불가 사유 비교 도해"
         className="w-full min-w-[600px] h-auto select-none"
       >
-        <title id={titleId}>
-          창업 가전 재판매 환금성 높은 표준 치수 도면과 매입 감가·불가 사유 비교 도해
-        </title>
 
         {/* 좌측: 표준 규격 · 환금성 최상 */}
         <rect x="16" y="14" width="358" height="256" rx="12" fill="#FFFFFF" stroke="#0F766E" strokeWidth="1.5" />
@@ -732,7 +708,6 @@ export function ApplianceResaleValueDiagram() {
 /*  28. 에너지효율 법적 기준 상향 & 등급 역전 현상 도해 (29번 글)         */
 /* ------------------------------------------------------------------ */
 export function EnergyGradeRevisionDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="에너지소비효율 라벨 실제 읽는 법: 구형 1등급 vs 개정 후 3~4등급 역전 비교"
@@ -741,12 +716,9 @@ export function EnergyGradeRevisionDiagram() {
       <svg
         viewBox="0 0 760 286"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="에너지소비효율등급 라벨 구조와 기준 상향에 따른 구형 1등급 대 신형 3~4등급 소비전력 비교 차트"
         className="w-full min-w-[600px] h-auto select-none"
       >
-        <title id={titleId}>
-          에너지소비효율등급 라벨 구조와 기준 상향에 따른 구형 1등급 대 신형 3~4등급 소비전력 비교 차트
-        </title>
 
         {/* 좌측: 구 기준 라벨 모형 */}
         <rect x="16" y="14" width="212" height="170" rx="10" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1.5" />
@@ -849,7 +821,6 @@ export function EnergyGradeRevisionDiagram() {
 /*  31. 업소용 인덕션·튀김기 일반 콘센트 vs 전용 직결 배선 (31번 글)       */
 /* ------------------------------------------------------------------ */
 export function InductionWiringBreakerDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="일반 16A 벽 콘센트 허용 한계와 3kW+ 가열기기 전용 직결 차단기 비교"
@@ -858,12 +829,9 @@ export function InductionWiringBreakerDiagram() {
       <svg
         viewBox="0 0 760 278"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="일반 16A 벽 콘센트 및 멀티탭 과부하 발열 위험과 4.0SQ 단독 누전차단기 직결 구조 비교도"
         className="w-full min-w-[560px] h-auto select-none"
       >
-        <title id={titleId}>
-          일반 16A 벽 콘센트 및 멀티탭 과부하 발열 위험과 4.0SQ 단독 누전차단기 직결 구조 비교도
-        </title>
 
         {/* 좌측: 위험 케이스 */}
         <rect x="16" y="14" width="356" height="250" rx="12" fill="#FEF2F2" stroke="#FCA5A5" strokeWidth="1.5" />
@@ -961,7 +929,6 @@ export function InductionWiringBreakerDiagram() {
 /*  32. 카페·주방 인테리어 전 급수·정수·드레인 구배 단면도 (32번 글)        */
 /* ------------------------------------------------------------------ */
 export function CafePlumbingDrainCheckDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="카페 카운터 하부 직수 급수 · 정수필터 · 바닥 배수(구배) 정석 배치 단면"
@@ -970,12 +937,9 @@ export function CafePlumbingDrainCheckDiagram() {
       <svg
         viewBox="0 0 760 282"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="카페 바 카운터 하부 에스프레소 머신, 정수필터, 언더카운터 제빙기, 테이블냉장고 배수 구배 및 통풍 단면도"
         className="w-full min-w-[560px] h-auto select-none"
       >
-        <title id={titleId}>
-          카페 바 카운터 하부 에스프레소 머신, 정수필터, 언더카운터 제빙기, 테이블냉장고 배수 구배 및 통풍 단면도
-        </title>
 
         {/* 카운터 상판 & 벽 */}
         <rect x="20" y="64" width="720" height="10" rx="2" fill="#334155" />
@@ -1800,7 +1764,6 @@ export function CableReelTrackingFireDiagram() {
 /*  15. 중고 가전 명판 · 공정위 부품 보유기간(내용연수) 도해 (53번 글)    */
 /* ------------------------------------------------------------------ */
 export function ApplianceNameplateLifespanDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="가전 명판(라벨) 위치와 공정거래위원회 품목별 부품 보유기간 기준"
@@ -1810,11 +1773,8 @@ export function ApplianceNameplateLifespanDiagram() {
         viewBox="0 0 760 270"
         className="w-full h-auto"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="냉장고·에어컨·세탁기 부품 보유기간과 명판 확인 위치 요약"
       >
-        <title id={titleId}>
-          냉장고·에어컨·세탁기 부품 보유기간과 명판 확인 위치 요약
-        </title>
 
         {/* 왼쪽: 품목별 기준 */}
         <rect x="16" y="16" width="356" height="238" rx="12" fill="#F0FDFA" stroke="#5EEAD4" />
@@ -1896,7 +1856,6 @@ export function ApplianceNameplateLifespanDiagram() {
 /*  16. 상가 · 오피스텔 원상복구 범위 & 대법원 판례 기준 도해 (62번 글)   */
 /* ------------------------------------------------------------------ */
 export function StoreRestorationScopeDiagram() {
-  const titleId = useId();
   return (
     <DiagramFigure
       title="상가 퇴거 시 에어컨 · 타공 · 덕트 · 전 설비 원상복구 분쟁 기준"
@@ -1906,11 +1865,8 @@ export function StoreRestorationScopeDiagram() {
         viewBox="0 0 760 264"
         className="w-full h-auto"
         role="img"
-        aria-labelledby={titleId}
+        aria-label="민법 제615조와 전 임차인 시설 인수 대법원 판례 및 원상복구 예방 절차"
       >
-        <title id={titleId}>
-          민법 제615조와 전 임차인 시설 인수 대법원 판례 및 원상복구 예방 절차
-        </title>
 
         {/* 왼쪽: 본인 시공분만 원칙 */}
         <rect x="16" y="16" width="356" height="232" rx="12" fill="#EFF6FF" stroke="#93C5FD" />
