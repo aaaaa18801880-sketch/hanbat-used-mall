@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import {
   STORE,
   STORE_MERCHANT_POLICY,
+  NAVER_WCS_ACCOUNT_ID,
+  mapEventToNaverConversion,
   formatPhone,
   isValidPhone,
   maskName,
@@ -140,6 +142,19 @@ describe("lib/site 도메인 파서·검증·SSOT 테스트", () => {
     assert.ok(
       parsed.bulkItems.some((line) => line.includes("스탠드 에어컨"))
     );
+  });
+
+  it("네이버 검색광고 전환 추적(wcs.trans) 이벤트 매핑이 정확하다", () => {
+    assert.equal(NAVER_WCS_ACCOUNT_ID, "s_eb72639dace");
+    assert.equal(mapEventToNaverConversion("submit_inquiry_success"), "lead");
+    assert.equal(mapEventToNaverConversion("send_showroom_visit_sms"), "schedule");
+    assert.equal(mapEventToNaverConversion("send_showroom_visit_kakao"), "schedule");
+    assert.equal(mapEventToNaverConversion("click_tel_consult"), "custom001");
+    assert.equal(mapEventToNaverConversion("click_kakao_consult"), "custom002");
+    assert.equal(mapEventToNaverConversion("click_quote_basket_kakao"), "custom002");
+    assert.equal(mapEventToNaverConversion("click_sms_consult"), "custom003");
+    assert.equal(mapEventToNaverConversion("click_quote_document_sms"), "custom003");
+    assert.equal(mapEventToNaverConversion("view_item"), null);
   });
 });
 

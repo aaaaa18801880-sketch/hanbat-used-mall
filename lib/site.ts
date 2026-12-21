@@ -1465,35 +1465,82 @@ const FORBIDDEN_PII_KEYS = new Set([
   "address",
 ]);
 
+export const NAVER_WCS_ACCOUNT_ID =
+  (process.env.NEXT_PUBLIC_NAVER_WCS_ID || "").trim() || "s_eb72639dace";
+
+export function mapEventToNaverConversion(
+  eventName: AnalyticsEventName
+): string | null {
+  switch (eventName) {
+    case "submit_inquiry_success":
+      return "lead";
+    case "send_showroom_visit_sms":
+    case "send_showroom_visit_kakao":
+      return "schedule";
+    case "click_tel_consult":
+      return "custom001";
+    case "click_kakao_consult":
+    case "click_quote_basket_kakao":
+    case "click_quote_compare_kakao":
+    case "click_quote_document_kakao":
+      return "custom002";
+    case "click_sms_consult":
+    case "click_quote_basket_sms":
+    case "click_quote_compare_sms":
+    case "click_quote_document_sms":
+      return "custom003";
+    default:
+      return null;
+  }
+}
+
 export function trackEvent(
   eventName: AnalyticsEventName,
   params?: Record<string, string | number | boolean | null | undefined>
 ): void {
   if (typeof window === "undefined") return;
-  const gtag = (
-    window as unknown as { gtag?: (...args: unknown[]) => void }
-  ).gtag;
-  if (typeof gtag !== "function") return;
+  const win = window as unknown as {
+    gtag?: (...args: unknown[]) => void;
+    wcs_add?: Record<string, string>;
+    wcs?: {
+      trans?: (conv: { type: string }) => void;
+    };
+  };
 
-  const safeParams: Record<string, string | number | boolean> = {};
-  if (params) {
-    for (const [key, val] of Object.entries(params)) {
-      if (val === undefined || val === null) continue;
-      if (FORBIDDEN_PII_KEYS.has(key.toLowerCase())) continue;
-      if (
-        typeof val === "string" &&
-        /01[016789][-\s]?\d{3,4}[-\s]?\d{4}/.test(val)
-      ) {
-        continue;
+  if (typeof win.gtag === "function") {
+    const safeParams: Record<string, string | number | boolean> = {};
+    if (params) {
+      for (const [key, val] of Object.entries(params)) {
+        if (val === undefined || val === null) continue;
+        if (FORBIDDEN_PII_KEYS.has(key.toLowerCase())) continue;
+        if (
+          typeof val === "string" &&
+          /01[016789][-\s]?\d{3,4}[-\s]?\d{4}/.test(val)
+        ) {
+          continue;
+        }
+        safeParams[key] = typeof val === "string" ? val.slice(0, 80) : val;
       }
-      safeParams[key] = typeof val === "string" ? val.slice(0, 80) : val;
+    }
+
+    try {
+      win.gtag("event", eventName, safeParams);
+    } catch {
+      // ignore
     }
   }
 
-  try {
-    gtag("event", eventName, safeParams);
-  } catch {
-    // ignore
+  const naverType = mapEventToNaverConversion(eventName);
+  if (naverType && typeof win.wcs?.trans === "function") {
+    try {
+      win.wcs_add = win.wcs_add || {};
+      if (!win.wcs_add.wa) {
+        win.wcs_add.wa = NAVER_WCS_ACCOUNT_ID;
+      }
+      win.wcs.trans({ type: naverType });
+    } catch {
+      // ignore
+    }
   }
 }
 

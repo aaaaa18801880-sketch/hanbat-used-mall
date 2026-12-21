@@ -2,13 +2,18 @@
 import type { Metadata } from "next";
 import { Toaster } from "react-hot-toast";
 import Script from "next/script";
-import { STORE, getCategoryWarrantyInfo } from "../lib/site";
+import {
+  NAVER_WCS_ACCOUNT_ID,
+  STORE,
+  getCategoryWarrantyInfo,
+} from "../lib/site";
 import { serializeJsonLd } from "../lib/json-ld";
 import {
   buildWebsiteJsonLd,
   buildOrganizationJsonLd,
   buildLocalBusinessJsonLd,
 } from "../lib/seo-schema";
+import { NaverWcsScript } from "../components/analytics/naver-wcs-script";
 import "./globals.css";
 
 const GA_MEASUREMENT_ID =
@@ -205,6 +210,18 @@ export default function RootLayout({
             `,
           }}
         />
+        <Script
+          id="naver-wcs-config"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.wcs_add = window.wcs_add || {};
+              window.wcs_add["wa"] = "${NAVER_WCS_ACCOUNT_ID}";
+              window._nasa = window._nasa || {};
+            `,
+          }}
+        />
+        <NaverWcsScript />
       </body>
     </html>
   );
