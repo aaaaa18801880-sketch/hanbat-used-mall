@@ -375,7 +375,14 @@ export async function PATCH(
     }
 
     if (typeof body.category === "string") {
-      patch.category = body.category.trim().slice(0, 120);
+      const nextCategory = body.category.trim().slice(0, 120);
+      if (!nextCategory) {
+        return NextResponse.json(
+          { error: "문의 제목 또는 품목을 입력해 주세요." },
+          { status: 400 }
+        );
+      }
+      patch.category = nextCategory;
     }
     if (typeof body.description === "string") {
       patch.description = body.description.trim().slice(0, 5000);
@@ -562,7 +569,7 @@ export async function DELETE(
     if (!deletedRow) {
       return NextResponse.json(
         { error: "해당 게시글을 삭제할 권한이 없거나 이미 삭제되었습니다." },
-        { status: !isAdmin && !process.env.SUPABASE_SERVICE_ROLE_KEY ? 403 : 404 }
+        { status: 404 }
       );
     }
 

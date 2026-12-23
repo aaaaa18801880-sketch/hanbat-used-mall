@@ -1,7 +1,7 @@
 // 파일 경로: components/home/home-location-inquiry-section.tsx
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { SectionHeading } from "../../lib/ui";
@@ -35,6 +35,18 @@ export type HomeInquiryRow = {
 
 const INITIAL_RECENT_COUNT = 7;
 
+const emptySubscribe = () => () => {};
+let cachedClientNowMs: number | null = null;
+function getClientNowSnapshot(): number {
+  if (cachedClientNowMs === null) {
+    cachedClientNowMs = Date.now();
+  }
+  return cachedClientNowMs;
+}
+function getServerNowSnapshot(): number | null {
+  return null;
+}
+
 function formatInquiryStaticDateKst(isoDate?: string | null): string {
   if (!isoDate) return "";
   const ts = new Date(isoDate).getTime();
@@ -54,11 +66,11 @@ export function HomeLocationInquirySection({
 }) {
   const [mapMode, setMapMode] = useState<"schematic" | "exterior">("schematic");
   const [showAllRecent, setShowAllRecent] = useState(false);
-  const [clientNowMs, setClientNowMs] = useState<number | null>(null);
-
-  useEffect(() => {
-    setClientNowMs(Date.now());
-  }, []);
+  const clientNowMs = useSyncExternalStore(
+    emptySubscribe,
+    getClientNowSnapshot,
+    getServerNowSnapshot
+  );
 
   const handleCopyAddress = async () => {
     try {

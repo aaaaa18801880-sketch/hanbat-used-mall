@@ -10,6 +10,7 @@ import {
 import {
   extractValidatedImageParts,
   generateGeminiWithFallback,
+  getGeminiErrorStatus,
   parseGeminiJsonObject,
   resolveGeminiModel,
 } from "../../../lib/server-gemini";
@@ -157,15 +158,19 @@ export async function POST(req: NextRequest) {
       needsReview,
     });
   } catch (error: unknown) {
+    const status = getGeminiErrorStatus(error);
     console.error(
       "배송 사진 분석 에러:",
       error instanceof Error ? error.message : "Unknown error"
     );
     return NextResponse.json(
       {
-        error: "배송 사진 분석에 실패했습니다. 직접 제목을 입력해 주세요.",
+        error:
+          status === 429 && error instanceof Error
+            ? error.message
+            : "배송 사진 분석에 실패했습니다. 직접 제목을 입력해 주세요.",
       },
-      { status: 500 }
+      { status }
     );
   }
 }

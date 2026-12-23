@@ -8,6 +8,7 @@ import { createAnonServerClient } from "../../lib/supabase";
 import {
   STORE,
   PRODUCT_STATUS,
+  PUBLIC_CATALOG_QUERY_LIMIT,
   getCategoryWarrantyInfo,
   isProductPendingReview,
   isProductSold,
@@ -70,7 +71,7 @@ export default async function AirconLandingPage() {
     .neq("status", PRODUCT_STATUS.PENDING_REVIEW)
     .neq("status", PRODUCT_STATUS.SOLD)
     .order("created_at", { ascending: false })
-    .limit(120);
+    .limit(PUBLIC_CATALOG_QUERY_LIMIT);
 
   let airconProducts: ProductItem[] = [];
   if (!error) {

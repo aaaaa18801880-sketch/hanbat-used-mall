@@ -54,3 +54,6 @@ AIS/
 # Playwright CLI temporary verification artifacts
 .playwright-cli/
 
+# local raw photo archive
+photos/
+

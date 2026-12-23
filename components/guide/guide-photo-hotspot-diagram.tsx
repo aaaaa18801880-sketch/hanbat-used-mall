@@ -17,11 +17,11 @@ const TONE_STYLES: Record<
   }
 > = {
   red: {
-    accentBg: "bg-[#DC2626]",
-    accentBorder: "border-[#DC2626]",
-    accentText: "text-[#DC2626]",
-    cardBg: "bg-[#FEF2F2]",
-    ringClass: "ring-[#DC2626]",
+    accentBg: "bg-red-600",
+    accentBorder: "border-red-600",
+    accentText: "text-red-600",
+    cardBg: "bg-red-50",
+    ringClass: "ring-red-600",
   },
   orange: {
     accentBg: "bg-hb-brand",
@@ -95,7 +95,7 @@ function PhotoHotspotDiagram({
   return (
     <div className="space-y-3.5">
       {/* 상단: 무문자 실물 기술 사진 + 정밀 좌표 핀 오버레이 */}
-      <div className="relative w-full aspect-video overflow-hidden rounded-xl border border-[#CBD5E1] bg-[#0F172A]">
+      <div className="relative w-full aspect-video overflow-hidden rounded-xl border border-hb-border-strong bg-hb-ink">
         <SafeImg
           src={src}
           alt={alt}
@@ -105,7 +105,7 @@ function PhotoHotspotDiagram({
           className="h-full w-full object-cover block select-none"
         />
 
-        <span className="pointer-events-none absolute right-2.5 top-2.5 rounded-md bg-[#0F172A]/80 px-2 py-1 text-hb-xs font-medium text-white">
+        <span className="pointer-events-none absolute right-2.5 top-2.5 rounded-md bg-hb-ink/80 px-2 py-1 text-hb-xs font-medium text-white">
           ※ 이해를 돕기 위한 예시 이미지 · 번호 클릭 시 구역 강조
         </span>
 
@@ -171,7 +171,7 @@ function PhotoHotspotDiagram({
               } ${
                 isActive
                   ? `${style.accentBorder} ring-2 ${style.ringClass} shadow-sm`
-                  : "border-[#CBD5E1] hover:border-[#94A3B8]"
+                  : "border-hb-border-strong hover:border-hb-text-muted"
               }`}
             >
               <div className="flex items-center gap-2">
@@ -180,7 +180,7 @@ function PhotoHotspotDiagram({
                 >
                   {spot.num}
                 </span>
-                <span className="text-hb-xs font-semibold text-[#475569] truncate">
+                <span className="text-hb-xs font-semibold text-hb-text-secondary truncate">
                   {spot.partName}
                 </span>
               </div>
@@ -189,13 +189,13 @@ function PhotoHotspotDiagram({
                 {spot.title}
               </p>
 
-              <ul className="mt-1.5 space-y-0.5 text-hb-xs text-[#334155] leading-snug">
+              <ul className="mt-1.5 space-y-0.5 text-hb-xs text-hb-text-secondary leading-snug">
                 <li>{spot.details[0]}</li>
                 <li>{spot.details[1]}</li>
               </ul>
 
               <p
-                className={`mt-2.5 rounded-md border border-[#E2DDD3] bg-white px-2.5 py-1.5 text-center text-hb-xs font-bold ${style.accentText}`}
+                className={`mt-2.5 rounded-md border border-hb-border bg-white px-2.5 py-1.5 text-center text-hb-xs font-bold ${style.accentText}`}
               >
                 {spot.verdict}
               </p>

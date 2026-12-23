@@ -1184,6 +1184,7 @@ export function AdminTelegramInboxTab({
           error?: string;
           product?: AdminProductRow;
           committedPhotoIds?: string[];
+          markCommittedFailed?: boolean;
         };
 
         if (!res.ok || !json.product) {
@@ -1192,6 +1193,13 @@ export function AdminTelegramInboxTab({
             statusCode: res.status,
             error: json.error || `등록 실패 (${res.status})`,
           };
+        }
+
+        if (json.markCommittedFailed) {
+          toast.error(
+            `'${json.product.title}' 상품은 등록되었지만 수집함 상태 업데이트에 실패했습니다. 중복 등록되지 않도록 새로고침 후 확인해 주세요.`,
+            { duration: 6000 }
+          );
         }
 
         const committedArr = json.committedPhotoIds ?? commitIds;
@@ -1480,20 +1488,32 @@ export function AdminTelegramInboxTab({
           ...headers,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ dryRun: false, minAgeDays: 90 }),
+        body: JSON.stringify({
+          dryRun: false,
+          confirmDelete: true,
+          minAgeDays: 90,
+        }),
       });
       const json = (await res.json().catch(() => ({}))) as {
         error?: string;
         cleanedProductCount?: number;
         deletedFileCount?: number;
+        storageErrorCount?: number;
       };
       if (!res.ok) {
         throw new Error(json.error || "보조사진 정리에 실패했습니다.");
       }
 
-      toast.success(
-        `${json.cleanedProductCount ?? 0}건의 오래된 판매완료 보조사진(${json.deletedFileCount ?? 0}장)을 정리했습니다.`
-      );
+      const storageErrCount = json.storageErrorCount ?? 0;
+      if (storageErrCount > 0) {
+        toast.error(
+          `${json.cleanedProductCount ?? 0}건 DB 정리 완료, Storage 파일 ${storageErrCount}건 삭제가 보류되었습니다.`
+        );
+      } else {
+        toast.success(
+          `${json.cleanedProductCount ?? 0}건의 오래된 판매완료 보조사진(${json.deletedFileCount ?? 0}장)을 정리했습니다.`
+        );
+      }
       await fetchInbox();
     } catch (err: unknown) {
       toast.error(

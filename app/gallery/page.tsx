@@ -1591,6 +1591,7 @@ function GalleryPageContent() {
       {/* 상세 보기 및 단건 수정 모달 (지연 로딩) */}
       {selectedProduct && (
         <ProductDetailModal
+          key={selectedProduct.id}
           product={selectedProduct}
           isAdmin={isAdmin}
           onClose={() => setSelectedProduct(null)}

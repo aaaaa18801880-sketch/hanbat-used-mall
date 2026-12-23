@@ -513,7 +513,11 @@ export async function POST(req: NextRequest) {
       })
       .in("id", committedIds);
 
+    let markCommittedFailed = false;
+    let markCommittedError: string | undefined;
     if (markErr) {
+      markCommittedFailed = true;
+      markCommittedError = markErr.message;
       console.error("[telegram-inbox/commit] 상태 업데이트 경고:", markErr.message);
     }
     claimedIds = [];
@@ -535,6 +539,12 @@ export async function POST(req: NextRequest) {
       modelUsed,
       product: insertedProd,
       committedPhotoIds: committedIds,
+      ...(markCommittedFailed
+        ? {
+            markCommittedFailed: true,
+            markCommittedError,
+          }
+        : {}),
     });
   } catch (err: unknown) {
     if (claimedIds.length > 0) {

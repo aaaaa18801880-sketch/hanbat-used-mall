@@ -2,6 +2,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import {
   CATEGORIES_WITH_ALL,
   getApplianceSubTypeOptions,
@@ -268,15 +269,14 @@ export function ApplianceCategoryTiles({
                 }`}
               >
                 {thumb ? (
-                  <img
+                  <Image
                     src={thumb.src}
                     alt={thumb.alt}
-                    width={192}
-                    height={192}
+                    fill
+                    sizes="(max-width: 640px) 80px, 92px"
                     loading="eager"
-                    decoding="async"
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+                    className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
                   />
                 ) : (
                   <span className="flex w-full h-full items-center justify-center">

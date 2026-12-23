@@ -42,7 +42,7 @@ const MOBILE_STEP_SHORT_LABELS = ["01. 진입", "02. 직진", "03. 도착"] as c
 const STEP_BADGE_LABELS = ["01 진입", "02 직진", "03 도착"] as const;
 
 function MapQuickAddressBar({
-  darkBgClass = "bg-[#132238]",
+  darkBgClass = "bg-hb-ink",
   copiedAddress,
   onCopyAddress,
   showNavLinks = false,
@@ -60,7 +60,7 @@ function MapQuickAddressBar({
         <p className="text-hb-xs sm:text-hb-sm font-extrabold tracking-tight leading-snug break-keep">
           {STORE.roadAddress}
         </p>
-        <p className="text-hb-xs font-medium text-[#CBD5E1] leading-snug truncate">
+        <p className="text-hb-xs font-medium text-white/75 leading-snug truncate">
           {STORE.addressNote}
         </p>
       </div>
@@ -71,7 +71,7 @@ function MapQuickAddressBar({
           onClick={onCopyAddress}
           className={`inline-flex h-7 items-center gap-1 rounded-lg border px-2.5 text-hb-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
             copiedAddress
-              ? "border-[#34D399]/50 bg-[#059669]/25 text-[#A7F3D0]"
+              ? "border-emerald-400/50 bg-emerald-600/25 text-emerald-200"
               : "border-white/25 bg-white/15 text-white hover:bg-white/25"
           }`}
         >
@@ -87,7 +87,7 @@ function MapQuickAddressBar({
               href={STORE_NAVIGATION.naverMap}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#03C75A]/50 bg-[#03C75A]/20 px-2.5 text-hb-xs font-bold text-[#86EFAC] hover:bg-[#03C75A]/30 transition-colors whitespace-nowrap"
+              className="inline-flex h-7 items-center gap-1 rounded-lg border border-emerald-400/50 bg-emerald-500/20 px-2.5 text-hb-xs font-bold text-emerald-200 hover:bg-emerald-500/30 transition-colors whitespace-nowrap"
             >
               <span>네이버지도</span>
               <Icon d={ICON.external} className="w-3 h-3 shrink-0" />
@@ -96,7 +96,7 @@ function MapQuickAddressBar({
               href={STORE_NAVIGATION.kakaoTo}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#FEE500]/50 bg-[#FEE500]/20 px-2.5 text-hb-xs font-bold text-[#FEF08A] hover:bg-[#FEE500]/30 transition-colors whitespace-nowrap"
+              className="inline-flex h-7 items-center gap-1 rounded-lg border border-hb-kakao/50 bg-hb-kakao/20 px-2.5 text-hb-xs font-bold text-yellow-200 hover:bg-hb-kakao/30 transition-colors whitespace-nowrap"
             >
               <span>카카오맵</span>
               <Icon d={ICON.external} className="w-3 h-3 shrink-0" />
@@ -104,7 +104,7 @@ function MapQuickAddressBar({
             <a
               href={STORE_NAVIGATION.tmapUrl}
               onClick={handleTmapLinkClick}
-              className="inline-flex h-7 items-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2.5 text-hb-xs font-bold text-[#E2E8F0] hover:bg-white/20 transition-colors whitespace-nowrap"
+              className="inline-flex h-7 items-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2.5 text-hb-xs font-bold text-white/85 hover:bg-white/20 transition-colors whitespace-nowrap"
             >
               <span>티맵</span>
               <Icon d={ICON.external} className="w-3 h-3 shrink-0" />
@@ -130,10 +130,10 @@ function AlleyPhotoGuideStrip({
   return (
     <div className={compact ? "shrink-0" : "pt-2"}>
       <div className={`${compact ? "mb-1" : "mb-1.5"} flex items-center justify-between gap-2`}>
-        <span className="text-hb-xs sm:text-hb-sm font-extrabold text-[#141A23]">
+        <span className="text-hb-xs sm:text-hb-sm font-extrabold text-hb-ink">
           실제 골목 진입 사진
         </span>
-        <span className="text-hb-xs text-[#64748B]">클릭 시 확대</span>
+        <span className="text-hb-xs text-hb-text-muted">클릭 시 확대</span>
       </div>
 
       <div className={`grid grid-cols-1 gap-2 sm:grid-cols-3 ${compact ? "sm:gap-2" : "sm:gap-2.5"}`}>
@@ -150,16 +150,16 @@ function AlleyPhotoGuideStrip({
               onBlur={() => onHoverStep(null)}
               onClick={() => onSelectPhoto(index)}
               aria-label={`STEP ${step.stepNumber} 실제 사진 크게 보기: ${step.title}`}
-              className={`group flex flex-row sm:flex-col overflow-hidden rounded-xl border bg-white text-left transition-[border-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#141A23] cursor-pointer ${
+              className={`group flex flex-row sm:flex-col overflow-hidden rounded-xl border bg-white text-left transition-[border-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink cursor-pointer ${
                 isHighlighted
                   ? isArrival
-                    ? "border-[#C84312] ring-2 ring-[#C84312]/20"
-                    : "border-[#2563EB] ring-2 ring-[#2563EB]/20"
-                  : "border-[#E5E3DC] hover:border-[#94A3B8]"
+                    ? "border-hb-brand-text ring-2 ring-hb-brand-text/20"
+                    : "border-blue-600 ring-2 ring-blue-600/20"
+                  : "border-hb-border hover:border-hb-border-strong"
               }`}
             >
               <div
-                className={`relative w-[112px] shrink-0 overflow-hidden bg-[#ECEBE6] sm:w-full ${
+                className={`relative w-[112px] shrink-0 overflow-hidden bg-hb-surface-muted sm:w-full ${
                   compact
                     ? "aspect-[16/9] sm:aspect-auto sm:h-[64px]"
                     : "aspect-[16/9] sm:aspect-[2/1]"
@@ -175,7 +175,7 @@ function AlleyPhotoGuideStrip({
                 />
                 <span
                   className={`absolute left-1.5 top-1.5 rounded-md px-1.5 py-0.5 text-hb-xs font-extrabold text-white shadow-sm tabular-nums ${
-                    isArrival ? "bg-[#C84312]" : "bg-[#2563EB]"
+                    isArrival ? "bg-hb-brand-text" : "bg-blue-600"
                   }`}
                 >
                   {STEP_BADGE_LABELS[index] ?? step.stepNumber}
@@ -189,7 +189,7 @@ function AlleyPhotoGuideStrip({
                 <span
                   className={`${
                     compact ? "text-hb-xs" : "text-hb-xs sm:text-hb-sm"
-                  } font-bold text-[#141A23] group-hover:text-[#C84312] transition-colors truncate`}
+                  } font-bold text-hb-ink group-hover:text-hb-brand-text transition-colors truncate`}
                 >
                   {step.title}
                 </span>
@@ -236,13 +236,13 @@ function AlleyPhotoLightboxModal({
             handleNext();
           }
         }}
-        className="flex max-h-[88vh] w-full flex-col overflow-hidden rounded-2xl border border-[#E5E3DC] bg-white shadow-2xl"
+        className="flex max-h-[88vh] w-full flex-col overflow-hidden rounded-2xl border border-hb-border bg-white shadow-2xl"
       >
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#243041] bg-[#141A23] px-4 py-3 text-white sm:px-5">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-hb-navy-hover bg-hb-ink px-4 py-3 text-white sm:px-5">
           <div className="flex items-center gap-2.5 min-w-0">
             <span
               className={`rounded-md px-2 py-0.5 font-mono text-hb-xs font-extrabold tabular-nums shrink-0 ${
-                isArrival ? "bg-[#C84312]" : "bg-[#2563EB]"
+                isArrival ? "bg-hb-brand-text" : "bg-blue-600"
               }`}
             >
               {step.stepNumber} / 0{total}
@@ -261,7 +261,7 @@ function AlleyPhotoLightboxModal({
           </button>
         </div>
 
-        <div className="relative aspect-[16/10] w-full sm:aspect-auto sm:h-[min(54vh,440px)] shrink-0 bg-[#141A23]">
+        <div className="relative aspect-[16/10] w-full sm:aspect-auto sm:h-[min(54vh,440px)] shrink-0 bg-hb-ink">
           <NextImage
             src={step.imageSrc}
             alt={step.imageAlt}
@@ -275,7 +275,7 @@ function AlleyPhotoLightboxModal({
             type="button"
             onClick={handlePrev}
             aria-label="이전 진입 사진 보기"
-            className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 grid h-10 w-10 place-items-center rounded-full bg-[#141A23]/80 text-white hover:bg-[#141A23] transition-colors cursor-pointer"
+            className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 grid h-10 w-10 place-items-center rounded-full bg-hb-ink/80 text-white hover:bg-hb-ink transition-colors cursor-pointer"
           >
             <Icon d={ICON.left} className="w-5 h-5" />
           </button>
@@ -283,17 +283,17 @@ function AlleyPhotoLightboxModal({
             type="button"
             onClick={handleNext}
             aria-label="다음 진입 사진 보기"
-            className="absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 grid h-10 w-10 place-items-center rounded-full bg-[#141A23]/80 text-white hover:bg-[#141A23] transition-colors cursor-pointer"
+            className="absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 grid h-10 w-10 place-items-center rounded-full bg-hb-ink/80 text-white hover:bg-hb-ink transition-colors cursor-pointer"
           >
             <Icon d={ICON.right} className="w-5 h-5" />
           </button>
         </div>
 
         <div className="shrink-0 space-y-3 overflow-y-auto bg-white p-4 sm:p-5">
-          <p className="text-hb-xs sm:text-hb-sm text-[#1E293B] leading-relaxed break-keep">
+          <p className="text-hb-xs sm:text-hb-sm text-hb-text-secondary leading-relaxed break-keep">
             {step.detailCaption}
           </p>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2.5 border-t border-[#ECEBE6]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2.5 border-t border-hb-border">
             <div className="grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:items-center">
               {STORE_DIRECTION_PHOTO_STEPS.map((item, idx) => (
                 <button
@@ -302,8 +302,8 @@ function AlleyPhotoLightboxModal({
                   onClick={() => onSelectIndex(idx)}
                   className={`min-h-[38px] sm:min-h-0 rounded-lg px-2.5 py-1.5 text-hb-xs font-bold transition-colors cursor-pointer whitespace-nowrap text-center ${
                     idx === selectedIndex
-                      ? "bg-[#141A23] text-white"
-                      : "bg-[#F4F4F1] text-[#475569] hover:text-[#141A23]"
+                      ? "bg-hb-ink text-white"
+                      : "bg-hb-surface-muted text-hb-text-secondary hover:text-hb-ink"
                   }`}
                 >
                   <span className="sm:hidden">
@@ -390,14 +390,14 @@ export function StoreDirectionsMap({
         {/* 상단 방면 선택 세그먼트 + 유틸리티 툴바 (홈 임베드 minimal 모드에서는 중복 툴바 제거) */}
         {!minimal && (
           <div
-            className={`flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 border-b border-[#E5E3DC] bg-[#FAFAF8] ${
+            className={`flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 border-b border-hb-border bg-hb-canvas ${
               fitHeight ? "px-3 py-1.5 sm:px-3.5 shrink-0" : "px-3 py-2 sm:px-4"
             }`}
           >
             <div
               role="tablist"
               aria-label="방면별 진입 동선 선택"
-              className="grid w-full grid-cols-3 sm:inline-flex sm:w-auto items-center gap-0.5 rounded-xl border border-[#E5E3DC] bg-[#F4F4F1] p-0.5"
+              className="grid w-full grid-cols-3 sm:inline-flex sm:w-auto items-center gap-0.5 rounded-xl border border-hb-border bg-hb-surface-muted p-0.5"
             >
               {STORE_DIRECTION_ROUTES.map((route) => {
                 const selected = activeRoute === route.id;
@@ -410,8 +410,8 @@ export function StoreDirectionsMap({
                     onClick={() => setActiveRoute(route.id)}
                     className={`min-h-[36px] sm:min-h-0 rounded-lg px-2 sm:px-2.5 py-1.5 text-hb-xs font-bold whitespace-nowrap transition-colors duration-150 cursor-pointer text-center ${
                       selected
-                        ? "bg-[#132238] text-white"
-                        : "text-[#475569] hover:text-[#141A23]"
+                        ? "bg-hb-ink text-white"
+                        : "text-hb-text-secondary hover:text-hb-ink"
                     }`}
                   >
                     {route.shortLabel}
@@ -425,7 +425,7 @@ export function StoreDirectionsMap({
                 <button
                   type="button"
                   onClick={onOpenGoogleMap}
-                  className="min-h-[36px] sm:min-h-0 px-1 text-hb-xs font-semibold text-[#475569] hover:text-[#141A23] underline underline-offset-4 whitespace-nowrap cursor-pointer"
+                  className="min-h-[36px] sm:min-h-0 px-1 text-hb-xs font-semibold text-hb-text-secondary hover:text-hb-ink underline underline-offset-4 whitespace-nowrap cursor-pointer"
                 >
                   위성·구글지도
                 </button>
@@ -438,9 +438,9 @@ export function StoreDirectionsMap({
                   onClick={() =>
                     downloadBrandedDirectionsPng(svgRef.current, activeRoute)
                   }
-                  className="inline-flex min-h-[36px] sm:min-h-0 items-center gap-1 rounded-lg border border-[#D4D1C7] bg-white px-2.5 py-1.5 text-hb-xs font-bold text-[#141A23] hover:border-[#141A23] transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex min-h-[36px] sm:min-h-0 items-center gap-1 rounded-lg border border-hb-border-strong bg-white px-2.5 py-1.5 text-hb-xs font-bold text-hb-ink hover:border-hb-ink transition-colors whitespace-nowrap cursor-pointer"
                 >
-                  <Icon d={ICON.download} className="w-3.5 h-3.5 text-[#141A23]" />
+                  <Icon d={ICON.download} className="w-3.5 h-3.5 text-hb-ink" />
                   <span>약도 저장</span>
                 </button>
                 <button
@@ -460,7 +460,7 @@ export function StoreDirectionsMap({
         <div
           className={
             minimal
-              ? "flex flex-1 min-h-0 flex-col bg-[#F5F4EF]"
+              ? "flex flex-1 min-h-0 flex-col bg-hb-surface-muted"
               : fitHeight
               ? "flex flex-1 min-h-0 flex-col gap-2 p-2.5 sm:p-3"
               : isCompact
@@ -471,8 +471,8 @@ export function StoreDirectionsMap({
           <div
             className={
               minimal
-                ? "relative flex flex-1 min-h-0 flex-col overflow-hidden bg-[#F5F4EF]"
-                : `overflow-hidden rounded-xl border border-[#D4D1C7] bg-[#F5F4EF] ${
+                ? "relative flex flex-1 min-h-0 flex-col overflow-hidden bg-hb-surface-muted"
+                : `overflow-hidden rounded-xl border border-hb-border-strong bg-hb-surface-muted ${
                     fitHeight ? "flex flex-1 min-h-0 flex-col" : ""
                   }`
             }
@@ -514,7 +514,7 @@ export function StoreDirectionsMap({
 
             {!hideAddressBar && (
               <MapQuickAddressBar
-                darkBgClass="bg-[#132238]"
+                darkBgClass="bg-hb-ink"
                 copiedAddress={copiedAddress}
                 onCopyAddress={handleCopyAddress}
                 showNavLinks={isModal}
@@ -548,7 +548,7 @@ export function StoreDirectionsMap({
                         className={`rounded-md px-2 py-0.5 text-hb-xs font-bold transition-colors cursor-pointer tabular-nums ${
                           isHot
                             ? isArrival
-                              ? "bg-[#C84312] text-white"
+                              ? "bg-hb-brand-text text-white"
                               : "bg-hb-brand text-white"
                             : "bg-white border border-hb-orange-border text-hb-ink hover:border-hb-brand hover:text-hb-brand-text"
                         }`}
@@ -574,13 +574,13 @@ export function StoreDirectionsMap({
 
         {/* 모달/컴팩트 진입 안내 */}
         {isModal ? (
-          <div className="mt-4 border-t border-[#ECEBE6] bg-[#FAF9F6] px-4 py-4 sm:px-5 space-y-3">
+          <div className="mt-4 border-t border-hb-border bg-hb-canvas px-4 py-4 sm:px-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span className="text-hb-sm font-extrabold text-[#131C2B]">
+                <span className="text-hb-sm font-extrabold text-hb-ink">
                   방면별 진입 순서
                 </span>
-                <span className="text-hb-xs font-semibold text-[#B83B0E]">
+                <span className="text-hb-xs font-semibold text-hb-brand-text">
                   · {currentRoute.originLabel}
                 </span>
               </div>
@@ -589,8 +589,8 @@ export function StoreDirectionsMap({
                 onClick={handleCopyDirections}
                 className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-hb-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
                   copiedDirections
-                    ? "border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]"
-                    : "border-[#E4DED4] bg-white text-[#334155] hover:border-[#132238] hover:text-[#131C2B]"
+                    ? "border-hb-trust/30 bg-hb-trust-soft text-hb-trust"
+                    : "border-hb-border bg-white text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink"
                 }`}
               >
                 <Icon
@@ -605,9 +605,9 @@ export function StoreDirectionsMap({
               {currentRoute.steps.map((step, idx) => (
                 <li
                   key={step}
-                  className="flex items-start gap-2.5 rounded-xl border border-[#ECE7DD] bg-white px-3 py-2 text-hb-xs sm:text-hb-sm text-[#334155] leading-relaxed break-keep"
+                  className="flex items-start gap-2.5 rounded-xl border border-hb-border bg-white px-3 py-2 text-hb-xs sm:text-hb-sm text-hb-text-secondary leading-relaxed break-keep"
                 >
-                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md bg-[#FFF4EE] font-mono text-hb-xs font-extrabold text-[#C84312] tabular-nums">
+                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md bg-hb-orange-subtle font-mono text-hb-xs font-extrabold text-hb-brand-text tabular-nums">
                     {idx + 1}
                   </span>
                   <span>{step}</span>
@@ -616,8 +616,8 @@ export function StoreDirectionsMap({
             </ol>
           </div>
         ) : isCompact ? (
-          <div className="px-3.5 pb-3 text-hb-xs text-[#334155] leading-relaxed break-keep">
-            <strong className="font-bold text-[#141A23]">
+          <div className="px-3.5 pb-3 text-hb-xs text-hb-text-secondary leading-relaxed break-keep">
+            <strong className="font-bold text-hb-ink">
               {currentRoute.shortLabel} 진입 안내
             </strong>{" "}
             · {currentRoute.summary}
@@ -679,17 +679,17 @@ export function StoreDirectionsModal({
       label={`${STORE.name} 오시는 길 약도 크게 보기`}
       panelClassName="max-w-4xl"
     >
-      <div className="flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border border-[#E5E3DC] bg-white shadow-2xl">
+      <div className="flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border border-hb-border bg-white shadow-2xl">
         {/* 모달 헤더 */}
-        <div className="flex items-center justify-between gap-3 border-b border-[#E5E3DC] bg-[#FAFAF8] px-4 py-3 sm:px-5">
-          <h2 className="text-hb-base sm:text-hb-lg font-extrabold text-[#141A23] truncate">
+        <div className="flex items-center justify-between gap-3 border-b border-hb-border bg-hb-canvas px-4 py-3 sm:px-5">
+          <h2 className="text-hb-base sm:text-hb-lg font-extrabold text-hb-ink truncate">
             {STORE.name} 오시는 길
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="약도 크게 보기 닫기"
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#E5E3DC] bg-white text-[#475569] hover:border-[#141A23] hover:text-[#141A23] transition-colors cursor-pointer"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-hb-border bg-white text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink transition-colors cursor-pointer"
           >
             <Icon d={ICON.close} className="w-5 h-5" />
           </button>
@@ -702,7 +702,7 @@ export function StoreDirectionsModal({
             <div
               role="tablist"
               aria-label="방면별 진입 동선 선택"
-              className="grid w-full grid-cols-3 sm:inline-flex sm:w-auto items-center gap-0.5 rounded-xl border border-[#E5E3DC] bg-[#F4F4F1] p-1"
+              className="grid w-full grid-cols-3 sm:inline-flex sm:w-auto items-center gap-0.5 rounded-xl border border-hb-border bg-hb-surface-muted p-1"
             >
               {STORE_DIRECTION_ROUTES.map((route) => {
                 const selected = activeRoute === route.id;
@@ -715,8 +715,8 @@ export function StoreDirectionsModal({
                     onClick={() => setActiveRoute(route.id)}
                     className={`min-h-[34px] sm:min-h-0 rounded-lg px-2 sm:px-3 py-1.5 text-hb-xs font-bold whitespace-nowrap transition-colors cursor-pointer text-center ${
                       selected
-                        ? "bg-[#141A23] text-white"
-                        : "text-[#475569] hover:text-[#141A23]"
+                        ? "bg-hb-ink text-white"
+                        : "text-hb-text-secondary hover:text-hb-ink"
                     }`}
                   >
                     {route.shortLabel}
@@ -738,9 +738,9 @@ export function StoreDirectionsModal({
           </div>
 
           {/* 대형 일체형 약도 (모바일 좌우 확대·스크롤 지원) */}
-          <div className="mx-auto w-full max-w-[820px] overflow-hidden rounded-xl border border-[#D4D1C7] bg-[#F5F4EF]">
-            <div className="flex sm:hidden items-center justify-between gap-2 border-b border-[#E2DDD3] bg-[#FAFAF8] px-3 py-1.5">
-              <span className="text-hb-xs text-[#64748B]">
+          <div className="mx-auto w-full max-w-[820px] overflow-hidden rounded-xl border border-hb-border-strong bg-hb-surface-muted">
+            <div className="flex sm:hidden items-center justify-between gap-2 border-b border-hb-border bg-hb-canvas px-3 py-1.5">
+              <span className="text-hb-xs text-hb-text-muted">
                 {mobileZoomed
                   ? "좌우로 밀어서 도로명을 확인하세요"
                   : "01·02·03 핀을 누르면 현장 사진이 열립니다"}
@@ -748,7 +748,7 @@ export function StoreDirectionsModal({
               <button
                 type="button"
                 onClick={() => setMobileZoomed((v) => !v)}
-                className="rounded-md border border-[#D4D1C7] bg-white px-2.5 py-1 text-hb-xs font-bold text-[#141A23] whitespace-nowrap cursor-pointer"
+                className="rounded-md border border-hb-border-strong bg-white px-2.5 py-1 text-hb-xs font-bold text-hb-ink whitespace-nowrap cursor-pointer"
               >
                 {mobileZoomed ? "전체 맞춤" : "지도 확대"}
               </button>
@@ -765,7 +765,7 @@ export function StoreDirectionsModal({
               </div>
             </div>
             <MapQuickAddressBar
-              darkBgClass="bg-[#141A23]"
+              darkBgClass="bg-hb-ink"
               copiedAddress={copiedAddress}
               onCopyAddress={handleCopyAddress}
               showNavLinks={false}
@@ -813,10 +813,10 @@ export function StoreDirectionsModal({
         </div>
 
         {/* 모달 푸터 */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-[#E5E3DC] bg-[#FAFAF8] px-4 py-2.5 sm:px-5">
-          <p className="text-hb-xs text-[#475569] break-keep">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-hb-border bg-hb-canvas px-4 py-2.5 sm:px-5">
+          <p className="text-hb-xs text-hb-text-secondary break-keep">
             영업시간 {STORE.hours} ({STORE.closed}) ·{" "}
-            <span className="font-mono font-bold text-[#141A23] tabular-nums">
+            <span className="font-mono font-bold text-hb-ink tabular-nums">
               {STORE.tel}
             </span>
           </p>

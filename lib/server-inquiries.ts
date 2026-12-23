@@ -209,16 +209,19 @@ export async function fetchSanitizedInquiryList(options: {
       console.error("문의 목록 조회 오류:", firstError.message);
       return { inquiries: [], error: { message: firstError.message } };
     }
+    const noticeRows = (noticeRes.data ?? []) as RawInquiryRow[];
+    const regularRows = (regularRes.data ?? []) as RawInquiryRow[];
+    const regularSliceLimit = Math.max(0, effectiveLimit - noticeRows.length);
     const merged = [
-      ...((noticeRes.data ?? []) as RawInquiryRow[]),
-      ...((regularRes.data ?? []) as RawInquiryRow[]),
+      ...noticeRows,
+      ...regularRows.slice(0, regularSliceLimit),
     ];
     merged.sort(
       (a, b) =>
         new Date(b.created_at ?? 0).getTime() -
         new Date(a.created_at ?? 0).getTime()
     );
-    rows = merged.slice(0, effectiveLimit);
+    rows = merged;
   }
 
   const rawImageLists = rows.map((row) => extractInquiryImages(row));

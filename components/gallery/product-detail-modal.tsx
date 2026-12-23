@@ -102,7 +102,6 @@ export function ProductDetailModal({
   useEffect(() => {
     if (product.description !== undefined) return;
     let active = true;
-    setIsLoadingDetail(true);
     void (async () => {
       try {
         const { supabase } = await import("../../lib/supabase");
