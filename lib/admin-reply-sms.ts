@@ -81,18 +81,31 @@ function resolveCleanCustomerName(name?: string | null): string | null {
 }
 
 /**
- * 고객명을 자연스럽게 반영한 인사말을 생성합니다.
+ * 문자 인사말에 사용할 고객명을 성(첫 글자) + 'XX' 형태로 마스킹합니다.
+ * - 예: "윤서린" -> "윤XX", "윤서린님" -> "윤XX", "윤XX" -> "윤XX"
+ * - 일반 호칭("고객", "방문자" 등)이나 이미 '*' 마스킹된 이름은 null 반환
+ */
+export function maskSmsCustomerName(name?: string | null): string | null {
+  const cleanName = resolveCleanCustomerName(name);
+  if (!cleanName) return null;
+  const firstChar = Array.from(cleanName)[0];
+  if (!firstChar) return null;
+  return `${firstChar}XX`;
+}
+
+/**
+ * 고객명을 '성+XX'로 마스킹해 인사말을 생성합니다.
  */
 export function formatSmsCustomerGreeting(name?: string | null): string {
-  const cleanName = resolveCleanCustomerName(name);
-  if (cleanName) {
-    return `안녕하세요, ${cleanName}님. ${STORE.name}입니다.`;
+  const maskedName = maskSmsCustomerName(name);
+  if (maskedName) {
+    return `안녕하세요, ${maskedName}님. ${STORE.name}입니다.`;
   }
   return `안녕하세요, ${STORE.name}입니다.`;
 }
 
 /**
- * 빠른 답변 템플릿 문구의 기본 인사말에 고객명을 자동 치환합니다.
+ * 빠른 답변 템플릿 문구의 기본 인사말에 마스킹된 고객명(성+XX)을 자동 치환합니다.
  */
 export function buildAdminReplyTemplateText(
   templateText: string,
@@ -137,6 +150,18 @@ export function buildAdminReplySmsText(options: AdminReplySmsOptions): string {
     )}`;
   } else if (!/^안녕하세요/.test(body) && !body.includes(STORE.name)) {
     body = `${formatSmsCustomerGreeting(options.customerName)}\n${body}`;
+  }
+
+  // 기존 저장된 답변에 실명이 들어 있어도 문자 발송·복사 시 '성+XX님'으로 재마스킹
+  const cleanName = resolveCleanCustomerName(options.customerName);
+  const maskedName = cleanName ? maskSmsCustomerName(cleanName) : null;
+  if (
+    cleanName &&
+    maskedName &&
+    cleanName !== maskedName &&
+    body.includes(`${cleanName}님`)
+  ) {
+    body = body.replaceAll(`${cleanName}님`, `${maskedName}님`);
   }
 
   if (options.includeStoreSignature) {
