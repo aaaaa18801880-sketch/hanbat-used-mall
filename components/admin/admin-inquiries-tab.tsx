@@ -1,7 +1,7 @@
 // 파일 경로: components/admin/admin-inquiries-tab.tsx
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import {
   INQUIRY_ADMIN_STATUS_OPTIONS,
   extractInquiryImages,
@@ -9,12 +9,23 @@ import {
   telHref,
   type NotificationDispatchResult,
 } from "../../lib/site";
-import { SafeImg } from "../../lib/ui";
+import {
+  buildAdminReplySmsText,
+  buildAdminReplyTemplateText,
+  normalizeCustomerSmsPhone,
+} from "../../lib/admin-reply-sms";
+import { Icon, ICON, SafeImg } from "../../lib/ui";
 import {
   INQUIRY_REPLY_TEMPLATES,
   StructuredInquiryCard,
   type InquiryProductPreview,
 } from "../inquiry/structured-inquiry-card";
+import {
+  AdminReplySmsMetaBar,
+  AdminSavedReplySmsActions,
+  copyAdminReplySmsText,
+  launchAdminReplyPhoneSms,
+} from "../inquiry/reply-sms-actions";
 import type { AdminInquiryRow } from "./admin-types";
 
 interface AdminInquiriesTabProps {
@@ -33,7 +44,10 @@ interface AdminInquiriesTabProps {
   busyActionId: string | null;
   notificationLogs: Record<string, NotificationDispatchResult>;
   onStatusChange: (inquiryId: string, nextStatus: string) => void;
-  onSaveReply: (inquiryId: string) => void;
+  onSaveReply: (
+    inquiryId: string,
+    replyTextOverride?: string
+  ) => Promise<boolean> | void;
   onDeleteInquiry: (inquiryId: string, title: string) => void;
   onManualDispatch: (
     channel: "telegram" | "alimtalk",
@@ -68,6 +82,8 @@ export function AdminInquiriesTab({
   onDeleteInquiry,
   onManualDispatch,
 }: AdminInquiriesTabProps) {
+  const [includeStoreSignature, setIncludeStoreSignature] = useState(true);
+
   return (
     <section className="rounded-xl border border-[#E2E6EC] bg-white p-4 sm:p-6 shadow-2xs space-y-5">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 border-b border-[#E2E6EC] pb-4">
@@ -288,54 +304,124 @@ export function AdminInquiriesTab({
                 )}
 
                 {req.admin_reply && activeReplyId !== req.id && (
-                  <div className="mt-3 rounded border border-[#FADCD0] bg-[#FFF4EE] p-3 text-hb-sm text-[#4B5260]">
-                    <strong className="text-[#E8521A] block mb-1">
+                  <div className="mt-3 rounded border border-hb-orange-border bg-hb-orange-subtle p-3 text-hb-sm text-hb-ink-soft">
+                    <strong className="text-hb-brand-text block mb-1">
                       등록된 관리자 답변:
                     </strong>
                     <p className="whitespace-pre-wrap">{req.admin_reply}</p>
+                    {!req.is_notice && (
+                      <AdminSavedReplySmsActions
+                        phone={req.phone}
+                        customerName={req.name}
+                        replyText={req.admin_reply}
+                      />
+                    )}
                   </div>
                 )}
 
                 {activeReplyId === req.id && (
-                  <div className="mt-3 space-y-2 border-t border-[#E2E6EC] pt-3">
+                  <div className="mt-3 space-y-2.5 border-t border-hb-border pt-3">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-hb-xs font-bold text-[#6B7280] mr-1">
+                      <span className="text-hb-xs font-bold text-hb-text-muted mr-1">
                         빠른 답변 템플릿:
                       </span>
                       {INQUIRY_REPLY_TEMPLATES.map((tpl) => (
                         <button
                           key={tpl.label}
                           type="button"
-                          onClick={() => setReplyDraft(tpl.text)}
-                          className="rounded border border-[#E2E6EC] bg-[#F9FAFB] px-2.5 py-1 text-hb-xs font-semibold text-[#141A23] hover:border-[#141A23]"
+                          onClick={() =>
+                            setReplyDraft(
+                              buildAdminReplyTemplateText(tpl.text, req.name)
+                            )
+                          }
+                          className="rounded border border-hb-border bg-hb-canvas px-2.5 py-1 text-hb-xs font-semibold text-hb-ink hover:border-hb-navy transition-colors"
                         >
                           + {tpl.label}
                         </button>
                       ))}
                     </div>
                     <textarea
-                      rows={3}
+                      rows={5}
                       value={replyDraft}
                       onChange={(e) => setReplyDraft(e.target.value)}
                       placeholder="고객에게 안내할 답변 내용을 입력하세요."
-                      className="hb-input text-hb-sm"
+                      className="hb-input h-auto py-2.5 text-hb-sm leading-relaxed"
                     />
-                    <div className="flex justify-end gap-2">
+                    <AdminReplySmsMetaBar
+                      phone={req.phone}
+                      customerName={req.name}
+                      replyText={replyDraft}
+                      includeStoreSignature={includeStoreSignature}
+                      onToggleStoreSignature={setIncludeStoreSignature}
+                    />
+                    <div className="flex flex-wrap items-center justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => setActiveReplyId(null)}
-                        className="hb-btn-outline h-9 px-4 text-hb-xs"
+                        className="hb-btn-outline h-9 px-3.5 text-hb-xs"
                       >
                         취소
                       </button>
                       <button
                         type="button"
-                        disabled={busyActionId === `inq-reply-${req.id}`}
-                        onClick={() => onSaveReply(req.id)}
-                        className="hb-btn-primary h-9 px-5 text-hb-xs"
+                        disabled={!replyDraft.trim()}
+                        onClick={() => {
+                          void copyAdminReplySmsText({
+                            customerName: req.name,
+                            replyText: replyDraft,
+                            includeStoreSignature,
+                          });
+                        }}
+                        className="hb-btn-outline h-9 px-3.5 text-hb-xs"
                       >
-                        답변 저장 및 답변완료 처리
+                        <Icon d={ICON.copy} className="w-3.5 h-3.5" />
+                        <span>문자 복사</span>
                       </button>
+                      <button
+                        type="button"
+                        disabled={
+                          busyActionId === `inq-reply-${req.id}` ||
+                          !replyDraft.trim()
+                        }
+                        onClick={() => {
+                          void onSaveReply(req.id);
+                        }}
+                        className="hb-btn-primary h-9 px-4 text-hb-xs"
+                      >
+                        답변만 저장
+                      </button>
+                      {normalizeCustomerSmsPhone(req.phone) && (
+                        <button
+                          type="button"
+                          disabled={
+                            busyActionId === `inq-reply-${req.id}` ||
+                            !replyDraft.trim()
+                          }
+                          onClick={async () => {
+                            const formattedSms = buildAdminReplySmsText({
+                              customerName: req.name,
+                              replyText: replyDraft,
+                              includeStoreSignature,
+                            });
+                            const saved = await onSaveReply(
+                              req.id,
+                              formattedSms
+                            );
+                            if (saved !== false) {
+                              await launchAdminReplyPhoneSms({
+                                phone: req.phone,
+                                customerName: req.name,
+                                replyText: formattedSms,
+                                includeStoreSignature: false,
+                              });
+                            }
+                          }}
+                          className="hb-btn-accent h-9 px-4 text-hb-xs"
+                        >
+                          <Icon d={ICON.chat} className="w-3.5 h-3.5" />
+                          <span>답변 저장 + 내 휴대폰 문자 보내기</span>
+                        </button>
+                      )}
                     </div>
                   </div>
                 )}

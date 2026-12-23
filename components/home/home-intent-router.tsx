@@ -16,8 +16,7 @@ interface IntentShowcaseCard {
   mobileTitle: string;
   titleLine1: string;
   titleLine2: string;
-  descLine1: string;
-  descLine2: string;
+  desc: string;
   ctaLabel: string;
   imageSrc: string;
   imageAlt: string;
@@ -44,12 +43,11 @@ export function HomeIntentRouter({
       mobileTitle: "방문 매입",
       titleLine1: "처분할 가전·집기,",
       titleLine2: "사진 한 장이면 방문 수거",
-      descLine1: "제조 10년 이내 가정용·폐업 집기",
-      descLine2: "직접 방문해 현장에서 바로 정산합니다",
+      desc: "제조 10년 이내 가전, 현장 방문 정산",
       ctaLabel: "매입 견적 보내기",
-      imageSrc: "/images/intent/buyback-3d.webp",
+      imageSrc: "/images/intent/buyback-photo.webp",
       imageAlt:
-        "화이트 드럼세탁기와 샴페인 베이지 냉장고가 나란히 배치된 스튜디오 사진",
+        "스마트폰으로 냉장고를 촬영해 간편 방문 매입 견적을 신청하는 모습",
       onTrack: () =>
         trackEvent("begin_buyback_inquiry", {
           action: "purchase_page",
@@ -59,13 +57,12 @@ export function HomeIntentRouter({
     {
       id: "showroom",
       href: "/gallery",
-      kicker: "전시장 실매물",
-      mobileTitle: "실매물 구매",
-      titleLine1: "고압세척·점검 마친",
+      kicker: "가정용·업소용 전시장 실매물",
+      mobileTitle: "실매물 보기",
+      titleLine1: "가정용부터 업소용까지",
       titleLine2: "전시장 실매물 바로 보기",
-      descLine1: "에어컨 최대 8개월 무상보증 지원",
-      descLine2: "주요가전 최대 4개월 무상보증 · 직접 배송",
-      ctaLabel: "실매물 보러 가기",
+      desc: "에어컨 최대 8개월 · 가전 최대 4개월 보증",
+      ctaLabel: "전체 실매물 보기",
       imageSrc: "/images/intent/showroom-3d.webp",
       imageAlt:
         "스튜디오 포디움 위에 전시된 4도어 매트 베이지 냉장고와 슬림 스탠드 에어컨",
@@ -76,21 +73,20 @@ export function HomeIntentRouter({
         }),
     },
     {
-      id: "commercial",
-      href: "/gallery?category=%EC%97%85%EC%86%8C%EC%9A%A9%EA%B8%B0%EA%B8%B0",
-      kicker: "식당·카페 창업 설비",
-      mobileTitle: "업소용 설비",
-      titleLine1: "매장 오픈에 필요한",
-      titleLine2: "업소용 주방·냉장 설비",
-      descLine1: "45박스·쇼케이스·제빙기 일괄 구비",
-      descLine2: "전자세금계산서 발행과 일괄 납품까지",
-      ctaLabel: "업소용 설비 보기",
-      imageSrc: "/images/intent/commercial-3d.webp",
+      id: "quote",
+      href: "/quote",
+      kicker: "온라인 셀프견적",
+      mobileTitle: "셀프견적",
+      titleLine1: "원하는 가전·설비 담아",
+      titleLine2: "내 예산대로 바로 견적 뽑기",
+      desc: "원하는 품목 담아 예상 견적 바로 확인",
+      ctaLabel: "셀프견적 뽑아보기",
+      imageSrc: "/images/intent/self-quote.webp",
       imageAlt:
-        "업소용 45박스 스텐 4도어 냉장고와 유리 도어 음료 쇼케이스",
+        "전시장 상담 테이블 위에 태블릿, 견적 체크리스트, 줄자가 놓여 있고 뒤편으로 가정용·업소용 가전이 보이는 모습",
       onTrack: () =>
         trackEvent("begin_bulk_inquiry", {
-          action: "biz_set_gallery",
+          action: "self_quote_cta",
           location: "home_intent_router",
         }),
     },
@@ -110,7 +106,7 @@ export function HomeIntentRouter({
               id="intent-router-heading"
               className="hb-intent-display break-keep"
             >
-              구매부터 매입·창업까지{" "}
+              매입부터 구매·견적까지{" "}
               <span className="hb-intent-heading-accent">
                 한 번에 해결하세요
               </span>
@@ -191,10 +187,8 @@ export function HomeIntentRouter({
                       </span>
                     </h3>
 
-                    <p className="hb-intent-card-desc hb-intent-card-desc-color hidden md:block mt-2.5">
-                      {card.descLine1}
-                      <br />
-                      {card.descLine2}
+                    <p className="hb-intent-card-desc hb-intent-card-desc-color hidden md:block mt-2.5 truncate">
+                      {card.desc}
                     </p>
 
                     <span className="hb-intent-card-cta hidden md:inline-flex items-center gap-1 mt-4 text-hb-sm font-semibold tracking-[-0.015em]">

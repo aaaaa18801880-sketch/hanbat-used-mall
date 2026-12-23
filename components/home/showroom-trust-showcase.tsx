@@ -18,6 +18,7 @@ import { Icon, ICON } from "../../lib/icons";
 import {
   computePinnedRunwayProgress,
   computePinnedRunwayStep,
+  computePinnedRunwayTargetScrollY,
 } from "../../lib/motion-math";
 import { ScrollReveal } from "../motion/showroom-motion";
 
@@ -30,21 +31,30 @@ const STICKY_TOP_PX = 76;
 
 const CONCISE_STEP_COPY: Record<
   RefurbishStepId,
-  { highlight: string }
+  { highlight: string; mobileTabLabel: string }
 > = {
   intake: {
     highlight: "고장·이상 제품 입고 제외",
+    mobileTabLabel: "현장 확인",
   },
   wash: {
     highlight: "설치 후 바로 사용하는 위생 상태",
+    mobileTabLabel: "고압세척",
   },
   precheck: {
     highlight: "배송 전 실작동 이중 확인",
+    mobileTabLabel: "작동 점검",
   },
   delivery: {
     highlight: `에어컨 ${AIRCON_WARRANTY_TERM} · 가전 ${MAJOR_WARRANTY_TERM} 보증`,
+    mobileTabLabel: "직배송·A/S",
   },
 };
+
+function readStickyTopPx(stickyEl: HTMLElement): number {
+  const parsed = Number.parseFloat(window.getComputedStyle(stickyEl).top);
+  return Number.isFinite(parsed) ? parsed : STICKY_TOP_PX;
+}
 
 export function ShowroomTrustShowcase({
   embedded = false,
@@ -59,7 +69,7 @@ export function ShowroomTrustShowcase({
 
   const totalSteps = REFURBISH_STEPS.length;
 
-  // Drive discrete vertical slide transitions inside one unified pinned showcase frame
+  // Drive discrete vertical slide transitions inside one unified pinned showcase frame (mobile + desktop)
   // - 진행선(scaleX)은 DOM Ref에 직접 반영해 스크롤 프레임당 React 리렌더를 제거합니다.
   useEffect(() => {
     if (embedded) return;
@@ -72,14 +82,14 @@ export function ShowroomTrustShowcase({
     const syncFromScroll = () => {
       rafId = 0;
       const runwayRect = runwayEl.getBoundingClientRect();
-      // 모바일(<md) hidden 상태에서는 불필요한 스크롤 연산 건너뜀
       if (runwayRect.height <= 0) return;
-      const stickyHeight = stickyEl.offsetHeight || 680;
+      const stickyHeight = stickyEl.offsetHeight || 560;
+      const stickyTopPx = readStickyTopPx(stickyEl);
       const progress = computePinnedRunwayProgress(
         runwayRect.top,
         runwayRect.height,
         stickyHeight,
-        STICKY_TOP_PX
+        stickyTopPx
       );
       const nextStep = computePinnedRunwayStep(progress, totalSteps);
       setActiveStep((prev) => (prev === nextStep ? prev : nextStep));
@@ -121,22 +131,21 @@ export function ShowroomTrustShowcase({
       return;
     }
 
-    const runwayTopDoc = runwayEl.getBoundingClientRect().top + window.scrollY;
-    const travel = Math.max(1, runwayEl.offsetHeight - stickyEl.offsetHeight);
-    const targetProgress =
-      clampedIndex === 0
-        ? 0.02
-        : clampedIndex === totalSteps - 1
-          ? 0.94
-          : (clampedIndex + 0.5) / totalSteps;
-    const targetScrollY = runwayTopDoc - STICKY_TOP_PX + targetProgress * travel;
+    const targetScrollY = computePinnedRunwayTargetScrollY({
+      runwayTopDoc: runwayEl.getBoundingClientRect().top + window.scrollY,
+      runwayHeight: runwayEl.offsetHeight,
+      stickyHeight: stickyEl.offsetHeight,
+      stickyTopPx: readStickyTopPx(stickyEl),
+      stepIndex: clampedIndex,
+      stepCount: totalSteps,
+    });
 
     const reducedMotion = window.matchMedia?.(
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
     window.scrollTo({
-      top: Math.max(0, Math.round(targetScrollY)),
+      top: targetScrollY,
       behavior: reducedMotion ? "auto" : "smooth",
     });
   };
@@ -186,7 +195,7 @@ export function ShowroomTrustShowcase({
     </ScrollReveal>
   );
 
-  // 모바일(<md) 및 embedded 페이지용 4단계 카드 그리드
+  // embedded 페이지용 4단계 카드 그리드
   const responsiveCardGrid = (
     <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
       {REFURBISH_STEPS.map((step, index) => {
@@ -250,62 +259,45 @@ export function ShowroomTrustShowcase({
   return (
     <section
       id="refurbish-process-section"
-      aria-label="매입부터 배송·A/S까지, 4단계로 준비합니다"
-      className="border-b border-hb-border bg-white py-14 sm:py-20"
+      aria-labelledby="refurbish-process-heading"
+      className="border-b border-hb-border bg-white py-10 sm:py-16 md:py-20"
     >
       <div className="hb-container">
-        {/* 모바일(<md): 헤더 + 4단계 순차 등장 카드 */}
-        <div className="md:hidden">
-          <ScrollReveal>
-            <div className="max-w-2xl mb-7">
-              <h2 className="text-hb-2xl font-bold leading-[1.2] tracking-[-0.032em] text-hb-text-primary break-keep [text-wrap:balance]">
-                매입부터 배송·A/S까지,{" "}
-                <span className="hb-heading-accent">4단계로 준비합니다</span>
-              </h2>
-            </div>
-          </ScrollReveal>
-          <div className="space-y-6">
-            {responsiveCardGrid}
-            {bottomTrustBar}
-          </div>
-        </div>
-
-        {/* 태블릿·데스크톱(md+): 상단 타이틀 고정 + 단일 프레임 세로 슬라이드 쇼케이스 + 하단 4단계 선택 덱 */}
-        <div className="hidden md:block space-y-6">
+        {/* 모바일·태블릿·데스크톱 공통: 상단 타이틀 고정 + 단일 프레임 세로 슬라이드 쇼케이스 + 하단 4단계 선택 덱 */}
+        <div className="space-y-6">
           <div
             ref={runwayRef}
             data-active-step={activeStep + 1}
             className="hb-slide-runway"
           >
-            <div
-              ref={stickyRef}
-              className="hb-slide-sticky"
-            >
-              {/* 상단 고정 섹션 타이틀 */}
-              <div className="shrink-0 flex items-end justify-between gap-6 pb-1">
-                <div className="max-w-2xl">
+            <div ref={stickyRef} className="hb-slide-sticky">
+              {/* 상단 고정 섹션 타이틀 + 우측 위/아래 슬라이드 이동 컨트롤 */}
+              <div className="shrink-0 flex items-end justify-between gap-2 md:gap-6 pb-0.5 md:pb-1">
+                <div className="max-w-2xl min-w-0">
                   <h2
                     id="refurbish-process-heading"
-                    className="text-hb-2xl lg:text-hb-3xl font-bold leading-[1.2] tracking-[-0.032em] text-hb-text-primary break-keep [text-wrap:balance]"
+                    className="text-hb-lg sm:text-hb-2xl lg:text-hb-3xl font-bold leading-[1.24] md:leading-[1.2] tracking-[-0.03em] text-hb-text-primary break-keep"
                   >
-                    매입부터 배송·A/S까지,{" "}
-                    <span className="hb-heading-accent">4단계로 준비합니다</span>
+                    <span className="whitespace-nowrap">매입부터 배송·A/S까지,</span>{" "}
+                    <br className="md:hidden" />
+                    <span className="hb-heading-accent whitespace-nowrap">
+                      4단계로 준비합니다
+                    </span>
                   </h2>
                 </div>
 
-                {/* 우측 상단 위/아래 슬라이드 이동 컨트롤 */}
-                <div className="flex items-center gap-2 shrink-0 pb-0.5">
-                  <span className="font-mono text-hb-sm font-bold text-hb-brand-text tabular-nums">
+                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 pb-0.5">
+                  <span className="font-mono text-hb-xs sm:text-hb-sm font-bold text-hb-brand-text tabular-nums whitespace-nowrap">
                     {String(activeStep + 1).padStart(2, "0")}
                     <span className="text-hb-text-muted font-medium"> / 04</span>
                   </span>
-                  <div className="flex items-center gap-1.5 ml-1">
+                  <div className="flex items-center gap-1 sm:gap-1.5 ml-0.5 sm:ml-1">
                     <button
                       type="button"
                       onClick={() => scrollToStep(activeStep - 1)}
                       disabled={activeStep === 0}
                       aria-label="이전 출고 공정 위로 이동"
-                      className="grid h-9 w-9 place-items-center rounded bg-hb-canvas text-hb-ink border border-hb-border hover:bg-hb-ink hover:text-white hover:border-hb-ink active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-[background-color,border-color,color,transform,opacity] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                      className="grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded bg-hb-canvas text-hb-ink border border-hb-border hover:bg-hb-ink hover:text-white hover:border-hb-ink active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-[background-color,border-color,color,transform,opacity] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                     >
                       <Icon d={ICON.up} className="w-4 h-4" />
                     </button>
@@ -314,7 +306,7 @@ export function ShowroomTrustShowcase({
                       onClick={() => scrollToStep(activeStep + 1)}
                       disabled={activeStep === totalSteps - 1}
                       aria-label="다음 출고 공정 아래로 이동"
-                      className="grid h-9 w-9 place-items-center rounded bg-hb-canvas text-hb-ink border border-hb-border hover:bg-hb-ink hover:text-white hover:border-hb-ink active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-[background-color,border-color,color,transform,opacity] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                      className="grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded bg-hb-canvas text-hb-ink border border-hb-border hover:bg-hb-ink hover:text-white hover:border-hb-ink active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-[background-color,border-color,color,transform,opacity] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                     >
                       <Icon d={ICON.down} className="w-4 h-4" />
                     </button>
@@ -322,11 +314,11 @@ export function ShowroomTrustShowcase({
                 </div>
               </div>
 
-              {/* 중단: 1장 단일 통합 프레임 (좌측 7열 4:3 무잘림 사진 세로 슬라이드 + 우측 5열 핵심 점검 스튜디오 패널) */}
+              {/* 중단: 1장 단일 통합 프레임 (모바일: 상단 사진 중심 + 하단 간결 캡션 / md+: 좌측 7열 사진 + 우측 5열 점검 패널) */}
               <div className="hb-slide-viewport rounded-md border border-hb-border bg-white">
-                <div className="grid grid-cols-12 h-full w-full">
-                  {/* 좌측 7열: 1장 프레임 안에서 위·아래로 매끄럽게 전환되는 4:3 실물 사진 */}
-                  <div className="relative col-span-7 h-full overflow-hidden bg-hb-surface-muted border-r border-hb-border">
+                <div className="flex flex-col md:grid md:grid-cols-12 h-full w-full">
+                  {/* 사진 세로 슬라이드 레이어 (모바일에서 flex-1로 가장 큰 비중 차지) */}
+                  <div className="relative flex-1 min-h-[210px] w-full md:h-full md:min-h-0 md:col-span-7 overflow-hidden bg-hb-surface-muted border-b md:border-b-0 md:border-r border-hb-border">
                     {REFURBISH_STEPS.map((step, index) => {
                       const isActive = index === activeStep;
                       const isPassed = index < activeStep;
@@ -347,7 +339,7 @@ export function ShowroomTrustShowcase({
                             alt={step.imageAlt}
                             fill
                             loading={index <= 1 ? "eager" : "lazy"}
-                            sizes="(min-width: 1280px) 670px, 58vw"
+                            sizes="(max-width: 767px) 100vw, (min-width: 1280px) 670px, 58vw"
                             quality={90}
                             referrerPolicy="no-referrer"
                             className="object-cover object-center"
@@ -357,8 +349,8 @@ export function ShowroomTrustShowcase({
                     })}
                   </div>
 
-                  {/* 우측 5열: 단일 프레임 안에서 동기화되어 전환되는 단계별 핵심 점검 정보 */}
-                  <div className="relative col-span-5 h-full overflow-hidden bg-white">
+                  {/* 단계별 핵심 점검 정보 패널 (모바일: 간결 고정 높이 캡션 / md+: 3개 핵심 지표 포함) */}
+                  <div className="relative h-[116px] sm:h-[124px] shrink-0 md:h-full md:col-span-5 overflow-hidden bg-white">
                     {REFURBISH_STEPS.map((step, index) => {
                       const copy = CONCISE_STEP_COPY[step.id];
                       const isActive = index === activeStep;
@@ -367,7 +359,7 @@ export function ShowroomTrustShowcase({
                         <article
                           key={step.id}
                           aria-hidden={!isActive}
-                          className={`hb-vslide-layer absolute inset-0 flex flex-col justify-between p-6 lg:p-8 ${
+                          className={`hb-vslide-layer absolute inset-0 flex flex-col justify-between px-4 py-3.5 sm:px-5 sm:py-4 md:p-6 lg:p-8 ${
                             isActive
                               ? "z-10 translate-y-0 opacity-100"
                               : isPassed
@@ -377,19 +369,22 @@ export function ShowroomTrustShowcase({
                         >
                           <div>
                             <div className="flex items-baseline gap-2">
-                              <span className="font-mono text-hb-xl font-bold tracking-tight text-hb-brand-text tabular-nums">
+                              <span className="font-mono text-hb-sm md:text-hb-xl font-bold tracking-tight text-hb-brand-text tabular-nums">
                                 {String(index + 1).padStart(2, "0")}
                               </span>
-                              <span className="font-mono text-hb-xs font-medium text-hb-text-muted tabular-nums">
+                              <span className="hidden md:inline font-mono text-hb-xs font-medium text-hb-text-muted tabular-nums">
                                 / 04
                               </span>
+                              <h3 className="md:hidden text-hb-base sm:text-hb-lg font-bold text-hb-ink tracking-[-0.025em] leading-[1.25] break-keep">
+                                {step.shortTitle}
+                              </h3>
                             </div>
 
-                            <h3 className="mt-2 text-hb-2xl font-bold text-hb-ink tracking-[-0.03em] leading-[1.24] break-keep">
+                            <h3 className="hidden md:block mt-2 text-hb-2xl font-bold text-hb-ink tracking-[-0.03em] leading-[1.24] break-keep">
                               {step.shortTitle}
                             </h3>
 
-                            <dl className="mt-6 border-t border-hb-ink/15 divide-y divide-hb-border">
+                            <dl className="hidden md:block mt-6 border-t border-hb-ink/15 divide-y divide-hb-border">
                               {step.metrics.map((metric) => (
                                 <div
                                   key={metric.label}
@@ -406,7 +401,7 @@ export function ShowroomTrustShowcase({
                             </dl>
                           </div>
 
-                          <div className="pt-4 border-t border-hb-border flex items-center gap-2 text-hb-sm font-bold text-hb-trust">
+                          <div className="pt-2.5 md:pt-4 border-t border-hb-border flex items-center gap-2 text-hb-xs sm:text-hb-sm font-bold text-hb-trust">
                             <Icon
                               d={ICON.check}
                               className="w-4 h-4 shrink-0 text-hb-trust"
@@ -420,9 +415,9 @@ export function ShowroomTrustShowcase({
                 </div>
               </div>
 
-              {/* 하단: 4단계 설명창 덱 (실시간 스크롤 진행선 + 클릭 즉시 이동) */}
+              {/* 하단: 4단계 선택 덱 (실시간 스크롤 진행선 + 탭 즉시 이동) */}
               <ol
-                className="shrink-0 grid grid-cols-2 lg:grid-cols-4 gap-4 pt-1"
+                className="shrink-0 grid grid-cols-4 gap-1.5 sm:gap-2 md:grid-cols-2 lg:grid-cols-4 md:gap-4 pt-0.5 md:pt-1"
                 aria-label="4단계 출고 공정 선택"
               >
                 {REFURBISH_STEPS.map((step, index) => {
@@ -434,9 +429,9 @@ export function ShowroomTrustShowcase({
                         type="button"
                         onClick={() => scrollToStep(index)}
                         aria-current={isActive ? "step" : undefined}
-                        className={`group relative flex w-full flex-col justify-between overflow-hidden rounded-md border px-4 py-3.5 text-left transition-[opacity,border-color,background-color,transform] duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation] ${
+                        className={`group relative flex w-full flex-col justify-between overflow-hidden rounded md:rounded-md border px-2 py-2 sm:px-3 sm:py-2.5 md:px-4 md:py-3.5 text-left transition-[opacity,border-color,background-color,transform] duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation] ${
                           isActive
-                            ? "border-hb-ink bg-white opacity-100 -translate-y-0.5"
+                            ? "border-hb-ink bg-white opacity-100 md:-translate-y-0.5"
                             : "border-hb-border bg-hb-canvas/70 opacity-75 hover:opacity-100 hover:border-hb-border-strong hover:bg-white"
                         }`}
                       >
@@ -456,7 +451,7 @@ export function ShowroomTrustShowcase({
 
                         <div className="pt-0.5">
                           <span
-                            className={`inline-block font-mono text-hb-sm font-bold tracking-tight tabular-nums transition-colors ${
+                            className={`inline-block font-mono text-hb-xs md:text-hb-sm font-bold tracking-tight tabular-nums transition-colors ${
                               isActive
                                 ? "text-hb-brand-text"
                                 : "text-hb-text-muted group-hover:text-hb-brand-text"
@@ -464,12 +459,15 @@ export function ShowroomTrustShowcase({
                           >
                             {String(index + 1).padStart(2, "0")}
                           </span>
-                          <h3 className="mt-1 text-hb-base lg:text-hb-lg font-bold text-hb-ink tracking-[-0.024em] leading-[1.28] break-keep">
+                          <span className="mt-0.5 block md:hidden text-hb-xs font-bold text-hb-ink tracking-[-0.02em] leading-[1.2] whitespace-nowrap truncate">
+                            {copy.mobileTabLabel}
+                          </span>
+                          <h3 className="hidden md:block mt-1 text-hb-base lg:text-hb-lg font-bold text-hb-ink tracking-[-0.024em] leading-[1.28] break-keep">
                             {step.shortTitle}
                           </h3>
                         </div>
 
-                        <div className="mt-2.5 pt-2 border-t border-hb-border flex items-center gap-1.5 text-hb-xs font-bold text-hb-trust">
+                        <div className="hidden md:flex mt-2.5 pt-2 border-t border-hb-border items-center gap-1.5 text-hb-xs font-bold text-hb-trust">
                           <Icon
                             d={ICON.check}
                             className="w-3.5 h-3.5 shrink-0 text-hb-trust"

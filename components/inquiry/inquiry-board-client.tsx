@@ -351,11 +351,14 @@ export function InquiryBoardClient({
     }
   };
 
-  const handleReplySubmit = async () => {
-    if (!selectedItem) return;
-    if (!replyContent.trim()) {
+  const handleReplySubmit = async (
+    replyTextOverride?: string
+  ): Promise<boolean> => {
+    if (!selectedItem) return false;
+    const finalReply = (replyTextOverride ?? replyContent).trim();
+    if (!finalReply) {
       toast.error("답변 내용을 입력해 주세요.");
-      return;
+      return false;
     }
     setIsReplying(true);
     try {
@@ -365,24 +368,27 @@ export function InquiryBoardClient({
         headers: { ...headers, "Content-Type": "application/json" },
         body: JSON.stringify({
           status: "답변완료",
-          admin_reply: replyContent.trim(),
+          admin_reply: finalReply,
         }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "답변 등록 실패");
 
       toast.success("답변이 등록되었습니다.");
+      setReplyContent(finalReply);
       setSelectedItem({
         ...selectedItem,
         status: "답변완료",
-        admin_reply: replyContent.trim(),
+        admin_reply: finalReply,
       });
       await loadData();
+      return true;
     } catch (error: unknown) {
       toast.error(
         "답변 등록 실패: " +
           (error instanceof Error ? error.message : "알 수 없는 오류")
       );
+      return false;
     } finally {
       setIsReplying(false);
     }

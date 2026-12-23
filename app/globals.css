@@ -1052,26 +1052,52 @@ body {
 
   .hb-slide-runway {
     position: relative;
-    height: 195vh;
+    height: 245svh;
   }
 
   .hb-slide-sticky {
     position: sticky;
-    top: 76px;
+    top: 64px;
     display: flex;
     flex-direction: column;
-    gap: 1.125rem;
-    padding-top: 0.375rem;
-    height: clamp(580px, calc(100dvh - 88px), 800px);
+    gap: 0.625rem;
+    padding-top: 0.125rem;
+    height: clamp(430px, calc(100dvh - 124px - env(safe-area-inset-bottom, 0px)), 560px);
   }
 
   .hb-slide-viewport {
     position: relative;
     flex: 1 1 0%;
-    min-height: 360px;
+    min-height: 0;
     width: 100%;
     overflow: hidden;
-    border-radius: 0.5rem;
+    border-radius: 0.375rem;
+  }
+
+  @media (min-width: 640px) {
+    .hb-slide-sticky {
+      top: 72px;
+      gap: 0.75rem;
+      height: clamp(490px, calc(100dvh - 140px - env(safe-area-inset-bottom, 0px)), 640px);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .hb-slide-runway {
+      height: 195vh;
+    }
+
+    .hb-slide-sticky {
+      top: 76px;
+      gap: 1.125rem;
+      padding-top: 0.375rem;
+      height: clamp(580px, calc(100dvh - 88px), 800px);
+    }
+
+    .hb-slide-viewport {
+      min-height: 360px;
+      border-radius: 0.5rem;
+    }
   }
 
   .hb-vslide-layer {

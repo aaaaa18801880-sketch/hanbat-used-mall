@@ -462,12 +462,16 @@ export default function IntegratedAdminDashboard() {
     }
   };
 
-  const handleSaveInquiryReply = async (inquiryId: string) => {
-    if (!replyDraft.trim()) {
+  const handleSaveInquiryReply = async (
+    inquiryId: string,
+    replyTextOverride?: string
+  ): Promise<boolean> => {
+    const finalReply = (replyTextOverride ?? replyDraft).trim();
+    if (!finalReply) {
       toast.error("답변 내용을 입력해 주세요.");
-      return;
+      return false;
     }
-    if (busyActionId) return;
+    if (busyActionId) return false;
     setBusyActionId(`inq-reply-${inquiryId}`);
     try {
       const headers = await getAdminAuthHeaders();
@@ -475,7 +479,7 @@ export default function IntegratedAdminDashboard() {
         method: "PATCH",
         headers: { ...headers, "Content-Type": "application/json" },
         body: JSON.stringify({
-          admin_reply: replyDraft.trim(),
+          admin_reply: finalReply,
           status: "답변완료",
         }),
       });
@@ -485,17 +489,19 @@ export default function IntegratedAdminDashboard() {
       setInquiries((prev) =>
         prev.map((row) =>
           row.id === inquiryId
-            ? { ...row, admin_reply: replyDraft.trim(), status: "답변완료" }
+            ? { ...row, admin_reply: finalReply, status: "답변완료" }
             : row
         )
       );
       setActiveReplyId(null);
       setReplyDraft("");
       toast.success("답변이 등록되고 '답변완료' 상태로 변경되었습니다.");
+      return true;
     } catch (err: unknown) {
       toast.error(
         err instanceof Error ? err.message : "답변 등록 중 오류가 발생했습니다."
       );
+      return false;
     } finally {
       setBusyActionId(null);
     }

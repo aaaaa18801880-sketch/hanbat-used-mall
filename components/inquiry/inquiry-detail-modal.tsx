@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import {
   STORE,
   telHref,
@@ -9,12 +9,23 @@ import {
   getInquiryTypeLabel,
   INQUIRY_ADMIN_STATUS_OPTIONS,
 } from "../../lib/site";
+import {
+  buildAdminReplySmsText,
+  buildAdminReplyTemplateText,
+  normalizeCustomerSmsPhone,
+} from "../../lib/admin-reply-sms";
 import { type BoardInquiryItem } from "../../lib/inquiry-board";
 import { Icon, ICON, Modal, SafeImg } from "../../lib/ui";
 import {
   INQUIRY_REPLY_TEMPLATES,
   StructuredInquiryCard,
 } from "./structured-inquiry-card";
+import {
+  AdminReplySmsMetaBar,
+  AdminSavedReplySmsActions,
+  copyAdminReplySmsText,
+  launchAdminReplyPhoneSms,
+} from "./reply-sms-actions";
 
 export function InquiryPasswordModal({
   open,
@@ -112,14 +123,18 @@ export function InquiryDetailModal({
   replyContent: string;
   isReplying: boolean;
   onChangeReply: (value: string) => void;
-  onReplySubmit: () => void;
+  onReplySubmit: (replyTextOverride?: string) => Promise<boolean> | void;
   onStatusUpdate: (id: string, nextStatus: string) => void;
   onOpenEdit: () => void;
   onDelete: () => void;
   onEnlargeImage: (url: string) => void;
   onClose: () => void;
 }) {
+  const [includeStoreSignature, setIncludeStoreSignature] = useState(true);
+
   if (!open || !item) return null;
+
+  const canSendCustomerSms = Boolean(normalizeCustomerSmsPhone(item.phone));
 
   const authorLabel =
     isAdmin || item.is_notice ? item.name : item.masked_name || maskName(item.name);
@@ -223,6 +238,13 @@ export function InquiryDetailModal({
               <p className="text-hb-sm text-hb-text-secondary whitespace-pre-wrap leading-relaxed">
                 {item.admin_reply}
               </p>
+              {isAdmin && !item.is_notice && (
+                <AdminSavedReplySmsActions
+                  phone={item.phone}
+                  customerName={item.name}
+                  replyText={item.admin_reply}
+                />
+              )}
             </div>
           )}
 
@@ -257,7 +279,11 @@ export function InquiryDetailModal({
                   <button
                     key={tpl.label}
                     type="button"
-                    onClick={() => onChangeReply(tpl.text)}
+                    onClick={() =>
+                      onChangeReply(
+                        buildAdminReplyTemplateText(tpl.text, item.name)
+                      )
+                    }
                     className="rounded border border-hb-border bg-white px-2.5 py-1 text-hb-xs font-semibold text-hb-ink hover:border-hb-ink transition-colors"
                   >
                     {tpl.label}
@@ -268,20 +294,74 @@ export function InquiryDetailModal({
               <textarea
                 value={replyContent}
                 onChange={(e) => onChangeReply(e.target.value)}
-                rows={3}
+                rows={5}
                 placeholder="고객에게 남길 답변 내용을 입력해 주세요."
                 aria-label="관리자 답변 입력"
-                className="hb-input text-hb-sm"
+                className="hb-input h-auto py-2.5 text-hb-sm leading-relaxed"
               />
-              <div className="flex justify-end">
+
+              <AdminReplySmsMetaBar
+                phone={item.phone}
+                customerName={item.name}
+                replyText={replyContent}
+                includeStoreSignature={includeStoreSignature}
+                onToggleStoreSignature={setIncludeStoreSignature}
+              />
+
+              <div className="flex flex-wrap items-center justify-end gap-2">
                 <button
                   type="button"
-                  onClick={onReplySubmit}
-                  disabled={isReplying}
-                  className="hb-btn-primary h-10 px-5 text-hb-sm"
+                  disabled={!replyContent.trim()}
+                  onClick={() => {
+                    void copyAdminReplySmsText({
+                      customerName: item.name,
+                      replyText: replyContent,
+                      includeStoreSignature,
+                    });
+                  }}
+                  className="hb-btn-outline h-10 px-3.5 text-hb-xs sm:text-hb-sm"
                 >
-                  {isReplying ? "저장 중..." : "답변 저장"}
+                  <Icon d={ICON.copy} className="w-4 h-4" />
+                  <span>문자 복사</span>
                 </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void onReplySubmit();
+                  }}
+                  disabled={isReplying || !replyContent.trim()}
+                  className="hb-btn-primary h-10 px-4 text-hb-xs sm:text-hb-sm"
+                >
+                  {isReplying ? "저장 중..." : "답변만 저장"}
+                </button>
+                {canSendCustomerSms && (
+                  <button
+                    type="button"
+                    disabled={isReplying || !replyContent.trim()}
+                    onClick={async () => {
+                      const formattedSms = buildAdminReplySmsText({
+                        customerName: item.name,
+                        replyText: replyContent,
+                        includeStoreSignature,
+                      });
+                      const saved = await onReplySubmit(formattedSms);
+                      if (saved !== false) {
+                        await launchAdminReplyPhoneSms({
+                          phone: item.phone,
+                          customerName: item.name,
+                          replyText: formattedSms,
+                          includeStoreSignature: false,
+                        });
+                      }
+                    }}
+                    className="hb-btn-accent h-10 px-4 text-hb-xs sm:text-hb-sm"
+                  >
+                    <Icon d={ICON.chat} className="w-4 h-4" />
+                    <span>
+                      {isReplying ? "저장 중..." : "답변 저장 + 문자 보내기"}
+                    </span>
+                  </button>
+                )}
               </div>
             </div>
           )}

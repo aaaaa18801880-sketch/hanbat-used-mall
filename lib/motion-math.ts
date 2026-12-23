@@ -54,6 +54,43 @@ export function computePinnedRunwayStep(
   return Math.min(stepCount - 1, Math.floor(clamped * stepCount));
 }
 
+/**
+ * 고정(pinned) 스크롤 런웨이에서 특정 단계로 이동할 목표 문서 scrollY(px) 계산
+ */
+export function computePinnedRunwayTargetScrollY(params: {
+  runwayTopDoc: number;
+  runwayHeight: number;
+  stickyHeight: number;
+  stickyTopPx: number;
+  stepIndex: number;
+  stepCount: number;
+}): number {
+  const {
+    runwayTopDoc,
+    runwayHeight,
+    stickyHeight,
+    stickyTopPx,
+    stepIndex,
+    stepCount,
+  } = params;
+  if (
+    !Number.isFinite(runwayTopDoc) ||
+    !Number.isFinite(runwayHeight) ||
+    !Number.isFinite(stickyHeight) ||
+    !Number.isFinite(stickyTopPx) ||
+    stepCount <= 1
+  ) {
+    return 0;
+  }
 
+  const clampedIndex = Math.max(0, Math.min(stepCount - 1, stepIndex));
+  const travel = Math.max(1, runwayHeight - stickyHeight);
+  const targetProgress =
+    clampedIndex === 0
+      ? 0.02
+      : clampedIndex === stepCount - 1
+        ? 0.94
+        : (clampedIndex + 0.5) / stepCount;
 
-
+  return Math.max(0, Math.round(runwayTopDoc - stickyTopPx + targetProgress * travel));
+}
