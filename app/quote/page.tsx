@@ -24,7 +24,7 @@ export const revalidate = 7200;
 
 export const metadata: Metadata = {
   title: "온라인 셀프견적 · PDF 견적서 발급",
-  description: `대전 ${STORE.name} 판매 중인 가정용·업소용 실매물을 직접 담아 온라인 견적서를 즉시 확인하고 PDF 다운로드·인쇄·카카오톡·문자로 간편하게 전송하세요.`,
+  description: `대전 ${STORE.name}(${STORE.since}년 개업) 직영 매장의 가정용·업소용 중고가전 실매물을 직접 담아 온라인 견적서를 즉시 만들고, PDF 다운로드·인쇄·카카오톡·문자 전송 및 사업자 전자세금계산서 상담까지 한 번에 진행하세요.`,
   alternates: {
     canonical: `${STORE.url}/quote`,
   },
@@ -34,8 +34,7 @@ export const metadata: Metadata = {
     url: `${STORE.url}/quote`,
     siteName: STORE.name,
     title: `온라인 셀프견적 · PDF 견적서 발급 | ${STORE.name}`,
-    description:
-      "원하는 중고가전·업소용 주방기기를 담아 견적서 PDF 다운로드 및 카카오톡·문자 전송까지 한 번에 진행하세요.",
+    description: `대전 ${STORE.name} 직영 매장 실매물을 담아 온라인 견적서를 즉시 생성하고 PDF 다운로드·인쇄·카카오톡·문자 전송 및 전자세금계산서 상담까지 한 번에 진행하세요.`,
     images: [
       {
         url: `${STORE.url}/store-exterior.jpg`,

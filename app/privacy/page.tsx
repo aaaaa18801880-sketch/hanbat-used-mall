@@ -6,13 +6,13 @@ import { SiteHeader, SiteFooter, MobileCtaBar } from "../../lib/ui";
 
 export const metadata: Metadata = {
   title: "개인정보처리방침",
-  description: `${STORE.name} 홈페이지의 고객 상담 및 매입 견적 신청 관련 개인정보 수집·이용 및 보호 방침 안내입니다.`,
+  description: `대전 ${STORE.name}(hanbatmall.com) 홈페이지의 중고가전 구매·방문 매입 견적 상담, 비밀글 본인 확인, 첨부 사진 비공개 관리, 개인정보 수집·이용 목적과 보유·파기 절차 및 보호책임자 안내를 투명하게 공개하는 개인정보처리방침입니다.`,
   alternates: {
     canonical: "/privacy",
   },
   openGraph: {
     title: `개인정보처리방침 | ${STORE.name}`,
-    description: `${STORE.name} 홈페이지의 고객 상담 및 매입 견적 신청 관련 개인정보 수집·이용 및 보호 방침 안내입니다.`,
+    description: `대전 ${STORE.name}(hanbatmall.com) 홈페이지의 중고가전 구매·방문 매입 견적 상담, 비밀글 본인 확인, 첨부 사진 비공개 관리, 개인정보 수집·이용 목적과 보유·파기 절차 및 보호책임자 안내를 투명하게 공개하는 개인정보처리방침입니다.`,
     url: "/privacy",
     type: "website",
   },

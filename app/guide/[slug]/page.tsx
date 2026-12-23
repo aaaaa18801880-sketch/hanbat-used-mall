@@ -44,6 +44,7 @@ import {
   getGuideRecommendedProducts,
 } from "../../../lib/guide-cache";
 import { resolveGuideThumbnail } from "../../../lib/guides/thumbnails";
+import { buildGuideMetaDescription } from "../../../lib/guides/meta";
 import { getGuideConversionContext } from "../../../lib/guides/conversion";
 import { GuideShareButton } from "../../../components/guide/guide-share-button";
 import { GuideThumbnailImage } from "../../../components/guide/guide-thumbnail-image";
@@ -72,10 +73,11 @@ export async function generateMetadata({
 
   const canonicalUrl = `${STORE.url}/guide/${article.slug}`;
   const resolvedThumb = resolveGuideThumbnail(article);
+  const metaDescription = buildGuideMetaDescription(article);
 
   return {
     title: article.title,
-    description: article.summary,
+    description: metaDescription,
     keywords: [...article.keywords, STORE.name],
     robots: {
       index: true,
@@ -97,7 +99,7 @@ export async function generateMetadata({
       url: canonicalUrl,
       siteName: STORE.name,
       title: `${article.title} | ${STORE.name}`,
-      description: article.summary,
+      description: metaDescription,
       publishedTime: article.updatedAt,
       modifiedTime: article.updatedAt,
       images: [
@@ -112,7 +114,7 @@ export async function generateMetadata({
     twitter: {
       card: "summary_large_image",
       title: `${article.title} | ${STORE.name}`,
-      description: article.summary,
+      description: metaDescription,
       images: [`${STORE.url}${resolvedThumb.src}`],
     },
   };
