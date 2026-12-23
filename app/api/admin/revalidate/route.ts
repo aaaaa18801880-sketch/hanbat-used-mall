@@ -6,6 +6,7 @@ import {
   getClientIp,
   verifyAdminRequest,
 } from "../../../../lib/server-security";
+import { submitIndexNowUrls } from "../../../../lib/indexnow";
 
 export const runtime = "nodejs";
 
@@ -83,10 +84,16 @@ export async function POST(req: NextRequest) {
       console.error("[revalidate] 캐시 재검증 실패:", e);
     }
 
+    let indexNowResult = null;
+    if (scope === "product" || scope === "all") {
+      indexNowResult = await submitIndexNowUrls(paths);
+    }
+
     return NextResponse.json({
       success: true,
       scope,
       revalidated: paths,
+      ...(indexNowResult ? { indexNow: indexNowResult } : {}),
     });
   } catch (err: unknown) {
     console.error("[revalidate] 요청 처리 실패:", err);

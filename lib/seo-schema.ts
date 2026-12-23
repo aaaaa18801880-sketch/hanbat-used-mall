@@ -154,6 +154,25 @@ export function buildWebsiteJsonLd() {
   };
 }
 
+export function buildStoreSameAsUrls(): string[] {
+  const kakaoMapUrl = `https://map.kakao.com/link/map/${STORE.kakaoPlaceId}`;
+  const googleMapUrl = (process.env.NEXT_PUBLIC_GOOGLE_MAP_URL || "").trim();
+  const bingPlacesUrl = (process.env.NEXT_PUBLIC_BING_PLACES_URL || "").trim();
+  const extras = [googleMapUrl, bingPlacesUrl].filter((url) =>
+    /^https:\/\//i.test(url)
+  );
+  return Array.from(
+    new Set([
+      STORE.cafe,
+      STORE.kakaoChannel,
+      STORE.naverMap,
+      kakaoMapUrl,
+      STORE.daangnLocalProfile,
+      ...extras,
+    ])
+  );
+}
+
 /**
  * 루트 레이아웃용 공식 Organization & Brand 로고 구조화 데이터
  */
@@ -175,12 +194,7 @@ export function buildOrganizationJsonLd() {
     },
     image: `${STORE.url}/store-exterior.jpg`,
     telephone: STORE.tel,
-    sameAs: [
-      STORE.cafe,
-      STORE.kakaoChannel,
-      STORE.naverMap,
-      STORE.daangnLocalProfile,
-    ],
+    sameAs: buildStoreSameAsUrls(),
   };
 }
 
@@ -327,12 +341,7 @@ export function buildLocalBusinessJsonLd() {
         closes: "19:00",
       },
     ],
-    sameAs: [
-      STORE.cafe,
-      STORE.kakaoChannel,
-      STORE.naverMap,
-      STORE.daangnLocalProfile,
-    ],
+    sameAs: buildStoreSameAsUrls(),
   };
 }
 

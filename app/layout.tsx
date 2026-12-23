@@ -117,6 +117,11 @@ export const metadata: Metadata = {
         "28b921dfd15b72fe192b25063353615683ea4864",
         "18fc4bff1ce2a4a8965886616fecc19b2da42ae7",
       ],
+      ...(process.env.NEXT_PUBLIC_BING_VERIFICATION?.trim()
+        ? {
+            "msvalidate.01": process.env.NEXT_PUBLIC_BING_VERIFICATION.trim(),
+          }
+        : {}),
     },
   },
 };

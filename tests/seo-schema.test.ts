@@ -5,6 +5,9 @@ import {
   buildBuybackServiceJsonLd,
   buildHomeFaqJsonLd,
   buildLlmsProcessMarkdown,
+  buildOrganizationJsonLd,
+  buildLocalBusinessJsonLd,
+  buildStoreSameAsUrls,
   HOME_SCHEMA_FAQS,
 } from "../lib/seo-schema";
 import { STORE } from "../lib/site";
@@ -55,4 +58,30 @@ test("buildLlmsProcessMarkdown exposes authentic 4-step workflow without AI slop
   assert.ok(md.includes("3. **배송 전 작동 점검"));
   assert.ok(md.includes("4. **직배송·설치·A/S"));
   assert.equal(BANNED_CLAIMS.test(md), false);
+});
+
+test("buildStoreSameAsUrls includes KakaoMap and conditionally accepts https Google/Bing map URLs", () => {
+  const prevGoogle = process.env.NEXT_PUBLIC_GOOGLE_MAP_URL;
+  const prevBing = process.env.NEXT_PUBLIC_BING_PLACES_URL;
+  try {
+    delete process.env.NEXT_PUBLIC_GOOGLE_MAP_URL;
+    delete process.env.NEXT_PUBLIC_BING_PLACES_URL;
+    const base = buildStoreSameAsUrls();
+    assert.ok(base.includes(`https://map.kakao.com/link/map/${STORE.kakaoPlaceId}`));
+    assert.ok(base.includes(STORE.naverMap));
+    assert.ok(base.includes(STORE.daangnLocalProfile));
+    assert.deepEqual(buildOrganizationJsonLd().sameAs, base);
+    assert.deepEqual(buildLocalBusinessJsonLd().sameAs, base);
+
+    process.env.NEXT_PUBLIC_GOOGLE_MAP_URL = "https://maps.app.goo.gl/example";
+    process.env.NEXT_PUBLIC_BING_PLACES_URL = "javascript:alert(1)";
+    const expanded = buildStoreSameAsUrls();
+    assert.ok(expanded.includes("https://maps.app.goo.gl/example"));
+    assert.equal(expanded.includes("javascript:alert(1)"), false);
+  } finally {
+    if (prevGoogle === undefined) delete process.env.NEXT_PUBLIC_GOOGLE_MAP_URL;
+    else process.env.NEXT_PUBLIC_GOOGLE_MAP_URL = prevGoogle;
+    if (prevBing === undefined) delete process.env.NEXT_PUBLIC_BING_PLACES_URL;
+    else process.env.NEXT_PUBLIC_BING_PLACES_URL = prevBing;
+  }
 });

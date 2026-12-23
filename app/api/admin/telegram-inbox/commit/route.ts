@@ -1,6 +1,7 @@
 // 파일 경로: app/api/admin/telegram-inbox/commit/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { submitIndexNowUrls } from "../../../../../lib/indexnow";
 import { createAnonServerClient } from "../../../../../lib/supabase";
 import {
   extractStorageFilesByBucket,
@@ -532,6 +533,14 @@ export async function POST(req: NextRequest) {
       } catch (e) {
         console.error("[telegram-inbox/commit] 캐시 재검증 경고:", e);
       }
+
+      const publishedId =
+        insertedProd && typeof insertedProd === "object" && "id" in insertedProd
+          ? String(insertedProd.id)
+          : "";
+      await submitIndexNowUrls(
+        publishedId ? ["/", "/gallery", `/${publishedId}`] : ["/", "/gallery"]
+      );
     }
 
     return NextResponse.json({
