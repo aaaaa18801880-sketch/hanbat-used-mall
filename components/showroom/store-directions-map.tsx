@@ -84,7 +84,7 @@ function MapQuickAddressBar({
         {showNavLinks && (
           <>
             <a
-              href={STORE_NAVIGATION.naverMap}
+              href={STORE_NAVIGATION.naverTo}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex h-7 items-center gap-1 rounded-lg border border-emerald-400/50 bg-emerald-500/20 px-2.5 text-hb-xs font-bold text-emerald-200 hover:bg-emerald-500/30 transition-colors whitespace-nowrap"
@@ -783,7 +783,7 @@ export function StoreDirectionsModal({
             {/* 실제 골목 진입 사진 3칸과 동일한 너비의 내비게이션 3사 버튼 */}
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-2.5 pt-1">
               <a
-                href={STORE_NAVIGATION.naverMap}
+                href={STORE_NAVIGATION.naverTo}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-hb-trust/25 bg-hb-trust-soft px-3 text-hb-xs sm:text-hb-sm font-bold text-hb-trust whitespace-nowrap transition-colors hover:border-hb-trust hover:bg-hb-trust hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-trust [touch-action:manipulation]"

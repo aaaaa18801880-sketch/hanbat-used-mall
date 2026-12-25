@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   STORE,
+  STORE_NAVIGATION,
   STORE_MERCHANT_POLICY,
   NAVER_WCS_ACCOUNT_ID,
   mapEventToNaverConversion,
@@ -68,6 +69,22 @@ describe("lib/site 도메인 파서·검증·SSOT 테스트", () => {
     const fridgeWarranty = getCategoryWarrantyInfo("냉장고");
     assert.match(fridgeWarranty.shortLabel, /4개월/);
     assert.doesNotMatch(fridgeWarranty.shortLabel, /계약별/);
+
+    const encodedName = encodeURIComponent(STORE.name);
+    assert.ok(
+      STORE_NAVIGATION.naverTo.startsWith("https://map.naver.com/p/directions/-/"),
+      "네이버 길찾기 URL이 도착지 자동 설정 경로여야 합니다."
+    );
+    assert.ok(STORE_NAVIGATION.naverTo.includes(`,${encodedName},${STORE.naverPlaceId},PLACE_POI/-/car`));
+    assert.equal(
+      STORE_NAVIGATION.kakaoTo,
+      `https://map.kakao.com/link/to/${encodedName},${STORE.geo.lat},${STORE.geo.lng}`
+    );
+    assert.ok(STORE_NAVIGATION.tmapUrl.startsWith("tmap://route?"));
+    assert.ok(STORE_NAVIGATION.tmapUrl.includes(`rGoName=${encodedName}`));
+    assert.ok(STORE_NAVIGATION.tmapUrl.includes(`rGoX=${STORE.geo.lng}&rGoY=${STORE.geo.lat}`));
+    assert.ok(STORE_NAVIGATION.tmapUrl.includes(`goalname=${encodedName}`));
+    assert.ok(STORE_NAVIGATION.tmapUrl.includes(`goalx=${STORE.geo.lng}&goaly=${STORE.geo.lat}`));
   });
 
   it("전화번호 포맷팅·검증·마스킹이 정상 동작한다", () => {

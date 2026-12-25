@@ -241,7 +241,7 @@ export function HomeLocationInquirySection({
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <a
-                  href={STORE.naverMap}
+                  href={STORE_NAVIGATION.naverTo}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex h-10 items-center justify-center gap-1 rounded border border-hb-border bg-hb-canvas px-3 text-hb-xs font-semibold text-hb-ink whitespace-nowrap transition-[border-color,background-color,color,transform] duration-150 hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"

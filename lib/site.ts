@@ -24,6 +24,7 @@ export const STORE = {
   kakaoChat: "https://pf.kakao.com/_XmyrX/chat",
   cafe: "https://cafe.naver.com/hanbatmall",
   naverMap: "https://naver.me/F5DkWQ4z",
+  naverPlaceId: "1064768139",
   kakaoPlaceId: "2085879720",
   // 매장 앞 진입 골목 끝 도착 좌표 (푸르지오 단지·중촌고가교 오인식 방지 · 주공하나마트 옆 철길 북측 골목 323m 직진 기준)
   geo: { lat: 36.34328, lng: 127.40808 },
@@ -1697,14 +1698,29 @@ export async function copyQuoteBasketText(
   return false;
 }
 
+function toWebMercator(lat: number, lng: number): { x: string; y: string } {
+  const originShift = Math.PI * 6378137;
+  const x = (lng * originShift) / 180;
+  const y =
+    ((Math.log(Math.tan(((90 + lat) * Math.PI) / 360)) / (Math.PI / 180)) *
+      originShift) /
+    180;
+  return { x: x.toFixed(7), y: y.toFixed(7) };
+}
+
+const STORE_MERCATOR = toWebMercator(STORE.geo.lat, STORE.geo.lng);
+const ENCODED_STORE_NAME = encodeURIComponent(STORE.name);
+
 /**
  * 오프라인 직영 쇼룸 길찾기 및 층별 안내 단일 출처 (SSOT)
+ * - naverTo / kakaoTo / tmapUrl 모두 도착지를 매장(한밭중고전자 · 진입 골목 끝 좌표)으로 자동 설정
  */
 export const STORE_NAVIGATION = {
   naverMap: STORE.naverMap,
+  naverTo: `https://map.naver.com/p/directions/-/${STORE_MERCATOR.x},${STORE_MERCATOR.y},${ENCODED_STORE_NAME},${STORE.naverPlaceId},PLACE_POI/-/car`,
   kakaoMap: `https://map.kakao.com/link/map/${STORE.kakaoPlaceId}`,
-  kakaoTo: `https://map.kakao.com/link/to/${encodeURIComponent(STORE.name)},${STORE.geo.lat},${STORE.geo.lng}`,
-  tmapUrl: `tmap://route?rGoName=${encodeURIComponent(STORE.name)}&rGoX=${STORE.geo.lng}&rGoY=${STORE.geo.lat}`,
+  kakaoTo: `https://map.kakao.com/link/to/${ENCODED_STORE_NAME},${STORE.geo.lat},${STORE.geo.lng}`,
+  tmapUrl: `tmap://route?referrer=com.skt.Tmap&rGoName=${ENCODED_STORE_NAME}&rGoX=${STORE.geo.lng}&rGoY=${STORE.geo.lat}&goalname=${ENCODED_STORE_NAME}&goalx=${STORE.geo.lng}&goaly=${STORE.geo.lat}`,
   roadAddress: STORE.roadAddress,
   jibunAddress: STORE.jibunAddress,
   addressNote: STORE.addressNote,
