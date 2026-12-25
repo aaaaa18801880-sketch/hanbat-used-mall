@@ -3,7 +3,13 @@
 import React, { useState, useEffect, useRef, useCallback, useSyncExternalStore } from "react";
 import toast from "react-hot-toast";
 import { ICON, Icon } from "../../lib/icons";
-import { isChristmasHolidaySeason } from "../../lib/holiday-season";
+import {
+  isChristmasHolidaySeason,
+  useHolidaySeasonTheme,
+} from "../../lib/holiday-season";
+import {
+  StandingRedSheepSvg,
+} from "../home/christmas-holiday-decor";
 import {
   STORE,
   buildQuoteBasketSmsBody,
@@ -174,20 +180,24 @@ export function HanbatBrandLogo({
   dark?: boolean;
   size?: "default" | "compact";
 }) {
-  const holidayActive = isChristmasHolidaySeason();
+  const season = useHolidaySeasonTheme();
+  const isChristmas = season === "christmas";
+  const isNewYear = season === "new-year";
   const primaryInk = dark ? "#FFFFFF" : "#17212D";
-  const accentFill = holidayActive
+  const accentFill = isChristmas
     ? dark
       ? "#22C55E"
       : "#15803D"
+    : isNewYear
+    ? "#D97706"
     : dark
-      ? "#F58458"
-      : "#E8521A";
+    ? "#F58458"
+    : "#E8521A";
 
   return (
     <span className="inline-flex items-center gap-2 sm:gap-2.5 select-none whitespace-nowrap shrink-0">
       <span className="relative inline-flex shrink-0">
-        {holidayActive && (
+        {isChristmas && (
           <SantaHatSvg
             flip
             className={
@@ -213,16 +223,23 @@ export function HanbatBrandLogo({
           <rect x="11" y="17.5" width="18" height="7" fill={primaryInk} />
           <rect x="26" y="17.5" width="9" height="17.5" rx="1" fill={primaryInk} />
           <rect x="26" y="5" width="9" height="9" rx="1" fill={accentFill} />
-          {holidayActive && (
+          {isChristmas && (
             <>
               {/* 우상단 정사각 블록을 미니 선물상자 리본으로 연출 */}
               <rect x="29.6" y="5" width="1.8" height="9" fill="#FACC15" />
               <rect x="26" y="8.6" width="9" height="1.8" fill="#FACC15" />
             </>
           )}
+          {isNewYear && (
+            <>
+              {/* 우상단 정사각 블록을 붉은 해돋이 인장 문양으로 연출 */}
+              <circle cx="30.5" cy="9.5" r="2.7" fill="#FEF3C7" />
+              <circle cx="30.5" cy="9.5" r="1.4" fill="#C81E2B" />
+            </>
+          )}
         </svg>
       </span>
-      <span className="relative inline-flex items-center gap-1">
+      <span className="relative inline-flex items-center gap-1.5">
         <span
           className={`font-display font-bold tracking-[-0.034em] leading-none transition-colors duration-200 ${
             size === "compact"
@@ -232,7 +249,7 @@ export function HanbatBrandLogo({
         >
           {STORE.name}
         </span>
-        {holidayActive && (
+        {isChristmas && (
           <svg
             viewBox="0 0 18 18"
             fill="none"
@@ -256,6 +273,15 @@ export function HanbatBrandLogo({
               fill="#EAB308"
             />
           </svg>
+        )}
+        {isNewYear && (
+          <span className="inline-flex items-center gap-1.5 pl-1.5 border-l border-white/25">
+            <StandingRedSheepSvg
+              width={size === "compact" ? 36 : 42}
+              height={size === "compact" ? 30 : 35}
+              className="shrink-0 drop-shadow-sm"
+            />
+          </span>
         )}
       </span>
     </span>

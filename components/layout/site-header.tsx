@@ -14,7 +14,7 @@ import {
   closeTopLayerElement,
   isOutsideDialogBounds,
 } from "./ui-primitives";
-import { isChristmasHolidaySeason } from "../../lib/holiday-season";
+import { useHolidaySeasonTheme } from "../../lib/holiday-season";
 import {
   ChristmasGarlandLights,
   ChristmasHeaderOrnaments,
@@ -102,11 +102,12 @@ export function SiteHeader({
     getServerScrollSnapshot
   );
 
-  const holidayActive = isChristmasHolidaySeason();
+  const holidayTheme = useHolidaySeasonTheme();
+  const isNewYearTheme = holidayTheme === "new-year";
   const isTransparentHero = overlayHero && !isScrolled && !allCategoryOpen;
   const isDarkHeroOverlay = isTransparentHero && heroTone === "dark";
-  const isHolidayHeader = holidayActive && !isTransparentHero;
-  const isChristmasHomeCta = holidayActive && pathname === "/";
+  const isHolidayHeader = holidayTheme !== "none" && !isTransparentHero;
+  const isSeasonalHomeCta = holidayTheme !== "none" && pathname === "/";
 
   useEffect(() => {
     const drawer = drawerRef.current;
@@ -211,7 +212,11 @@ export function SiteHeader({
   const headerSurfaceClass = isTransparentHero
     ? "bg-transparent border-b border-transparent"
     : isHolidayHeader
-    ? isScrolled
+    ? isNewYearTheme
+      ? isScrolled
+        ? "hb-newyear-header-row1-scrolled"
+        : "hb-newyear-header-row1"
+      : isScrolled
       ? "hb-christmas-header-row1-scrolled"
       : "hb-christmas-header-row1"
     : isScrolled
@@ -383,12 +388,14 @@ export function SiteHeader({
                 });
               }}
               className={
-                isChristmasHomeCta
-                  ? "hidden lg:inline-flex hb-christmas-cta h-9 px-4 text-hb-sm font-bold tracking-[-0.012em] whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.98] [touch-action:manipulation]"
+                isSeasonalHomeCta
+                  ? `hidden lg:inline-flex ${
+                      isNewYearTheme ? "hb-newyear-cta" : "hb-christmas-cta"
+                    } h-9 px-4 text-hb-sm font-bold tracking-[-0.012em] whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.98] [touch-action:manipulation]`
                   : "hidden lg:inline-flex hb-btn-primary h-9 px-4 text-hb-sm font-semibold tracking-[-0.012em] whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.98] [touch-action:manipulation]"
               }
             >
-              {isChristmasHomeCta && (
+              {isSeasonalHomeCta && !isNewYearTheme && (
                 <SantaHatSvg
                   width={24}
                   height={20}
@@ -450,7 +457,9 @@ export function SiteHeader({
         <div
           className={`hidden lg:block relative z-50 ${
             isHolidayHeader
-              ? "hb-christmas-header-row2"
+              ? isNewYearTheme
+                ? "hb-newyear-header-row2"
+                : "hb-christmas-header-row2"
               : "border-b border-hb-border bg-white"
           }`}
         >
@@ -596,7 +605,9 @@ export function SiteHeader({
         <div
           className={`relative md:hidden ${
             isHolidayHeader
-              ? "hb-christmas-header-mobile-search"
+              ? isNewYearTheme
+                ? "hb-newyear-header-mobile-search"
+                : "hb-christmas-header-mobile-search"
               : "border-b border-hb-border bg-white"
           }`}
         >

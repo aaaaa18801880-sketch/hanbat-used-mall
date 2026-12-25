@@ -2,9 +2,9 @@
 "use client";
 
 import React from "react";
-import { isChristmasHolidaySeason } from "../../lib/holiday-season";
+import { useHolidaySeasonTheme } from "../../lib/holiday-season";
 
-interface SnowFlakeSpec {
+interface DriftParticleSpec {
   left: string;
   size: number;
   duration: string;
@@ -13,7 +13,7 @@ interface SnowFlakeSpec {
   kind: "dot" | "crystal";
 }
 
-const HERO_SNOWFLAKES: readonly SnowFlakeSpec[] = [
+const HERO_PARTICLES: readonly DriftParticleSpec[] = [
   { left: "4%", size: 11, duration: "11s", delay: "-1.5s", opacity: 0.72, kind: "crystal" },
   { left: "11%", size: 5, duration: "8.5s", delay: "-4.2s", opacity: 0.65, kind: "dot" },
   { left: "18%", size: 13, duration: "13s", delay: "-7.1s", opacity: 0.62, kind: "crystal" },
@@ -29,7 +29,17 @@ const HERO_SNOWFLAKES: readonly SnowFlakeSpec[] = [
   { left: "95%", size: 10, duration: "11.2s", delay: "-2.7s", opacity: 0.7, kind: "crystal" },
 ];
 
-const AMBIENT_SNOWFLAKES: readonly SnowFlakeSpec[] = [
+const NEW_YEAR_HERO_MOTES: readonly DriftParticleSpec[] = [
+  { left: "8%", size: 10, duration: "16s", delay: "-2s", opacity: 0.55, kind: "crystal" },
+  { left: "22%", size: 4, duration: "14s", delay: "-5.5s", opacity: 0.62, kind: "dot" },
+  { left: "38%", size: 11, duration: "18s", delay: "-9s", opacity: 0.48, kind: "crystal" },
+  { left: "54%", size: 3.5, duration: "15s", delay: "-3s", opacity: 0.58, kind: "dot" },
+  { left: "69%", size: 10, duration: "17s", delay: "-11s", opacity: 0.52, kind: "crystal" },
+  { left: "83%", size: 4.5, duration: "13.5s", delay: "-6.5s", opacity: 0.64, kind: "dot" },
+  { left: "93%", size: 9, duration: "16.5s", delay: "-1.5s", opacity: 0.5, kind: "crystal" },
+];
+
+const AMBIENT_PARTICLES: readonly DriftParticleSpec[] = [
   { left: "3%", size: 10, duration: "17s", delay: "-2s", opacity: 0.42, kind: "crystal" },
   { left: "9%", size: 5, duration: "14s", delay: "-6s", opacity: 0.35, kind: "dot" },
   { left: "22%", size: 8, duration: "19s", delay: "-11s", opacity: 0.32, kind: "crystal" },
@@ -40,19 +50,19 @@ const AMBIENT_SNOWFLAKES: readonly SnowFlakeSpec[] = [
   { left: "96%", size: 11, duration: "16.5s", delay: "-8s", opacity: 0.44, kind: "crystal" },
 ];
 
-const HEADER_SNOWFLAKES: readonly SnowFlakeSpec[] = [
-  { left: "3%", size: 9, duration: "5.8s", delay: "-0.8s", opacity: 0.78, kind: "crystal" },
-  { left: "10%", size: 4, duration: "4.6s", delay: "-2.1s", opacity: 0.68, kind: "dot" },
-  { left: "19%", size: 8, duration: "6.4s", delay: "-3.4s", opacity: 0.74, kind: "crystal" },
-  { left: "28%", size: 3.5, duration: "4.9s", delay: "-1.3s", opacity: 0.62, kind: "dot" },
-  { left: "36%", size: 10, duration: "6.1s", delay: "-4.2s", opacity: 0.76, kind: "crystal" },
-  { left: "45%", size: 4, duration: "5.2s", delay: "-2.7s", opacity: 0.65, kind: "dot" },
-  { left: "54%", size: 8, duration: "6.6s", delay: "-0.5s", opacity: 0.72, kind: "crystal" },
-  { left: "63%", size: 4, duration: "4.8s", delay: "-3.1s", opacity: 0.66, kind: "dot" },
-  { left: "71%", size: 9, duration: "5.9s", delay: "-1.9s", opacity: 0.78, kind: "crystal" },
-  { left: "79%", size: 3.5, duration: "5.1s", delay: "-4.5s", opacity: 0.62, kind: "dot" },
-  { left: "87%", size: 10, duration: "6.3s", delay: "-2.4s", opacity: 0.75, kind: "crystal" },
-  { left: "95%", size: 4.5, duration: "4.7s", delay: "-1.1s", opacity: 0.7, kind: "dot" },
+const HEADER_PARTICLES: readonly DriftParticleSpec[] = [
+  { left: "3%", size: 9, duration: "5.8s", delay: "-0.8s", opacity: 0.8, kind: "crystal" },
+  { left: "10%", size: 4, duration: "4.6s", delay: "-2.1s", opacity: 0.7, kind: "dot" },
+  { left: "19%", size: 8, duration: "6.4s", delay: "-3.4s", opacity: 0.76, kind: "crystal" },
+  { left: "28%", size: 3.5, duration: "4.9s", delay: "-1.3s", opacity: 0.64, kind: "dot" },
+  { left: "36%", size: 10, duration: "6.1s", delay: "-4.2s", opacity: 0.78, kind: "crystal" },
+  { left: "45%", size: 4, duration: "5.2s", delay: "-2.7s", opacity: 0.66, kind: "dot" },
+  { left: "54%", size: 8, duration: "6.6s", delay: "-0.5s", opacity: 0.74, kind: "crystal" },
+  { left: "63%", size: 4, duration: "4.8s", delay: "-3.1s", opacity: 0.68, kind: "dot" },
+  { left: "71%", size: 9, duration: "5.9s", delay: "-1.9s", opacity: 0.8, kind: "crystal" },
+  { left: "79%", size: 3.5, duration: "5.1s", delay: "-4.5s", opacity: 0.64, kind: "dot" },
+  { left: "87%", size: 10, duration: "6.3s", delay: "-2.4s", opacity: 0.76, kind: "crystal" },
+  { left: "95%", size: 4.5, duration: "4.7s", delay: "-1.1s", opacity: 0.72, kind: "dot" },
 ];
 
 function SnowflakeCrystalSvg({ size }: { size: number }) {
@@ -76,22 +86,50 @@ function SnowflakeCrystalSvg({ size }: { size: number }) {
   );
 }
 
+function PlumPetalSvg({ size }: { size: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <path
+        d="M8 2.2C10.8 4.2 12.2 7.5 10.6 10.8C9.6 12.8 7.5 13.8 5.6 12.6C3.8 11.4 4.1 8.4 5.4 5.8C6.1 4.4 7 3.1 8 2.2Z"
+        fill="currentColor"
+      />
+      <circle cx="8" cy="8.2" r="1" fill="#FDE68A" />
+    </svg>
+  );
+}
+
 /**
- * 히어로 슬라이더 또는 페이지 가장자리에 부드럽게 내리는 순수 CSS 눈꽃 레이어
+ * 시즌별 부유 입자 레이어
+ * - 크리스마스: 헤더·히어로·배경 눈꽃 결정
+ * - 2027 붉은 양의 해 신년: 히어로 위로만 은은하게 흐르는 소량의 홍매화 꽃잎 & 금빛 먼지 (헤더·배경은 정갈하게 비움)
  */
 export function ChristmasSnowfall({
   variant = "hero",
 }: {
   variant?: "hero" | "ambient" | "header";
 }) {
-  if (!isChristmasHolidaySeason()) return null;
+  const theme = useHolidaySeasonTheme();
+  if (theme === "none") return null;
 
-  const flakes =
-    variant === "header"
-      ? HEADER_SNOWFLAKES
-      : variant === "hero"
-      ? HERO_SNOWFLAKES
-      : AMBIENT_SNOWFLAKES;
+  const isNewYear = theme === "new-year";
+  // 신년 고급화: 헤더와 전체 화면에는 산만한 눈/입자를 띄우지 않고 히어로에만 극소량의 홍매화·금빛 먼지 연출
+  if (isNewYear && variant !== "hero") return null;
+
+  const flakes = isNewYear
+    ? NEW_YEAR_HERO_MOTES
+    : variant === "header"
+    ? HEADER_PARTICLES
+    : variant === "hero"
+    ? HERO_PARTICLES
+    : AMBIENT_PARTICLES;
+
   const containerClass =
     variant === "header"
       ? "hb-snow-stage pointer-events-none absolute inset-0 z-0 overflow-hidden"
@@ -99,18 +137,19 @@ export function ChristmasSnowfall({
       ? "hb-snow-stage pointer-events-none absolute inset-0 z-10 overflow-hidden"
       : "hb-snow-stage pointer-events-none fixed inset-0 z-30 overflow-hidden";
 
-  const flakeClass =
-    variant === "header"
-      ? "hb-snowflake hb-snowflake-header"
-      : variant === "hero"
-      ? "hb-snowflake hb-snowflake-hero"
-      : "hb-snowflake hb-snowflake-ambient";
+  const flakeClass = isNewYear
+    ? "hb-snowflake hb-newyear-petal-hero"
+    : variant === "header"
+    ? "hb-snowflake hb-snowflake-header"
+    : variant === "hero"
+    ? "hb-snowflake hb-snowflake-hero"
+    : "hb-snowflake hb-snowflake-ambient";
 
   return (
     <div aria-hidden="true" className={containerClass}>
       {flakes.map((flake, idx) => (
         <span
-          key={`${variant}-${idx}`}
+          key={`${theme}-${variant}-${idx}`}
           className={flakeClass}
           style={{
             left: flake.left,
@@ -120,11 +159,19 @@ export function ChristmasSnowfall({
           }}
         >
           {flake.kind === "crystal" ? (
-            <SnowflakeCrystalSvg size={flake.size} />
+            isNewYear ? (
+              <PlumPetalSvg size={flake.size} />
+            ) : (
+              <SnowflakeCrystalSvg size={flake.size} />
+            )
           ) : (
             <span
-              className="block rounded-full bg-current"
-              style={{ width: flake.size, height: flake.size }}
+              className="block rounded-full"
+              style={{
+                width: flake.size,
+                height: flake.size,
+                backgroundColor: isNewYear ? "#FDE68A" : "currentColor",
+              }}
             />
           )}
         </span>
@@ -133,10 +180,7 @@ export function ChristmasSnowfall({
   );
 }
 
-/**
- * 헤더 하단에 은은하게 반짝이는 미니멀 홀리데이 전구 헤어라인 (1월 1일까지 자동 표시)
- */
-const GARLAND_BULBS = [
+const CHRISTMAS_GARLAND_BULBS = [
   { color: "#FDE047", delay: "0s" },
   { color: "#FFFFFF", delay: "0.7s" },
   { color: "#4ADE80", delay: "1.4s" },
@@ -157,8 +201,23 @@ const GARLAND_BULBS = [
   { color: "#FDE047", delay: "1.5s" },
 ] as const;
 
+/**
+ * 헤더 하단 마감 라인
+ * - 크리스마스: 반짝임 전구 스트립
+ * - 2027 붉은 양의 해: 크리스마스 전구 없이 3px 샴페인 골드·다홍 옻칠 레일 마감
+ */
 export function ChristmasGarlandLights() {
-  if (!isChristmasHolidaySeason()) return null;
+  const theme = useHolidaySeasonTheme();
+  if (theme === "none") return null;
+
+  if (theme === "new-year") {
+    return (
+      <div
+        aria-hidden="true"
+        className="hb-newyear-gold-rail pointer-events-none w-full"
+      />
+    );
+  }
 
   return (
     <div
@@ -166,9 +225,9 @@ export function ChristmasGarlandLights() {
       className="hb-christmas-garland pointer-events-none w-full overflow-hidden"
     >
       <div className="hb-container flex items-center justify-between px-4 sm:px-6 lg:px-8 xl:px-10">
-        {GARLAND_BULBS.map((bulb, i) => (
+        {CHRISTMAS_GARLAND_BULBS.map((bulb, i) => (
           <span
-            key={i}
+            key={`xmas-bulb-${i}`}
             className={`hb-christmas-bulb ${i % 2 === 1 ? "hidden sm:inline-block" : "inline-block"}`}
             style={{
               backgroundColor: bulb.color,
@@ -181,10 +240,11 @@ export function ChristmasGarlandLights() {
   );
 }
 
-/**
- * 섹션 배지/푸터 인사말용 미니멀 크리스마스 리스 · 별 SVG
- */
-export function ChristmasSparkleIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
+export function ChristmasSparkleIcon({
+  className = "h-3.5 w-3.5",
+}: {
+  className?: string;
+}) {
   return (
     <svg
       width="14"
@@ -203,7 +263,11 @@ export function ChristmasSparkleIcon({ className = "h-3.5 w-3.5" }: { className?
   );
 }
 
-export function ChristmasWreathIcon({ className = "h-5 w-5" }: { className?: string }) {
+export function ChristmasWreathIcon({
+  className = "h-5 w-5",
+}: {
+  className?: string;
+}) {
   return (
     <svg
       width="20"
@@ -236,11 +300,211 @@ export function ChristmasWreathIcon({ className = "h-5 w-5" }: { className?: str
 }
 
 /* ════════════════════════════════════════════════════════════
-   크리스마스 헤더 전용 미니 일러스트 참 SVG 10종
-   (트리·눈사람·종·선물·리본·쿠키·눈덮인 집·산타·케이크·겨울 귤)
+   2027 정미년(丁未年) 붉은 양의 해 — 고급 한국 신년 엠블럼 세트
    ════════════════════════════════════════════════════════════ */
 
-type CharmKey =
+/**
+ * 로고 옆·히어로 메달리온·푸터에 당당하게 서 있는 '붉은 양(丁未)' 전신 엠블럼 SVG
+ * - 풍성한 붉은 양털 실루엣 + 황금빛 나선형 양뿔 + 금빛 구름 받침
+ */
+export function StandingRedSheepSvg({
+  className = "",
+  width = 38,
+  height = 32,
+}: {
+  className?: string;
+  width?: number;
+  height?: number;
+}) {
+  return (
+    <svg
+      width={width}
+      height={height}
+      viewBox="0 0 48 40"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className={className}
+    >
+      {/* 은은한 새해 해돋이 금빛 후광 */}
+      <circle cx="17" cy="16" r="11.5" fill="#F59E0B" fillOpacity="0.16" />
+      <path
+        d="M6.5 34.5H41.5"
+        stroke="#FACC15"
+        strokeOpacity="0.55"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
+
+      {/* 뒤쪽 다리 2개 */}
+      <path
+        d="M21 26.5L20 33.8M34.5 26.5L35.4 33.8"
+        stroke="#7F1D1D"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      />
+      {/* 앞쪽 다리 2개 */}
+      <path
+        d="M17.2 26.2L16.2 34.2M31.2 26.4L32.1 34.2"
+        stroke="#450A0A"
+        strokeWidth="2.7"
+        strokeLinecap="round"
+      />
+      {/* 금빛 발굽 포인트 */}
+      <circle cx="16.2" cy="34.2" r="1.2" fill="#FDE68A" />
+      <circle cx="32.1" cy="34.2" r="1.2" fill="#FDE68A" />
+
+      {/* 동글동글 꼬리 */}
+      <circle cx="39.5" cy="21" r="3.1" fill="#DC2626" stroke="#FDE68A" strokeWidth="0.7" />
+
+      {/* 풍성한 붉은 양털 전신 몸통 (구름 곡선 레이어) */}
+      <path
+        d="M15.5 26.8C13.2 26.4 11.8 24.4 12.2 22C11.4 19.8 12.5 17.4 14.8 16.6C15.8 13.8 18.8 12.4 21.8 13.2C24 11.2 27.6 11.2 29.8 13.2C32.8 12.5 35.8 14.1 36.6 16.9C38.8 17.9 39.6 20.5 38.4 22.8C38.4 25.3 36.4 27 33.8 27C31.8 28.4 28.6 28.5 26.4 27.4C24.2 28.6 20.8 28.6 18.8 27.3C17.6 27.5 16.4 27.3 15.5 26.8Z"
+        fill="#C81E2B"
+        stroke="#FDE68A"
+        strokeWidth="0.95"
+        strokeLinejoin="round"
+      />
+      {/* 몸통 위 따뜻한 다홍·금빛 양털 하이라이트 */}
+      <path
+        d="M18.5 16.4C20.2 14.6 23.2 14.4 25.2 15.8C27.2 14.2 30.6 14.5 32.4 16.6"
+        stroke="#FB7185"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        opacity="0.85"
+      />
+      <path
+        d="M21 21.4C22.4 20.2 24.6 20.2 26 21.4C27.6 20.2 30 20.3 31.4 21.6"
+        stroke="#FDE68A"
+        strokeWidth="1.15"
+        strokeLinecap="round"
+        opacity="0.55"
+      />
+
+      {/* 목·얼굴 (우아하게 세운 고개, 좌측 전방 응시) */}
+      <ellipse
+        cx="12.6"
+        cy="17.8"
+        rx="5.4"
+        ry="4.8"
+        transform="rotate(-12 12.6 17.8)"
+        fill="#FEF3C7"
+        stroke="#D97706"
+        strokeWidth="0.9"
+      />
+      {/* 쫑긋한 귀 */}
+      <ellipse
+        cx="16.8"
+        cy="15.2"
+        rx="2.6"
+        ry="1.35"
+        transform="rotate(20 16.8 15.2)"
+        fill="#FCA5A5"
+        stroke="#991B1B"
+        strokeWidth="0.7"
+      />
+      {/* 이마 위 붉은 양털 갈기 */}
+      <circle cx="13.2" cy="12.6" r="2.7" fill="#DC2626" />
+      <circle cx="16.2" cy="13.2" r="2.6" fill="#EF4444" />
+      <circle cx="10.8" cy="13.4" r="2.1" fill="#E11D48" />
+
+      {/* 붉은 양의 상징: 우아하게 말린 황금빛 숫양 뿔 */}
+      <path
+        d="M15.4 12.2C16.8 8.2 21.4 7.4 22.8 10.6C23.8 13 21.6 15.6 19.2 15.1C17.8 14.8 17.4 13.4 18.4 12.4"
+        stroke="#FACC15"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M15.4 12.2C16.8 8.2 21.4 7.4 22.8 10.6"
+        stroke="#FEF9C3"
+        strokeWidth="0.9"
+        strokeLinecap="round"
+      />
+
+      {/* 또렷한 눈·온화한 코·볼터치 */}
+      <circle cx="10.6" cy="17.1" r="1.05" fill="#1C1917" />
+      <circle cx="10.2" cy="16.7" r="0.32" fill="#FFFFFF" />
+      <circle cx="12.6" cy="19.1" r="1.25" fill="#FB7185" fillOpacity="0.5" />
+      <path
+        d="M8.4 19.6C9.1 20.3 10.2 20.3 10.8 19.7"
+        stroke="#92400E"
+        strokeWidth="1"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+/**
+ * 한국 전통 인장(낙관) 스타일 '丁未' 정사각 도장 배지
+ */
+export function NewYearStampSeal({ size = 20 }: { size?: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      style={{ width: size, height: size }}
+      className="hb-newyear-seal inline-grid shrink-0 place-items-center rounded-[3px] font-display font-bold leading-none select-none"
+    >
+      丁未
+    </span>
+  );
+}
+
+/**
+ * 2행 서브 내비 중앙: 한국 백화점·갤러리 스타일의 정갈한 신년 인장 바
+ */
+export function NewYearHeaderSeal() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none hidden lg:inline-flex items-center gap-2 shrink-0 select-none"
+    >
+      <NewYearStampSeal size={21} />
+      <span className="hb-newyear-gold-text text-hb-xs font-semibold tracking-[0.08em] whitespace-nowrap">
+        2027 붉은 양의 해
+      </span>
+    </div>
+  );
+}
+
+/**
+ * 히어로 우상단 플로팅 '2027 정미년 붉은 양의 해' 옻칠 유리 메달리온
+ */
+export function NewYearHeroMedallion() {
+  const theme = useHolidaySeasonTheme();
+  if (theme !== "new-year") return null;
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none hidden sm:block absolute inset-x-0 top-5 lg:top-7 z-20"
+    >
+      <div className="hb-container flex justify-end">
+        <div className="hb-newyear-medallion inline-flex items-center gap-3 rounded-full pl-3 pr-4 py-1.5">
+          <StandingRedSheepSvg width={40} height={34} className="shrink-0" />
+          <div className="flex flex-col leading-tight">
+            <span className="inline-flex items-center gap-1.5">
+              <NewYearStampSeal size={17} />
+              <span className="hb-newyear-gold-text text-hb-xs font-bold tracking-[0.06em]">
+                2027 붉은 양의 해
+              </span>
+            </span>
+            <span className="mt-0.5 text-hb-xs font-medium text-white/85 whitespace-nowrap">
+              새해 복 많이 받으세요
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════
+   크리스마스 전용 헤더 미니 일러스트 참 SVG 10종 (12/31까지)
+   ════════════════════════════════════════════════════════════ */
+
+type ChristmasCharmKey =
   | "tree"
   | "snowman"
   | "bell"
@@ -256,7 +520,7 @@ function ChristmasCharmSvg({
   kind,
   size = 22,
 }: {
-  kind: CharmKey;
+  kind: ChristmasCharmKey;
   size?: number;
 }) {
   switch (kind) {
@@ -421,8 +685,8 @@ function ChristmasCharmSvg({
   }
 }
 
-const LEFT_HANGING_CHARMS: ReadonlyArray<{
-  kind: CharmKey;
+const CHRISTMAS_LEFT_HANGING: ReadonlyArray<{
+  kind: ChristmasCharmKey;
   cordPx: number;
   delay: string;
 }> = [
@@ -432,8 +696,8 @@ const LEFT_HANGING_CHARMS: ReadonlyArray<{
   { kind: "ribbon", cordPx: 14, delay: "0.4s" },
 ];
 
-const RIGHT_HANGING_CHARMS: ReadonlyArray<{
-  kind: CharmKey;
+const CHRISTMAS_RIGHT_HANGING: ReadonlyArray<{
+  kind: ChristmasCharmKey;
   cordPx: number;
   delay: string;
 }> = [
@@ -443,7 +707,7 @@ const RIGHT_HANGING_CHARMS: ReadonlyArray<{
   { kind: "tangerine", cordPx: 9, delay: "0.2s" },
 ];
 
-const SUBNAV_PARADE_CHARMS: readonly CharmKey[] = [
+const CHRISTMAS_SUBNAV_CHARMS: readonly ChristmasCharmKey[] = [
   "cake",
   "santa",
   "tree",
@@ -455,16 +719,18 @@ const SUBNAV_PARADE_CHARMS: readonly CharmKey[] = [
 ];
 
 /**
- * 1행 파인그린 헤더 좌/우 여백에 금실로 매달린 미니 크리스마스 오너먼트
+ * 1행 매달린 오너먼트는 크리스마스 전용으로만 렌더링 (신년 테마에서는 크리스마스 느낌 배제)
  */
 export function ChristmasHeaderOrnaments({
   side,
 }: {
   side: "left" | "right";
 }) {
-  if (!isChristmasHolidaySeason()) return null;
+  const theme = useHolidaySeasonTheme();
+  if (theme !== "christmas") return null;
 
-  const list = side === "left" ? LEFT_HANGING_CHARMS : RIGHT_HANGING_CHARMS;
+  const list =
+    side === "left" ? CHRISTMAS_LEFT_HANGING : CHRISTMAS_RIGHT_HANGING;
 
   return (
     <div
@@ -473,7 +739,7 @@ export function ChristmasHeaderOrnaments({
     >
       {list.map((item, idx) => (
         <span
-          key={`${side}-${item.kind}-${idx}`}
+          key={`xmas-${side}-${item.kind}-${idx}`}
           className={`hb-ornament-drop flex-col items-center ${
             idx >= 2 ? "hidden xl:flex" : "flex"
           }`}
@@ -493,19 +759,24 @@ export function ChristmasHeaderOrnaments({
 }
 
 /**
- * 2행 크랜베리 서브 내비 중앙 빈 공간에 배치되는 미니 홀리데이 참 라인
+ * 2행 중앙: 크리스마스는 미니 참 라인, 신년은 정갈한 '丁未 2027 붉은 양의 해' 낙관 인장
  */
 export function ChristmasSubnavCharms() {
-  if (!isChristmasHolidaySeason()) return null;
+  const theme = useHolidaySeasonTheme();
+  if (theme === "none") return null;
+
+  if (theme === "new-year") {
+    return <NewYearHeaderSeal />;
+  }
 
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none hidden lg:flex items-center gap-1.5 xl:gap-2 shrink-0 select-none opacity-95"
     >
-      {SUBNAV_PARADE_CHARMS.map((kind, idx) => (
+      {CHRISTMAS_SUBNAV_CHARMS.map((kind, idx) => (
         <span
-          key={`sub-${kind}-${idx}`}
+          key={`xmas-sub-${kind}-${idx}`}
           className={`hb-subnav-charm items-center justify-center drop-shadow-sm ${
             idx >= 4 ? "hidden xl:inline-flex" : "inline-flex"
           }`}

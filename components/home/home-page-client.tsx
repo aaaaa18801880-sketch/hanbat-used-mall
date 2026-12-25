@@ -50,7 +50,7 @@ import {
 } from "./home-location-inquiry-section";
 import { HeroPromoCarousel } from "./hero-promo-carousel";
 import { ChristmasSnowfall } from "./christmas-holiday-decor";
-import { isChristmasHolidaySeason } from "../../lib/holiday-season";
+import { useHolidaySeasonTheme } from "../../lib/holiday-season";
 import {
   summarizeHomeShowroomInventory,
 } from "../../lib/home-showroom-filter";
@@ -485,10 +485,14 @@ export default function Home({
     return () => window.removeEventListener("keydown", onKey);
   }, [lightbox, moveLightbox]);
 
-  const holidayActive = isChristmasHolidaySeason();
+  const holidayTheme = useHolidaySeasonTheme();
+  const holidayActive = holidayTheme !== "none";
 
   return (
-    <div className="min-h-screen flex flex-col bg-hb-canvas text-hb-ink">
+    <div
+      data-season={holidayTheme}
+      className="min-h-screen flex flex-col bg-hb-canvas text-hb-ink"
+    >
       {holidayActive && <ChristmasSnowfall variant="ambient" />}
 
       {/* [S0] 1440px 2단 실용 검색 · 전체 품목 헤더 (검색 시 판매 제품 /gallery로 바로 이동) */}

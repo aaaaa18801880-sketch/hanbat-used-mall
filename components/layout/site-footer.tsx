@@ -9,8 +9,10 @@ import { HanbatBrandLogo } from "./ui-primitives";
 import {
   ChristmasSparkleIcon,
   ChristmasWreathIcon,
+  NewYearStampSeal,
+  StandingRedSheepSvg,
 } from "../home/christmas-holiday-decor";
-import { isChristmasHolidaySeason } from "../../lib/holiday-season";
+import { useHolidaySeasonTheme } from "../../lib/holiday-season";
 import {
   QuoteBasketFloatingBar,
   FloatingQuickWing,
@@ -23,13 +25,15 @@ export function SiteFooter({
   isAdmin?: boolean;
   onAdminClick?: () => void;
 }) {
+  const holidayTheme = useHolidaySeasonTheme();
+
   return (
     <>
       <QuoteBasketFloatingBar />
       <FloatingQuickWing />
       <QuickInquiryModal />
       <footer className="relative bg-hb-ink text-white/85 mt-auto border-t border-white/10">
-        {isChristmasHolidaySeason() && (
+        {holidayTheme === "christmas" && (
           <div className="hb-footer-holiday-bar">
             <div className="hb-container py-2.5 flex flex-wrap items-center justify-center gap-2 text-center text-hb-xs sm:text-hb-sm font-medium text-white/90">
               <ChristmasWreathIcon className="h-4 w-4 shrink-0" />
@@ -37,6 +41,17 @@ export function SiteFooter({
                 따뜻한 연말과 희망찬 새해 되세요 — {STORE.name} 임직원 일동
               </span>
               <ChristmasSparkleIcon className="h-3.5 w-3.5 shrink-0" />
+            </div>
+          </div>
+        )}
+        {holidayTheme === "new-year" && (
+          <div className="hb-footer-newyear-bar">
+            <div className="hb-container py-3 flex flex-wrap items-center justify-center gap-2.5 text-center text-hb-xs sm:text-hb-sm font-medium text-white/95">
+              <StandingRedSheepSvg width={32} height={27} className="shrink-0" />
+              <NewYearStampSeal size={18} />
+              <span className="break-keep">
+                2027 정미년(丁未年) 붉은 양의 해 · 새해 복 많이 받으시고 건강과 평안이 가득하세요 — {STORE.name}
+              </span>
             </div>
           </div>
         )}

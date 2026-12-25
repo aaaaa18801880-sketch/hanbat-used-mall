@@ -19,7 +19,10 @@ import {
 import { Icon, ICON } from "../../lib/icons";
 import { computeScrollParallaxOffset } from "../../lib/motion-math";
 import { trackEvent } from "../../lib/site";
-import { ChristmasSnowfall } from "./christmas-holiday-decor";
+import {
+  ChristmasSnowfall,
+  NewYearHeroMedallion,
+} from "./christmas-holiday-decor";
 
 const AUTOPLAY_INTERVAL_MS = 5800;
 const DRAG_ACTIVATION_PX = 8;
@@ -490,6 +493,7 @@ export function HeroPromoCarousel({
 
           {/* 모바일·데스크톱 텍스트 보호 소프트 스크림 */}
           <ChristmasSnowfall variant="hero" />
+          <NewYearHeroMedallion />
           <div
             className="pointer-events-none absolute inset-0 sm:hidden"
             style={scrims.mobileBackdropStyle}
