@@ -563,7 +563,7 @@ export default function Home({
                   </span>
                 }
               />
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 shrink-0 text-hb-xs sm:text-hb-sm">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <a
                   href={STORE.naverMap}
                   target="_blank"
@@ -574,14 +574,11 @@ export default function Home({
                       location: "home_reviews_section",
                     })
                   }
-                  className="inline-flex items-center gap-1 rounded font-semibold text-hb-ink hover:text-hb-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 transition-colors whitespace-nowrap [touch-action:manipulation]"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-hb-border-strong bg-white px-3.5 text-hb-xs sm:text-hb-sm font-semibold text-hb-ink hover:border-hb-ink transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 >
                   <span>네이버 지도 리뷰</span>
                   <Icon d={ICON.external} className="w-3.5 h-3.5 text-hb-text-muted" />
                 </a>
-                <span className="text-hb-border-strong" aria-hidden="true">
-                  |
-                </span>
                 <a
                   href={STORE.daangnLocalProfile}
                   target="_blank"
@@ -592,26 +589,16 @@ export default function Home({
                       location: "home_reviews_section",
                     })
                   }
-                  className="inline-flex items-center gap-1 rounded font-semibold text-hb-ink hover:text-hb-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 transition-colors whitespace-nowrap [touch-action:manipulation]"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-hb-border-strong bg-white px-3.5 text-hb-xs sm:text-hb-sm font-semibold text-hb-ink hover:border-hb-ink transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 >
                   <span>당근 비즈 후기</span>
                   <Icon d={ICON.external} className="w-3.5 h-3.5 text-hb-text-muted" />
                 </a>
-                {reviews.length > 0 && (
-                  <>
-                    <span className="text-hb-border-strong" aria-hidden="true">
-                      |
-                    </span>
-                    <span className="font-bold text-hb-text-secondary tabular-nums">
-                      현장 <strong className="text-hb-ink">{reviews.length}</strong>건
-                    </span>
-                  </>
-                )}
                 {isAdmin && (
                   <button
                     type="button"
                     onClick={() => setReviewModalOpen(true)}
-                    className="hb-btn-primary h-9 px-3.5 text-hb-xs active:scale-[0.96]"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-hb-ink hover:bg-hb-navy-hover text-white px-4 text-hb-xs font-semibold active:scale-[0.96] cursor-pointer"
                   >
                     <Icon d={ICON.plus} className="h-3.5 w-3.5" /> 인증사진 등록
                   </button>

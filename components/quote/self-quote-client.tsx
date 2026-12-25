@@ -3,7 +3,6 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import dynamic from "next/dynamic";
 import toast from "react-hot-toast";
 import { Icon, ICON } from "../../lib/icons";
@@ -39,6 +38,7 @@ import {
   getSubcategoryLabel,
 } from "../../lib/product-subcategories";
 import { SafeImg, useQuoteBasket } from "../layout/ui-primitives";
+import { UNIFIED_CATEGORY_THUMBNAILS } from "../../lib/showroom-categories";
 
 const QuoteDocumentModal = dynamic(
   () =>
@@ -52,33 +52,6 @@ const CATEGORY_SHORT_LABELS: Record<string, string> = {
   "세탁기/건조기": "세탁·건조",
   업소용기기: "업소용기기",
   기타: "기타가전",
-};
-
-const CATEGORY_STUDIO_THUMBNAILS: Record<string, { src: string; alt: string }> = {
-  전체: {
-    src: "/images/showroom/all.jpg",
-    alt: "에어컨·냉장고·세탁기 전 품목 스튜디오 대표 이미지",
-  },
-  "에어컨/냉난방기": {
-    src: "/images/showroom/aircon.jpg",
-    alt: "스탠드 및 벽걸이 인버터 에어컨 스튜디오 이미지",
-  },
-  냉장고: {
-    src: "/images/showroom/fridge.jpg",
-    alt: "4도어 프렌치 냉장고 스튜디오 이미지",
-  },
-  "세탁기/건조기": {
-    src: "/images/showroom/washer.jpg",
-    alt: "드럼 세탁기 스튜디오 이미지",
-  },
-  업소용기기: {
-    src: "/images/showroom/biz-fridge.jpg",
-    alt: "업소용 45박스 스텐 4도어 냉장고 스튜디오 이미지",
-  },
-  기타: {
-    src: "/images/showroom/small.jpg",
-    alt: "TV와 전자레인지 소형가전 스튜디오 이미지",
-  },
 };
 
 async function copyQuoteTextSafe(text: string): Promise<boolean> {
@@ -372,7 +345,7 @@ export function SelfQuoteClient({
               </div>
 
               <div className="rounded-md border border-hb-border bg-white overflow-hidden">
-                {/* 1단 품목 사각 스튜디오 이미지 타일 바 */}
+                {/* 1단 품목 세로 캡슐형(3:4 rounded-full) 실사 이미지 타일 바 (메인·판매제품과 통일) */}
                 <div
                   role="tablist"
                   aria-label="제품 품목 필터"
@@ -381,7 +354,7 @@ export function SelfQuoteClient({
                   <div className="grid grid-cols-3 sm:grid-cols-6 gap-x-2.5 gap-y-4 sm:gap-3">
                     {categoryTabs.map((tab) => {
                       const active = selectedCategory === tab.key;
-                      const thumb = CATEGORY_STUDIO_THUMBNAILS[tab.key];
+                      const thumb = UNIFIED_CATEGORY_THUMBNAILS[tab.key];
                       return (
                         <button
                           key={tab.key}
@@ -389,28 +362,31 @@ export function SelfQuoteClient({
                           role="tab"
                           aria-selected={active}
                           onClick={() => handleSelectCategory(tab.key)}
-                          className="group relative flex flex-col items-center text-center cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 rounded-md pb-2"
+                          className="group relative flex flex-col items-center text-center cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 rounded-md py-1"
                         >
                           <span
-                            className={`relative block w-[72px] h-[72px] sm:w-[82px] sm:h-[82px] rounded-md overflow-hidden bg-white border transition-colors duration-150 ${
+                            className={`relative block w-[60px] h-[80px] sm:w-[68px] sm:h-[90px] rounded-full overflow-hidden bg-hb-surface-muted border shadow-2xs transition-[transform,border-color,box-shadow] duration-200 ${
                               active
-                                ? "border-hb-ink ring-1 ring-hb-ink"
-                                : "border-hb-border group-hover:border-hb-ink/50"
+                                ? "border-transparent ring-2 ring-hb-ink ring-offset-2 shadow-card"
+                                : "border-hb-border/70 group-hover:-translate-y-1 group-hover:border-hb-border-strong group-hover:shadow-card-hover"
                             }`}
                           >
                             {thumb && (
-                              <Image
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
                                 src={thumb.src}
                                 alt={thumb.alt}
-                                width={168}
-                                height={168}
+                                width={160}
+                                height={213}
                                 loading="eager"
-                                className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+                                decoding="async"
+                                referrerPolicy="no-referrer"
+                                className="h-full w-full object-cover object-center"
                               />
                             )}
                           </span>
                           <span
-                            className={`mt-2 text-hb-xs sm:text-hb-sm font-bold tracking-[-0.02em] whitespace-nowrap leading-tight transition-colors ${
+                            className={`mt-2.5 text-hb-xs sm:text-hb-sm font-bold tracking-[-0.02em] whitespace-nowrap leading-tight transition-colors ${
                               active
                                 ? "text-hb-ink"
                                 : "text-hb-text-secondary group-hover:text-hb-ink"
@@ -418,15 +394,15 @@ export function SelfQuoteClient({
                           >
                             {tab.label}
                           </span>
-                          <span className="mt-1 font-mono text-hb-xs text-hb-text-muted tabular-nums leading-none">
+                          <span
+                            className={`mt-0.5 font-mono text-hb-xs tabular-nums leading-none ${
+                              active
+                                ? "font-bold text-hb-brand-text"
+                                : "text-hb-text-muted"
+                            }`}
+                          >
                             {tab.count}
                           </span>
-                          <span
-                            aria-hidden="true"
-                            className={`mt-1.5 h-[2px] w-7 transition-opacity ${
-                              active ? "bg-hb-orange opacity-100" : "opacity-0"
-                            }`}
-                          />
                         </button>
                       );
                     })}

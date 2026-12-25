@@ -9,6 +9,7 @@ import {
   type ProductCardSummarySource,
 } from "../lib/site";
 import { INFO_GUIDE_ARTICLES, sortGuidesByPriority } from "../lib/info-guides";
+import { resolveGuideThumbnail } from "../lib/guides/thumbnails";
 import { hasGuideInteractiveTool } from "../lib/guides/tool-slugs";
 import { fetchHomeRecentPublicInquiries } from "../lib/server-inquiries";
 import { serializeJsonLd } from "../lib/json-ld";
@@ -26,14 +27,19 @@ export default async function Page() {
   const sortedGuides = sortGuidesByPriority(INFO_GUIDE_ARTICLES);
   const pickedGuides = sortedGuides.slice(0, 3);
 
-  const latestGuides: GuidePreviewSummary[] = pickedGuides.map((article) => ({
-    slug: article.slug,
-    category: article.category,
-    title: article.title,
-    summary: article.summary,
-    readMinutes: article.readMinutes,
-    hasTool: hasGuideInteractiveTool(article.slug),
-  }));
+  const latestGuides: GuidePreviewSummary[] = pickedGuides.map((article) => {
+    const thumb = resolveGuideThumbnail(article);
+    return {
+      slug: article.slug,
+      category: article.category,
+      title: article.title,
+      summary: article.summary,
+      readMinutes: article.readMinutes,
+      heroImageSrc: thumb.src,
+      heroImageAlt: thumb.alt,
+      hasTool: hasGuideInteractiveTool(article.slug),
+    };
+  });
   const guideTotalCount = INFO_GUIDE_ARTICLES.length;
 
   const supabase = createAnonServerClient();

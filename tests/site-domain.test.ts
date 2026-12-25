@@ -36,7 +36,10 @@ import {
   sortGuidesByPriority,
   toGuideBoardSummary,
 } from "../lib/info-guides";
-import { LEGACY_GUIDE_CATEGORY_ALIASES } from "../lib/guides/meta";
+import {
+  LEGACY_GUIDE_CATEGORY_ALIASES,
+  splitReadableParagraphs,
+} from "../lib/guides/meta";
 import { VALID_GUIDE_SLUGS, isKnownGuideSlug } from "../lib/guides/slugs";
 import {
   SLUG_TO_GUIDE_TOOL,
@@ -159,8 +162,8 @@ describe("lib/site 도메인 파서·검증·SSOT 테스트", () => {
 });
 
 describe("정보 가이드 데이터 및 계산기 브릿지 무결성 테스트", () => {
-  it("69개 가이드의 번호와 slug가 모두 고유하고 순차적이다", () => {
-    assert.equal(INFO_GUIDE_ARTICLES.length, 69);
+  it("70개 가이드의 번호와 slug가 모두 고유하고 순차적이다", () => {
+    assert.equal(INFO_GUIDE_ARTICLES.length, 70);
     assert.equal(INFO_GUIDE_CATEGORY_LIST.length, 6);
     const activeCategories = new Set<string>(
       INFO_GUIDE_CATEGORY_LIST.filter((c) => c !== "전체")
@@ -245,7 +248,7 @@ describe("정보 가이드 데이터 및 계산기 브릿지 무결성 테스트
       }
     }
 
-    assert.equal(tier1Count, 34);
+    assert.equal(tier1Count, 35);
     assert.equal(tier2Count, 35);
     assert.equal(tier1Count + tier2Count, INFO_GUIDE_ARTICLES.length);
 
@@ -374,5 +377,15 @@ describe("정보 가이드 데이터 및 계산기 브릿지 무결성 테스트
     assert.equal("checklist" in boardSummary, false);
     assert.equal(typeof boardSummary.hasTable, "boolean");
     assert.equal(typeof boardSummary.hasDiagram, "boolean");
+
+    const longPara =
+      "전선에도 전기 저항이 있어 전기가 흐르면 무조건 열이 발생합니다. 줄을 길게 바닥에 다 풀어 놓으면 열이 공기로 바로 빠져나가 문제가 없지만, 둥글게 감겨 있는 상태에서는 안쪽 전선의 열이 겹겹이 갇혀 온도가 급격히 올라갑니다. 소방청과 소방본부의 실제 재연 실험에서도 정격을 넘는 고전력 기기를 감긴 릴선에 연결하면 불과 수 분(약 7~12분) 만에 중심부 온도가 100~180℃ 이상 치솟아 피복이 녹고 스파크 화재로 이어지는 것이 확인됐습니다.";
+    const chunks = splitReadableParagraphs(longPara);
+    assert.equal(chunks.length, 2);
+    assert.equal(chunks.join(" "), longPara);
+    assert.deepEqual(
+      splitReadableParagraphs("짧은 문장은 그대로 유지됩니다."),
+      ["짧은 문장은 그대로 유지됩니다."]
+    );
   });
 });

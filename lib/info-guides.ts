@@ -188,6 +188,10 @@ const TIER1_GUIDE_PRIORITY_CONFIG: Record<
     priorityRole: "구매·선택",
     priorityRank: 34,
   },
+  "appliance-watt-amp-kwh-spec-guide": {
+    priorityRole: "구매·선택",
+    priorityRank: 35,
+  },
 };
 
 const TIER2_GUIDE_ROLE_MAP: Record<string, InfoGuidePriorityRole> = {
@@ -401,6 +405,7 @@ export function getInfoGuidesForProductCategory(
 ): InfoGuideArticle[] {
   const prioritySlugs: Record<ProductCategoryValue, readonly string[]> = {
     "에어컨/냉난방기": [
+      "appliance-watt-amp-kwh-spec-guide",
       "aircon-pyeong-sizing-cafe-restaurant",
       "aircon-single-large-vs-multi-split",
       "aircon-relocation-cost-variables",
@@ -410,12 +415,14 @@ export function getInfoGuidesForProductCategory(
       "aircon-indoor-water-leak-causes",
     ],
     냉장고: [
+      "appliance-watt-amp-kwh-spec-guide",
       "fridge-warm-not-cooling-defrost",
       "kimchi-fridge-lid-vs-stand-used-tips",
       "why-never-lay-fridge-flat-moving",
       "energy-efficiency-rating-myth-and-kwh",
     ],
     "세탁기/건조기": [
+      "appliance-watt-amp-kwh-spec-guide",
       "top-load-vs-front-load-washer-used-tips",
       "heat-pump-vs-heater-dryer-used-tips",
       "energy-efficiency-rating-myth-and-kwh",
@@ -423,6 +430,7 @@ export function getInfoGuidesForProductCategory(
     ],
     업소용기기: [
       "commercial-45box-direct-vs-fan-cooling",
+      "appliance-watt-amp-kwh-spec-guide",
       "commercial-fridge-repair-vs-replace",
       "commercial-induction-plug-vs-breaker",
       "cafe-plumbing-drain-checklist",
@@ -431,6 +439,7 @@ export function getInfoGuidesForProductCategory(
       "resale-value-commercial-appliances",
     ],
     기타: [
+      "appliance-watt-amp-kwh-spec-guide",
       "energy-efficiency-rating-myth-and-kwh",
       "why-used-over-new-and-store-over-p2p",
       "ladder-truck-and-clearance",

@@ -1,7 +1,7 @@
 // 파일 경로: components/home/home-discovery-hub.tsx
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Icon, ICON } from "../../lib/icons";
@@ -19,13 +19,43 @@ import {
 import { buildProductCardDisplay } from "../../lib/product-card-meta";
 import { SafeImg } from "../../lib/ui";
 import {
+  QUICK_CATEGORY_IMAGES,
   SHOWROOM_CATEGORIES,
   type PictogramKey,
   type ShowroomCategoryItem,
 } from "../../lib/showroom-categories";
 import type { ProductItem } from "../products/product-card";
 
-const MAX_SPOTLIGHT_ITEMS = 6;
+const MAX_SPOTLIGHT_ITEMS = 10;
+const SPOTLIGHT_AUTOPLAY_MS = 4200;
+
+function pickSpotlightHighlights(
+  specSummary: string | null,
+  modelCode: string | null
+): string[] {
+  const tokens = (specSummary || "")
+    .split(/\s*[·•|/]\s*/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  const picked: string[] = [];
+  for (const token of tokens) {
+    if (picked.length >= 2) break;
+    if (picked.length === 0) {
+      picked.push(token);
+      continue;
+    }
+    const combinedLen = picked[0].length + token.length;
+    if (combinedLen <= 20) {
+      picked.push(token);
+    }
+  }
+
+  if (picked.length === 0 && modelCode) {
+    picked.push(modelCode);
+  }
+  return picked;
+}
 
 const COMPACT_CATEGORY_LABELS: Record<PictogramKey, string> = {
   all: "전체",
@@ -36,17 +66,6 @@ const COMPACT_CATEGORY_LABELS: Record<PictogramKey, string> = {
   bizFridge: "업소냉장",
   showcase: "쇼케이스",
   kitchen: "제빙·주방",
-};
-
-const QUICK_CATEGORY_IMAGES: Record<PictogramKey, string> = {
-  all: "/images/quick/cat-all.webp",
-  aircon: "/images/quick/cat-aircon.webp",
-  fridge: "/images/quick/cat-fridge.webp",
-  washer: "/images/quick/cat-washer.webp",
-  small: "/images/quick/cat-small.webp",
-  bizFridge: "/images/quick/cat-bizfridge.webp",
-  showcase: "/images/quick/cat-showcase.webp",
-  kitchen: "/images/quick/cat-kitchen.webp",
 };
 
 export function HomeDiscoveryHub({
@@ -63,6 +82,9 @@ export function HomeDiscoveryHub({
   onOpenVisitModal: () => void;
 }) {
   const [spotlightIndex, setSpotlightIndex] = useState(0);
+  const [spotlightPaused, setSpotlightPaused] = useState(false);
+  const [spotlightHovered, setSpotlightHovered] = useState(false);
+  const [isDocumentHidden, setIsDocumentHidden] = useState(false);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
   // 가격이 명시된 최근 입고 실매물을 우선 노출 (없으면 전체 실매물 폴백)
@@ -96,9 +118,49 @@ export function HomeDiscoveryHub({
       primaryImage: imgs[0] ?? null,
       brandLabel: display.hasBrand ? display.brandLabel : categoryLabel,
       title: display.displayTitle,
-      subMetaLine: display.subMetaLine,
+      highlightSpecs: pickSpotlightHighlights(
+        display.specSummary,
+        display.modelCode
+      ),
     };
   }, [currentProduct]);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const onVisibility = () => setIsDocumentHidden(document.hidden);
+    onVisibility();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
+  useEffect(() => {
+    if (
+      loading ||
+      spotlightItems.length <= 1 ||
+      spotlightPaused ||
+      spotlightHovered ||
+      isDocumentHidden
+    ) {
+      return;
+    }
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setSpotlightIndex((prev) => (prev + 1) % spotlightItems.length);
+    }, SPOTLIGHT_AUTOPLAY_MS);
+    return () => window.clearInterval(timer);
+  }, [
+    loading,
+    spotlightItems.length,
+    spotlightIndex,
+    spotlightPaused,
+    spotlightHovered,
+    isDocumentHidden,
+  ]);
 
   const moveSpotlight = (delta: number) => {
     if (spotlightItems.length <= 1) return;
@@ -128,7 +190,7 @@ export function HomeDiscoveryHub({
     {
       id: "buyback",
       label: "방문 매입",
-      imageSrc: "/images/quick/svc-buyback.webp",
+      imageSrc: "/images/quick/svc-buyback-148w.webp",
       imageAlt: "가전 방문 매입 3D 아이콘",
       kind: "link" as const,
       href: "/purchase#purchase-form",
@@ -141,7 +203,7 @@ export function HomeDiscoveryHub({
     {
       id: "quote",
       label: "셀프견적",
-      imageSrc: "/images/quick/svc-quote.webp",
+      imageSrc: "/images/quick/svc-quote-148w.webp",
       imageAlt: "온라인 셀프견적서 3D 아이콘",
       kind: "link" as const,
       href: "/quote",
@@ -154,7 +216,7 @@ export function HomeDiscoveryHub({
     {
       id: "visit",
       label: "전시장 방문",
-      imageSrc: "/images/quick/svc-visit.webp",
+      imageSrc: "/images/quick/svc-visit-148w.webp",
       imageAlt: "대전 중촌동 전시장 방문 3D 아이콘",
       kind: "action" as const,
       onClick: () => {
@@ -167,7 +229,7 @@ export function HomeDiscoveryHub({
     {
       id: "kakao",
       label: "카톡 상담",
-      imageSrc: "/images/quick/svc-kakao.webp",
+      imageSrc: "/images/quick/svc-kakao-148w.webp",
       imageAlt: "카카오톡 1:1 상담 3D 아이콘",
       kind: "external" as const,
       href: STORE.kakaoChat,
@@ -179,7 +241,7 @@ export function HomeDiscoveryHub({
     {
       id: "reviews",
       label: "배송 현장",
-      imageSrc: "/images/quick/svc-delivery.webp",
+      imageSrc: "/images/quick/svc-delivery-148w.webp",
       imageAlt: "매장 기사 직배송 현장 3D 아이콘",
       kind: "action" as const,
       onClick: () => scrollToSection("reviews-section"),
@@ -187,7 +249,7 @@ export function HomeDiscoveryHub({
     {
       id: "inquiry",
       label: "1:1 문의",
-      imageSrc: "/images/quick/svc-inquiry.webp",
+      imageSrc: "/images/quick/svc-inquiry-148w.webp",
       imageAlt: "1:1 빠른 문의 3D 아이콘",
       kind: "action" as const,
       onClick: () => triggerQuickInquiry({ type: "구매 문의" }),
@@ -215,46 +277,75 @@ export function HomeDiscoveryHub({
                 <div className="w-[164px] h-[200px] sm:w-[192px] sm:h-[232px] shrink-0 rounded-2xl bg-hb-warm" />
               </div>
             ) : currentProduct && currentDisplay ? (
-              <div className="flex items-center justify-between gap-5 sm:gap-7">
-                {/* 좌측 텍스트 영역 */}
-                <div className="min-w-0 flex-1 flex flex-col">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center rounded-full bg-hb-ink px-3 py-1 text-hb-xs font-semibold text-white shadow-2xs whitespace-nowrap">
-                      최근 입고
-                    </span>
+              <div
+                onMouseEnter={() => setSpotlightHovered(true)}
+                onMouseLeave={() => setSpotlightHovered(false)}
+                onFocus={() => setSpotlightHovered(true)}
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                    setSpotlightHovered(false);
+                  }
+                }}
+                className="flex items-stretch justify-between gap-5 sm:gap-7"
+              >
+                {/* 좌측 텍스트 영역 (상단 가변 콘텐츠 + 하단 고정 컨트롤로 버튼 위치 흔들림 제로) */}
+                <div className="min-w-0 flex-1 flex flex-col justify-between min-h-[216px] sm:min-h-[236px]">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center rounded-full bg-hb-ink px-3 py-1 text-hb-xs font-semibold text-white shadow-2xs whitespace-nowrap">
+                        최근 입고
+                      </span>
+                    </div>
+
+                    <div
+                      key={currentProduct.id}
+                      className="hb-spotlight-swap min-w-0"
+                    >
+                      <p className="mt-3 text-hb-xs font-semibold text-hb-text-muted truncate">
+                        {currentDisplay.brandLabel}
+                      </p>
+
+                      <Link
+                        href={`/${currentProduct.id}`}
+                        prefetch={false}
+                        className="mt-1 block font-display text-hb-lg sm:text-hb-xl font-bold text-hb-ink hover:text-hb-brand-text leading-snug line-clamp-2 break-keep transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink rounded"
+                      >
+                        {currentDisplay.title}
+                      </Link>
+
+                      {currentDisplay.highlightSpecs.length > 0 && (
+                        <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-hb-xs font-medium text-hb-text-secondary break-keep">
+                          {currentDisplay.highlightSpecs.map((spec, idx) => (
+                            <React.Fragment key={spec}>
+                              {idx > 0 && (
+                                <span
+                                  aria-hidden="true"
+                                  className="text-hb-border-strong"
+                                >
+                                  ·
+                                </span>
+                              )}
+                              <span>{spec}</span>
+                            </React.Fragment>
+                          ))}
+                        </p>
+                      )}
+
+                      {hasProductPrice(currentProduct.price) && (
+                        <p className="mt-2.5 font-display text-hb-2xl font-bold text-hb-ink tabular-nums tracking-[-0.03em]">
+                          {formatProductPrice(
+                            currentProduct.price,
+                            currentDisplay.categoryLabel
+                          )}
+                        </p>
+                      )}
+                    </div>
                   </div>
 
-                  <p className="mt-3.5 text-hb-xs font-semibold text-hb-text-muted truncate">
-                    {currentDisplay.brandLabel}
-                  </p>
-
-                  <Link
-                    href={`/${currentProduct.id}`}
-                    prefetch={false}
-                    className="mt-1 block font-display text-hb-lg sm:text-hb-xl font-bold text-hb-ink hover:text-hb-brand-text leading-snug line-clamp-2 break-keep transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink rounded"
-                  >
-                    {currentDisplay.title}
-                  </Link>
-
-                  {currentDisplay.subMetaLine && (
-                    <p className="mt-1.5 text-hb-xs text-hb-text-secondary truncate">
-                      {currentDisplay.subMetaLine}
-                    </p>
-                  )}
-
-                  {hasProductPrice(currentProduct.price) && (
-                    <p className="mt-3 font-display text-hb-2xl font-bold text-hb-ink tabular-nums tracking-[-0.03em]">
-                      {formatProductPrice(
-                        currentProduct.price,
-                        currentDisplay.categoryLabel
-                      )}
-                    </p>
-                  )}
-
-                  {/* 하단 입체감 있는 원형 페이징 + 캡슐 상세 버튼 */}
-                  <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                  {/* 하단 고정 원형 페이징 + 정지/재생 + 캡슐 상세 버튼 */}
+                  <div className="mt-auto pt-4 flex flex-wrap items-center gap-2">
                     {spotlightItems.length > 1 && (
-                      <div className="inline-flex items-center gap-1.5 rounded-full border border-hb-border bg-hb-canvas p-0.5 shadow-2xs">
+                      <div className="inline-flex items-center gap-1 rounded-full border border-hb-border bg-hb-canvas p-0.5 shadow-2xs">
                         <button
                           type="button"
                           onClick={() => moveSpotlight(-1)}
@@ -263,7 +354,7 @@ export function HomeDiscoveryHub({
                         >
                           <Icon d={ICON.left} className="w-3.5 h-3.5" />
                         </button>
-                        <span className="font-mono text-hb-xs font-bold text-hb-ink tabular-nums px-1.5 select-none">
+                        <span className="w-12 text-center font-mono text-hb-xs font-bold text-hb-ink tabular-nums select-none">
                           {safeIndex + 1}
                           <span className="font-normal text-hb-text-muted">
                             {" "}
@@ -277,6 +368,39 @@ export function HomeDiscoveryHub({
                           className="grid h-7 w-7 place-items-center rounded-full bg-white text-hb-ink shadow-2xs hover:bg-hb-ink hover:text-white active:scale-[0.94] transition-[background-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                         >
                           <Icon d={ICON.right} className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setSpotlightPaused((v) => !v)}
+                          aria-pressed={spotlightPaused}
+                          aria-label={
+                            spotlightPaused
+                              ? "최근 입고 자동 전환 재생"
+                              : "최근 입고 자동 전환 일시정지"
+                          }
+                          title={spotlightPaused ? "자동 전환 재생" : "자동 전환 정지"}
+                          className="grid h-7 w-7 place-items-center rounded-full bg-white text-hb-text-secondary shadow-2xs hover:bg-hb-ink hover:text-white active:scale-[0.94] transition-[background-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                        >
+                          {spotlightPaused ? (
+                            <svg
+                              viewBox="0 0 16 16"
+                              fill="currentColor"
+                              className="w-3 h-3 translate-x-[0.5px]"
+                              aria-hidden="true"
+                            >
+                              <path d="M5 3.2v9.6L12.6 8 5 3.2Z" />
+                            </svg>
+                          ) : (
+                            <svg
+                              viewBox="0 0 16 16"
+                              fill="currentColor"
+                              className="w-3 h-3"
+                              aria-hidden="true"
+                            >
+                              <rect x="4.2" y="3.5" width="2.4" height="9" rx="0.8" />
+                              <rect x="9.4" y="3.5" width="2.4" height="9" rx="0.8" />
+                            </svg>
+                          )}
                         </button>
                       </div>
                     )}
@@ -309,7 +433,10 @@ export function HomeDiscoveryHub({
 
                   {/* 전면 갤러리 매트 액자 카드 */}
                   <div className="relative h-full w-full rounded-2xl border border-hb-border bg-white p-1.5 shadow-card transition-[transform,box-shadow,border-color] duration-200 ease-out group-hover:-translate-y-0.5 group-hover:border-hb-border-strong group-hover:shadow-card-hover">
-                    <div className="hb-product-photo-stage relative h-full w-full overflow-hidden rounded-xl border border-hb-border/70">
+                    <div
+                      key={currentProduct.id}
+                      className="hb-product-photo-stage hb-spotlight-swap relative h-full w-full overflow-hidden rounded-xl border border-hb-border/70"
+                    >
                       {currentDisplay.primaryImage &&
                       canUseNextImageUrl(currentDisplay.primaryImage) &&
                       failedSrc !== currentDisplay.primaryImage ? (
@@ -323,7 +450,7 @@ export function HomeDiscoveryHub({
                           quality={85}
                           referrerPolicy="no-referrer"
                           onError={() => setFailedSrc(currentDisplay.primaryImage)}
-                          className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+                          className="object-cover object-center"
                         />
                       ) : (
                         <SafeImg
@@ -361,14 +488,16 @@ export function HomeDiscoveryHub({
                 const body = (
                   <>
                     <span className="relative block h-16 w-16 sm:h-[74px] sm:w-[74px] overflow-hidden rounded-full border border-hb-orange-border/70 bg-hb-orange-subtle shadow-card group-hover:shadow-card-hover group-hover:-translate-y-1 group-hover:border-hb-border-strong group-active:scale-[0.96] transition-[transform,box-shadow,border-color] duration-200">
-                      <Image
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
                         src={item.imageSrc}
                         alt={item.imageAlt}
-                        fill
-                        sizes="80px"
-                        quality={90}
+                        width={148}
+                        height={148}
+                        loading="eager"
+                        decoding="async"
                         referrerPolicy="no-referrer"
-                        className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.07]"
+                        className="h-full w-full object-cover object-center"
                       />
                     </span>
                     <span className="text-hb-xs sm:text-hb-sm font-semibold text-hb-ink group-hover:text-hb-brand-text transition-colors whitespace-nowrap">
@@ -442,14 +571,16 @@ export function HomeDiscoveryHub({
                             : "border-hb-border/60 group-hover:border-hb-border-strong"
                         }`}
                       >
-                        <Image
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
                           src={QUICK_CATEGORY_IMAGES[item.key]}
                           alt={item.imageAlt}
-                          fill
-                          sizes="96px"
-                          quality={88}
+                          width={160}
+                          height={213}
+                          loading="eager"
+                          decoding="async"
                           referrerPolicy="no-referrer"
-                          className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.08]"
+                          className="h-full w-full object-cover object-center"
                         />
                       </span>
                       <span

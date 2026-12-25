@@ -124,3 +124,49 @@ export function toGuideBoardSummary(
     thumbnailAlt: thumb.alt,
   };
 }
+
+/**
+ * NN/g · KRDS 저피로 가독성 기준에 따라 145자 이상 장문 단락(3문장 이상)을
+ * 2문장 단위의 호흡하기 좋은 짧은 문단으로 자연스럽게 분리합니다.
+ * (괄호 속 숫자·소수점·약어는 분리하지 않으며 원문 내용은 단 한 글자도 생략하지 않습니다.)
+ */
+export function splitReadableParagraphs(text: string): string[] {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (!clean) return [];
+  if (clean.length < 145) return [clean];
+
+  // 한국어 문장 종결 어미(다./요./까?/세요./니다.) 뒤 공백 기준으로 안전하게 문장 분리
+  const sentences = clean
+    .split(/(?<=(?:다|요|까|죠|네)[.?!])\s+(?=[^\s)])/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (sentences.length < 3) return [clean];
+
+  const chunks: string[] = [];
+  let buffer = "";
+  let count = 0;
+
+  for (let i = 0; i < sentences.length; i++) {
+    const sentence = sentences[i];
+    const candidate = buffer ? `${buffer} ${sentence}` : sentence;
+    const nextCount = count + 1;
+
+    // 2문장이 모였거나 115자를 넘고 남은 문장이 1개 이상이면 단락 분리
+    const remaining = sentences.length - 1 - i;
+    if (remaining > 0 && (nextCount >= 2 || candidate.length >= 120)) {
+      chunks.push(candidate);
+      buffer = "";
+      count = 0;
+    } else {
+      buffer = candidate;
+      count = nextCount;
+    }
+  }
+
+  if (buffer) {
+    chunks.push(buffer);
+  }
+
+  return chunks.length > 0 ? chunks : [clean];
+}

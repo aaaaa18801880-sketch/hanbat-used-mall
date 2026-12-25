@@ -9,6 +9,7 @@ import {
   WIZARD_PRIMARY_CATEGORIES,
   WIZARD_QUICK_REGIONS,
   applyQuickRegion,
+  formatCompactPickerProductTitle,
   getStep1PrimaryCta,
   getStep3Readiness,
   getWizardDisplayStep,
@@ -147,5 +148,44 @@ test("Step 3 제출 준비 검사가 필수 항목과 비밀번호 조건을 순
       region: "대전 중구",
     }),
     { ready: true, phoneValid: true, missingHint: null }
+  );
+});
+
+test("formatCompactPickerProductTitle은 매물 선택 목록용으로 괄호·중복 수식어를 간략화하고 모델코드를 분리한다", () => {
+  assert.deepEqual(
+    formatCompactPickerProductTitle(
+      "캐리어 18평형 스탠드 에어컨 실내기 (냉방전용 · 정격 7200W, CP-A182SC10)"
+    ),
+    { shortTitle: "캐리어 18평 스탠드 에어컨", modelCode: "CP-A182SC10" }
+  );
+  assert.deepEqual(
+    formatCompactPickerProductTitle(
+      "삼성 QLED 4K 85인치 스마트 TV (에너지 1등급 · 듀얼LED, KQ85QT67AFXKR)"
+    ),
+    { shortTitle: "삼성 QLED 85인치 스마트 TV", modelCode: "KQ85QT67AFXKR" }
+  );
+  assert.deepEqual(
+    formatCompactPickerProductTitle(
+      "삼성 무풍 9평형 인버터 벽걸이 에어컨 (정격 3600W · 에너지 1등급, AR09N5170HZ)"
+    ),
+    { shortTitle: "삼성 무풍 9평 인버터 벽걸이 에어컨", modelCode: "AR09N5170HZ" }
+  );
+  assert.deepEqual(
+    formatCompactPickerProductTitle(
+      "우성 45박스 업소용 4도어 직냉식 냉장냉동고 (냉동 1칸 / 냉장 3칸, CWS-1243RF)"
+    ),
+    { shortTitle: "우성 45박스 4도어 냉장냉동고", modelCode: "CWS-1243RF" }
+  );
+  assert.deepEqual(
+    formatCompactPickerProductTitle(
+      "LG 트롬 24kg 대용량 드럼세탁기 (하부 서랍장 수납형 · 에너지 1등급, FX24WS)"
+    ),
+    { shortTitle: "LG 트롬 24kg 드럼세탁기", modelCode: "FX24WS" }
+  );
+  assert.deepEqual(
+    formatCompactPickerProductTitle(
+      "캐리어 30평형 인버터 4way 천장형 카세트 냉난방기 실내기 (냉방 11.0kW · 난방 13.2kW, CTV-Q1102FXB)"
+    ),
+    { shortTitle: "캐리어 30평 인버터 4way 천장형 냉난방기", modelCode: "CTV-Q1102FXB" }
   );
 });

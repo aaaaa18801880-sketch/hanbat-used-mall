@@ -3,12 +3,11 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import dynamic from "next/dynamic";
-import { Modal, Icon, ICON } from "../../lib/ui";
+import { Modal } from "../../lib/ui";
 import {
   type LinkedProductContext,
 } from "./unified-inquiry-form";
 import {
-  STORE,
   QUICK_INQUIRY_EVENT,
   type QuickInquiryDetail,
   type InquiryTypeValue,
@@ -77,34 +76,20 @@ export function QuickInquiryModal() {
     <Modal
       open={isOpen}
       onClose={closeModal}
-      label="견적 문의"
-      panelClassName="max-w-2xl w-full"
+      label="간편 견적 문의"
+      panelClassName="max-w-xl w-full"
       closeOnOverlayClick={false}
     >
-      <div className="relative rounded-lg bg-white border border-hb-border shadow-floating overflow-hidden flex flex-col max-h-[90vh]">
-        {/* 스위스 에디토리얼 라이트 헤더 */}
-        <div className="bg-white px-6 pt-5 pb-3 sm:px-7 sm:pt-6 border-b border-hb-border flex items-center justify-between gap-3 shrink-0">
-          <h2 className="text-hb-base font-bold text-hb-ink tracking-[-0.015em]">
-            견적 문의
-          </h2>
-          <button
-            type="button"
-            onClick={closeModal}
-            aria-label="닫기"
-            className="grid h-9 w-9 place-items-center rounded bg-hb-canvas text-hb-text-secondary hover:bg-hb-warm hover:text-hb-ink active:scale-[0.95] transition-[background-color,color,transform] duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
-          >
-            <Icon d={ICON.close} className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* 폼 본문 (스크롤 영역) — 모달이 열릴 때만 위저드 청크 지연 마운트 */}
-        <div className="px-6 pt-2 pb-6 sm:px-7 sm:pb-7 overflow-y-auto flex-1 bg-white">
+      <div className="relative rounded-2xl bg-white border border-hb-border shadow-floating overflow-hidden flex flex-col max-h-[90vh]">
+        {/* 폼 본문 (스크롤 영역) — 불필요한 상단 타이틀 바 제거, 닫기 버튼은 상단 진행 바에 통합 */}
+        <div className="px-5 pt-4 pb-5 sm:px-6 sm:pt-5 sm:pb-6 overflow-y-auto flex-1 bg-white">
           {isOpen && (
             <V2InquirySectionWithWizard
               key={`${openSession}_${inquiryType}_${linkedProduct?.useBundle ? "bundle" : "single"}_${linkedProduct?.productTitle || ""}`}
               defaultType={inquiryType}
               linkedProduct={linkedProduct}
               variant="embedded"
+              onClose={closeModal}
               onSuccess={() => {
                 setSubmittedDone(true);
               }}
@@ -115,23 +100,12 @@ export function QuickInquiryModal() {
               <button
                 type="button"
                 onClick={closeModal}
-                className="hb-btn-primary h-10 px-4 text-hb-sm [touch-action:manipulation]"
+                className="inline-flex h-10 items-center justify-center rounded-full bg-hb-ink hover:bg-hb-navy-hover text-white px-5 text-hb-sm font-semibold cursor-pointer [touch-action:manipulation]"
               >
                 확인 · 창 닫기
               </button>
             </div>
           )}
-        </div>
-
-        {/* 하단 조용한 직통 안내 바 */}
-        <div className="border-t border-hb-border bg-hb-canvas/70 px-6 py-3 sm:px-7 flex flex-wrap items-center justify-between gap-2 text-hb-xs text-hb-text-muted shrink-0">
-          <span className="font-medium">직영 매장 직통 · {STORE.hours}</span>
-          <a
-            href={`tel:${STORE.tel.replace(/[^0-9]/g, "")}`}
-            className="font-bold text-hb-ink hover:text-hb-brand-text tabular-nums transition-colors"
-          >
-            {STORE.tel}
-          </a>
         </div>
       </div>
     </Modal>

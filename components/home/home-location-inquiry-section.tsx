@@ -86,7 +86,9 @@ export function HomeLocationInquirySection({
   onOpenInquiry: (type?: InquiryTypeValue, productTitle?: string) => void;
 }) {
   const [mapMode, setMapMode] = useState<"schematic" | "exterior">("schematic");
-  const [rightTab, setRightTab] = useState<"recent" | "faq">("recent");
+  const [rightTab, setRightTab] = useState<"recent" | "faq">(() =>
+    recent.length >= 3 ? "recent" : "faq"
+  );
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [showAllRecent, setShowAllRecent] = useState(false);
   const clientNowMs = useSyncExternalStore(
@@ -154,7 +156,7 @@ export function HomeLocationInquirySection({
           <div
             id="location-section"
             aria-labelledby="location-title"
-            className="scroll-mt-24 lg:col-span-7 min-w-0 flex flex-col overflow-hidden rounded-md border border-hb-border bg-white"
+            className="scroll-mt-24 lg:col-span-7 min-w-0 flex flex-col overflow-hidden rounded-xl border border-hb-border bg-white shadow-2xs"
           >
             {/* 상단 단일 뷰 전환 헤더 */}
             <div className="flex items-center justify-between gap-2 border-b border-hb-border bg-white px-4 py-3 sm:px-5">
@@ -282,7 +284,7 @@ export function HomeLocationInquirySection({
             id="faq-section"
             className="scroll-mt-24 lg:col-span-5 min-w-0 flex flex-col justify-between"
           >
-            <div className="rounded-md border border-hb-border bg-white overflow-hidden flex-1 flex flex-col justify-between">
+            <div className="rounded-xl border border-hb-border bg-white shadow-2xs overflow-hidden flex-1 flex flex-col justify-between">
               <div>
                 <div className="bg-white border-b border-hb-border px-4 py-3 sm:px-5">
                   <div className="flex items-center justify-between gap-2">
@@ -482,6 +484,17 @@ export function HomeLocationInquirySection({
                         })}
                       </ul>
 
+                      {recent.length < 3 && (
+                        <div className="my-3 rounded-lg border border-hb-border bg-hb-canvas/80 p-3.5 text-hb-xs text-hb-text-secondary space-y-1.5">
+                          <p className="font-bold text-hb-ink">
+                            비밀번호로 보호되는 1:1 비공개 상담
+                          </p>
+                          <p className="leading-relaxed break-keep">
+                            방문 전 재고 확인, 사용 중인 가전 방문 매입, 식당·카페 업소용 묶음 견적을 사진과 함께 남기실 수 있습니다.
+                          </p>
+                        </div>
+                      )}
+
                       {recent.length > INITIAL_RECENT_COUNT && (
                         <div className="pt-1.5 pb-1 text-center">
                           <button
@@ -522,7 +535,7 @@ export function HomeLocationInquirySection({
                 <button
                   type="button"
                   onClick={() => onOpenInquiry("구매 문의")}
-                  className="hb-btn-accent w-full min-h-[42px] h-10 px-4 text-hb-xs sm:text-hb-sm font-bold cursor-pointer active:scale-[0.96] [touch-action:manipulation]"
+                  className="hb-btn-accent w-full min-h-[42px] h-10 rounded-full px-4 text-hb-xs sm:text-hb-sm font-bold cursor-pointer active:scale-[0.96] [touch-action:manipulation]"
                 >
                   <Icon d={ICON.pen} className="w-3.5 h-3.5" />
                   <span>1:1 문의 남기기</span>

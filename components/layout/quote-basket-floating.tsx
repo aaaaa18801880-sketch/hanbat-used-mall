@@ -492,7 +492,7 @@ export function FloatingQuickWing() {
         }
         title="카카오톡 1:1 상담"
         aria-label="카카오톡 1:1 상담"
-        className="grid h-10 w-10 2xl:h-11 2xl:w-11 place-items-center rounded-md bg-hb-kakao text-hb-kakao-text shadow-card border border-hb-kakao-hover hover:bg-hb-kakao-hover active:scale-95 transition-[transform,background-color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
+        className="grid h-11 w-11 2xl:h-12 2xl:w-12 place-items-center rounded-full bg-hb-kakao text-hb-kakao-text shadow-card border border-hb-kakao-hover hover:bg-hb-kakao-hover hover:-translate-y-0.5 active:scale-95 transition-[transform,background-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
       >
         <Icon d={ICON.chat} className="w-5 h-5" />
       </a>
@@ -502,7 +502,7 @@ export function FloatingQuickWing() {
         onClick={scrollToTop}
         title="맨 위로 이동"
         aria-label="맨 위로 이동"
-        className="grid h-9 w-9 2xl:h-10 2xl:w-10 place-items-center rounded-md border border-hb-border-strong bg-white/95 text-hb-ink shadow-2xs hover:border-hb-ink hover:bg-white active:scale-95 transition-[transform,border-color,background-color] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
+        className="grid h-10 w-10 2xl:h-11 2xl:w-11 place-items-center rounded-full border border-hb-border-strong bg-white/95 text-hb-ink shadow-card hover:border-hb-ink hover:bg-white hover:-translate-y-0.5 active:scale-95 transition-[transform,border-color,background-color,box-shadow] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
       >
         <Icon d={ICON.up} className="w-4 h-4" />
       </button>

@@ -235,9 +235,11 @@ export function ProductCard({
 
   return (
     <article
-      className={`group relative flex flex-col min-w-0 hb-product-card rounded-md transition-transform duration-200 hover:-translate-y-0.5 has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-hb-ink has-[h3_a:focus-visible]:ring-offset-4 has-[h3_button:focus-visible]:ring-2 has-[h3_button:focus-visible]:ring-hb-ink has-[h3_button:focus-visible]:ring-offset-4 ${
-        isSelected ? "ring-2 ring-hb-brand ring-offset-4" : ""
-      }`}
+      className={`group relative flex flex-col min-w-0 hb-product-card transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-hb-ink has-[h3_a:focus-visible]:ring-offset-4 has-[h3_button:focus-visible]:ring-2 has-[h3_button:focus-visible]:ring-hb-ink has-[h3_button:focus-visible]:ring-offset-4 ${
+        isMinimal
+          ? "rounded-xl border border-hb-border bg-white p-2.5 sm:p-3 shadow-2xs hover:border-hb-border-strong hover:shadow-card-hover"
+          : "rounded-md"
+      } ${isSelected ? "ring-2 ring-hb-brand ring-offset-4" : ""}`}
     >
       {/* 1. 제품 실물 중심의 4:5 갤러리 플린스 포토 프레임 */}
       <div
@@ -386,7 +388,7 @@ export function ProductCard({
       {/* 2. 제품명 · 핵심 스펙 (CSS Subgrid 2번 트랙) */}
       <div
         className={`hb-product-info min-w-0 ${
-          isMinimal ? "pt-4 px-1 text-center" : "pt-3.5"
+          isMinimal ? "pt-3.5 px-0.5 text-left" : "pt-3.5"
         }`}
       >
         <h3
@@ -405,9 +407,7 @@ export function ProductCard({
                 isSelectMode ? "선택" : "상세 보기"
               }`}
               onClick={() => onSelect(product)}
-              className={`${
-                isMinimal ? "text-center" : "text-left"
-              } focus-visible:outline-none after:absolute after:inset-0 after:z-10 cursor-pointer [touch-action:manipulation]`}
+              className="text-left focus-visible:outline-none after:absolute after:inset-0 after:z-10 cursor-pointer [touch-action:manipulation]"
             >
               {cardHeadingTitle}
             </button>
@@ -424,7 +424,7 @@ export function ProductCard({
 
         <p
           className={`truncate text-hb-xs leading-[1.48] text-hb-text-muted ${
-            isMinimal ? "mt-1.5" : "mt-1"
+            isMinimal ? "mt-1" : "mt-1"
           }`}
         >
           {compactMetaLine}
@@ -434,25 +434,23 @@ export function ProductCard({
       {/* 3. 가격 (CSS Subgrid 3번 트랙 — 하단 기준선 정렬) */}
       <div
         className={`hb-product-footer mt-auto self-end w-full min-w-0 ${
-          isMinimal ? "pt-2.5 px-1 text-center" : "pt-2.5"
+          isMinimal ? "pt-2 px-0.5 text-left" : "pt-2.5"
         }`}
       >
         {isMinimal ? (
-          <div className="flex items-baseline justify-center gap-x-1.5 text-center min-w-0">
-            {sold ? (
-              <span className="text-hb-sm font-bold text-hb-text-muted">
+          sold ? (
+            <div className="flex items-baseline justify-start min-w-0">
+              <span className="text-hb-xs font-bold text-hb-text-muted">
                 판매완료
               </span>
-            ) : hasProductPrice(product.price) ? (
+            </div>
+          ) : hasProductPrice(product.price) ? (
+            <div className="flex items-baseline justify-start min-w-0">
               <span className="font-display text-hb-sm sm:text-hb-base font-bold text-hb-ink tabular-nums whitespace-nowrap tracking-[-0.02em]">
                 {formatProductPrice(product.price, categoryLabel)}
               </span>
-            ) : (
-              <span className="text-hb-sm font-semibold text-hb-text-secondary whitespace-nowrap tracking-[-0.016em]">
-                가격 상담
-              </span>
-            )}
-          </div>
+            </div>
+          ) : null
         ) : (
           <div className="hb-product-price-row flex items-baseline justify-between gap-2 min-w-0">
             {sold ? (

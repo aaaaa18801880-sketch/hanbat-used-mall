@@ -45,6 +45,8 @@ import {
   UsedVsStoreFlowDiagram,
   VoltageBreakerDiagram,
   WastePickupVsBuybackDiagram,
+  WattAmpSpecBreakdownDiagram,
+  AmpOutletLoadBarDiagram,
 } from "./diagrams/electrical-ops-diagrams";
 import {
   AirVsWaterCooledDiagram,
@@ -137,7 +139,9 @@ export type GuideDiagramId =
   | "store-restoration-scope"
   | "aircon-thin-copper-pipe"
   | "aircon-pipe-length-profile"
-  | "aircon-insulation-condensation";
+  | "aircon-insulation-condensation"
+  | "watt-amp-spec-breakdown"
+  | "amp-outlet-load-bar";
 
 export function GuideSectionDiagram({ id }: { id: GuideDiagramId }) {
   switch (id) {
@@ -271,5 +275,9 @@ export function GuideSectionDiagram({ id }: { id: GuideDiagramId }) {
       return <AirconPipeLengthProfileDiagram />;
     case "aircon-insulation-condensation":
       return <PipeInsulationThicknessDiagram />;
+    case "watt-amp-spec-breakdown":
+      return <WattAmpSpecBreakdownDiagram />;
+    case "amp-outlet-load-bar":
+      return <AmpOutletLoadBarDiagram />;
   }
 }

@@ -14,7 +14,6 @@ import {
   showUndoToast,
   useQuoteBasket,
 } from "../../lib/ui";
-import { ShowroomVisitModal } from "../showroom/showroom-visit-modal";
 import { getOptionalAdminAuthHeaders } from "../../lib/admin-auth";
 import { useIsAdminSession } from "../../lib/use-admin-session";
 import {
@@ -30,7 +29,6 @@ import {
   telHref,
   toggleQuoteBasketItem,
   trackEvent,
-  triggerQuickInquiry,
   type QuoteBasketItem,
 } from "../../lib/site";
 import {
@@ -88,6 +86,7 @@ export function ProductDetailGallery({
 }) {
   const displayImages = images.length > 0 ? images : [""];
   const [idx, setIdx] = useState(0);
+  const [secondaryIdx, setSecondaryIdx] = useState(1);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
   const [lightboxZoomed, setLightboxZoomed] = useState(false);
   const [failedUrls, setFailedUrls] = useState<Record<string, true>>({});
@@ -179,14 +178,20 @@ export function ProductDetailGallery({
     [displayImages.length]
   );
 
-  const openLightbox = useCallback(() => {
-    if (performance.now() < suppressClickUntilRef.current) {
-      suppressClickUntilRef.current = 0;
-      return;
-    }
-    setLightboxZoomed(false);
-    setIsZoomOpen(true);
-  }, []);
+  const openLightboxAt = useCallback(
+    (targetIdx?: number) => {
+      if (performance.now() < suppressClickUntilRef.current) {
+        suppressClickUntilRef.current = 0;
+        return;
+      }
+      if (typeof targetIdx === "number") {
+        setIdx(wrapGalleryIndex(targetIdx, 0, displayImages.length));
+      }
+      setLightboxZoomed(false);
+      setIsZoomOpen(true);
+    },
+    [displayImages.length]
+  );
 
   const closeLightbox = useCallback(() => {
     setLightboxZoomed(false);
@@ -242,93 +247,155 @@ export function ProductDetailGallery({
     return () => window.removeEventListener("keydown", onKey);
   }, [displayImages.length, go, isZoomOpen, selectIndex]);
 
-  return (
-    <>
-      <div className="flex flex-col rounded-md overflow-hidden border border-hb-border bg-white">
-        {/* 메인 프리뷰 영역: 스튜디오 뷰 (모바일 좌우 스와이프 지원) */}
-        <div
-          onTouchStart={handleTouchStart}
-          onTouchEnd={(e) => handleTouchEnd(e, false)}
-          className="relative w-full aspect-[4/3] sm:aspect-[16/11] hb-studio-backdrop flex items-center justify-center p-2 sm:p-4 overflow-hidden group select-none touch-pan-y"
-        >
-          <div
-            className="absolute inset-0 bg-gradient-to-b from-white/40 via-transparent to-black/[0.04] pointer-events-none select-none"
+  const renderAmbientPhoto = (
+    src: string,
+    photoIndex: number,
+    options: {
+      badgeLabel: string;
+      priorityLoad?: boolean;
+      sizes: string;
+      aspectClass: string;
+      showCounter?: boolean;
+      showStatus?: boolean;
+    }
+  ) => {
+    const useNextImg = canUseNextImageUrl(src) && !failedUrls[src];
+    return (
+      <div
+        className={`group relative w-full overflow-hidden rounded-2xl border border-hb-border bg-hb-canvas shadow-2xs select-none ${options.aspectClass}`}
+      >
+        {/* 부드러운 앰비언트 블러 배경 (세로/가로 실사 비율 차이로 생기는 여백 해소) */}
+        {src && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={src}
+            alt=""
             aria-hidden="true"
+            decoding="async"
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            className={`pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover object-center blur-2xl opacity-30 saturate-125 ${
+              sold ? "grayscale" : ""
+            }`}
           />
+        )}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-hb-canvas/45"
+        />
 
-          <div className="relative z-0 w-full h-full">
-            {canUseNextImageUrl(displayImages[idx]) &&
-            !failedUrls[displayImages[idx]] ? (
+        {/* 원본 비율 그대로 보존한 선명한 전경 실물 사진 */}
+        <div className="relative z-0 flex h-full w-full items-center justify-center p-2.5 sm:p-3">
+          <div className="relative h-full w-full">
+            {useNextImg ? (
               <Image
-                key={displayImages[idx]}
-                src={displayImages[idx]}
-                alt={`${title} - 사진 ${idx + 1}`}
+                key={`${src}-${photoIndex}`}
+                src={src}
+                alt={`${title} - 사진 ${photoIndex + 1}`}
                 fill
-                sizes="(max-width: 1024px) 100vw, 58vw"
-                loading={idx === 0 ? "eager" : "lazy"}
-                fetchPriority={idx === 0 ? "high" : undefined}
+                sizes={options.sizes}
+                loading={options.priorityLoad ? "eager" : "lazy"}
+                fetchPriority={options.priorityLoad ? "high" : undefined}
                 quality={85}
                 referrerPolicy="no-referrer"
-                onError={() => markFailedUrl(displayImages[idx])}
-                className={`object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-[1.02] ${
+                onError={() => markFailedUrl(src)}
+                className={`object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-[1.015] ${
                   sold ? "grayscale opacity-75" : ""
                 }`}
               />
             ) : (
               <SafeImg
-                key={displayImages[idx]}
-                src={displayImages[idx]}
-                alt={`${title} - 사진 ${idx + 1}`}
-                eager
-                className={`w-full h-full object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-[1.02] ${
+                key={`${src}-${photoIndex}`}
+                src={src}
+                alt={`${title} - 사진 ${photoIndex + 1}`}
+                eager={options.priorityLoad}
+                className={`h-full w-full object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-[1.015] ${
                   sold ? "grayscale opacity-75" : ""
                 }`}
               />
             )}
           </div>
+        </div>
 
-          {displayImages[idx] && (
-            <button
-              type="button"
-              onClick={openLightbox}
-              aria-label="상품 사진 크게 보기"
-              aria-haspopup="dialog"
-              title="클릭하여 원본 비율 전체화면으로 확대"
-              className="absolute inset-0 z-10 cursor-zoom-in [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-orange"
-            >
-              <span className="sr-only">상품 사진 크게 보기</span>
-            </button>
+        {/* 클릭 시 원본 라이트박스 확대 */}
+        {src && (
+          <button
+            type="button"
+            onClick={() => openLightboxAt(photoIndex)}
+            aria-label={`${photoIndex + 1}번 사진 크게 보기`}
+            aria-haspopup="dialog"
+            title="클릭하여 원본 비율 전체화면으로 확대"
+            className="absolute inset-0 z-10 cursor-zoom-in [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-orange"
+          >
+            <span className="sr-only">상품 사진 크게 보기</span>
+          </button>
+        )}
+
+        {/* 좌상단 실물 구분 배지 */}
+        <div className="pointer-events-none absolute left-3 top-3 z-20 flex items-center gap-1.5">
+          <span className="inline-flex h-6 items-center rounded-full bg-hb-ink/70 px-2.5 text-hb-xs font-semibold text-white backdrop-blur-sm">
+            {options.badgeLabel}
+          </span>
+          {options.showStatus && status === "예약중" && (
+            <span className="inline-flex h-6 items-center rounded-full bg-hb-orange px-2.5 text-hb-xs font-bold text-white shadow-xs">
+              예약중
+            </span>
           )}
+        </div>
 
-          {status === "예약중" && (
-            <div className="absolute top-3.5 left-3.5 z-20 pointer-events-none">
-              <span className="inline-flex items-center rounded bg-hb-orange px-2.5 py-1 text-hb-xs font-bold text-white">
-                예약중
+        {options.showStatus && sold && (
+          <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-hb-ink/45">
+            <span className="rounded-full border border-white/25 bg-hb-ink/90 px-5 py-2 text-hb-sm font-bold tracking-[0.12em] text-white">
+              판매완료
+            </span>
+          </div>
+        )}
+
+        {/* 우하단 확대/카운터 힌트 */}
+        {src && (
+          <div className="pointer-events-none absolute bottom-3 right-3 z-20 flex items-center gap-1.5">
+            {options.showCounter && displayImages.length > 1 && (
+              <span className="rounded-full bg-hb-ink/75 px-2.5 py-1 font-mono text-hb-xs font-semibold text-white tabular-nums backdrop-blur-sm">
+                {photoIndex + 1} / {displayImages.length}
               </span>
-            </div>
-          )}
+            )}
+            <span className="inline-flex items-center gap-1 rounded-full border border-hb-border bg-white/95 px-2.5 py-1 text-hb-xs font-semibold text-hb-ink shadow-2xs backdrop-blur-sm transition-colors group-hover:border-hb-ink">
+              <Icon d={ICON.search} className="h-3.5 w-3.5 text-hb-brand-text" />
+              <span>확대</span>
+            </span>
+          </div>
+        )}
+      </div>
+    );
+  };
 
-          {sold && (
-            <div className="absolute inset-0 z-20 flex items-center justify-center bg-hb-ink/55 pointer-events-none">
-              <span className="px-5 py-2 rounded bg-hb-ink/90 text-white text-hb-sm font-bold tracking-[0.15em] border border-white/20">
-                판매완료
-              </span>
-            </div>
-          )}
+  const safeSecondaryIdx =
+    displayImages.length > 1
+      ? Math.min(Math.max(secondaryIdx, 1), displayImages.length - 1)
+      : 0;
 
-          {displayImages[idx] && (
-            <div className="absolute top-3.5 right-3.5 z-20 bg-white/95 backdrop-blur-sm border border-hb-border text-hb-ink text-hb-xs font-semibold px-2.5 py-1 rounded flex items-center gap-1.5 pointer-events-none">
-              <Icon d={ICON.search} className="w-3.5 h-3.5 text-hb-brand-text" />
-              <span>크게 보기</span>
-            </div>
-          )}
-
-          {/* 우하단 사진 순서 표시 */}
-          {displayImages.length > 0 && (
-            <div className="absolute bottom-3.5 right-3.5 z-20 rounded bg-hb-ink/80 backdrop-blur-sm px-2.5 py-1 text-hb-xs font-mono font-semibold text-white tabular-nums pointer-events-none">
-              {idx + 1} / {displayImages.length}
-            </div>
-          )}
+  return (
+    <>
+      <div className="h-full flex flex-col">
+        {/* 모바일 (< md): 스와이프 가능한 4:5 단일 앰비언트 쇼룸 뷰 */}
+        <div
+          onTouchStart={handleTouchStart}
+          onTouchEnd={(e) => handleTouchEnd(e, false)}
+          className="relative md:hidden touch-pan-y"
+        >
+          {renderAmbientPhoto(displayImages[idx], idx, {
+            badgeLabel:
+              idx === 0
+                ? "실물 사진"
+                : displayImages.length === 2
+                ? "상세 · 명판"
+                : `사진 ${idx + 1}`,
+            priorityLoad: idx === 0,
+            sizes: "100vw",
+            aspectClass: "aspect-[4/5]",
+            showCounter: true,
+            showStatus: true,
+          })}
 
           {displayImages.length > 1 && (
             <>
@@ -339,9 +406,9 @@ export function ProductDetailGallery({
                   go(-1);
                 }}
                 aria-label="이전 사진"
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded bg-white/95 text-hb-ink shadow-xs border border-hb-border flex items-center justify-center hover:bg-white hover:border-hb-ink transition-colors z-30 cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                className="absolute left-3 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-hb-border bg-white/95 text-hb-ink shadow-card hover:border-hb-ink cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
               >
-                <Icon d={ICON.left} className="w-5 h-5" />
+                <Icon d={ICON.left} className="h-4 w-4" />
               </button>
               <button
                 type="button"
@@ -350,56 +417,140 @@ export function ProductDetailGallery({
                   go(1);
                 }}
                 aria-label="다음 사진"
-                className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded bg-white/95 text-hb-ink shadow-xs border border-hb-border flex items-center justify-center hover:bg-white hover:border-hb-ink transition-colors z-30 cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                className="absolute right-3 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-hb-border bg-white/95 text-hb-ink shadow-card hover:border-hb-ink cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
               >
-                <Icon d={ICON.right} className="w-5 h-5" />
+                <Icon d={ICON.right} className="h-4 w-4" />
               </button>
             </>
           )}
-        </div>
 
-        {/* 썸네일 스트립 */}
-        {displayImages.length > 1 && (
-          <div className="flex gap-2.5 p-3.5 sm:px-5 bg-white border-t border-hb-border overflow-x-auto">
-            {displayImages.map((img, i) => (
-              <button
-                key={img + i}
-                type="button"
-                onClick={() => selectIndex(i)}
-                aria-label={`${i + 1}번 사진 선택`}
-                aria-current={i === idx ? "true" : undefined}
-                className={`relative w-16 h-16 shrink-0 rounded overflow-hidden bg-hb-canvas border transition-[border-color,box-shadow,transform] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
-                  i === idx
-                    ? "border-hb-orange ring-2 ring-hb-orange/35"
-                    : "border-hb-border opacity-65 hover:opacity-100"
-                }`}
-              >
-                <span className="absolute top-1 left-1 z-10 rounded bg-hb-ink/75 px-1.5 py-0.5 text-hb-xs font-mono font-bold text-white tabular-nums leading-none pointer-events-none">
-                  {i + 1}
-                </span>
-                {canUseNextImageUrl(img) && !failedUrls[img] ? (
-                  <Image
-                    src={img}
-                    alt=""
-                    width={64}
-                    height={64}
-                    sizes="64px"
-                    quality={70}
-                    referrerPolicy="no-referrer"
-                    onError={() => markFailedUrl(img)}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
+          {displayImages.length > 1 && (
+            <div className="mt-2.5 flex gap-2 overflow-x-auto pb-0.5">
+              {displayImages.map((img, i) => (
+                <button
+                  key={`m-${img}-${i}`}
+                  type="button"
+                  onClick={() => selectIndex(i)}
+                  aria-label={`${i + 1}번 사진 선택`}
+                  aria-current={i === idx ? "true" : undefined}
+                  className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border bg-hb-canvas transition-[border-color,opacity] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
+                    i === idx
+                      ? "border-hb-ink ring-2 ring-hb-ink/20 opacity-100"
+                      : "border-hb-border opacity-60 hover:opacity-100"
+                  }`}
+                >
                   <SafeImg
                     src={img}
                     alt=""
-                    className="w-full h-full object-cover"
+                    className="h-full w-full object-cover"
                   />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* 데스크톱 (md+): 2장 이상이면 2-Up 나란히 쇼룸 그리드 (세로 실사 여백 제로), 1장이면 와이드 앰비언트 스테이지 */}
+        <div className="hidden md:flex md:flex-1 md:flex-col space-y-3">
+          {displayImages.length >= 2 ? (
+            <>
+              <div className="grid flex-1 grid-cols-2 gap-3.5">
+                {renderAmbientPhoto(displayImages[0], 0, {
+                  badgeLabel: "실물 외관",
+                  priorityLoad: true,
+                  sizes: "(max-width: 1024px) 50vw, 30vw",
+                  aspectClass: "aspect-[5/6] lg:aspect-auto lg:h-full lg:min-h-[380px]",
+                  showStatus: true,
+                })}
+                {renderAmbientPhoto(
+                  displayImages[safeSecondaryIdx],
+                  safeSecondaryIdx,
+                  {
+                    badgeLabel:
+                      displayImages.length === 2
+                        ? "상세 · 명판"
+                        : `상세 사진 ${safeSecondaryIdx + 1}/${displayImages.length}`,
+                    priorityLoad: true,
+                    sizes: "(max-width: 1024px) 50vw, 30vw",
+                    aspectClass: "aspect-[5/6] lg:aspect-auto lg:h-full lg:min-h-[380px]",
+                  }
                 )}
-              </button>
-            ))}
-          </div>
-        )}
+              </div>
+
+              {displayImages.length > 2 && (
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-hb-border bg-white px-3.5 py-2.5 shadow-2xs">
+                  <div className="flex items-center gap-2 overflow-x-auto">
+                    {displayImages.map((img, i) => {
+                      const isActive = i === 0 || i === safeSecondaryIdx;
+                      return (
+                        <button
+                          key={`d-${img}-${i}`}
+                          type="button"
+                          onClick={() => {
+                            if (i === 0) {
+                              openLightboxAt(0);
+                            } else {
+                              setSecondaryIdx(i);
+                            }
+                          }}
+                          aria-label={
+                            i === 0
+                              ? "대표 실물 사진 크게 보기"
+                              : `${i + 1}번 사진 오른쪽에 미리보기`
+                          }
+                          aria-current={isActive ? "true" : undefined}
+                          className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border bg-hb-canvas transition-[border-color,opacity] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
+                            i === safeSecondaryIdx
+                              ? "border-hb-orange ring-2 ring-hb-orange/25 opacity-100"
+                              : i === 0
+                              ? "border-hb-ink opacity-100"
+                              : "border-hb-border opacity-65 hover:opacity-100"
+                          }`}
+                        >
+                          {canUseNextImageUrl(img) && !failedUrls[img] ? (
+                            <Image
+                              src={img}
+                              alt=""
+                              width={56}
+                              height={56}
+                              sizes="56px"
+                              quality={75}
+                              referrerPolicy="no-referrer"
+                              onError={() => markFailedUrl(img)}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <SafeImg
+                              src={img}
+                              alt=""
+                              className="h-full w-full object-cover"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openLightboxAt(0)}
+                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-hb-border-strong bg-hb-canvas px-3 text-hb-xs font-semibold text-hb-ink hover:border-hb-ink transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <Icon d={ICON.search} className="h-3.5 w-3.5 text-hb-brand-text" />
+                    <span>전체 {displayImages.length}장 보기</span>
+                  </button>
+                </div>
+              )}
+            </>
+          ) : (
+            renderAmbientPhoto(displayImages[0], 0, {
+              badgeLabel: "실물 사진",
+              priorityLoad: true,
+              sizes: "(max-width: 1024px) 100vw, 58vw",
+              aspectClass: "aspect-[16/11] lg:aspect-auto lg:h-full lg:min-h-[380px]",
+              showStatus: true,
+            })
+          )}
+        </div>
       </div>
 
       {/* 전체화면 확대 라이트박스 (Top-Layer Dialog + 스와이프·확대·썸네일 점프) */}
@@ -576,7 +727,7 @@ export function CopyProductLinkButton({
       type="button"
       onClick={handleCopy}
       aria-live="polite"
-      className={`inline-flex items-center gap-1.5 rounded border px-3 py-1.5 text-hb-xs font-bold transition-[border-color,background-color,color,transform] active:scale-[0.96] shadow-2xs cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
+      className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3.5 text-hb-xs font-semibold transition-[border-color,background-color,color,transform] active:scale-[0.96] shadow-2xs cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
         copied
           ? "border-hb-trust/40 bg-hb-trust-soft text-hb-trust"
           : "border-hb-border bg-white text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink"
@@ -587,7 +738,60 @@ export function CopyProductLinkButton({
         d={copied ? ICON.check : ICON.copy}
         className={`w-3.5 h-3.5 ${copied ? "text-hb-trust" : "text-hb-brand-text"}`}
       />
-      <span>{copied ? "링크 복사됨" : "상품 링크 복사"}</span>
+      <span>{copied ? "복사됨" : "링크 복사"}</span>
+    </button>
+  );
+}
+
+/**
+ * 모델명 원클릭 복사 칩 (LG/삼성/베스트바이 스타일 — 치수·스펙 검색 편의)
+ */
+export function CopyModelCodeButton({ modelCode }: { modelCode: string }) {
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(modelCode);
+      setCopied(true);
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+      timerRef.current = window.setTimeout(() => {
+        setCopied(false);
+        timerRef.current = null;
+      }, 1800);
+      toast.success(`모델명(${modelCode})이 복사되었습니다.`);
+    } catch {
+      toast.error("모델명 복사에 실패했습니다.");
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleCopy}
+      title="모델명 복사"
+      aria-label={`모델명 ${modelCode} 복사`}
+      className={`inline-flex h-6 max-w-full items-center gap-1.5 rounded-full border px-2.5 font-mono text-hb-xs font-semibold tabular-nums transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
+        copied
+          ? "border-hb-trust/40 bg-hb-trust-soft text-hb-trust"
+          : "border-hb-border bg-hb-canvas text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink"
+      }`}
+    >
+      <span className="truncate">{modelCode}</span>
+      <Icon
+        d={copied ? ICON.check : ICON.copy}
+        className="h-3 w-3 shrink-0"
+      />
     </button>
   );
 }
@@ -596,10 +800,12 @@ export function QuoteBasketButton({
   item,
   className = "",
   compact = false,
+  pill = false,
 }: {
   item: QuoteBasketItem;
   className?: string;
   compact?: boolean;
+  pill?: boolean;
 }) {
   const basketItems = useQuoteBasket();
   const inBasket = basketItems.some((x) => x.id === item.id);
@@ -628,11 +834,17 @@ export function QuoteBasketButton({
     }
   };
 
-  const defaultClasses = `inline-flex items-center justify-center gap-1.5 rounded border px-4 h-10 text-hb-xs sm:text-hb-sm font-bold transition-[background-color,border-color,color,transform] active:scale-[0.96] w-full cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
-    inBasket
-      ? "border-hb-orange bg-hb-orange-soft text-hb-brand-text"
-      : "border-hb-border-strong bg-hb-canvas text-hb-ink hover:border-hb-ink"
-  }`;
+  const defaultClasses = pill
+    ? `inline-flex items-center justify-center gap-2 rounded-full border px-5 h-11 text-hb-sm font-bold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.98] w-full cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
+        inBasket
+          ? "border-hb-orange bg-hb-orange-subtle text-hb-brand-text"
+          : "border-hb-border-strong bg-hb-canvas/70 text-hb-ink hover:border-hb-ink hover:bg-hb-ink hover:text-white"
+      }`
+    : `inline-flex items-center justify-center gap-1.5 rounded border px-4 h-10 text-hb-xs sm:text-hb-sm font-bold transition-[background-color,border-color,color,transform] active:scale-[0.96] w-full cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
+        inBasket
+          ? "border-hb-orange bg-hb-orange-soft text-hb-brand-text"
+          : "border-hb-border-strong bg-hb-canvas text-hb-ink hover:border-hb-ink"
+      }`;
 
   return (
     <button
@@ -710,23 +922,23 @@ export function CopyPromoPostButton({
     <div className="inline-flex items-center gap-1.5">
       <Link
         href={`/admin?search=${encodeURIComponent(product.id)}`}
-        className="inline-flex items-center gap-1.5 rounded border border-hb-border bg-hb-canvas px-3 py-1.5 text-hb-xs font-bold text-hb-ink hover:border-hb-ink hover:bg-white transition-[border-color,background-color,color,transform] active:scale-[0.96] shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+        className="inline-flex h-8 items-center gap-1.5 rounded-full border border-hb-border bg-white px-3 text-hb-xs font-semibold text-hb-ink hover:border-hb-ink transition-colors shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
         title="관리자 페이지에서 이 상품 정보 수정하기"
       >
         <Icon d={ICON.pen} className="w-3.5 h-3.5 text-hb-ink" />
-        <span>상품 수정 (관리자)</span>
+        <span>상품 수정</span>
       </Link>
       <button
         type="button"
         onClick={handleCopyPromo}
         className={
           className ||
-          "inline-flex items-center gap-1.5 rounded border border-hb-border bg-hb-canvas px-3 py-1.5 text-hb-xs font-bold text-hb-ink hover:border-hb-ink hover:bg-white transition-[border-color,background-color,color,transform] active:scale-[0.96] shadow-2xs cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+          "inline-flex h-8 items-center gap-1.5 rounded-full border border-hb-border bg-white px-3 text-hb-xs font-semibold text-hb-ink hover:border-hb-ink transition-colors shadow-2xs cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
         }
         title="네이버 블로그·당근마켓·카페 게시글 양식으로 상품 요약 복사 (관리자 전용)"
       >
         <Icon d={ICON.copy} className="w-3.5 h-3.5 text-hb-brand-text" />
-        <span>홍보글 양식 복사 (관리자)</span>
+        <span>홍보글 복사</span>
       </button>
     </div>
   );
@@ -769,199 +981,80 @@ export function InteractiveChecklistAndCta({
   });
 
   const galleryCategoryHref = `/gallery?category=${encodeURIComponent(categoryLabel)}`;
-  const [visitModalOpen, setVisitModalOpen] = useState(false);
-
-  const handleOpenQuickInquiry = () => {
-    trackEvent("begin_buy_inquiry", {
-      location: "product_detail_cta",
-      product_id: product.id,
-    });
-    triggerQuickInquiry({
-      type: categoryLabel === "업소용기기" ? "대량·업소용 상담" : "구매 문의",
-      productId: product.id,
-      productTitle: product.title,
-      modelName: modelName || undefined,
-      category: categoryLabel,
-    });
-  };
-
-  const handleScrollToSpatialCheck = () => {
-    const section = document.getElementById("spatial-check-section");
-    if (!section) return;
-    const details = section.querySelector("details");
-    if (details && !details.open) {
-      details.open = true;
-    }
-    section.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
 
   return (
     <div className="mt-5 space-y-2.5">
       {sold && (
-        <div className="rounded-md border border-hb-orange-border bg-hb-orange-soft p-3 text-hb-xs text-hb-brand-text font-semibold leading-snug flex items-center gap-2">
-          <Icon d={ICON.bell} className="w-4 h-4 shrink-0 text-hb-brand-text" />
-          <span>
-            이 매물은 판매 완료되었으나 직영 매장에{" "}
-            <strong className="underline">동일·유사 스펙 대기 매물</strong>이 있습니다.
-          </span>
+        <div className="rounded-xl border border-hb-orange-border bg-hb-orange-soft px-3.5 py-2.5 text-hb-xs text-hb-brand-text font-semibold leading-snug">
+          판매가 완료된 매물입니다. 매장에 비슷한 규격의 다른 매물이 있는지 문의해 주세요.
         </div>
       )}
 
-      {/* 1순위: 직영 매장 전화 문의 버튼 */}
-      <a
-        href={telHref(STORE.tel)}
-        aria-label={`${STORE.name} 직영 매장 전화 문의 연결 (${STORE.tel})`}
-        className="w-full h-14 rounded bg-hb-ink hover:bg-hb-ink-soft text-white flex items-center justify-between px-4 sm:px-5 transition-[background-color,transform] duration-200 active:scale-[0.98] [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 group cursor-pointer"
-      >
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded bg-hb-orange flex items-center justify-center shrink-0">
-            <Icon d={ICON.phone} className="w-5 h-5 text-white" />
-          </div>
-          <div className="text-left min-w-0">
-            <div className="text-hb-base font-bold leading-tight text-white flex items-center gap-1.5 truncate">
-              <span>{sold ? "유사 매물 전화 문의" : "전화 바로 문의하기"}</span>
-              <span className="text-hb-xs font-bold text-hb-orange-light tabular-nums">
-                ({STORE.tel})
-              </span>
-            </div>
-            <p className="text-hb-xs text-white/80 font-medium leading-none mt-1 truncate">
-              재고 확인 · 방문 및 배송 상담
-            </p>
-          </div>
-        </div>
-        <Icon
-          d={ICON.arrow}
-          className="w-5 h-5 text-white/80 group-hover:translate-x-1 transition-transform shrink-0 ml-2"
-        />
-      </a>
+      {/* 상담 CTA 3분리 (전화 · 카카오톡 상담 · 문자 문의) */}
+      <div className="grid grid-cols-3 gap-2">
+        <a
+          href={telHref(STORE.tel)}
+          aria-label={`${STORE.name} 전화 문의 (${STORE.tel})`}
+          className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-hb-ink hover:bg-hb-navy-hover text-white px-2.5 text-hb-xs sm:text-hb-sm font-bold shadow-xs transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2"
+        >
+          <Icon d={ICON.phone} className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-hb-orange-light shrink-0" />
+          <span className="sm:hidden">전화</span>
+          <span className="hidden sm:inline tabular-nums">
+            {sold ? "전화 문의" : STORE.tel}
+          </span>
+        </a>
 
-      {/* 2순위: 카카오톡 1:1 상담 버튼 (상품 정보 클립보드 자동 복사 후 이동) */}
-      <button
-        type="button"
-        onClick={() =>
-          void copyTextAndOpenKakao(smsBody, "click_kakao_consult", {
-            location: "product_detail_cta",
-            product_id: product.id,
-          })
-        }
-        aria-label={`${STORE.name} 카카오톡 1:1 상담창 열기 (상품 정보 자동 복사)`}
-        className="w-full h-14 rounded bg-hb-kakao hover:bg-hb-kakao-hover text-hb-kakao-text flex items-center justify-between px-4 sm:px-5 transition-[background-color,transform] duration-200 active:scale-[0.98] [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 group cursor-pointer"
-      >
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded bg-black/10 flex items-center justify-center shrink-0">
-            <Icon d={ICON.chat} className="w-5 h-5 text-hb-kakao-text" />
-          </div>
-          <div className="text-left min-w-0">
-            <div className="text-hb-base font-bold leading-tight text-hb-kakao-text truncate">
-              {sold ? "카톡으로 유사 매물 찾기" : "카카오톡 1:1 상담하기"}
-            </div>
-            <p className="text-hb-xs text-hb-kakao-text/80 font-medium leading-none mt-1 truncate">
-              상품명·링크 자동 복사 → 카톡방 바로 붙여넣기
-            </p>
-          </div>
-        </div>
-        <Icon
-          d={ICON.right}
-          className="w-5 h-5 text-hb-kakao-text/60 group-hover:translate-x-1 transition-transform shrink-0 ml-2"
-        />
-      </button>
-
-      {/* 3순위: 무중첩 보조 유틸리티 액션 행 + 공간·전원 체크 + 매장 방문 길찾기 */}
-      <div className="pt-3 border-t border-hb-border space-y-2.5">
-        <div className={`grid gap-2 ${sold ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
-          <button
-            type="button"
-            onClick={handleOpenQuickInquiry}
-            className="flex items-center justify-center gap-1.5 rounded border border-hb-border bg-hb-canvas hover:border-hb-ink hover:bg-hb-ink text-hb-ink hover:text-white h-10 px-2.5 text-hb-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2"
-          >
-            <Icon d={ICON.pen} className="h-3.5 w-3.5 text-hb-info shrink-0" />
-            <span className="truncate">{sold ? "유사매물 문의" : "온라인 견적"}</span>
-          </button>
-
-          <a
-            href={smsHref(STORE.mobile, smsBody)}
-            className="flex items-center justify-center gap-1.5 rounded border border-hb-border bg-hb-canvas hover:border-hb-ink hover:bg-hb-ink text-hb-ink hover:text-white h-10 px-2.5 text-hb-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2"
-          >
-            <Icon d={ICON.chat} className="h-3.5 w-3.5 text-hb-brand-text shrink-0" />
-            <span className="truncate">문자 문의</span>
-          </a>
-
-          <QuoteBasketButton
-            className="flex items-center justify-center gap-1.5 rounded border border-hb-border bg-hb-canvas hover:border-hb-ink hover:bg-hb-ink text-hb-ink hover:text-white h-10 px-2.5 text-hb-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2"
-            compact
-            item={{
-              id: String(product.id),
-              title: product.title,
-              category: categoryLabel,
-              price: product.price,
-              status: product.status,
-              conditionGrade: product.condition_grade,
-              description: product.description ?? specSummary ?? "",
-              modelName,
-              imageUrl: firstImageUrl,
-              quantity: 1,
-            }}
-          />
-
-          {sold && (
-            <Link
-              href={galleryCategoryHref}
-              className="flex items-center justify-center gap-1.5 rounded border border-hb-orange/40 bg-hb-orange-soft hover:bg-hb-orange text-hb-brand-text hover:text-white h-10 px-2.5 text-hb-xs font-bold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2"
-            >
-              <Icon d={ICON.grid} className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">유사 매물 찾기</span>
-            </Link>
-          )}
-        </div>
-
-        {/* 우리 집 문폭·전기 10초 체크 빠른 이동 */}
         <button
           type="button"
-          onClick={handleScrollToSpatialCheck}
-          className="w-full pt-2.5 border-t border-hb-border text-hb-trust hover:text-hb-ink flex items-center justify-between gap-2 transition-colors text-hb-xs font-semibold cursor-pointer [touch-action:manipulation] rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+          onClick={() =>
+            void copyTextAndOpenKakao(smsBody, "click_kakao_consult", {
+              location: "product_detail_cta",
+              product_id: product.id,
+            })
+          }
+          aria-label={`${STORE.name} 카카오톡 1:1 상담창 열기`}
+          className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-hb-kakao hover:bg-hb-kakao-hover text-hb-kakao-text px-2.5 text-hb-xs sm:text-hb-sm font-bold shadow-xs transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2"
         >
-          <span className="inline-flex items-center gap-1.5 min-w-0">
-            <Icon d={ICON.ruler} className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">우리 집 문폭·전기(220V/380V) 10초 체크</span>
-          </span>
-          <span className="font-bold shrink-0">바로 확인 ↓</span>
+          <Icon d={ICON.chat} className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span className="sm:hidden">카톡 상담</span>
+          <span className="hidden sm:inline">카카오톡 상담</span>
         </button>
 
-        {/* 4순위: 직영 매장 방문 확인 · 길찾기 */}
-        <button
-          type="button"
-          onClick={() => {
-            trackEvent("open_showroom_modal", {
-              productId: String(product.id),
-              category: categoryLabel,
-            });
-            setVisitModalOpen(true);
-          }}
-          className="w-full pt-2.5 border-t border-hb-border text-hb-text-secondary hover:text-hb-ink flex items-center justify-between gap-2 transition-colors text-hb-xs cursor-pointer [touch-action:manipulation] rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+        <a
+          href={smsHref(STORE.mobile, smsBody)}
+          className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-hb-border-strong bg-white hover:border-hb-ink hover:bg-hb-ink text-hb-ink hover:text-white px-2.5 text-hb-xs sm:text-hb-sm font-bold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.98] whitespace-nowrap [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2"
         >
-          <div className="flex items-center gap-1.5 min-w-0 font-medium">
-            <Icon d={ICON.pin} className="w-3.5 h-3.5 text-hb-brand-text shrink-0" />
-            <span className="truncate">{STORE.jibunAddress} 직영 매장 방문 · 길찾기</span>
-          </div>
-          <span className="text-hb-xs font-bold text-hb-brand-text shrink-0">
-            예약 · 길찾기 →
-          </span>
-        </button>
+          <Icon d={ICON.chat} className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span>문자 문의</span>
+        </a>
       </div>
 
-      {visitModalOpen && (
-        <ShowroomVisitModal
-          open={visitModalOpen}
-          onClose={() => setVisitModalOpen(false)}
-          product={{
-            id: String(product.id),
-            title: product.title,
-            category: categoryLabel,
-            price: product.price,
-            modelName,
-            imageUrl: firstImageUrl,
-          }}
-        />
+      {/* 견적함 담기 풀폭 1버튼 */}
+      <QuoteBasketButton
+        pill
+        compact
+        item={{
+          id: String(product.id),
+          title: product.title,
+          category: categoryLabel,
+          price: product.price,
+          status: product.status,
+          conditionGrade: product.condition_grade,
+          description: product.description ?? specSummary ?? "",
+          modelName,
+          imageUrl: firstImageUrl,
+          quantity: 1,
+        }}
+      />
+
+      {sold && (
+        <Link
+          href={galleryCategoryHref}
+          className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full border border-hb-orange/40 bg-hb-orange-soft hover:bg-hb-orange text-hb-brand-text hover:text-white px-4 text-hb-xs sm:text-hb-sm font-bold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.98] [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+        >
+          <Icon d={ICON.grid} className="h-3.5 w-3.5 shrink-0" />
+          <span>{categoryLabel} 유사 매물 보기</span>
+        </Link>
       )}
     </div>
   );

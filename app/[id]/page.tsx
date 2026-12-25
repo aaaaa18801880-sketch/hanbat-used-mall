@@ -2,7 +2,6 @@
 import type { Metadata } from "next";
 import { cache, Suspense } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
 import { createAnonServerClient } from "../../lib/supabase";
@@ -16,7 +15,6 @@ import {
   isProductPendingReview,
   isProductSold,
   PRODUCT_STATUS,
-  getCategoryWarrantyInfo,
   normalizeProductCategory,
   formatOfferPriceValidUntil,
   formatProductPrice,
@@ -24,8 +22,6 @@ import {
   extractManufacturerBrand,
   extractModelName,
   extractSpecCapsules,
-  extractWidthMmFromText,
-  getCategoryFaqs,
   mightHaveRefrigeratorDiagram,
   toProductCardSummary,
   type ProductCardSummarySource,
@@ -40,19 +36,22 @@ import {
   ProductDetailGallery,
   ProductViewCount,
   CopyProductLinkButton,
+  CopyModelCodeButton,
   CopyPromoPostButton,
   InteractiveChecklistAndCta,
 } from "../../components/products/product-detail-gallery";
+import { ProductDetailNav } from "../../components/products/product-detail-nav";
 import {
   ProductCard,
   type ProductItem,
 } from "../../components/products/product-card";
-import { CategoryNoticeGuideBanner } from "../../components/products/notice-guide-banner";
 import { ProductStructuredDescription } from "../../components/products/product-structured-description";
 import { RecentViewedStrip } from "../../components/products/recent-viewed-strip";
-import { V2SpatialFitPlanner } from "../../components/products/v2-spatial-fit-planner";
-import { DetailCollapsibleSection } from "../../components/products/detail-collapsible-section";
 import { getInfoGuidesForProductCategory } from "../../lib/info-guides";
+import { formatQuoteListProductTitle } from "../../lib/product-card-meta";
+import { buildProductSpecMatrix } from "../../lib/product-spec-matrix";
+import { REFURBISH_STEPS } from "../../lib/refurbish-process";
+import { selectRelatedProducts } from "../../lib/related-products";
 
 const RefrigeratorCompartmentDiagram = dynamic(() =>
   import("../../components/products/refrigerator-compartment-diagram").then(
@@ -76,12 +75,32 @@ const getProductById = cache(async (id: string) => {
   return { product, error };
 });
 
+function resolveGuideThumbWebp(thumbnailSrc: string): {
+  src400: string;
+  src760: string;
+} | null {
+  const match = thumbnailSrc.match(
+    /^\/images\/guide\/photos\/([^/?#]+)\.(?:jpg|jpeg|png|webp)$/i
+  );
+  if (!match?.[1]) return null;
+  const base = match[1];
+  return {
+    src400: `/images/guide/thumbs/${base}-400w.webp`,
+    src760: `/images/guide/thumbs/${base}-760w.webp`,
+  };
+}
+
 async function RelatedProductsSection({
-  excludeId,
+  currentProduct,
   rawCategory,
   categoryLabel,
 }: {
-  excludeId: string;
+  currentProduct: {
+    id: string;
+    title: string;
+    category: string | null;
+    description: string | null;
+  };
   rawCategory: string | null;
   categoryLabel: string;
 }) {
@@ -95,33 +114,47 @@ async function RelatedProductsSection({
     .neq("category", "배송인증")
     .neq("status", PRODUCT_STATUS.PENDING_REVIEW)
     .neq("status", PRODUCT_STATUS.SOLD)
-    .neq("id", excludeId)
+    .neq("id", currentProduct.id)
     .eq("category", rawCategory)
     .order("created_at", { ascending: false })
-    .limit(4);
+    .limit(48);
 
-  const relatedProducts = ((relatedRows ?? []) as ProductCardSummarySource[]).map(
-    toProductCardSummary
+  const candidates = (relatedRows ?? []) as ProductCardSummarySource[];
+  const { items: rankedRaw, headingLabel } = selectRelatedProducts(
+    currentProduct,
+    candidates,
+    4
   );
+
+  const relatedProducts = rankedRaw.map(toProductCardSummary);
 
   if (relatedProducts.length === 0) return null;
 
   return (
-    <section className="mt-9 pt-7 border-t border-hb-border">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-hb-lg sm:text-hb-xl font-bold text-hb-ink">
-          같은 카테고리의 다른 실매물
+    <section
+      id="detail-related"
+      tabIndex={-1}
+      className="scroll-mt-36 mt-12 pt-8 border-t border-hb-border focus:outline-none"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <h2 className="font-display text-hb-xl sm:text-hb-2xl font-bold tracking-[-0.025em] text-hb-ink">
+          {headingLabel}
         </h2>
         <Link
           href={`/gallery?category=${encodeURIComponent(categoryLabel)}`}
-          className="text-hb-xs sm:text-hb-sm font-bold text-hb-ink hover:text-hb-brand-text underline underline-offset-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-hb-border-strong bg-white px-4 text-hb-xs sm:text-hb-sm font-semibold text-hb-ink hover:border-hb-ink transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
         >
-          {categoryLabel} 전체 보기 →
+          <span>{categoryLabel} 전체 보기</span>
+          <Icon d={ICON.arrow} className="w-3.5 h-3.5 text-hb-brand-text" />
         </Link>
       </div>
-      <div className="hb-product-grid grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-5 sm:gap-y-10">
+      <div className="hb-product-grid hb-product-grid-minimal grid grid-cols-2 md:grid-cols-4">
         {relatedProducts.map((rel) => (
-          <ProductCard key={rel.id} product={rel as ProductItem} />
+          <ProductCard
+            key={rel.id}
+            product={rel as ProductItem}
+            variant="minimal"
+          />
         ))}
       </div>
     </section>
@@ -144,7 +177,11 @@ export async function generateMetadata({
 
   const { product } = await getProductById(id);
 
-  if (!product || product.category === "배송인증" || isProductPendingReview(product.status)) {
+  if (
+    !product ||
+    product.category === "배송인증" ||
+    isProductPendingReview(product.status)
+  ) {
     return {
       title: "상품을 찾을 수 없습니다",
       robots: { index: false, follow: false },
@@ -153,10 +190,8 @@ export async function generateMetadata({
 
   const categoryLabel = normalizeProductCategory(product.category);
   const sold = isProductSold(product.status);
-  const priceLabel = sold
-    ? "판매완료"
-    : formatProductPrice(product.price, categoryLabel);
-  const warrantyLabel = getCategoryWarrantyInfo(categoryLabel).compactLabel;
+  const priced = hasProductPrice(product.price);
+  const priceLabel = priced ? formatProductPrice(product.price, categoryLabel) : null;
   const modelName = extractModelName(product.description, product.title);
   const capsules = extractSpecCapsules(
     product.title,
@@ -174,20 +209,21 @@ export async function generateMetadata({
     .trim()
     .slice(0, 110);
 
-  // CTR 유도형 타이틀: 상품명 + [판매가 · 무상A/S 보증]
-  const ctrHook = sold
-    ? `(판매완료 · 유사매물 문의)`
-    : `[${priceLabel} · ${warrantyLabel}]`;
+  const pageTitle = sold
+    ? `${product.title} (판매완료)`
+    : priceLabel
+    ? `${product.title} · ${priceLabel}`
+    : product.title;
 
   const metaDescription = [
-    `[${STORE.name} 실매물 · ${warrantyLabel}]`,
-    `${product.title}${modelName ? ` (모델명: ${modelName})` : ""}`,
-    capsules.length > 0 ? `핵심규격: ${capsules.join("/")}.` : "",
+    `${STORE.name} ${categoryLabel} 실매물`,
+    `${product.title}${modelName ? ` (${modelName})` : ""}`,
+    capsules.length > 0 ? capsules.join(" · ") : "",
     cleanDesc ||
-      `고압세척 및 배송 전 작동 점검 완료. ${STORE.name} 대전 직영 매장 실물 확인 및 충청권 직배송·설치·세금계산서 발행 가능.`,
+      `${STORE.name} 대전 직영 전시장 실물 확인 및 충청권 직배송·설치 상담.`,
   ]
     .filter(Boolean)
-    .join(" ")
+    .join(" — ")
     .slice(0, 160);
 
   const ogImageUrl =
@@ -198,7 +234,7 @@ export async function generateMetadata({
       : `${STORE.url}/og-image.jpg`;
 
   return {
-    title: `${product.title} ${ctrHook}`,
+    title: pageTitle,
     description: metaDescription,
     alternates: {
       canonical: canonicalUrl,
@@ -208,7 +244,7 @@ export async function generateMetadata({
       locale: "ko_KR",
       url: canonicalUrl,
       siteName: STORE.name,
-      title: `${product.title} ${ctrHook} | ${STORE.name}`,
+      title: `${pageTitle} | ${STORE.name}`,
       description: metaDescription,
       images: [
         {
@@ -219,7 +255,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: `${product.title} ${ctrHook} | ${STORE.name}`,
+      title: `${pageTitle} | ${STORE.name}`,
       description: metaDescription,
       images: [ogImageUrl],
     },
@@ -251,43 +287,54 @@ export default async function ProductDetailPage({
   const images = splitImages(product.image_url);
   const sold = isProductSold(product.status);
   const categoryLabel = normalizeProductCategory(product.category);
-  const isB2B = categoryLabel === "업소용기기" || categoryLabel === "에어컨/냉난방기";
   const priced = hasProductPrice(product.price);
   const priceDisplay = sold
     ? "판매완료"
-    : formatProductPrice(product.price, categoryLabel);
+    : priced
+    ? formatProductPrice(product.price, categoryLabel)
+    : null;
 
   const modelName = extractModelName(product.description, product.title);
   const detectedBrand = extractManufacturerBrand(product.title, product.description);
+  const titleDisplay = formatQuoteListProductTitle(product.title, modelName);
+  const cleanDisplayTitle = titleDisplay.shortTitle || product.title;
+  const displayModelCode = titleDisplay.modelCode || modelName;
   const specCapsules = extractSpecCapsules(
     product.title,
     product.description,
     4,
     product.category
   );
+  const heroKeySpecs = (() => {
+    const { sections } = buildProductSpecMatrix(product.description, {
+      title: product.title,
+      category: categoryLabel,
+    });
+    const basic = sections.find((s) => s.id === "basic")?.items ?? [];
+    return basic
+      .filter((item) => {
+        if (item.label === "모델명" && displayModelCode) return false;
+        if (
+          item.label === "제조사" &&
+          detectedBrand &&
+          cleanDisplayTitle.includes(detectedBrand.replace(/전자$/, ""))
+        ) {
+          return false;
+        }
+        return true;
+      })
+      .slice(0, 4);
+  })();
+  const sectionNavLinks = [
+    { id: "detail-info", label: "주요 제원" },
+    { id: "detail-service", label: "점검 · 배송 · 매장" },
+    { id: "detail-related", label: "비슷한 매물" },
+  ] as const;
   const createdDate = product.created_at
     ? new Date(product.created_at).toLocaleDateString("ko-KR", {
         timeZone: "Asia/Seoul",
       })
     : null;
-  const combinedSpecText = `${product.title || ""}\n${product.description || ""}`;
-  const isThreePhase = /삼상|3\s*상|380\s*V/i.test(combinedSpecText);
-  const tripleSizeMatch = combinedSpecText.match(
-    /\b(\d{3,4})\s*[x×*]\s*(\d{3,4})\s*[x×*]\s*(\d{3,4})\b/i
-  );
-  const widthCmMatch = combinedSpecText.match(/(?:가로|폭)\s*[:：]?\s*(\d{2,3})\s*cm/i);
-  const estimatedWidthMm = (() => {
-    if (tripleSizeMatch) {
-      const w = Number(tripleSizeMatch[1]);
-      if (w >= 350 && w <= 3000) return w;
-    }
-    if (widthCmMatch) return Number(widthCmMatch[1]) * 10;
-    return extractWidthMmFromText(combinedSpecText);
-  })();
-
-  const warrantySummary = getCategoryWarrantyInfo(categoryLabel).detailLabel;
-
-  const categoryFaqs = getCategoryFaqs(categoryLabel, sold);
   const priceValidUntil = formatOfferPriceValidUntil(product.created_at);
 
   const productJsonLd: Record<string, unknown> = {
@@ -305,7 +352,7 @@ export default async function ProductDetailPage({
           {
             "@type": "ListItem",
             position: 2,
-            name: "판매 제품 갤러리",
+            name: "판매 제품",
             item: `${STORE.url}/gallery`,
           },
           {
@@ -333,7 +380,7 @@ export default async function ProductDetailPage({
         category: categoryLabel,
         description:
           product.description ||
-          `${STORE.name} ${categoryLabel} ${product.title} (작동 검수 완료 · ${warrantySummary})`,
+          `${STORE.name} ${categoryLabel} ${product.title}`,
         image: images.length > 0 ? images : [`${STORE.url}/og-image.jpg`],
         itemCondition: "https://schema.org/UsedCondition",
         brand: detectedBrand
@@ -363,7 +410,6 @@ export default async function ProductDetailPage({
             ? "https://schema.org/OutOfStock"
             : "https://schema.org/InStock",
           itemCondition: "https://schema.org/UsedCondition",
-          warranty: warrantySummary,
           shippingDetails: {
             "@type": "OfferShippingDetails",
             shippingRate: {
@@ -399,24 +445,10 @@ export default async function ProductDetailPage({
           },
         },
       },
-      ...(categoryFaqs.length > 0
-        ? [
-            {
-              "@type": "FAQPage",
-              "@id": `${STORE.url}/${product.id}#faq`,
-              mainEntity: categoryFaqs.map((faq) => ({
-                "@type": "Question",
-                name: faq.q,
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: faq.a,
-                },
-              })),
-            },
-          ]
-        : []),
     ],
   };
+
+  const relatedGuides = getInfoGuidesForProductCategory(categoryLabel, 3);
 
   return (
     <div className="min-h-screen bg-hb-canvas font-sans text-hb-ink flex flex-col">
@@ -427,29 +459,40 @@ export default async function ProductDetailPage({
 
       <SiteHeader />
 
-      <main id="main-content" tabIndex={-1} className="hb-container py-5 sm:py-8 flex-1 focus:outline-none">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="hb-container py-5 sm:py-8 flex-1 focus:outline-none"
+      >
         {/* 상단 브레드크럼 및 공유 액션 */}
         <nav
           aria-label="경로 이동"
-          className="mb-4 sm:mb-5 flex flex-wrap items-center justify-between gap-3"
+          className="mb-5 flex flex-wrap items-center justify-between gap-3"
         >
-          <div className="flex flex-wrap items-center gap-2 text-hb-sm font-bold text-hb-text-secondary min-w-0">
+          <div className="flex flex-wrap items-center gap-2 text-hb-xs sm:text-hb-sm font-medium text-hb-text-muted min-w-0">
             <Link
               href="/gallery"
-              className="inline-flex items-center gap-1.5 text-hb-ink hover:text-hb-brand-text transition-colors shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+              className="inline-flex items-center gap-1 font-semibold text-hb-ink hover:text-hb-brand-text transition-colors shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
             >
               <Icon d={ICON.left} className="h-4 w-4" />
-              <span>전체 제품 갤러리</span>
+              <span>판매 제품</span>
             </Link>
-            <span className="text-hb-border-strong" aria-hidden="true">/</span>
+            <span className="text-hb-border-strong" aria-hidden="true">
+              /
+            </span>
             <Link
               href={`/gallery?category=${encodeURIComponent(categoryLabel)}`}
-              className="hover:text-hb-ink underline underline-offset-4 shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+              className="font-semibold text-hb-text-secondary hover:text-hb-ink transition-colors shrink-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
             >
               {categoryLabel}
             </Link>
-            <span className="hidden md:inline text-hb-border-strong" aria-hidden="true">/</span>
-            <span className="hidden md:inline truncate max-w-[280px] text-hb-text-muted font-medium">
+            <span
+              className="hidden md:inline text-hb-border-strong"
+              aria-hidden="true"
+            >
+              /
+            </span>
+            <span className="hidden md:inline truncate max-w-[300px] text-hb-text-muted">
               {product.title}
             </span>
           </div>
@@ -469,16 +512,16 @@ export default async function ProductDetailPage({
           </div>
         </nav>
 
-        {/* 쇼룸 2컬럼 아키텍처 레이아웃: 모바일(사진 -> BuyBox -> 구조도/제원서) / 데스크톱(좌측 상단 사진, 좌측 하단 제원서, 우측 5컬럼 Sticky BuyBox) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-7 lg:gap-9 items-start">
-          {/* 블록 1: 스튜디오 사진 갤러리 (모바일 1번째 노출, 데스크톱 좌측 상단) */}
-          <div className="lg:col-start-1 lg:col-span-7 min-w-0">
+        {/* 1. 상단 히어로 2컬럼 (좌 7컬럼 2-Up 실물 갤러리 / 우 5컬럼 결정 콘솔 — 동일 높이 정렬로 빈공간 제로) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+          {/* 좌측 7컬럼: 2-Up 실물 갤러리 */}
+          <div className="lg:col-span-7 min-w-0">
             <ProductDetailGallery
               id={String(product.id)}
               title={product.title}
               category={categoryLabel}
               price={product.price}
-              modelName={modelName}
+              modelName={displayModelCode}
               conditionGrade={product.condition_grade}
               images={images}
               status={product.status}
@@ -486,130 +529,125 @@ export default async function ProductDetailPage({
             />
           </div>
 
-          {/* 블록 2: 구매·문의 콘솔 BuyBox (모바일에서 사진 바로 다음 2번째로 즉시 노출, 데스크톱에서는 우측 5컬럼 Sticky) */}
-          <div className="lg:col-start-8 lg:col-span-5 lg:row-start-1 lg:row-span-2 min-w-0 self-start lg:sticky lg:top-20">
-            <div className="rounded-md border border-hb-border bg-white p-5 sm:p-7">
-              {/* 상단 카테고리 · 상태 · 등록일 헤더 (무박스 에디토리얼 메타) */}
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <Link
-                  href={`/gallery?category=${encodeURIComponent(categoryLabel)}`}
-                  className={`text-hb-xs font-bold hover:underline transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
-                    isB2B ? "text-hb-brand-text" : "text-hb-trust"
-                  }`}
-                >
-                  {categoryLabel}
-                </Link>
-                <span className="text-hb-border-strong" aria-hidden="true">
-                  ·
-                </span>
-                <span
-                  className={`text-hb-xs font-semibold ${
-                    sold ? "text-hb-text-muted" : "text-hb-trust"
-                  }`}
-                >
-                  {sold ? "판매완료" : product.status === "예약중" ? "예약중" : "판매중"}
-                </span>
-                <div className="ml-auto flex items-center gap-2.5 text-hb-xs text-hb-text-muted tabular-nums">
-                  {createdDate && <span>등록 {createdDate}</span>}
-                  {typeof product.views === "number" && (
-                    <ProductViewCount
-                      productId={String(product.id)}
-                      initialViews={product.views}
+          {/* 우측 5컬럼: 필수 정보 중심 구매·문의 콘솔 (중복·상투어 제거) */}
+          <div className="lg:col-span-5 min-w-0 flex">
+            <div className="flex w-full flex-col justify-between rounded-2xl border border-hb-border bg-white p-5 sm:p-6 xl:p-7 shadow-card">
+              <div>
+                {/* 상단 상태 · 등록일 · 조회수 */}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span
+                    className={`inline-flex items-center gap-1.5 text-hb-xs font-bold ${
+                      sold
+                        ? "text-hb-text-muted"
+                        : product.status === "예약중"
+                        ? "text-hb-brand-text"
+                        : "text-hb-trust"
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        sold
+                          ? "bg-hb-text-muted"
+                          : product.status === "예약중"
+                          ? "bg-hb-orange"
+                          : "bg-hb-trust"
+                      }`}
                     />
-                  )}
-                </div>
-              </div>
+                    {sold
+                      ? "판매완료"
+                      : product.status === "예약중"
+                      ? "예약중"
+                      : "판매중"}
+                  </span>
 
-              {/* 2. 상품명 */}
-              <h1 className="mt-2.5 text-hb-xl sm:text-hb-2xl font-bold leading-[1.3] tracking-[-0.025em] text-hb-ink break-keep [text-wrap:balance]">
-                {product.title}
-              </h1>
-
-              {/* 가격 및 기본 보증·증빙 요약 (내부 중첩 박스 제거 → 여백과 헤어라인) */}
-              <div className="mt-4 pb-4 border-b border-hb-border">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <div>
-                    {sold ? (
-                      <span className="text-hb-xl sm:text-hb-2xl font-bold text-hb-text-secondary">
-                        판매완료 · 유사 매물 상담 가능
-                      </span>
-                    ) : priced ? (
-                      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                        <span className="text-hb-2xl sm:text-hb-3xl font-bold text-hb-ink tabular-nums tracking-[-0.03em]">
-                          {priceDisplay}
+                  <div className="flex items-center gap-1.5 text-hb-xs text-hb-text-muted tabular-nums">
+                    {createdDate && <span>{createdDate}</span>}
+                    {typeof product.views === "number" && (
+                      <>
+                        <span aria-hidden="true" className="text-hb-border-strong">
+                          ·
                         </span>
-                        <span className="text-hb-xs font-semibold text-hb-brand-text">
-                          수량별·세트 할인 문의 가능
-                        </span>
-                      </div>
-                    ) : (
-                      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                        <span className="text-hb-xl sm:text-hb-2xl font-bold text-hb-brand-text tabular-nums">
-                          {priceDisplay}
-                        </span>
-                        <span className="text-hb-xs font-semibold text-hb-trust">
-                          설치 환경·배송 거리에 따라 맞춤 안내 · 전화/카톡 1분 확인
-                        </span>
-                      </div>
+                        <ProductViewCount
+                          productId={String(product.id)}
+                          initialViews={product.views}
+                        />
+                      </>
                     )}
                   </div>
                 </div>
 
-                <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-hb-xs text-hb-text-muted">
-                  <span className="font-semibold text-hb-trust">
-                    고압세척·작동 점검 완료
-                  </span>
-                  <span className="text-hb-border-strong" aria-hidden="true">
-                    ·
-                  </span>
-                  <span>세금계산서 · 현금영수증 · 카드결제 정식 발행</span>
-                </div>
-              </div>
+                {/* 제품명 */}
+                <h1 className="mt-3 font-display text-hb-xl sm:text-hb-2xl font-bold leading-[1.28] tracking-[-0.03em] text-hb-ink break-keep [text-wrap:balance]">
+                  {cleanDisplayTitle}
+                </h1>
 
-              {/* 3, 4, 5. 상태 및 모델명 · 외관 상태 및 검수 정보 · 핵심 스펙 요약 */}
-              <dl className="border-b border-hb-border divide-y divide-hb-border text-hb-xs sm:text-hb-sm">
-                <div className="flex items-center justify-between gap-3 py-3">
-                  <dt className="font-medium text-hb-text-muted shrink-0">
-                    모델명 / 코드
-                  </dt>
-                  <dd className="font-mono font-semibold text-hb-ink text-right truncate tabular-nums">
-                    {modelName || "매장 실물 확인 (상세 사진 참조)"}
-                  </dd>
-                </div>
-
-                <div className="flex items-center justify-between gap-3 py-3">
-                  <dt className="font-medium text-hb-text-muted shrink-0">
-                    외관 · 상태 등급
-                  </dt>
-                  <dd className="font-semibold text-hb-ink text-right">
-                    {product.condition_grade
-                      ? `${product.condition_grade} · 작동 점검 완료`
-                      : "작동 점검·세척 완료"}
-                  </dd>
-                </div>
-
-                <div className="flex items-center justify-between gap-3 py-3">
-                  <dt className="font-medium text-hb-text-muted shrink-0">
-                    검수 · 보증 기준
-                  </dt>
-                  <dd className="font-semibold text-hb-ink text-right tabular-nums">
-                    {warrantySummary}
-                  </dd>
-                </div>
-
-                {specCapsules.length > 0 && (
-                  <div className="flex items-center justify-between gap-3 py-3">
-                    <dt className="font-medium text-hb-text-muted shrink-0">
-                      핵심 스펙 요약
-                    </dt>
-                    <dd className="text-right text-hb-xs font-semibold text-hb-ink tabular-nums">
-                      {specCapsules.join(" · ")}
-                    </dd>
+                {/* 모델명 원클릭 복사 + 상태 표기 */}
+                {(displayModelCode || product.condition_grade) && (
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                    {displayModelCode && (
+                      <CopyModelCodeButton modelCode={displayModelCode} />
+                    )}
+                    {product.condition_grade && (
+                      <span className="inline-flex h-6 items-center rounded-full border border-hb-border bg-white px-2.5 text-hb-xs font-semibold text-hb-text-secondary">
+                        {product.condition_grade}
+                      </span>
+                    )}
                   </div>
                 )}
-              </dl>
 
-              {/* 6 & 7. 배송/설치 체크 정보 + 주요 문의 버튼 */}
+                {/* 가격 (가격이 등록되었거나 판매완료인 경우에만 표기) */}
+                {priceDisplay && (
+                  <div className="mt-4">
+                    <span
+                      className={`font-display text-hb-2xl sm:text-hb-3xl font-bold tabular-nums tracking-[-0.03em] ${
+                        sold ? "text-hb-text-muted" : "text-hb-ink"
+                      }`}
+                    >
+                      {priceDisplay}
+                    </span>
+                  </div>
+                )}
+
+                {/* 이 제품 고유 핵심 제원 (상투어 없이 실물 사양만 노출) */}
+                {heroKeySpecs.length > 0 ? (
+                  <dl className="mt-5 border-y border-hb-border divide-y divide-hb-border text-hb-xs sm:text-hb-sm">
+                    {heroKeySpecs.map((spec) => (
+                      <div
+                        key={`hero-spec-${spec.label}`}
+                        className="flex items-baseline justify-between gap-4 py-2.5"
+                      >
+                        <dt className="font-medium text-hb-text-muted shrink-0">
+                          {spec.label}
+                        </dt>
+                        <dd className="min-w-0 text-right font-semibold text-hb-ink tabular-nums break-keep">
+                          <span>{spec.value}</span>
+                          {spec.note && (
+                            <span className="ml-1 text-hb-xs font-normal text-hb-text-muted">
+                              ({spec.note})
+                            </span>
+                          )}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : (
+                  specCapsules.length > 0 && (
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {specCapsules.map((tag) => (
+                        <span
+                          key={tag}
+                          className="inline-flex h-7 items-center rounded-full border border-hb-border bg-hb-canvas px-3 text-hb-xs font-semibold text-hb-ink tabular-nums"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )
+                )}
+              </div>
+
+              {/* 상담 · 견적 CTA (카드 하단 정렬) */}
               <InteractiveChecklistAndCta
                 product={{
                   id: String(product.id),
@@ -621,60 +659,133 @@ export default async function ProductDetailPage({
                 specSummary={specCapsules.join(" · ")}
                 categoryLabel={categoryLabel}
                 sold={sold}
-                modelName={modelName}
+                modelName={displayModelCode}
                 firstImageUrl={images[0] || null}
               />
             </div>
           </div>
-
-          {/* 블록 3: 도어 구조도 + 상세 제원서 + 에어컨 안내 (모바일 3번째 노출, 데스크톱 좌측 갤러리 바로 아래) */}
-          <div className="lg:col-start-1 lg:col-span-7 min-w-0 space-y-6 sm:space-y-7">
-            {/* 냉장고/냉동고 도어 구조 및 칸별 역할 원장 모형 (냉장/냉동/쇼케이스/김치 품목에만 조건부 로드) */}
-            {mightHaveRefrigeratorDiagram(
-              product.title,
-              product.description,
-              categoryLabel
-            ) && (
-              <RefrigeratorCompartmentDiagram
-                title={product.title}
-                description={product.description}
-                category={categoryLabel}
-              />
-            )}
-
-            {/* 상세 제원 사양표 (좌측 하단 배치로 우측 상담 콘솔의 첫 화면 시인성 확보) */}
-            <ProductStructuredDescription
-              description={product.description}
-              title={product.title}
-              category={categoryLabel}
-            />
-
-            {/* 설치·반입 5초 간단 확인 (2×2 간결 선택형) */}
-            <V2SpatialFitPlanner
-              productId={String(product.id)}
-              title={product.title}
-              category={categoryLabel}
-              overrideWidthMm={estimatedWidthMm}
-              isThreePhaseOverride={isThreePhase}
-            />
-
-            <CategoryNoticeGuideBanner
-              category={categoryLabel}
-              variant="card"
-            />
-          </div>
         </div>
 
-        {/* 동일 카테고리 추천 매물 4선 (독립 Suspense 스트리밍) */}
+        {/* 2. 풀와이드 Sticky 섹션 바 + 스크롤 미니 상담 바 (<main> 직계 자식으로 배치해 전체 본문 스크롤 동안 고정 유지) */}
+        <ProductDetailNav
+          className="mt-6 sm:mt-7"
+          sections={sectionNavLinks}
+          productContext={{
+            id: String(product.id),
+            shortTitle: cleanDisplayTitle,
+            fullTitle: product.title,
+            category: categoryLabel,
+            price: product.price,
+            status: product.status,
+            modelName: displayModelCode,
+            sold,
+          }}
+        />
+
+        {/* 3. 풀와이드 12컬럼 상세 콘텐츠 (화면 100% 활용) */}
+        <div className="mt-4 space-y-6">
+          {mightHaveRefrigeratorDiagram(
+            product.title,
+            product.description,
+            categoryLabel
+          ) && (
+            <RefrigeratorCompartmentDiagram
+              title={product.title}
+              description={product.description}
+              category={categoryLabel}
+            />
+          )}
+
+          <ProductStructuredDescription
+            description={product.description}
+            title={product.title}
+            category={categoryLabel}
+            sectionId="detail-info"
+          />
+
+          {/* 전시장 검수 · 배송 · 매장 안내 (중첩 회색 박스 제거, 깔끔한 사진 + 헤어라인 실무 안내) */}
+          <section
+            id="detail-service"
+            tabIndex={-1}
+            aria-label="점검 · 배송 · 매장 안내"
+            className="scroll-mt-36 rounded-2xl border border-hb-border bg-white p-6 sm:p-8 lg:p-10 shadow-2xs focus:outline-none space-y-7"
+          >
+            <h2 className="font-display text-hb-lg sm:text-hb-xl font-bold tracking-[-0.025em] text-hb-ink">
+              점검 · 배송 · 매장 안내
+            </h2>
+
+            {/* 실제 출고 4단계 실사 스트립 */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
+              {REFURBISH_STEPS.map((step) => (
+                <div key={step.id} className="space-y-2.5">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-hb-warm">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={step.imageSrc}
+                      alt={step.imageAlt}
+                      loading="lazy"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover object-center"
+                    />
+                    <span className="absolute left-2.5 top-2.5 inline-flex h-5 items-center rounded-full bg-hb-ink/80 px-2 font-mono text-hb-xs font-bold text-white tabular-nums backdrop-blur-sm">
+                      {step.stepNumber}
+                    </span>
+                  </div>
+                  <div className="space-y-0.5 px-0.5">
+                    <p className="text-hb-sm font-bold text-hb-ink leading-snug">
+                      {step.shortTitle}
+                    </p>
+                    <p className="text-hb-xs leading-snug text-hb-text-muted break-keep">
+                      {step.focusTag}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* 배송 · 방문 확인 · 결제/A/S 헤어라인 3열 안내 */}
+            <dl className="grid grid-cols-1 md:grid-cols-3 gap-6 border-t border-hb-border pt-6">
+              <div className="space-y-1">
+                <dt className="text-hb-sm font-bold text-hb-ink">
+                  직접 배송 · 설치
+                </dt>
+                <dd className="text-hb-xs sm:text-hb-sm leading-relaxed text-hb-text-secondary break-keep">
+                  대전·세종·충청권 매장 기사가 직접 운반해 배치·수평·기본 설치를 지원합니다.
+                </dd>
+              </div>
+
+              <div className="space-y-1">
+                <dt className="text-hb-sm font-bold text-hb-ink">
+                  전시장 실물 확인
+                </dt>
+                <dd className="text-hb-xs sm:text-hb-sm leading-relaxed text-hb-text-secondary break-keep">
+                  {STORE.roadAddress} 직영 전시장({STORE.hours})에서 외관과 작동을 직접 확인할 수 있습니다.
+                </dd>
+              </div>
+
+              <div className="space-y-1">
+                <dt className="text-hb-sm font-bold text-hb-ink">
+                  결제 · 증빙 · A/S
+                </dt>
+                <dd className="text-hb-xs sm:text-hb-sm leading-relaxed text-hb-text-secondary break-keep">
+                  카드·현금영수증·전자세금계산서 발행 및 사용 중 이상 시 대표번호({STORE.tel}) 직접 지원.
+                </dd>
+              </div>
+            </dl>
+          </section>
+        </div>
+
+        {/* 동일 세부 품목 우선 추천 실매물 4선 (스탠드→스탠드, 벽걸이→벽걸이 등) */}
         <Suspense
           fallback={
-            <section className="mt-9 pt-7 border-t border-hb-border">
-              <div className="h-6 w-48 rounded bg-hb-canvas animate-pulse mb-4" />
+            <section className="mt-12 pt-8 border-t border-hb-border">
+              <div className="h-6 w-48 rounded bg-hb-warm animate-pulse mb-5" />
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5">
                 {Array.from({ length: 4 }).map((_, i) => (
                   <div
                     key={i}
-                    className="aspect-[4/5] rounded-md bg-hb-warm animate-pulse"
+                    className="aspect-[4/5] rounded-xl bg-hb-warm animate-pulse"
                   />
                 ))}
               </div>
@@ -682,112 +793,99 @@ export default async function ProductDetailPage({
           }
         >
           <RelatedProductsSection
-            excludeId={id}
+            currentProduct={{
+              id: String(product.id),
+              title: product.title,
+              category: product.category,
+              description: product.description,
+            }}
             rawCategory={product.category}
             categoryLabel={categoryLabel}
           />
         </Suspense>
 
-        {/* [기능 8] 해당 품목 구매·설치 관련 자주 묻는 질문 (FAQ — DOM 보존형 접기/펼치기) */}
-        <DetailCollapsibleSection
-          ariaLabel={`${categoryLabel} 자주 묻는 질문`}
-          badge={`FAQ ${categoryFaqs.length}건`}
-          title={`${categoryLabel} 구매 · 설치 자주 묻는 질문`}
-          subtitle="배송·설치비, 보증 기간, 기존 가전 수거 기준을 한눈에 확인하세요."
-          className="mt-8"
-        >
-          <dl className="grid gap-3">
-            {categoryFaqs.map((faq) => (
-              <div
-                key={faq.q}
-                className="rounded-md border border-hb-border bg-white p-4"
-              >
-                <dt className="flex items-start gap-2 text-hb-sm sm:text-hb-base font-bold text-hb-ink">
-                  <span className="text-hb-brand-text font-bold">Q.</span>
-                  <span>{faq.q}</span>
-                </dt>
-                <dd className="mt-1.5 pl-6 text-hb-xs sm:text-hb-sm leading-relaxed text-hb-text-secondary break-keep">
-                  {faq.a}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <div className="mt-3.5 text-right">
-            <Link
-              href="/#faq-section"
-              className="text-hb-xs font-bold text-hb-text-secondary hover:text-hb-ink underline underline-offset-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
-            >
-              전체 FAQ 보기 →
-            </Link>
-          </div>
-        </DetailCollapsibleSection>
-
-        {/* 구매 전 함께 확인하는 현장 실무 가이드 (상품-정보 게시판 비주얼 연결) */}
-        <section
-          aria-label="구매 전 확인해야 할 현장 실무 가이드"
-          className="mt-8 pt-7 border-t border-hb-border"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div className="space-y-1">
-              <h2 className="text-hb-lg sm:text-hb-xl font-bold text-hb-ink">
-                {categoryLabel} 구매 전 꼭 보고 가시는 현장 실무 가이드
+        {/* 관련 정보게시판 (메인 정보게시판과 동일한 16:9 WebP 카드) */}
+        {relatedGuides.length > 0 && (
+          <section
+            aria-label="관련 정보게시판"
+            className="mt-12 pt-8 border-t border-hb-border"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <h2 className="font-display text-hb-xl sm:text-hb-2xl font-bold tracking-[-0.025em] text-hb-ink">
+                관련 정보게시판
               </h2>
-              <p className="text-hb-xs text-hb-text-muted">
-                전압·출입구 문폭·설치 기준을 미리 확인하시면 반품이나 추가 공사비 없이 안전하게 설치할 수 있습니다.
-              </p>
+              <Link
+                href="/guide"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-hb-border-strong bg-white px-4 text-hb-xs sm:text-hb-sm font-semibold text-hb-ink hover:border-hb-ink transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+              >
+                <span>정보 게시판 전체 보기</span>
+                <Icon d={ICON.arrow} className="w-3.5 h-3.5 text-hb-brand-text" />
+              </Link>
             </div>
-            <Link
-              href="/guide"
-              className="text-hb-xs sm:text-hb-sm font-bold text-hb-ink hover:text-hb-brand-text underline underline-offset-4 shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
-            >
-              정보 게시판 전체 보기 →
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {getInfoGuidesForProductCategory(categoryLabel, 3).map((guide) => {
-              const thumb = resolveGuideThumbnail(guide);
-              return (
-                <Link
-                  key={guide.slug}
-                  href={`/guide/${guide.slug}`}
-                  prefetch={false}
-                  className="group overflow-hidden rounded-md border border-hb-border bg-white hover:border-hb-ink transition-colors flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
-                >
-                  <div className="relative aspect-video w-full overflow-hidden bg-hb-warm">
-                    <Image
-                      src={thumb.src}
-                      alt={thumb.alt}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 360px"
-                      referrerPolicy="no-referrer"
-                      className="object-cover transition-transform duration-300 group-hover:scale-[1.04]"
-                    />
-                  </div>
-                  <div className="flex flex-1 flex-col justify-between gap-2.5 p-4">
-                    <div>
-                      <span className="mb-1 block text-hb-xs font-bold text-hb-text-muted">
-                        {guide.category}
-                      </span>
-                      <h3 className="text-hb-sm sm:text-hb-base font-bold text-hb-ink group-hover:text-hb-brand-text transition-colors leading-snug break-keep line-clamp-2">
-                        {guide.title}
-                      </h3>
-                      <p className="mt-1.5 text-hb-xs text-hb-text-secondary leading-[1.55] line-clamp-2">
-                        {guide.summary}
-                      </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {relatedGuides.map((guide) => {
+                const thumb = resolveGuideThumbnail(guide);
+                const preScaled = resolveGuideThumbWebp(thumb.src);
+                return (
+                  <Link
+                    key={guide.slug}
+                    href={`/guide/${guide.slug}`}
+                    prefetch={false}
+                    className="group overflow-hidden rounded-xl border border-hb-border bg-white shadow-2xs hover:-translate-y-0.5 hover:border-hb-border-strong hover:shadow-card-hover transition-[transform,box-shadow,border-color] duration-200 flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                  >
+                    <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-hb-border bg-hb-canvas">
+                      {preScaled ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={preScaled.src760}
+                          srcSet={`${preScaled.src400} 400w, ${preScaled.src760} 760w`}
+                          sizes="(max-width: 768px) 100vw, 440px"
+                          alt={thumb.alt}
+                          width={760}
+                          height={428}
+                          loading="lazy"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+                        />
+                      ) : (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={thumb.src}
+                          alt={thumb.alt}
+                          loading="lazy"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+                        />
+                      )}
                     </div>
-                    <span className="inline-flex items-center gap-1 text-hb-xs font-bold text-hb-ink group-hover:text-hb-brand-text">
-                      <span>가이드 읽기</span>
-                      <Icon d={ICON.arrow} className="w-3.5 h-3.5" />
-                    </span>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
+                    <div className="flex flex-1 flex-col justify-between gap-3 p-5">
+                      <div>
+                        <span className="text-hb-xs font-bold text-hb-brand-text">
+                          {guide.category}
+                        </span>
+                        <h3 className="mt-1.5 text-hb-base font-bold text-hb-ink group-hover:text-hb-brand-text transition-colors leading-snug break-keep line-clamp-2">
+                          {guide.title}
+                        </h3>
+                        <p className="mt-1.5 text-hb-xs text-hb-text-secondary leading-[1.6] line-clamp-2 break-keep">
+                          {guide.summary}
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1 text-hb-xs font-bold text-hb-ink group-hover:text-hb-brand-text">
+                        <span>자세히 보기</span>
+                        <Icon d={ICON.right} className="w-3.5 h-3.5" />
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
-        {/* [기능 4] 비로그인 최근 본 매물 스트립 */}
-        <RecentViewedStrip excludeId={String(product.id)} className="mt-8" />
+        {/* 최근 본 매물 */}
+        <RecentViewedStrip excludeId={String(product.id)} className="mt-10" />
       </main>
 
       <SiteFooter />

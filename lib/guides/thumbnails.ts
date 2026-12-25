@@ -1,5 +1,5 @@
 // 파일 경로: lib/guides/thumbnails.ts
-// 정보 게시판 69편 전체에 게시글 주제별 고유 메인 이미지를 1:1 매핑하는 결정론적 헬퍼
+// 정보 게시판 70편 전체에 게시글 주제별 고유 메인 이미지를 1:1 매핑하는 결정론적 헬퍼
 
 import type { InfoGuideCategory, InfoGuideHeroImage } from "./types";
 
@@ -284,6 +284,10 @@ const SLUG_THUMBNAIL_MAP: Record<string, ResolvedGuideThumbnail> = {
   "commercial-aircon-refrigerant-management-guide": {
     src: "/images/guide/photos/commercial-aircon-refrigerant-management-guide.jpg",
     alt: "업소용·중대형 시스템 에어컨의 배관 정량 관리·R-32 환기·사전 시운전 4대 기준 도해 이미지",
+  },
+  "appliance-watt-amp-kwh-spec-guide": {
+    src: "/images/guide/photos/appliance-watt-amp-kwh-spec-guide.jpg",
+    alt: "단상 220V 벽면 콘센트에 연결된 스탠드 에어컨 전류(A)와 소비전력(W)을 점검하는 현장 실사 사진",
   },
 };
 

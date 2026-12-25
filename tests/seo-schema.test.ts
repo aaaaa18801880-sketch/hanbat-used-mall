@@ -88,7 +88,7 @@ test("buildStoreSameAsUrls includes KakaoMap and conditionally accepts https Goo
   }
 });
 
-test("buildGuideMetaDescription produces 120-158 char Bing/SEO-safe descriptions for all 69 guides", () => {
+test("buildGuideMetaDescription produces 120-158 char Bing/SEO-safe descriptions for all 70 guides", () => {
   const GUIDE_BANNED_PROCESS_CLAIMS =
     /완전\s*분해|120bar|24시간\s*시운전|고온\s*스팀|스팀\s*살균|\bUV\b|메거|절연\s*저항|계약\s*조건별/;
   for (const article of INFO_GUIDE_ARTICLES) {

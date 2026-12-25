@@ -1939,3 +1939,134 @@ export function StoreRestorationScopeDiagram() {
     </DiagramFigure>
   );
 }
+
+export function WattAmpSpecBreakdownDiagram() {
+  return (
+    <DiagramFigure
+      title="사양표 숫자 3개, 5초 만에 구분하기 (18평 스탠드 에어컨 예시)"
+      caption="같은 W(와트)라도 냉방능력(7,200W)은 시원하게 만드는 힘이고, 전기요금과 콘센트 부담은 소비전력(2,250W)과 운전전류(10.3A)로 확인합니다."
+      badgeLabel="한눈에 보기"
+    >
+      <div className="p-2 sm:p-3 space-y-3">
+        <div className="rounded-xl border border-hb-border bg-hb-canvas px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-hb-xs sm:text-hb-sm">
+          <span className="font-semibold text-hb-text-muted">실제 명판 표기 예시</span>
+          <span className="font-mono font-bold text-hb-ink tabular-nums">
+            냉방능력 7,200W · 소비전력 2,250W (운전전류 10.3A) · 단상 220V
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="rounded-xl border border-hb-border bg-white p-4 space-y-2">
+            <span className="inline-flex h-6 items-center rounded-full bg-hb-canvas border border-hb-border px-2.5 text-hb-xs font-bold text-hb-text-secondary">
+              냉방 힘 (공간 크기)
+            </span>
+            <p className="font-display text-hb-2xl font-bold text-hb-ink tabular-nums">
+              7,200W
+            </p>
+            <p className="text-hb-xs font-semibold text-hb-ink">
+              전기 먹는 양 아님
+            </p>
+            <p className="text-hb-xs text-hb-text-muted leading-relaxed break-keep">
+              400W당 약 1평 계산 → <strong className="text-hb-ink">약 18평형</strong> 공간에 맞는 냉방 출력입니다.
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-hb-orange-border bg-hb-orange-subtle/45 p-4 space-y-2">
+            <span className="inline-flex h-6 items-center rounded-full bg-hb-orange px-2.5 text-hb-xs font-bold text-white">
+              실제 쓰는 전기
+            </span>
+            <p className="font-display text-hb-2xl font-bold text-hb-brand-text tabular-nums">
+              2,250W
+            </p>
+            <p className="text-hb-xs font-semibold text-hb-ink">
+              1시간 풀가동 = 2.25kWh
+            </p>
+            <p className="text-hb-xs text-hb-text-secondary leading-relaxed break-keep">
+              전기요금을 어림잡는 기준입니다. 냉방능력의 약 1/3 전력만 씁니다.
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-hb-trust/30 bg-hb-trust-soft/50 p-4 space-y-2">
+            <span className="inline-flex h-6 items-center rounded-full bg-hb-trust px-2.5 text-hb-xs font-bold text-white">
+              전선 흐르는 전류
+            </span>
+            <p className="font-display text-hb-2xl font-bold text-hb-trust tabular-nums">
+              10.3A
+            </p>
+            <p className="text-hb-xs font-semibold text-hb-ink">
+              2,250W ÷ 220V ≈ 10.3A
+            </p>
+            <p className="text-hb-xs text-hb-text-secondary leading-relaxed break-keep">
+              10A 이상은 멀티탭 대신 <strong className="text-hb-ink">벽면 단독 콘센트</strong>가 안전합니다.
+            </p>
+          </div>
+        </div>
+      </div>
+    </DiagramFigure>
+  );
+}
+
+export function AmpOutletLoadBarDiagram() {
+  return (
+    <DiagramFigure
+      title="운전전류(A)별 멀티탭(16A) · 차단기(20A) 여유 비교"
+      caption="16A 일반 멀티탭의 연속 안전선은 약 12.8A(2,800W)입니다. 10.3A 에어컨과 다른 가열 가전을 같은 멀티탭에 꽂으면 바로 초과합니다."
+      badgeLabel="안전 기준 비교"
+    >
+      <div className="p-2 sm:p-3 space-y-4">
+        {/* 안전 사례 */}
+        <div className="rounded-xl border border-hb-trust/30 bg-hb-trust-soft/35 p-4 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-hb-sm font-bold text-hb-ink">
+              안전 · 벽면 단독 콘센트 연결
+            </span>
+            <span className="rounded-full bg-hb-trust px-2.5 py-0.5 font-mono text-hb-xs font-bold text-white tabular-nums">
+              10.3A / 16A (여유 있음)
+            </span>
+          </div>
+          <div className="h-7 w-full overflow-hidden rounded-full bg-white border border-hb-border p-0.5">
+            <div className="flex h-full w-[64%] items-center justify-center rounded-full bg-hb-trust px-3 text-hb-xs font-bold text-white whitespace-nowrap tabular-nums">
+              18평 에어컨 단독 10.3A
+            </div>
+          </div>
+        </div>
+
+        {/* 위험 사례 */}
+        <div className="rounded-xl border border-hb-orange-border bg-hb-orange-subtle/45 p-4 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-hb-sm font-bold text-hb-ink">
+              위험 · 멀티탭에 다른 가전 함께 연결
+            </span>
+            <span className="rounded-full bg-hb-orange px-2.5 py-0.5 font-mono text-hb-xs font-bold text-white tabular-nums">
+              16.8A / 16A (초과 · 차단기 트립)
+            </span>
+          </div>
+          <div className="flex h-7 w-full overflow-hidden rounded-full bg-white border border-hb-orange/40 p-0.5 gap-0.5">
+            <div className="flex h-full w-[61%] items-center justify-center rounded-l-full bg-hb-ink px-2 text-hb-xs font-bold text-white whitespace-nowrap tabular-nums">
+              에어컨 10.3A
+            </div>
+            <div className="flex h-full w-[39%] items-center justify-center rounded-r-full bg-hb-orange px-2 text-hb-xs font-bold text-white whitespace-nowrap tabular-nums">
+              + 전자레인지 6.5A
+            </div>
+          </div>
+        </div>
+
+        {/* 3단계 요약 눈금 */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-hb-xs">
+          <div className="rounded-lg border border-hb-border bg-hb-canvas px-3 py-2.5">
+            <p className="font-bold text-hb-ink tabular-nums">~ 8A (약 1,800W 이하)</p>
+            <p className="mt-0.5 text-hb-text-muted">냉장고 · TV · 소형 벽걸이</p>
+          </div>
+          <div className="rounded-lg border border-hb-border bg-hb-canvas px-3 py-2.5">
+            <p className="font-bold text-hb-brand-text tabular-nums">10 ~ 14A (2,200 ~ 3,000W)</p>
+            <p className="mt-0.5 text-hb-text-muted">스탠드 에어컨 · 건조기 → 단독 콘센트</p>
+          </div>
+          <div className="rounded-lg border border-hb-border bg-hb-canvas px-3 py-2.5">
+            <p className="font-bold text-hb-ink tabular-nums">15A 이상 (3,300W 초과)</p>
+            <p className="mt-0.5 text-hb-text-muted">30평대 이상 → 전용 차단기 · 380V</p>
+          </div>
+        </div>
+      </div>
+    </DiagramFigure>
+  );
+}

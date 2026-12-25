@@ -7,6 +7,7 @@ import {
   type InquiryTypeValue,
   type ProductCategoryValue,
 } from "./site";
+import { formatQuoteListProductTitle } from "./product-card-meta";
 
 export type WizardStep = 0 | 1 | 2 | 3;
 
@@ -256,23 +257,23 @@ export const NAMEPLATE_LOCATION_BY_CATEGORY: Record<
 > = {
   "세탁기/건조기": {
     label: "세탁기·건조기",
-    where: "문 테두리 안쪽 또는 본체 옆면 스티커",
+    where: "드럼 문 안쪽 테두리 · 본체 뒷면/옆면 또는 전면 에너지 라벨",
   },
   냉장고: {
     label: "냉장고·김치냉장고",
-    where: "냉장실 안쪽 오른쪽 벽면 또는 옆면 스티커",
+    where: "냉장실 안쪽 좌·우 벽면(삼성 왼쪽·LG 좌/우) 또는 도어 테두리",
   },
   "에어컨/냉난방기": {
     label: "에어컨·냉난방기",
-    where: "실내기 오른쪽 옆면 또는 아래쪽 스티커",
+    where: "실내기 오른쪽 측면·하단·뒷면 사양 명판 및 제조년월 바코드",
   },
   업소용기기: {
     label: "업소용 주방·냉장",
-    where: "본체 옆면·뒷면 은색 명판 또는 에너지 라벨",
+    where: "상단 문 안쪽 좌·우 벽면(가장 흔함) 또는 바깥 옆면·뒷면 명판",
   },
   기타: {
     label: "TV·기타 가전",
-    where: "제품 뒷면 또는 바닥면 모델명·제조년월 스티커",
+    where: "제품 뒷면 중앙 또는 바닥면 모델명·제조년월 스티커",
   },
 };
 
@@ -396,5 +397,54 @@ export function buildSellModelYearSummaryLines(params: {
   }
 
   return { effectiveModel, effectiveYear, lines };
+}
+
+/**
+ * 간편 견적 매물 선택 목록/칩용 간략 제품명 포매터.
+ * - 끝 괄호 스펙·모델코드를 분리하고, '평형'→'평', '벽걸이형'→'벽걸이', '실내기'·중복 수식어를 정리해
+ *   좁은 선택 목록에서도 말줄임 없이 한눈에 파악되도록 간결화합니다.
+ */
+export function formatCompactPickerProductTitle(
+  title: string | null | undefined,
+  modelName?: string | null
+): { shortTitle: string; modelCode: string | null } {
+  const { shortTitle: base, modelCode } = formatQuoteListProductTitle(
+    title,
+    modelName
+  );
+
+  let compact = base
+    .replace(/^오텍\s*캐리어\s+/, "캐리어 ")
+    .replace(/(\d+(?:\.\d+)?)\s*평형/g, "$1평")
+    .replace(/벽걸이형/g, "벽걸이")
+    .replace(/스탠드형/g, "스탠드")
+    .replace(
+      /\s+\b(?:4K|8K|UHD|FHD)\b(?=\s+(?:\d+\s*인치|스마트\s*TV|TV))/gi,
+      ""
+    )
+    .replace(/무풍에어컨(?=\s+.*에어컨)/g, "무풍")
+    .replace(/\s+전자동(?=\s+세탁기)/g, "")
+    .replace(/(\d+\s*kg)\s+대용량/gi, "$1")
+    .replace(/오브제컬렉션/g, "오브제")
+    .replace(/(\d+(?:\.\d+)?평)\s+중대형/g, "$1")
+    .replace(/(\d+\s*박스)\s+업소용/g, "$1")
+    .replace(
+      /\s+(?:직냉식|간냉식|수직형)(?=\s+(?:냉장|냉동|올냉장|올냉동))/g,
+      ""
+    )
+    .replace(
+      /\s+카세트(?=\s+(?:시스템|4way|1way|4웨이|1웨이|인버터|냉난방기|에어컨))/gi,
+      ""
+    )
+    .replace(/\s+시스템(?=\s+(?:에어컨|냉난방기))/g, "")
+    .replace(/(에어컨|냉난방기)\s+실내기$/g, "$1")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+
+  if (compact.length < 4) {
+    compact = base;
+  }
+
+  return { shortTitle: compact, modelCode };
 }
 

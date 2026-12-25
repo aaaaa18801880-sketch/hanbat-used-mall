@@ -2,11 +2,11 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
 import {
   CATEGORIES_WITH_ALL,
   getApplianceSubTypeOptions,
 } from "../../lib/gallery-filter";
+import { UNIFIED_CATEGORY_THUMBNAILS } from "../../lib/showroom-categories";
 
 interface ApplianceCategoryTilesProps {
   activeCategory: string;
@@ -193,37 +193,10 @@ const SHORT_CATEGORY_LABELS: Record<string, string> = {
   기타: "TV·소형가전",
 };
 
-const CATEGORY_STUDIO_THUMBNAILS: Record<string, { src: string; alt: string }> = {
-  전체: {
-    src: "/images/showroom/all.jpg",
-    alt: "에어컨·냉장고·세탁기 전 품목 스튜디오 대표 이미지",
-  },
-  "에어컨/냉난방기": {
-    src: "/images/showroom/aircon.jpg",
-    alt: "스탠드 및 벽걸이 인버터 에어컨 스튜디오 이미지",
-  },
-  냉장고: {
-    src: "/images/showroom/fridge.jpg",
-    alt: "4도어 프렌치 냉장고 스튜디오 이미지",
-  },
-  "세탁기/건조기": {
-    src: "/images/showroom/washer.jpg",
-    alt: "드럼 세탁기 스튜디오 이미지",
-  },
-  업소용기기: {
-    src: "/images/showroom/biz-fridge.jpg",
-    alt: "업소용 45박스 스텐 4도어 냉장고 스튜디오 이미지",
-  },
-  기타: {
-    src: "/images/showroom/small.jpg",
-    alt: "TV와 전자레인지 소형가전 스튜디오 이미지",
-  },
-};
-
 /**
- * 판매 제품 상단 쇼룸 스튜디오 썸네일 카테고리 셸프.
- * - 1단: 주요 품목을 원형 스튜디오 실사 썸네일로 직관 탐색 (메인 S3 쇼룸과 시각 톤 통일)
- * - 2단: 품목 선택 시 세부 유형(냉방기·냉난방기·스탠드·벽걸이·천장형 등)을 깔끔한 세그먼트 버튼으로 즉시 필터링
+ * 판매 제품 상단 쇼룸 실사 썸네일 카테고리 셸프.
+ * - 1단: 메인 페이지와 동일한 세로 캡슐형(3:4 rounded-full) 실사 썸네일로 직관 탐색
+ * - 2단: 품목 선택 시 세부 유형(냉방기·냉난방기·스탠드·벽걸이·천장형 등)을 깔끔한 캡슐 버튼으로 즉시 필터링
  */
 export function ApplianceCategoryTiles({
   activeCategory,
@@ -240,17 +213,17 @@ export function ApplianceCategoryTiles({
       aria-label="가전 품목별 시각 탐색"
       className="mb-6 sm:mb-8 pb-5 sm:pb-6 border-b border-hb-border"
     >
-      {/* 1단: 스튜디오 정사각 썸네일 품목 셸프 (메인 쇼룸과 동일 스위스 규격) */}
+      {/* 1단: 메인 페이지와 통일된 세로 캡슐형(3:4 rounded-full) 실사 썸네일 품목 셸프 */}
       <div
         role="tablist"
         aria-label="주요 가전 품목 선택"
-        className="flex items-start justify-start sm:justify-center gap-3.5 sm:gap-5 lg:gap-7 overflow-x-auto scrollbar-none py-1.5 px-1"
+        className="flex items-start justify-start sm:justify-center gap-4 sm:gap-6 lg:gap-8 overflow-x-auto scrollbar-none py-1.5 px-1"
       >
         {CATEGORIES_WITH_ALL.map((cat) => {
           const isActive = activeCategory === cat;
           const count = categoryCounts[cat] ?? 0;
           const shortLabel = SHORT_CATEGORY_LABELS[cat] ?? cat;
-          const thumb = CATEGORY_STUDIO_THUMBNAILS[cat];
+          const thumb = UNIFIED_CATEGORY_THUMBNAILS[cat];
 
           return (
             <button
@@ -259,24 +232,26 @@ export function ApplianceCategoryTiles({
               role="tab"
               aria-selected={isActive}
               onClick={() => onSelectCategory(cat)}
-              className="group flex flex-col items-center shrink-0 min-w-[84px] sm:min-w-[100px] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 rounded-md py-0.5"
+              className="group flex flex-col items-center shrink-0 min-w-[78px] sm:min-w-[92px] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 rounded-md py-0.5"
             >
               <span
-                className={`relative block w-20 h-20 sm:w-[92px] sm:h-[92px] rounded-md overflow-hidden bg-white border transition-[transform,border-color,box-shadow] duration-200 ${
+                className={`relative block w-[66px] h-[88px] sm:w-[74px] sm:h-[98px] rounded-full overflow-hidden bg-hb-surface-muted border shadow-2xs transition-[transform,border-color,box-shadow] duration-200 ${
                   isActive
-                    ? "border-hb-ink shadow-card"
-                    : "border-hb-border group-hover:-translate-y-0.5 group-hover:border-hb-border-strong group-hover:shadow-card-hover"
+                    ? "border-transparent ring-2 ring-hb-ink ring-offset-2 shadow-card"
+                    : "border-hb-border/70 group-hover:-translate-y-1 group-hover:border-hb-border-strong group-hover:shadow-card-hover"
                 }`}
               >
                 {thumb ? (
-                  <Image
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
                     src={thumb.src}
                     alt={thumb.alt}
-                    fill
-                    sizes="(max-width: 640px) 80px, 92px"
+                    width={160}
+                    height={213}
                     loading="eager"
+                    decoding="async"
                     referrerPolicy="no-referrer"
-                    className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+                    className="h-full w-full object-cover object-center"
                   />
                 ) : (
                   <span className="flex w-full h-full items-center justify-center">
@@ -306,20 +281,12 @@ export function ApplianceCategoryTiles({
               >
                 {count}건
               </span>
-              <span
-                aria-hidden="true"
-                className={`mt-1.5 block h-[2px] transition-[width,opacity] duration-200 ${
-                  isActive
-                    ? "w-6 bg-hb-orange opacity-100"
-                    : "w-0 bg-hb-border-strong opacity-0 group-hover:w-4 group-hover:opacity-60"
-                }`}
-              />
             </button>
           );
         })}
       </div>
 
-      {/* 2단: 세부 유형 필터 바 (스위스 4px 각 세그먼트 버튼) */}
+      {/* 2단: 세부 유형 필터 바 (캡슐형 통일 버튼) */}
       {subTypeOptions.length > 0 && (
         <div className="mt-4 pt-4 border-t border-hb-border">
           <div
@@ -338,9 +305,9 @@ export function ApplianceCategoryTiles({
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => onSelectSubType(opt.value)}
-                  className={`inline-flex items-center gap-1.5 min-h-[36px] rounded px-3.5 py-1.5 text-hb-xs sm:text-hb-sm font-semibold whitespace-nowrap shrink-0 transition-[background-color,border-color,color,transform] duration-150 cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 active:scale-[0.98] ${
+                  className={`inline-flex items-center gap-1.5 min-h-[34px] rounded-full px-3.5 py-1.5 text-hb-xs sm:text-hb-sm font-semibold whitespace-nowrap shrink-0 transition-[background-color,border-color,color,transform] duration-150 cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 active:scale-[0.98] ${
                     isSelected
-                      ? "bg-hb-ink text-white border border-hb-ink"
+                      ? "bg-hb-ink text-white border border-hb-ink shadow-xs"
                       : "bg-hb-canvas text-hb-text-secondary border border-hb-border hover:border-hb-border-strong hover:text-hb-ink"
                   }`}
                 >

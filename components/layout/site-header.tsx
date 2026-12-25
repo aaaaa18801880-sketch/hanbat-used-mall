@@ -241,7 +241,7 @@ export function SiteHeader({
         {isHolidayHeader && <ChristmasSnowfall variant="header" />}
         <div className="hb-container relative z-10 flex h-14 sm:h-16 items-center justify-between gap-3 sm:gap-5 lg:gap-6 xl:gap-8">
           {/* Zone 1: 스크롤 시 빠른 품목 버튼 + 브랜드 워드마크 */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-4 lg:gap-5 shrink-0">
             {!overlayHero && isScrolled && (
               <button
                 type="button"

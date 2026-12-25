@@ -35,6 +35,47 @@ export interface ShowroomCategoryItem {
   group: "all" | "home" | "biz";
 }
 
+export const QUICK_CATEGORY_IMAGES: Record<PictogramKey, string> = {
+  all: "/images/quick/cat-all-160w.webp",
+  aircon: "/images/quick/cat-aircon-160w.webp",
+  fridge: "/images/quick/cat-fridge-160w.webp",
+  washer: "/images/quick/cat-washer-160w.webp",
+  small: "/images/quick/cat-small-160w.webp",
+  bizFridge: "/images/quick/cat-bizfridge-160w.webp",
+  showcase: "/images/quick/cat-showcase-160w.webp",
+  kitchen: "/images/quick/cat-kitchen-160w.webp",
+};
+
+export const UNIFIED_CATEGORY_THUMBNAILS: Record<
+  string,
+  { src: string; alt: string }
+> = {
+  전체: {
+    src: QUICK_CATEGORY_IMAGES.all,
+    alt: "에어컨·냉장고·세탁기 전 품목 실사 대표 이미지",
+  },
+  "에어컨/냉난방기": {
+    src: QUICK_CATEGORY_IMAGES.aircon,
+    alt: "스탠드·벽걸이 에어컨 및 냉난방기 실사 이미지",
+  },
+  냉장고: {
+    src: QUICK_CATEGORY_IMAGES.fridge,
+    alt: "4도어 냉장고 실사 이미지",
+  },
+  "세탁기/건조기": {
+    src: QUICK_CATEGORY_IMAGES.washer,
+    alt: "드럼 세탁기·건조기 실사 이미지",
+  },
+  업소용기기: {
+    src: QUICK_CATEGORY_IMAGES.bizFridge,
+    alt: "업소용 45박스 스텐 4도어 냉장고 실사 이미지",
+  },
+  기타: {
+    src: QUICK_CATEGORY_IMAGES.small,
+    alt: "TV·전자레인지 등 소형가전 실사 이미지",
+  },
+};
+
 export const SHOWROOM_GROUP_TABS: readonly {
   key: ShowroomGroupFilter;
   label: string;

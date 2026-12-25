@@ -1634,6 +1634,29 @@ export const GUIDE_VERIFICATION_BY_SLUG: Record<string, InfoGuideVerification> =
     fieldNote:
       "A2L 안전 등급과 냉매 관리 규정은 ASHRAE·KGS·법령에 근거하며, 업소용 단상/삼상·배관 거리에 따른 현장 상담 기준은 매장 납품 경험입니다.",
   },
+  "appliance-watt-amp-kwh-spec-guide": {
+    verifiedAt: "2026-12-26",
+    contentTypes: ["공식자료 기반", "현장사례 기반"],
+    riskLevel: "안전·법률 정보 (권장 재검토 3개월)",
+    primarySources: [
+      {
+        org: "국가기술표준원 · 한국에너지공단(KEA)",
+        title: "KS C 9306 에어컨디셔너 정격냉방능력·소비전력·운전전류 표시 및 효율관리기자재 운용규정",
+        url: URLS.KEA_EEP,
+        date: "국가표준 · 공식 고시",
+        usedFor: "냉방능력(W)과 소비전력(W) 구분 및 정격 운전전류(A)·월간소비전력량(kWh) 표기 기준 확인",
+      },
+      {
+        org: "한국전기안전공사(KESCO) · 한국전력공사(KEPCO)",
+        title: "가정·상가용 멀티탭(16A)·차단기 과부하 예방 수칙 및 전력량(kWh) 요금 산정 기준",
+        url: URLS.KESCO,
+        date: "공식 안전·요금 안내",
+        usedFor: "콘센트·멀티탭 16A 안전 여유율(80%), 고전력 가전 단독 배선 원칙 및 kWh 계산식 확인",
+      },
+    ],
+    fieldNote:
+      "전력·전류·멀티탭 16A 안전 기준과 kWh 계산 원리는 국가표준·KESCO·한전 기준이며, 18평 스탠드(2,250W · 10.3A)와 업소용 설비의 분전함 확인 사례는 매장 설치 현장 경험입니다.",
+  },
 };
 
 export function getGuideVerification(slug: string): InfoGuideVerification | undefined {

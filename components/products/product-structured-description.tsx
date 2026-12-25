@@ -1,6 +1,11 @@
 // 파일 경로: components/products/product-structured-description.tsx
 import React from "react";
-import { buildProductSpecMatrix } from "../../lib/product-spec-matrix";
+import Link from "next/link";
+import {
+  buildProductSpecMatrix,
+  type SpecMatrixItem,
+} from "../../lib/product-spec-matrix";
+import { Icon, ICON } from "../../lib/icons";
 
 interface ProductStructuredDescriptionProps {
   description: string | null | undefined;
@@ -8,11 +13,28 @@ interface ProductStructuredDescriptionProps {
   category?: string | null;
   className?: string;
   variant?: "full" | "compact";
+  sectionId?: string;
+}
+
+const BOILERPLATE_SLOP_RE =
+  /(?:최대\s*8개월|최대\s*4개월|무상\s*보증|무상\s*A\/S|출고\s*확인\s*기준|1:1\s*정품\s*세트|실외기\s*세트\s*구성\s*여부)/i;
+
+function formatCompactFeaturePill(item: SpecMatrixItem): string {
+  const val = item.value.trim();
+  if (!val || val === "O" || val === "○" || val === "예") {
+    return item.label;
+  }
+  const parenMatch = val.match(/^O\s*\(([^)]+)\)$/);
+  if (parenMatch?.[1]) {
+    return `${item.label} · ${parenMatch[1].trim()}`;
+  }
+  return `${item.label} · ${val}`;
 }
 
 /**
- * 제품 상세 사양표 (좌측 섹션명 + 우측 다열 항목/값 매트릭스).
- * 서술형 문단을 배제하고 모델명·용량·전원·기능·설치 조건을 한눈에 대조할 수 있도록 구성합니다.
+ * 제품 주요 제원 섹션 (장황한 소개·특징 서술을 배제하고 실물 스펙만 간결하게 표시).
+ * - compact 변형: 갤러리 빠른 보기 모달용 간결 스펙 블록
+ * - full 변형: 좌측 섹션 제목(3컬럼) + 우측 단일 열 헤어라인 제원표(9컬럼)
  */
 export function ProductStructuredDescription({
   description,
@@ -20,111 +42,212 @@ export function ProductStructuredDescription({
   category,
   className = "",
   variant = "full",
+  sectionId = "detail-info",
 }: ProductStructuredDescriptionProps) {
   const isCompact = variant === "compact";
-  const { sections, fallbackMemo } = buildProductSpecMatrix(description, {
-    title,
-    category,
-  });
+  const { sections: rawSections, fallbackMemo } = buildProductSpecMatrix(
+    description,
+    { title, category }
+  );
 
-  if (sections.length === 0 && !fallbackMemo) {
+  const sections = rawSections
+    .map((sec) => {
+      if (sec.id !== "install") return sec;
+      const filtered = sec.items.filter(
+        (it) =>
+          !BOILERPLATE_SLOP_RE.test(it.label) &&
+          !BOILERPLATE_SLOP_RE.test(it.value)
+      );
+      return { ...sec, items: filtered };
+    })
+    .filter((sec) => sec.items.length > 0);
+
+  if (isCompact) {
+    if (sections.length === 0 && !fallbackMemo) {
+      return (
+        <div className={`pt-2 ${className}`.trim()}>
+          <p className="text-hb-sm leading-relaxed text-hb-text-muted">
+            상세 규격은 전화 또는 카카오톡으로 문의해 주시면 매장 실물을 확인해 안내해 드립니다.
+          </p>
+        </div>
+      );
+    }
+
+    if (sections.length === 0 && fallbackMemo) {
+      return (
+        <div className={`pt-2 ${className}`.trim()}>
+          <p className="text-hb-sm leading-relaxed text-hb-text-secondary whitespace-pre-line break-keep">
+            {fallbackMemo}
+          </p>
+        </div>
+      );
+    }
+
     return (
-      <div
-        className={`rounded-md bg-hb-canvas border border-hb-border p-5 ${className}`.trim()}
-      >
-        <h3 className="text-hb-base font-bold text-hb-ink mb-1.5">
-          제품 상세 사양
-        </h3>
-        <p className="text-hb-sm leading-relaxed text-hb-text-muted">
-          등록된 상세 사양이 없습니다. 매장 전화 또는 온라인 문의로 정확한 규격을 확인하실 수 있습니다.
-        </p>
-      </div>
+      <section aria-label="제품 주요 제원" className={`pt-2 ${className}`.trim()}>
+        <div className="divide-y divide-hb-border">
+          {sections.map((section) => (
+            <div key={section.id} className="py-4 space-y-3">
+              <h3 className="text-hb-xs font-bold text-hb-text-muted">
+                {section.title}
+              </h3>
+              {section.id === "features" ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {section.items.map((item, idx) => (
+                    <span
+                      key={`${section.id}-${item.label}-${idx}`}
+                      className="inline-flex items-center rounded-full border border-hb-border bg-hb-canvas px-3 py-1 text-hb-xs font-semibold text-hb-ink"
+                    >
+                      {formatCompactFeaturePill(item)}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <dl className="divide-y divide-hb-border border-y border-hb-border">
+                  {section.items.map((item, idx) => (
+                    <div
+                      key={`${section.id}-${item.label}-${idx}`}
+                      className="flex items-baseline justify-between gap-4 py-2.5 text-hb-xs sm:text-hb-sm"
+                    >
+                      <dt className="font-medium text-hb-text-muted shrink-0">
+                        {item.label}
+                      </dt>
+                      <dd className="min-w-0 text-right font-semibold text-hb-ink tabular-nums break-keep">
+                        {item.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
     );
   }
 
-  if (sections.length === 0 && fallbackMemo) {
+  const basicItems = sections.find((s) => s.id === "basic")?.items ?? [];
+  const installItems = sections.find((s) => s.id === "install")?.items ?? [];
+  const hasSpecs = basicItems.length > 0 || installItems.length > 0;
+
+  if (!hasSpecs && !fallbackMemo) {
     return (
-      <div
-        className={`rounded-md bg-hb-canvas border border-hb-border p-5 sm:p-6 ${className}`.trim()}
+      <section
+        id={sectionId}
+        tabIndex={-1}
+        aria-label="주요 제원"
+        className={`scroll-mt-36 rounded-2xl border border-hb-border bg-white p-6 sm:p-8 shadow-2xs focus:outline-none ${className}`.trim()}
       >
-        <h3 className="text-hb-base font-bold text-hb-ink mb-2.5">
-          제품 상세 사양
-        </h3>
-        <p className="text-hb-sm leading-relaxed text-hb-text-secondary whitespace-pre-line">
+        <h2 className="font-display text-hb-lg sm:text-hb-xl font-bold tracking-[-0.025em] text-hb-ink">
+          주요 제원
+        </h2>
+        <p className="mt-3 text-hb-sm leading-relaxed text-hb-text-muted">
+          상세 규격은 전화 또는 카카오톡으로 문의해 주시면 매장 실물을 확인해 안내해 드립니다.
+        </p>
+      </section>
+    );
+  }
+
+  if (!hasSpecs && fallbackMemo) {
+    return (
+      <section
+        id={sectionId}
+        tabIndex={-1}
+        aria-label="주요 제원"
+        className={`scroll-mt-36 rounded-2xl border border-hb-border bg-white p-6 sm:p-8 lg:p-10 shadow-2xs focus:outline-none space-y-5 ${className}`.trim()}
+      >
+        <h2 className="font-display text-hb-lg sm:text-hb-xl font-bold tracking-[-0.025em] text-hb-ink">
+          주요 제원
+        </h2>
+        <p className="text-hb-sm sm:text-hb-base leading-[1.75] text-hb-text-secondary whitespace-pre-line break-keep">
           {fallbackMemo}
         </p>
-      </div>
+      </section>
     );
   }
 
   return (
     <section
-      aria-label="제품 상세 사양"
-      className={`bg-white ${
-        isCompact
-          ? "pt-2"
-          : "p-5 sm:p-7 rounded-md border border-hb-border"
-      } ${className}`.trim()}
+      id={sectionId}
+      tabIndex={-1}
+      aria-label="주요 제원"
+      className={`hb-guide-font scroll-mt-36 rounded-2xl border border-hb-border bg-white p-6 sm:p-8 lg:p-10 shadow-2xs focus:outline-none space-y-5 ${className}`.trim()}
     >
-      {/* 상단 타이틀 (full 모드 전용) */}
-      {!isCompact && (
-        <div className="pb-4 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-hb-lg sm:text-hb-xl font-bold tracking-[-0.024em] text-hb-ink">
-            제품 상세 사양
-          </h2>
-          <span className="text-hb-xs font-medium text-hb-text-muted">
-            직영 매장 입고 실물 기준
-          </span>
-        </div>
+      <h2 className="font-display text-hb-lg sm:text-hb-xl font-bold tracking-[-0.025em] text-hb-ink">
+        주요 제원
+      </h2>
+
+      {basicItems.length > 0 && (
+        <dl className="divide-y divide-hb-border border-y border-hb-border">
+          {basicItems.map((item, idx) => {
+            const specGuideHref =
+              item.label === "소비전력"
+                ? "/guide/appliance-watt-amp-kwh-spec-guide"
+                : item.label === "전원 규격"
+                ? "/guide/voltage-220v-vs-380v"
+                : null;
+            return (
+              <div
+                key={`spec-${item.label}-${idx}`}
+                className="grid grid-cols-[112px_minmax(0,1fr)] sm:grid-cols-[180px_minmax(0,1fr)] gap-4 py-3.5 items-baseline"
+              >
+                <dt className="text-hb-xs sm:text-hb-sm font-medium text-hb-text-muted break-keep">
+                  {item.label}
+                </dt>
+                <dd className="min-w-0 text-hb-sm sm:text-hb-base font-semibold text-hb-ink tabular-nums break-keep">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                    <div>
+                      <span>{item.value}</span>
+                      {item.note && (
+                        <span className="ml-1.5 text-hb-xs font-normal text-hb-text-muted">
+                          ({item.note})
+                        </span>
+                      )}
+                    </div>
+                    {specGuideHref && (
+                      <Link
+                        href={specGuideHref}
+                        prefetch={false}
+                        className="inline-flex items-center gap-0.5 text-hb-xs font-medium text-hb-text-muted underline decoration-hb-border-strong underline-offset-4 hover:text-hb-brand-text hover:decoration-hb-brand-text transition-colors shrink-0"
+                      >
+                        <span>읽는 법</span>
+                      </Link>
+                    )}
+                  </div>
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
       )}
 
-      {/* 카테고리별 스펙 매트릭스 (상단 굵은 구분선 + 섹션별 수평 분할) */}
-      <div className="border-t-2 border-hb-ink divide-y divide-hb-border">
-        {sections.map((section) => (
-          <div
-            key={section.id}
-            className={
-              isCompact
-                ? "py-4 space-y-3"
-                : "py-5 sm:py-6 md:grid md:grid-cols-[136px_minmax(0,1fr)] md:gap-6"
-            }
-          >
-            <h3
-              className={
-                isCompact
-                  ? "text-hb-sm font-bold tracking-[-0.018em] text-hb-ink"
-                  : "text-hb-base sm:text-hb-lg font-bold tracking-[-0.02em] text-hb-ink mb-4 md:mb-0"
-              }
-            >
-              {section.title}
-            </h3>
-
-            <dl
-              className={
-                isCompact
-                  ? "grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-4"
-                  : "grid grid-cols-2 sm:grid-cols-3 gap-x-5 gap-y-5"
-              }
-            >
-              {section.items.map((item, idx) => (
-                <div key={`${section.id}-${item.label}-${idx}`} className="min-w-0">
-                  <dt className="text-hb-xs sm:text-hb-sm font-bold text-hb-ink leading-snug break-keep">
-                    {item.label}
-                  </dt>
-                  <dd className="mt-1 text-hb-xs sm:text-hb-sm font-normal text-hb-text-muted leading-relaxed break-keep tabular-nums">
-                    {item.value}
-                    {item.note && (
-                      <span className="mt-1 block text-hb-xs text-hb-text-muted/85 leading-snug">
-                        * {item.note}
-                      </span>
-                    )}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+      {installItems.length > 0 && (
+        <div className="space-y-2 pt-1">
+          <div className="flex items-center gap-1.5 text-hb-xs font-bold text-hb-text-secondary">
+            <Icon
+              d={ICON.wrench}
+              className="h-3.5 w-3.5 text-hb-brand-text shrink-0"
+            />
+            <span>설치 확인</span>
           </div>
-        ))}
-      </div>
+          <dl className="space-y-1.5 text-hb-xs sm:text-hb-sm">
+            {installItems.map((item, idx) => (
+              <div
+                key={`inst-${item.label}-${idx}`}
+                className="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-4"
+              >
+                <dt className="font-medium text-hb-text-muted shrink-0 sm:w-[180px]">
+                  {item.label}
+                </dt>
+                <dd className="text-hb-text-secondary leading-relaxed break-keep">
+                  {item.value}
+                  {item.note ? ` (${item.note})` : ""}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
     </section>
   );
 }

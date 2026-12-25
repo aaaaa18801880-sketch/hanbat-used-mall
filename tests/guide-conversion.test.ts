@@ -34,8 +34,8 @@ test("getGuideConversionContext attaches SSOT aircon warranty to aircon guides",
   assert.equal(ctx.mobilePrimaryHref, "#guide-recommended-products");
 });
 
-test("all 69 guide articles have unique existing photorealistic main images without AI slop", () => {
-  assert.equal(INFO_GUIDE_ARTICLES.length, 69);
+test("all 70 guide articles have unique existing photorealistic main images without AI slop", () => {
+  assert.equal(INFO_GUIDE_ARTICLES.length, 70);
   const banned = /분해세척|분해 세척|24시간|부하 시운전|UV|고온스팀/;
   const seenSrcs = new Set<string>();
 
@@ -64,7 +64,7 @@ test("all 69 guide articles have unique existing photorealistic main images with
     assert.doesNotMatch(ctx.sidebarDesc, banned, `banned wording in sidebarDesc for ${article.slug}`);
   }
 
-  assert.equal(seenSrcs.size, 69, "all 69 articles must have distinct main images");
+  assert.equal(seenSrcs.size, 70, "all 70 articles must have distinct main images");
 });
 
 test("guide image retry ladder escalates from Next.js optimizer retry to direct static recovery", () => {

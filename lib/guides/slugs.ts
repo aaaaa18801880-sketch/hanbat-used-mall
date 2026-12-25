@@ -72,6 +72,7 @@ export const VALID_GUIDE_SLUGS = new Set<string>([
   "aircon-refrigerant-recovery-and-leak-check",
   "aircon-refrigerant-recharge-cost-and-leak-first",
   "commercial-aircon-refrigerant-management-guide",
+  "appliance-watt-amp-kwh-spec-guide",
 ]);
 
 export function isKnownGuideSlug(slug: string): boolean {
