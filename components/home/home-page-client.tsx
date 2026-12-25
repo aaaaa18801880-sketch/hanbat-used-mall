@@ -36,36 +36,24 @@ import {
 import { type ProductItem } from "../products/product-card";
 import { FeaturedProductsSection } from "./featured-products-section";
 import {
-  CategoryPictogramBar,
   SHOWROOM_CATEGORIES,
   type ShowroomCategoryItem,
-} from "./category-pictogram-bar";
-import { ShowroomTrustShowcase } from "./showroom-trust-showcase";
+} from "../../lib/showroom-categories";
+import { HomeDiscoveryHub } from "./home-discovery-hub";
 import {
   HomeGuideShowcase,
   type HomeGuidePreviewItem,
 } from "./home-guide-showcase";
-import { HomeFaqSection } from "./home-faq-section";
 import {
   HomeLocationInquirySection,
   type HomeInquiryRow,
 } from "./home-location-inquiry-section";
 import { HeroPromoCarousel } from "./hero-promo-carousel";
-import { HERO_BANNER_SLIDES } from "../../lib/hero-banners";
-import { HomeIntentRouter } from "./home-intent-router";
+import { ChristmasSnowfall } from "./christmas-holiday-decor";
+import { isChristmasHolidaySeason } from "../../lib/holiday-season";
 import {
-  filterHomeShowroomProducts,
   summarizeHomeShowroomInventory,
 } from "../../lib/home-showroom-filter";
-import { getCategoryNoticeGuide } from "../../lib/notice-guides";
-
-const NoticeGuideModal = dynamic(
-  () =>
-    import("../products/notice-guide-banner").then(
-      (m) => m.NoticeGuideModal
-    ),
-  { ssr: false }
-);
 
 const ShowroomVisitModal = dynamic(
   () =>
@@ -165,8 +153,6 @@ export default function Home({
     review: Review;
     index: number;
   } | null>(null);
-  const [airconModalOpen, setAirconModalOpen] = useState(false);
-  const airconNoticeGuide = getCategoryNoticeGuide("에어컨/냉난방기");
   const [visitModalOpen, setVisitModalOpen] = useState(false);
   const [activeHeroIndex, setActiveHeroIndex] = useState(0);
 
@@ -298,19 +284,10 @@ export default function Home({
     fetchRecentList,
   ]);
 
-  /* 실시간 전시중·업소용·카테고리별 1:1 재고 집계 (갤러리 기준과 SSOT 통일) */
-  const { sellingCount, bizCount, categoryCounts } = useMemo(
+  /* 실시간 전시중·카테고리별 1:1 재고 집계 (갤러리 기준과 SSOT 통일) */
+  const { sellingCount } = useMemo(
     () => summarizeHomeShowroomInventory(featuredProducts),
     [featuredProducts]
-  );
-
-  const filteredShowroomCount = useMemo(
-    () =>
-      filterHomeShowroomProducts(featuredProducts, {
-        selectedCategory,
-        searchQuery: showroomSearch,
-      }).length,
-    [featuredProducts, selectedCategory, showroomSearch]
   );
 
   const getReviewBridgeMeta = (title?: string | null): {
@@ -508,14 +485,17 @@ export default function Home({
     return () => window.removeEventListener("keydown", onKey);
   }, [lightbox, moveLightbox]);
 
-  const activeHeroSlide =
-    HERO_BANNER_SLIDES[activeHeroIndex] ?? HERO_BANNER_SLIDES[0];
+  const holidayActive = isChristmasHolidaySeason();
 
   return (
     <div className="min-h-screen flex flex-col bg-hb-canvas text-hb-ink">
+      {holidayActive && <ChristmasSnowfall variant="ambient" />}
 
-      {/* [S0] 상단 공통 헤더 (최상단 히어로 풀블리드 투명 오버레이 → 스크롤 시 화이트 고정) */}
-      <SiteHeader overlayHero heroTone={activeHeroSlide.headerTone}>
+      {/* [S0] 1440px 2단 실용 검색 · 전체 품목 헤더 (검색 시 판매 제품 /gallery로 바로 이동) */}
+      <SiteHeader
+        showMobileSearchBar
+        onOpenVisitModal={() => setVisitModalOpen(true)}
+      >
         {isAdmin && (
           <Link
             href="/admin"
@@ -527,9 +507,7 @@ export default function Home({
       </SiteHeader>
 
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-        {/* ════════════════════════════════════════════════════════════
-            [S1] 100vw 풀블리드 히어로 슬라이더 (드래그 스와이프 · 헤더 톤 연동)
-            ════════════════════════════════════════════════════════════ */}
+        {/* [S1] 100vw 풀블리드 아키텍처 히어로 슬라이더 */}
         <HeroPromoCarousel
           sellingCount={sellingCount}
           onOpenVisitModal={() => setVisitModalOpen(true)}
@@ -537,62 +515,38 @@ export default function Home({
           onActiveIndexChange={setActiveHeroIndex}
         />
 
-        {/* [S2] 히어로 직후 3대 목적 분기 (#buyback-summary-section) */}
-        <HomeIntentRouter
-          sellingCount={sellingCount}
-          bizCount={bizCount}
-          heroTheme={activeHeroSlide.theme}
+        {/* [S2] 최근 입고 실매물 스포트라이트 + 3D 서비스 6종 + 8개 품목 바로가기 */}
+        <HomeDiscoveryHub
+          products={featuredProducts}
+          loading={productsLoading}
+          selectedCategoryKey={selectedCategory.key}
+          onSelectCategory={(item) => setSelectedCategory(item)}
+          onOpenVisitModal={() => setVisitModalOpen(true)}
+        />
+
+        {/* [S3] 1440px 실매물 카탈로그 (조건별 필터 · 인기 키워드 · 브랜드 필터) */}
+        <FeaturedProductsSection
+          products={featuredProducts}
+          loading={productsLoading}
+          error={productsError}
+          onRetry={() => {
+            setProductsLoading(true);
+            setProductsError(false);
+            void loadFeaturedProducts();
+          }}
+          selectedCategory={selectedCategory}
+          onResetCategory={() => setSelectedCategory(SHOWROOM_CATEGORIES[0])}
+          searchQuery={showroomSearch}
+          onSearchQueryChange={setShowroomSearch}
+          onResetSearch={() => setShowroomSearch("")}
         />
 
         {/* ════════════════════════════════════════════════════════════
-            [S3] 품목별 쇼룸 탐색 바 + 실시간 쇼룸 전시 매물 통합 카탈로그 섹션
-            ════════════════════════════════════════════════════════════ */}
-        <section
-          aria-labelledby="category-heading"
-          className="border-b border-hb-border bg-hb-canvas"
-        >
-          <CategoryPictogramBar
-            embedded
-            selectedKey={selectedCategory.key}
-            categoryCounts={categoryCounts}
-            searchQuery={showroomSearch}
-            onSearchQueryChange={setShowroomSearch}
-            onQuickKeywordSelect={(keyword) => {
-              setSelectedCategory(SHOWROOM_CATEGORIES[0]);
-              setShowroomSearch(keyword);
-            }}
-            filteredCount={filteredShowroomCount}
-            onSelectCategory={(item) => {
-              setSelectedCategory(item);
-            }}
-          />
-
-          <FeaturedProductsSection
-            embedded
-            products={featuredProducts}
-            loading={productsLoading}
-            error={productsError}
-            onRetry={() => {
-              setProductsLoading(true);
-              setProductsError(false);
-              void loadFeaturedProducts();
-            }}
-            selectedCategory={selectedCategory}
-            onResetCategory={() => setSelectedCategory(SHOWROOM_CATEGORIES[0])}
-            searchQuery={showroomSearch}
-            onResetSearch={() => setShowroomSearch("")}
-          />
-        </section>
-
-        {/* [S4] 01~04 매입·고압세척·작동 점검 과정 (#refurbish-process-section) */}
-        <ShowroomTrustShowcase />
-
-        {/* ════════════════════════════════════════════════════════════
-            [S5] 배송 · 설치 현장 기록 (#reviews-section)
+            [S4] 배송 · 설치 현장 기록 (#reviews-section)
             ════════════════════════════════════════════════════════════ */}
         <section
           id="reviews-section"
-          className="hb-section-deferred border-b border-hb-border bg-hb-canvas py-14 sm:py-20"
+          className="hb-section-deferred border-b border-hb-border bg-white py-14 sm:py-20"
           aria-labelledby="review-title"
         >
           <div className="hb-container">
@@ -834,20 +788,14 @@ export default function Home({
           </div>
         </section>
 
-        {/* [6/8] 오프라인 직영 쇼룸 오시는 길 및 실시간 1:1 문의 (#inquiry-section + #location-section) */}
+        {/* [S5] 오프라인 직영 쇼룸 오시는 길 · 실시간 문의 · 자주 묻는 질문 통합 (#inquiry-section + #location-section + #faq-section) */}
         <HomeLocationInquirySection
           recent={recent}
           onOpenInquiry={openInquiry}
         />
 
-        {/* [7/8] 자주 묻는 질문 (#faq-section) */}
-        <HomeFaqSection
-          onOpenInquiry={openInquiry}
-          onOpenAirconGuide={() => setAirconModalOpen(true)}
-        />
-
         {/* ════════════════════════════════════════════════════════════
-            [8/8] 가전 · 전기 · 설치 정보 게시판 비주얼 쇼케이스
+            [S6] 가전 · 전기 · 설치 정보 게시판 비주얼 쇼케이스
             ════════════════════════════════════════════════════════════ */}
         <HomeGuideShowcase
           guides={[...latestGuides]}
@@ -855,21 +803,12 @@ export default function Home({
         />
       </main>
 
-      {/* [S9] 공통 푸터 및 슬림 모바일 하단 CTA 바 */}
+      {/* [S7] 공통 푸터 및 슬림 모바일 하단 CTA 바 */}
       <SiteFooter
         isAdmin={isAdmin}
         onAdminClick={() => (isAdmin ? handleLogout() : setLoginOpen(true))}
       />
       <MobileCtaBar onInquiryClick={() => openInquiry("구매 문의")} />
-
-      {/* ── 에어컨/냉난방기 세트 구성 안내문 모달 ── */}
-      {airconModalOpen && airconNoticeGuide && (
-        <NoticeGuideModal
-          open={airconModalOpen}
-          guide={airconNoticeGuide}
-          onClose={() => setAirconModalOpen(false)}
-        />
-      )}
 
       {/* ── [EVO-015] 쇼룸 방문 길찾기 & 실물 확인 모달 ── */}
       {visitModalOpen && (

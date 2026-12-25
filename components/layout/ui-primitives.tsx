@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback, useSyncExternalStore } from "react";
 import toast from "react-hot-toast";
 import { ICON, Icon } from "../../lib/icons";
+import { isChristmasHolidaySeason } from "../../lib/holiday-season";
 import {
   STORE,
   buildQuoteBasketSmsBody,
@@ -105,6 +106,67 @@ export function showUndoToast(
    1. 브랜드 로고 시스템
    ════════════════════════════════════════════════════════════ */
 
+// 2027년 1월 1일 23:59:59 (KST)까지 자동 유지 (lib/holiday-season.ts에서 제어)
+export const CHRISTMAS_SEASON_ENABLED = isChristmasHolidaySeason();
+
+export function SantaHatSvg({
+  className = "",
+  flip = false,
+  width = 24,
+  height = 20,
+}: {
+  className?: string;
+  flip?: boolean;
+  width?: number;
+  height?: number;
+}) {
+  return (
+    <svg
+      width={width}
+      height={height}
+      viewBox="0 0 36 30"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className={`${flip ? "-scale-x-100 " : ""}${className}`}
+    >
+      <path
+        d="M5 20C8.5 7.5 17.5 3.5 27.5 8.5C29.8 9.7 31.3 12 31.3 14.3C27.2 12.2 23.2 13.1 21 16.2L24 20H5Z"
+        fill="#C81E2B"
+      />
+      <path
+        d="M21 16.2C23.2 13.1 27.2 12.2 31.3 14.3C28.5 16.2 25.6 18 22.4 20H24L21 16.2Z"
+        fill="#991B1B"
+      />
+      <path
+        d="M10.5 15.2C12.8 9.8 18.2 7.2 24.2 9.1"
+        stroke="#F87171"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        opacity="0.7"
+      />
+      <rect
+        x="3"
+        y="18.5"
+        width="23"
+        height="6.4"
+        rx="3.2"
+        fill="#FFFFFF"
+        stroke="#CBD5E1"
+        strokeWidth="1"
+      />
+      <circle
+        cx="31"
+        cy="15.5"
+        r="3.5"
+        fill="#FFFFFF"
+        stroke="#CBD5E1"
+        strokeWidth="1"
+      />
+    </svg>
+  );
+}
+
 export function HanbatBrandLogo({
   dark = false,
   size = "default",
@@ -112,31 +174,57 @@ export function HanbatBrandLogo({
   dark?: boolean;
   size?: "default" | "compact";
 }) {
+  const holidayActive = isChristmasHolidaySeason();
   const primaryInk = dark ? "#FFFFFF" : "#17212D";
-  const accentFill = dark ? "#F58458" : "#E8521A";
+  const accentFill = holidayActive
+    ? dark
+      ? "#22C55E"
+      : "#15803D"
+    : dark
+      ? "#F58458"
+      : "#E8521A";
 
   return (
     <span className="inline-flex items-center gap-2 sm:gap-2.5 select-none whitespace-nowrap shrink-0">
-      <svg
-        viewBox="0 0 40 40"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-        className={
-          size === "compact"
-            ? "h-7 w-7 shrink-0"
-            : "h-8 w-8 sm:h-9 sm:w-9 shrink-0"
-        }
-      >
-        {/* 스위스 인더스트리얼 H 모노그램 */}
-        <rect x="5" y="5" width="9" height="30" rx="1" fill={primaryInk} />
-        <rect x="11" y="17.5" width="18" height="7" fill={primaryInk} />
-        <rect x="26" y="17.5" width="9" height="17.5" rx="1" fill={primaryInk} />
-        <rect x="26" y="5" width="9" height="9" rx="1" fill={accentFill} />
-      </svg>
-      <span className="flex flex-col justify-center">
+      <span className="relative inline-flex shrink-0">
+        {holidayActive && (
+          <SantaHatSvg
+            flip
+            className={
+              size === "compact"
+                ? "pointer-events-none absolute -top-2.5 -left-2 z-10 h-[18px] w-[22px] -rotate-[18deg] drop-shadow-sm"
+                : "pointer-events-none absolute -top-3 -left-2 z-10 h-[21px] w-[25px] -rotate-[18deg] drop-shadow-sm"
+            }
+          />
+        )}
+        <svg
+          viewBox="0 0 40 40"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+          className={
+            size === "compact"
+              ? "h-7 w-7 shrink-0"
+              : "h-8 w-8 sm:h-9 sm:w-9 shrink-0"
+          }
+        >
+          {/* 스위스 인더스트리얼 H 모노그램 */}
+          <rect x="5" y="5" width="9" height="30" rx="1" fill={primaryInk} />
+          <rect x="11" y="17.5" width="18" height="7" fill={primaryInk} />
+          <rect x="26" y="17.5" width="9" height="17.5" rx="1" fill={primaryInk} />
+          <rect x="26" y="5" width="9" height="9" rx="1" fill={accentFill} />
+          {holidayActive && (
+            <>
+              {/* 우상단 정사각 블록을 미니 선물상자 리본으로 연출 */}
+              <rect x="29.6" y="5" width="1.8" height="9" fill="#FACC15" />
+              <rect x="26" y="8.6" width="9" height="1.8" fill="#FACC15" />
+            </>
+          )}
+        </svg>
+      </span>
+      <span className="relative inline-flex items-center gap-1">
         <span
-          className={`font-bold tracking-[-0.036em] leading-none transition-colors duration-200 ${
+          className={`font-display font-bold tracking-[-0.034em] leading-none transition-colors duration-200 ${
             size === "compact"
               ? "text-hb-lg"
               : "text-hb-lg sm:text-hb-xl"
@@ -144,6 +232,31 @@ export function HanbatBrandLogo({
         >
           {STORE.name}
         </span>
+        {holidayActive && (
+          <svg
+            viewBox="0 0 18 18"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+            className="-mt-2.5 h-3.5 w-3.5 shrink-0"
+          >
+            {/* 호랑가시 잎 + 빨간 열매 2알 + 골드 별 반짝임 */}
+            <path
+              d="M3 11.5C3.4 8.4 6 6.6 9.2 7.2C8.6 10.2 6.2 12 3 11.5Z"
+              fill="#15803D"
+            />
+            <path
+              d="M15 11.5C14.6 8.4 12 6.6 8.8 7.2C9.4 10.2 11.8 12 15 11.5Z"
+              fill="#16A34A"
+            />
+            <circle cx="8" cy="11.2" r="2.1" fill="#DC2626" />
+            <circle cx="10.8" cy="11.6" r="1.8" fill="#B91C1C" />
+            <path
+              d="M9 1L9.7 3.1L11.8 3.8L9.7 4.5L9 6.6L8.3 4.5L6.2 3.8L8.3 3.1L9 1Z"
+              fill="#EAB308"
+            />
+          </svg>
+        )}
       </span>
     </span>
   );

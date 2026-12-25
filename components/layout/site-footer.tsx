@@ -7,6 +7,11 @@ import { STORE, telHref, trackEvent } from "../../lib/site";
 import { QuickInquiryModal } from "../inquiry/quick-inquiry-modal";
 import { HanbatBrandLogo } from "./ui-primitives";
 import {
+  ChristmasSparkleIcon,
+  ChristmasWreathIcon,
+} from "../home/christmas-holiday-decor";
+import { isChristmasHolidaySeason } from "../../lib/holiday-season";
+import {
   QuoteBasketFloatingBar,
   FloatingQuickWing,
 } from "./quote-basket-floating";
@@ -24,113 +29,124 @@ export function SiteFooter({
       <FloatingQuickWing />
       <QuickInquiryModal />
       <footer className="relative bg-hb-ink text-white/85 mt-auto border-t border-white/10">
+        {isChristmasHolidaySeason() && (
+          <div className="hb-footer-holiday-bar">
+            <div className="hb-container py-2.5 flex flex-wrap items-center justify-center gap-2 text-center text-hb-xs sm:text-hb-sm font-medium text-white/90">
+              <ChristmasWreathIcon className="h-4 w-4 shrink-0" />
+              <span className="break-keep">
+                따뜻한 연말과 희망찬 새해 되세요 — {STORE.name} 임직원 일동
+              </span>
+              <ChristmasSparkleIcon className="h-3.5 w-3.5 shrink-0" />
+            </div>
+          </div>
+        )}
         <div className="hb-container py-12 sm:py-16">
-          <div className="grid gap-8 lg:grid-cols-12 items-start pb-9 border-b border-white/15">
-            {/* 좌측 7컬럼: 브랜드 · 직통 상담 연락처 */}
-            <div className="lg:col-span-7 space-y-4">
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <HanbatBrandLogo dark size="compact" />
-                <span className="text-hb-sm font-medium text-white/65 tabular-nums">
-                  · {STORE.since}년 개업 오프라인 매장
-                </span>
-              </div>
-              <p className="max-w-xl text-hb-sm sm:text-hb-base leading-[1.68] text-white/85 break-keep">
-                가정용 중고가전부터 식당·카페 업소용 설비까지 고압세척과 배송 전 작동 점검을 마친 정직한 매물만 출고합니다.
-              </p>
-
-              <div className="pt-2 space-y-1.5">
-                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                  <a
-                    href={telHref(STORE.tel)}
-                    onClick={() =>
-                      trackEvent("click_tel_consult", {
-                        location: "site_footer",
-                      })
-                    }
-                    className="rounded text-hb-2xl sm:text-hb-3xl font-bold tracking-tight text-white hover:text-hb-orange-light transition-colors tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
-                  >
-                    {STORE.tel}
-                  </a>
-                  <a
-                    href={telHref(STORE.mobile)}
-                    onClick={() =>
-                      trackEvent("click_tel_consult", {
-                        location: "site_footer_mobile",
-                      })
-                    }
-                    className="rounded text-hb-base font-semibold text-white/85 hover:text-white transition-colors tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
-                  >
-                    직통 {STORE.mobile}
-                  </a>
-                </div>
-                <p className="text-hb-sm text-white/75">
-                  영업시간 {STORE.hours} · {STORE.closed} · 세금계산서 발행
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                <a
-                  href={telHref(STORE.tel)}
-                  onClick={() =>
-                    trackEvent("click_tel_consult", { location: "site_footer" })
-                  }
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded bg-white/10 hover:bg-white/20 border border-white/15 px-5 py-2 text-hb-sm font-semibold text-white transition-colors tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation]"
-                >
-                  <Icon d={ICON.phone} className="w-4 h-4 text-white/80" />
-                  전화 연결
-                </a>
-                <a
-                  href={STORE.kakaoChat}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() =>
-                    trackEvent("click_kakao_consult", {
-                      location: "site_footer",
-                    })
-                  }
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded bg-hb-kakao hover:bg-hb-kakao-hover px-5 py-2 text-hb-sm font-semibold text-hb-kakao-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation]"
-                >
-                  <Icon d={ICON.chat} className="w-4 h-4" />
-                  카톡 상담
-                </a>
-              </div>
+          {/* 상단 브랜드 바 + 빠른 액션 */}
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-7 border-b border-white/15">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <HanbatBrandLogo dark size="compact" />
+              <span className="text-hb-sm font-medium text-white/65 tabular-nums">
+                · {STORE.since}년 개업 대전 직영 전시장
+              </span>
             </div>
 
-            {/* 우측 5컬럼: 오프라인 매장 안내 블록 */}
-            <div className="lg:col-span-5 rounded-md border border-white/15 bg-white/[0.04] p-5 sm:p-6">
-              <p className="text-hb-xs font-semibold text-white/60">
-                오프라인 매장 안내
-              </p>
-              <ul className="mt-3 space-y-2 text-hb-sm sm:text-hb-base leading-relaxed text-white/90">
-                <li className="text-hb-base sm:text-hb-lg font-bold text-white break-keep">
-                  {STORE.roadAddress}
-                </li>
-                <li className="text-hb-sm text-white/75">
-                  지번: {STORE.jibunAddress} ({STORE.addressNote})
-                </li>
-                <li className="text-hb-sm text-white/75 tabular-nums">
-                  영업시간: {STORE.hours} · {STORE.closed}
-                </li>
-                <li className="pt-1.5 text-hb-sm font-medium text-white/85">
-                  매장 앞 전용 주차 · 실물 확인 가능
-                </li>
-              </ul>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <a
+                href={telHref(STORE.tel)}
+                onClick={() =>
+                  trackEvent("click_tel_consult", { location: "site_footer" })
+                }
+                className="inline-flex h-10 items-center gap-2 rounded bg-white/10 hover:bg-white/20 border border-white/15 px-4 text-hb-sm font-semibold text-white transition-colors tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation]"
+              >
+                <Icon d={ICON.phone} className="w-4 h-4 text-white/80" />
+                <span>전화 연결</span>
+              </a>
+              <a
+                href={STORE.kakaoChat}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  trackEvent("click_kakao_consult", {
+                    location: "site_footer",
+                  })
+                }
+                className="inline-flex h-10 items-center gap-2 rounded bg-hb-kakao hover:bg-hb-kakao-hover px-4 text-hb-sm font-semibold text-hb-kakao-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation]"
+              >
+                <Icon d={ICON.chat} className="w-4 h-4" />
+                <span>카톡 상담</span>
+              </a>
             </div>
           </div>
 
-          <div className="pt-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-hb-xs sm:text-hb-sm leading-relaxed text-white/75">
+          {/* 3열 실용 상담 · 매입 · 전시장 안내 카드 */}
+          <div className="grid gap-4 py-8 lg:grid-cols-3 border-b border-white/15">
+            <div className="rounded-md border border-white/15 bg-white/[0.04] p-5 flex flex-col justify-between gap-2">
+              <p className="text-hb-xs font-semibold text-white/65">
+                구매 · 재고 · A/S 대표전화
+              </p>
+              <a
+                href={telHref(STORE.tel)}
+                onClick={() =>
+                  trackEvent("click_tel_consult", { location: "site_footer" })
+                }
+                className="inline-block font-mono text-hb-2xl font-bold tracking-tight text-white hover:text-hb-orange-light transition-colors tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 rounded"
+              >
+                {STORE.tel}
+              </a>
+              <p className="text-hb-xs text-white/70 tabular-nums">
+                {STORE.hours} · {STORE.closed}
+              </p>
+            </div>
+
+            <div className="rounded-md border border-white/15 bg-white/[0.04] p-5 flex flex-col justify-between gap-2">
+              <p className="text-hb-xs font-semibold text-hb-orange-light">
+                가정 · 업소 방문 매입 직통
+              </p>
+              <a
+                href={telHref(STORE.mobile)}
+                onClick={() =>
+                  trackEvent("click_tel_consult", {
+                    location: "site_footer_mobile",
+                  })
+                }
+                className="inline-block font-mono text-hb-2xl font-bold tracking-tight text-white hover:text-hb-orange-light transition-colors tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 rounded"
+              >
+                {STORE.mobile}
+              </a>
+              <p className="text-hb-xs text-white/70">
+                대전·세종·충청권 방문 수거 · 세금계산서 발행
+              </p>
+            </div>
+
+            <div className="rounded-md border border-white/15 bg-white/[0.04] p-5 flex flex-col justify-between gap-1.5">
+              <p className="text-hb-xs font-semibold text-white/65">
+                오프라인 직영 전시장
+              </p>
+              <p className="text-hb-base sm:text-hb-lg font-bold text-white break-keep leading-snug">
+                {STORE.roadAddress}
+              </p>
+              <p className="text-hb-xs text-white/70 break-keep">
+                지번: {STORE.jibunAddress} ({STORE.addressNote}) · {STORE.parking}
+              </p>
+            </div>
+          </div>
+
+          <div className="hb-footer-bottom-row pt-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-hb-xs sm:text-hb-sm leading-relaxed text-white/75">
             <div className="space-y-1">
               <p>
                 상호: {STORE.legalName} · 대표자: {STORE.ceo} · 사업자등록번호:{" "}
-                <span className="tabular-nums">{STORE.bizNo}</span> · 통신판매업신고: {STORE.mailOrderNo}
+                <span className="tabular-nums">{STORE.bizNo}</span> ·
+                통신판매업신고: {STORE.mailOrderNo}
               </p>
               <p className="tabular-nums text-white/70 text-hb-xs">
                 개인정보보호책임자: {STORE.privacyOfficer} · 주소:{" "}
-                {STORE.roadAddress} (지번: {STORE.jibunAddress}, {STORE.addressNote}) · 대표전화: {STORE.tel} ·
-                휴대전화: {STORE.mobile}
+                {STORE.roadAddress} (지번: {STORE.jibunAddress},{" "}
+                {STORE.addressNote}) · 대표전화: {STORE.tel} · 휴대전화:{" "}
+                {STORE.mobile}
               </p>
               <p className="pt-1 text-hb-xs text-white/60">
-                &copy; {new Date().getFullYear()} {STORE.name}. All rights reserved.
+                &copy; {new Date().getFullYear()} {STORE.name}. All rights
+                reserved.
               </p>
             </div>
 
@@ -153,7 +169,10 @@ export function SiteFooter({
             </div>
           </div>
         </div>
-        <div className="h-[calc(64px+env(safe-area-inset-bottom))] lg:hidden" aria-hidden="true" />
+        <div
+          className="h-[calc(64px+env(safe-area-inset-bottom))] lg:hidden"
+          aria-hidden="true"
+        />
       </footer>
     </>
   );

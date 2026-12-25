@@ -5,30 +5,24 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import {
-  getCategoryWarrantyInfo,
+  hasProductPrice,
   isProductSold,
+  normalizeProductCategory,
   STORE,
   telHref,
   trackEvent,
   triggerQuickInquiry,
 } from "../../lib/site";
+import { matchProductBrandLabel } from "../../lib/product-card-meta";
 import { Icon, ICON } from "../../lib/icons";
 import { useQuoteBasket } from "../../lib/ui";
+import { ProductCard, type ProductItem } from "../products/product-card";
+import { type ShowroomCategoryItem } from "./category-pictogram-bar";
 import {
-  ProductCard,
-  type ProductItem,
-} from "../products/product-card";
-import {
-  type ShowroomCategoryItem,
-} from "./category-pictogram-bar";
-import {
+  HOME_QUICK_SEARCH_KEYWORDS,
   buildHomeGallerySearchHref,
   filterHomeShowroomProducts,
 } from "../../lib/home-showroom-filter";
-import {
-  ModernApplianceIcon,
-  type ModernIconType,
-} from "../ui/modern-icons";
 
 const ProductCompareModal = dynamic(
   () =>
@@ -38,90 +32,25 @@ const ProductCompareModal = dynamic(
   { ssr: false }
 );
 
-interface CategoryQualityFact {
-  badge: string;
-  headline: string;
-  points: [string, string, string];
-  icon: ModernIconType;
-}
-
-const AIRCON_WARRANTY = getCategoryWarrantyInfo("에어컨/냉난방기");
-const MAJOR_WARRANTY = getCategoryWarrantyInfo("냉장고");
-
-const CATEGORY_QUALITY_FACTS: Record<string, CategoryQualityFact> = {
-  aircon: {
-    badge: "에어컨·냉난방기 출고 기준",
-    headline: "고압세척 정리 · 실내외기 1:1 세트 구성 및 가스 누설·냉방 작동 점검",
-    points: [
-      "필터·열교환기 및 외관 고압세척 완료",
-      "가스 누설 여부 및 냉방 작동 점검",
-      AIRCON_WARRANTY.compactLabel,
-    ],
-    icon: "aircon",
-  },
-  fridge: {
-    badge: "냉장고·김치냉장고 출고 기준",
-    headline: "내부 선반·도어패킹 세척 · 배송 전 냉장·냉동 작동 점검",
-    points: [
-      "선반·야채칸·도어패킹 깔끔 세척 완료",
-      "배송 전 냉장·냉동 냉기 작동 점검",
-      MAJOR_WARRANTY.compactLabel,
-    ],
-    icon: "fridge",
-  },
-  washer: {
-    badge: "세탁기·건조기 출고 기준",
-    headline: "내·외부 고압세척 · 배송 전 급배수 및 탈수 작동 점검",
-    points: [
-      "내부·거름망·외관 고압세척 완료",
-      "배송 전 급수·배수 및 탈수 작동 점검",
-      MAJOR_WARRANTY.compactLabel,
-    ],
-    icon: "washer",
-  },
-  small: {
-    badge: "TV·소형가전 출고 기준",
-    headline: "화면 출력 · 단자 연결 및 전원 작동 상태 확인 후 출고",
-    points: [
-      "화면 출력 및 외관 상태 실물 확인",
-      "단자 입출력 및 리모컨·전원 작동 점검",
-      "품목별 출고 확인 및 A/S 상담 지원",
-    ],
-    icon: "small",
-  },
-  bizFridge: {
-    badge: "업소용 냉장설비 출고 기준",
-    headline: "업소용 냉장·냉동 설비 고압세척 및 배송 전 냉각 작동 점검",
-    points: [
-      "내·외부 고압세척 및 냉각 작동 점검",
-      "식당·카페 바로 투입 가능한 정리 상태",
-      "사업자 전자세금계산서 발행 및 직배송",
-    ],
-    icon: "biz-fridge",
-  },
-  showcase: {
-    badge: "쇼케이스 출고 기준",
-    headline: "유리 도어·선반 세척 및 배송 전 냉각·조명 작동 점검",
-    points: [
-      "도어 유리 열선 및 내부 조명 작동 확인",
-      "배송 전 냉각 작동 및 온도 도달 확인",
-      "식당·카페 매장 맞춤 배송 및 자리 배치",
-    ],
-    icon: "showcase",
-  },
-  kitchen: {
-    badge: "제빙기·주방설비 출고 기준",
-    headline: "제빙기·주방설비 세척 정리 및 출고 전 기본 작동 점검",
-    points: [
-      "제빙기·주방설비 내·외부 세척 정리",
-      "급수·배수 및 기본 작동 상태 확인",
-      "창업 일괄 납품 및 사업자 세금계산서 발행",
-    ],
-    icon: "kitchen",
-  },
-};
+type QuickConditionKey = "all" | "under30" | "under50" | "home" | "biz";
 
 const INITIAL_DISPLAY_LIMIT = 12;
+
+function matchesQuickCondition(
+  product: ProductItem,
+  condition: QuickConditionKey
+): boolean {
+  if (condition === "all") return true;
+  if (condition === "under30") {
+    return hasProductPrice(product.price) && (product.price ?? 0) <= 300000;
+  }
+  if (condition === "under50") {
+    return hasProductPrice(product.price) && (product.price ?? 0) <= 500000;
+  }
+  const cat = normalizeProductCategory(product.category);
+  if (condition === "biz") return cat === "업소용기기";
+  return cat !== "업소용기기";
+}
 
 export function FeaturedProductsSection({
   products,
@@ -131,6 +60,7 @@ export function FeaturedProductsSection({
   selectedCategory,
   onResetCategory,
   searchQuery = "",
+  onSearchQueryChange,
   onResetSearch,
   embedded = false,
 }: {
@@ -141,12 +71,17 @@ export function FeaturedProductsSection({
   selectedCategory?: ShowroomCategoryItem;
   onResetCategory?: () => void;
   searchQuery?: string;
+  onSearchQueryChange?: (q: string) => void;
   onResetSearch?: () => void;
   embedded?: boolean;
 }) {
   const currentCategoryKey = selectedCategory?.key || "all";
   const trimmedSearch = searchQuery.trim();
-  const filterSignature = `${currentCategoryKey}::${trimmedSearch}`;
+  const [quickCondition, setQuickCondition] =
+    useState<QuickConditionKey>("all");
+  const [selectedBrand, setSelectedBrand] = useState<string>("all");
+
+  const filterSignature = `${currentCategoryKey}::${trimmedSearch}::${quickCondition}::${selectedBrand}`;
   const [prevFilterSignature, setPrevFilterSignature] =
     useState(filterSignature);
   const [visibleCount, setVisibleCount] = useState(INITIAL_DISPLAY_LIMIT);
@@ -159,13 +94,72 @@ export function FeaturedProductsSection({
     setVisibleCount(INITIAL_DISPLAY_LIMIT);
   }
 
-  const filteredProducts = useMemo(
+  const baseFilteredProducts = useMemo(
     () =>
       filterHomeShowroomProducts(products, {
         selectedCategory,
         searchQuery: trimmedSearch,
       }),
     [products, selectedCategory, trimmedSearch]
+  );
+
+  // 실제 재고가 있는 조건 탭만 노출 (빈 탭 방지)
+  const conditionTabs = useMemo(() => {
+    const candidates: Array<{ key: QuickConditionKey; label: string }> = [
+      { key: "all", label: "전체" },
+      { key: "under30", label: "30만원 이하" },
+      { key: "under50", label: "50만원 이하" },
+      { key: "home", label: "가정용" },
+      { key: "biz", label: "업소용" },
+    ];
+    return candidates
+      .map((item) => ({
+        ...item,
+        count:
+          item.key === "all"
+            ? baseFilteredProducts.length
+            : baseFilteredProducts.filter((p) =>
+                matchesQuickCondition(p, item.key)
+              ).length,
+      }))
+      .filter((item) => item.key === "all" || item.count > 0);
+  }, [baseFilteredProducts]);
+
+  // 실제 재고에서 상위 취급 브랜드 동적 집계
+  const topBrands = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const p of baseFilteredProducts) {
+      const brand = matchProductBrandLabel(p.title);
+      if (!brand) continue;
+      counts.set(brand, (counts.get(brand) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8)
+      .map(([brand, count]) => ({ brand, count }));
+  }, [baseFilteredProducts]);
+
+  const activeCondition: QuickConditionKey = conditionTabs.some(
+    (t) => t.key === quickCondition
+  )
+    ? quickCondition
+    : "all";
+
+  const activeBrand =
+    selectedBrand === "all" || topBrands.some((b) => b.brand === selectedBrand)
+      ? selectedBrand
+      : "all";
+
+  const filteredProducts = useMemo(
+    () =>
+      baseFilteredProducts.filter((p) => {
+        if (!matchesQuickCondition(p, activeCondition)) return false;
+        if (activeBrand !== "all") {
+          return matchProductBrandLabel(p.title) === activeBrand;
+        }
+        return true;
+      }),
+    [baseFilteredProducts, activeCondition, activeBrand]
   );
 
   const displayedProducts = useMemo(
@@ -178,10 +172,24 @@ export function FeaturedProductsSection({
     [products]
   );
 
+  const hasAnyActiveFilter =
+    currentCategoryKey !== "all" ||
+    trimmedSearch.length > 0 ||
+    activeCondition !== "all" ||
+    activeBrand !== "all";
+
+  const resetAllFilters = () => {
+    setQuickCondition("all");
+    setSelectedBrand("all");
+    setVisibleCount(INITIAL_DISPLAY_LIMIT);
+    onResetCategory?.();
+    onResetSearch?.();
+  };
+
   const activeCategoryTitle =
     selectedCategory && selectedCategory.key !== "all"
-      ? `${selectedCategory.label} 검수 완료 실매물`
-      : "검수 완료 쇼룸 전시 매물";
+      ? `${selectedCategory.label} 실매물`
+      : "전시장 실매물";
 
   const galleryHref = buildHomeGallerySearchHref({
     baseHref: selectedCategory?.href || "/gallery",
@@ -194,96 +202,200 @@ export function FeaturedProductsSection({
     view: "table",
   });
 
-  const categoryFact =
-    currentCategoryKey !== "all"
-      ? CATEGORY_QUALITY_FACTS[currentCategoryKey]
-      : undefined;
-
   const Wrapper = embedded ? "div" : "section";
 
   return (
     <Wrapper
       id="featured-products-section"
-      aria-labelledby={embedded ? "category-heading" : "featured-heading"}
+      aria-labelledby="featured-heading"
       className={
         embedded
-          ? "bg-hb-canvas pt-1 pb-16 sm:pt-2 sm:pb-20"
-          : "border-b border-hb-border bg-hb-canvas pt-10 pb-14 sm:pt-14 sm:pb-20"
+          ? "bg-hb-canvas pt-10 pb-14 sm:pt-12 sm:pb-18"
+          : "scroll-mt-20 border-b border-hb-border bg-hb-canvas py-10 sm:py-14"
       }
     >
       <div className="hb-container">
-        {/* 상단 실매물 쇼케이스 헤더 및 빠른 비교/일람표 액션 바 */}
-        {!embedded && (
-          <div className="flex flex-col gap-3.5 sm:flex-row sm:items-end sm:justify-between pb-4 border-b border-hb-border">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2 text-hb-xs font-bold text-hb-trust">
-                <Icon d={ICON.shieldCheck} className="w-3.5 h-3.5 shrink-0" />
-                <span>입고 확인 · 배송 전 작동 점검 실매물</span>
-              </div>
-              <div className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                <h2
-                  id="featured-heading"
-                  className="text-hb-xl sm:text-hb-2xl font-bold tracking-[-0.025em] text-hb-ink"
+        {/* 상단 타이틀 + 전체 보기·스펙 일람표 */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between pb-4 border-b border-hb-border">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h2
+                id="featured-heading"
+                className="font-display text-hb-2xl sm:text-hb-3xl font-bold tracking-[-0.03em] text-hb-ink"
+              >
+                {selectedCategory && selectedCategory.key !== "all" ? (
+                  activeCategoryTitle
+                ) : (
+                  <>
+                    전시장 <span className="hb-heading-accent">실매물</span>
+                  </>
+                )}
+              </h2>
+              <span className="font-mono text-hb-sm sm:text-hb-base font-bold text-hb-text-muted tabular-nums">
+                {trimmedSearch
+                  ? `'${trimmedSearch}' ${filteredProducts.length}건`
+                  : `${filteredProducts.length}건`}
+              </span>
+              {hasAnyActiveFilter && (
+                <button
+                  type="button"
+                  onClick={resetAllFilters}
+                  className="rounded border border-hb-border-strong bg-white px-2.5 py-1 text-hb-xs font-semibold text-hb-ink hover:border-hb-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 >
-                  {activeCategoryTitle}
-                </h2>
-                <span className="font-mono text-hb-xs sm:text-hb-sm font-bold text-hb-text-muted tabular-nums">
-                  {filteredProducts.length}건
-                </span>
-                {selectedCategory &&
-                  selectedCategory.key !== "all" &&
-                  onResetCategory && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setVisibleCount(INITIAL_DISPLAY_LIMIT);
-                        onResetCategory();
-                      }}
-                      className="min-h-[34px] rounded border border-hb-border-strong bg-white px-3 py-1 text-hb-xs font-semibold text-hb-ink hover:border-hb-ink hover:bg-hb-canvas active:scale-[0.98] transition-[border-color,background-color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
-                    >
-                      전체 품목 보기
-                    </button>
-                  )}
-              </div>
+                  필터 초기화
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Link
+              href={tableViewHref}
+              className="inline-flex h-9 items-center gap-1.5 rounded border border-hb-border-strong bg-white px-3.5 text-hb-xs sm:text-hb-sm font-semibold text-hb-ink hover:border-hb-ink transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+            >
+              <Icon d={ICON.list} className="w-3.5 h-3.5 text-hb-brand-text" />
+              <span>스펙 일람표</span>
+            </Link>
+            <Link
+              href={galleryHref}
+              className="inline-flex h-9 items-center gap-1.5 rounded bg-hb-ink hover:bg-hb-navy-hover text-white px-4 text-hb-xs sm:text-hb-sm font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
+            >
+              <span>전체 제품 목록</span>
+              <Icon d={ICON.arrow} className="w-3.5 h-3.5 text-white/80" />
+            </Link>
+          </div>
+        </div>
+
+        {/* 실용 조건 탭 + 인기 키워드 빠른 필터 바 */}
+        {!loading && !error && (
+          <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            {/* 조건 탭 */}
+            <div
+              role="tablist"
+              aria-label="조건별 빠른 필터"
+              className="flex flex-wrap items-center gap-1.5"
+            >
+              {conditionTabs.map((tab) => {
+                const isActive = activeCondition === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setQuickCondition(tab.key)}
+                    className={`h-8 rounded-full border px-3.5 text-hb-xs font-semibold shadow-2xs transition-[background-color,color,border-color,transform] duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
+                      isActive
+                        ? "border-hb-ink bg-hb-ink text-white shadow-xs"
+                        : "border-hb-border-strong bg-white text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink"
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    {tab.key !== "all" && (
+                      <span
+                        className={`ml-1 font-mono tabular-nums ${
+                          isActive ? "text-white/75" : "text-hb-text-muted"
+                        }`}
+                      >
+                        {tab.count}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <Link
-                href={tableViewHref}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded border border-hb-border-strong bg-white px-3.5 py-2 text-hb-xs sm:text-hb-sm font-semibold text-hb-ink hover:border-hb-ink hover:bg-hb-canvas active:scale-[0.98] transition-[border-color,background-color,transform] duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
-              >
-                <Icon d={ICON.list} className="w-3.5 h-3.5 text-hb-brand-text" />
-                <span>스펙 일람표</span>
-              </Link>
-              <Link
-                href={galleryHref}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded bg-hb-ink hover:bg-hb-navy-hover text-white px-4 py-2 text-hb-xs sm:text-hb-sm font-semibold active:scale-[0.98] transition-[background-color,transform] duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
-              >
-                <span>전체 매물 필터</span>
-                <Icon d={ICON.arrow} className="w-3.5 h-3.5 text-hb-orange-light" />
-              </Link>
-            </div>
+            {/* 인기 검색 키워드 칩 */}
+            {onSearchQueryChange && (
+              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5">
+                <span className="text-hb-xs font-semibold text-hb-text-muted shrink-0 mr-1">
+                  자주 찾는 품목
+                </span>
+                {HOME_QUICK_SEARCH_KEYWORDS.map((kw) => {
+                  const isActive = trimmedSearch === kw;
+                  return (
+                    <button
+                      key={kw}
+                      type="button"
+                      onClick={() => {
+                        onResetCategory?.();
+                        onSearchQueryChange(isActive ? "" : kw);
+                      }}
+                      className={`h-7 shrink-0 rounded-full border px-3 text-hb-xs font-medium shadow-2xs transition-[background-color,color,border-color,transform] duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
+                        isActive
+                          ? "border-hb-brand bg-hb-orange-subtle text-hb-brand-text font-bold"
+                          : "border-hb-border bg-white text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink"
+                      }`}
+                    >
+                      {kw}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 
-        {/* 셀프견적함에 매물을 담았을 때만 노출되는 간결한 연동 툴바 */}
+        {/* 브랜드 빠른 선택 바 (실제 재고 보유 브랜드만 노출) */}
+        {!loading && !error && topBrands.length >= 2 && (
+          <div className="mt-3 flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5">
+            <span className="text-hb-xs font-semibold text-hb-text-muted shrink-0 mr-1">
+              브랜드
+            </span>
+            <button
+              type="button"
+              onClick={() => setSelectedBrand("all")}
+              className={`h-7 shrink-0 rounded px-2.5 text-hb-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
+                activeBrand === "all"
+                  ? "bg-hb-navy-subtle text-hb-ink"
+                  : "text-hb-text-secondary hover:text-hb-ink"
+              }`}
+            >
+              전체
+            </button>
+            {topBrands.map(({ brand, count }) => {
+              const isSelected = activeBrand === brand;
+              return (
+                <button
+                  key={brand}
+                  type="button"
+                  onClick={() =>
+                    setSelectedBrand(isSelected ? "all" : brand)
+                  }
+                  className={`h-7 shrink-0 rounded px-2.5 text-hb-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
+                    isSelected
+                      ? "bg-hb-ink text-white"
+                      : "text-hb-text-secondary hover:bg-white hover:text-hb-ink"
+                  }`}
+                >
+                  <span>{brand}</span>
+                  <span
+                    className={`ml-1 font-mono tabular-nums ${
+                      isSelected ? "text-white/75" : "text-hb-text-muted"
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* 셀프견적함에 매물을 담았을 때 노출되는 연동 툴바 */}
         {!loading && !error && basketItems.length > 0 && (
-          <div
-            className={`${embedded ? "mt-3" : "mt-4"} flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between rounded-md border border-hb-border bg-white px-4 py-2.5`}
-          >
+          <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between rounded-md border border-hb-border bg-white px-4 py-2.5">
             <div className="flex items-center gap-2 min-w-0">
               <span className="grid h-7 w-7 place-items-center rounded bg-hb-ink text-hb-orange-light shrink-0">
                 <Icon d={ICON.columns} className="w-3.5 h-3.5" />
               </span>
-              <div className="min-w-0">
-                <p className="text-hb-xs sm:text-hb-sm font-bold text-hb-ink truncate">
-                  셀프견적함에{" "}
-                  <span className="font-mono text-hb-brand-text tabular-nums">
-                    {basketItems.length}종
-                  </span>
-                  이 담겼습니다
-                </p>
-              </div>
+              <p className="text-hb-xs sm:text-hb-sm font-bold text-hb-ink truncate">
+                셀프견적함에{" "}
+                <span className="font-mono text-hb-brand-text tabular-nums">
+                  {basketItems.length}종
+                </span>
+                이 담겼습니다
+              </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -296,16 +408,17 @@ export function FeaturedProductsSection({
                   });
                   setCompareOpen(true);
                 }}
-                className="hb-btn-outline min-h-[36px] h-9 px-3 text-hb-xs font-semibold whitespace-nowrap cursor-pointer bg-white"
+                className="hb-btn-outline h-9 px-3 text-hb-xs font-semibold whitespace-nowrap cursor-pointer bg-white"
               >
-                <Icon d={ICON.columns} className="w-3.5 h-3.5 text-hb-brand-text" />
-                <span>
-                  스펙 비교 ({Math.min(basketItems.length, 3)})
-                </span>
+                <Icon
+                  d={ICON.columns}
+                  className="w-3.5 h-3.5 text-hb-brand-text"
+                />
+                <span>스펙 비교 ({Math.min(basketItems.length, 3)})</span>
               </button>
               <Link
                 href="/quote"
-                className="hb-btn-accent min-h-[36px] h-9 px-3.5 text-hb-xs font-semibold whitespace-nowrap"
+                className="hb-btn-accent h-9 px-3.5 text-hb-xs font-semibold whitespace-nowrap"
               >
                 <Icon d={ICON.fileText} className="w-3.5 h-3.5" />
                 <span>셀프견적으로 이동</span>
@@ -315,45 +428,10 @@ export function FeaturedProductsSection({
           </div>
         )}
 
-        {/* 선택 카테고리 특화 검수 기준 스트립 */}
-        {!embedded && !loading && !error && categoryFact && (
-          <div className="mt-3.5 rounded-md border border-hb-border-strong bg-white p-4 divide-y lg:divide-y-0 lg:divide-x divide-hb-border flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
-            <div className="flex items-center gap-3 min-w-0">
-              <ModernApplianceIcon
-                name={categoryFact.icon}
-                className="w-8 h-8 shrink-0 text-hb-ink"
-              />
-              <div className="min-w-0">
-                <span className="hb-trim block text-hb-xs font-bold text-hb-brand-text">
-                  {categoryFact.badge}
-                </span>
-                <strong className="mt-0.5 block text-hb-xs sm:text-hb-sm font-bold text-hb-ink break-keep [text-wrap:pretty]">
-                  {categoryFact.headline}
-                </strong>
-              </div>
-            </div>
-
-            <div className="pt-2.5 lg:pt-0 lg:pl-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-hb-xs shrink-0">
-              {categoryFact.points.map((pt) => (
-                <span
-                  key={pt}
-                  className="inline-flex items-center gap-1.5 font-semibold text-hb-ink tabular-nums"
-                >
-                  <Icon
-                    d={ICON.check}
-                    className="w-3.5 h-3.5 text-hb-trust shrink-0"
-                  />
-                  <span>{pt}</span>
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* 로딩 스켈레톤 상태 (ProductCard 4:5 프레임과 동일 비율로 CLS 방지) */}
+        {/* 로딩 스켈레톤 */}
         {loading ? (
           <div
-            className="hb-product-grid hb-product-grid-minimal mt-7 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+            className="hb-product-grid hb-product-grid-minimal mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
             aria-hidden="true"
           >
             {Array.from({ length: 8 }).map((_, idx) => (
@@ -373,7 +451,7 @@ export function FeaturedProductsSection({
               상품 목록을 불러오지 못했습니다.
             </p>
             <p className="mt-1.5 text-hb-sm text-hb-text-secondary">
-              네트워크 상태를 확인하시거나 잠시 후 다시 시도해 주세요. 급한 재고 확인은 전화로 바로 안내해 드립니다.
+              잠시 후 다시 시도하시거나 전화로 재고를 문의해 주세요.
             </p>
             <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
               <button
@@ -397,34 +475,23 @@ export function FeaturedProductsSection({
             <div>
               <p className="text-hb-lg font-bold text-hb-ink break-keep">
                 {trimmedSearch
-                  ? `'${trimmedSearch}' 검색 조건에 맞는 온라인 등록 매물이 없습니다.`
-                  : "선택하신 분류의 온라인 등록 매물을 준비 중입니다."}
+                  ? `'${trimmedSearch}' 조건에 맞는 온라인 등록 매물이 없습니다.`
+                  : "선택하신 조건에 해당하는 온라인 등록 매물이 없습니다."}
               </p>
               <p className="mt-1 text-hb-sm text-hb-text-secondary break-keep">
-                매장에는 온라인에 미처 올리지 못한 가전과 주방설비가 상시 준비되어 있습니다. 찾으시는 품목을 말씀해 주시면 즉시 재고를 확인해 드립니다.
+                매장에는 온라인 미등록 가전과 주방설비가 상시 전시되어 있습니다. 찾으시는 품목을 알려주시면 바로 확인해 드립니다.
               </p>
             </div>
             <div className="flex flex-wrap gap-2.5 shrink-0">
-              {trimmedSearch && onResetSearch && (
+              {hasAnyActiveFilter && (
                 <button
                   type="button"
-                  onClick={onResetSearch}
+                  onClick={resetAllFilters}
                   className="hb-btn-outline h-11 px-4 text-hb-sm font-semibold cursor-pointer active:scale-[0.98]"
                 >
-                  검색어 초기화
+                  조건 초기화
                 </button>
               )}
-              {selectedCategory &&
-                selectedCategory.key !== "all" &&
-                onResetCategory && (
-                  <button
-                    type="button"
-                    onClick={onResetCategory}
-                    className="hb-btn-outline h-11 px-4 text-hb-sm font-semibold cursor-pointer active:scale-[0.98]"
-                  >
-                    전체 매물 보기
-                  </button>
-                )}
               {trimmedSearch ? (
                 <button
                   type="button"
@@ -436,8 +503,11 @@ export function FeaturedProductsSection({
                   }
                   className="hb-btn-primary h-11 px-5 text-hb-sm font-semibold cursor-pointer active:scale-[0.98]"
                 >
-                  <Icon d={ICON.chat} className="w-4 h-4 text-hb-orange-light" />
-                  <span>이 품목 매장 재고 문의</span>
+                  <Icon
+                    d={ICON.chat}
+                    className="w-4 h-4 text-hb-orange-light"
+                  />
+                  <span>매장 재고 문의</span>
                 </button>
               ) : (
                 <a
@@ -451,7 +521,7 @@ export function FeaturedProductsSection({
           </div>
         ) : (
           <>
-            <div className="hb-product-grid hb-product-grid-minimal mt-7 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            <div className="hb-product-grid hb-product-grid-minimal mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
               {displayedProducts.map((product) => (
                 <ProductCard
                   key={product.id}
@@ -461,15 +531,14 @@ export function FeaturedProductsSection({
               ))}
             </div>
 
-            {/* 하단 더보기 및 전체 제품 목록 이동 버튼 */}
-            <div className="mt-12 flex flex-wrap items-center justify-center gap-2.5">
+            <div className="mt-10 flex flex-wrap items-center justify-center gap-2.5">
               {filteredProducts.length > visibleCount && (
                 <button
                   type="button"
-                  onClick={() => setVisibleCount((prev) => prev + 10)}
+                  onClick={() => setVisibleCount((prev) => prev + 12)}
                   className="hb-btn-outline h-11 bg-white px-5 text-hb-sm font-semibold cursor-pointer active:scale-[0.97]"
                 >
-                  <span>매물 더보기 (+10)</span>
+                  <span>매물 더보기 (+12)</span>
                   <Icon d={ICON.down} className="w-4 h-4" />
                 </button>
               )}

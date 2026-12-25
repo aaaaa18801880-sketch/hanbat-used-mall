@@ -10,7 +10,6 @@ import {
 } from "../../lib/refurbish-process";
 import {
   STORE,
-  getCategoryWarrantyInfo,
   telHref,
   trackEvent,
 } from "../../lib/site";
@@ -22,32 +21,60 @@ import {
 } from "../../lib/motion-math";
 import { ScrollReveal } from "../motion/showroom-motion";
 
-const AIRCON_WARRANTY = getCategoryWarrantyInfo("에어컨/냉난방기");
-const MAJOR_WARRANTY = getCategoryWarrantyInfo("냉장고");
-const AIRCON_WARRANTY_TERM = AIRCON_WARRANTY.compactLabel.replace(" 무상보증", "");
-const MAJOR_WARRANTY_TERM = MAJOR_WARRANTY.compactLabel.replace(" 무상보증", "");
-
 const STICKY_TOP_PX = 76;
 
 const CONCISE_STEP_COPY: Record<
   RefurbishStepId,
-  { highlight: string; mobileTabLabel: string }
+  {
+    highlight: string;
+    mobileTabLabel: string;
+    summary: string;
+    points: readonly [string, string, string];
+  }
 > = {
   intake: {
-    highlight: "고장·이상 제품 입고 제외",
+    highlight: "현장 작동 확인 후 수거",
     mobileTabLabel: "현장 확인",
+    summary:
+      "매입 현장에서 전원을 직접 켜 작동 상태와 이상 소음 여부를 확인한 제품만 매장으로 들여옵니다.",
+    points: [
+      "방문 매입 현장 전원·구동 확인",
+      "모델명·사양 및 실물 외관 확인",
+      "정상 작동 제품 선별 입고",
+    ],
   },
   wash: {
-    highlight: "설치 후 바로 사용하는 위생 상태",
-    mobileTabLabel: "고압세척",
+    highlight: "내·외부 세척 정리",
+    mobileTabLabel: "세척 정리",
+    summary:
+      "받으신 뒤 따로 청소하실 수고를 덜어드리기 위해 필터, 선반, 도어 패킹, 외관 오염을 꼼꼼히 정리합니다.",
+    points: [
+      "필터·거름망·외관 세척 정리",
+      "냉장고 선반·야채칸·도어 패킹 청소",
+      "업소용 기기 내부 오염 제거",
+    ],
   },
   precheck: {
-    highlight: "배송 전 실작동 이중 확인",
+    highlight: "배송 전 작동 재확인",
     mobileTabLabel: "작동 점검",
+    summary:
+      "출고 직전 매장에서 전원을 연결해 냉각, 급·배수, 기본 구동 상태를 한 번 더 확인합니다.",
+    points: [
+      "냉장·냉동 냉기 작동 확인",
+      "세탁기 급·배수 및 탈수 확인",
+      "에어컨·업소용 기기 기본 구동 확인",
+    ],
   },
   delivery: {
-    highlight: `에어컨 ${AIRCON_WARRANTY_TERM} · 가전 ${MAJOR_WARRANTY_TERM} 보증`,
+    highlight: "매장 기사 직접 배송·설치",
     mobileTabLabel: "직배송·A/S",
+    summary:
+      "대전·세종·충청권 매장 기사가 직접 운반해 수평·기본 설치를 마무리하고, 사용 중 문제 시 방문 점검을 지원합니다.",
+    points: [
+      "대전·세종·충청권 매장 기사 직배송",
+      "현장 수평·기본 설치 마무리",
+      "카드·현금영수증·전자세금계산서 발행",
+    ],
   },
 };
 
@@ -154,12 +181,8 @@ export function ShowroomTrustShowcase({
     <ScrollReveal delayMs={60}>
       <div className="flex flex-col gap-3 rounded-md border border-hb-border bg-hb-canvas px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-hb-xs sm:text-hb-sm text-hb-text-secondary">
-          <span className="inline-flex items-center gap-1.5 font-bold text-hb-ink">
-            <Icon
-              d={ICON.shieldCheck}
-              className="w-4 h-4 shrink-0 text-hb-trust"
-            />
-            <span>매장 기사 방문 A/S 보증</span>
+          <span className="font-bold text-hb-ink">
+            {STORE.name} 직영 출고 · 방문 A/S 지원
           </span>
           <span className="text-hb-border-strong" aria-hidden="true">
             ·
@@ -384,21 +407,24 @@ export function ShowroomTrustShowcase({
                               {step.shortTitle}
                             </h3>
 
-                            <dl className="hidden md:block mt-6 border-t border-hb-ink/15 divide-y divide-hb-border">
-                              {step.metrics.map((metric) => (
-                                <div
-                                  key={metric.label}
-                                  className="flex items-center justify-between gap-3 py-3"
+                            <p className="hidden md:block mt-3 text-hb-sm text-hb-text-secondary leading-[1.64] break-keep">
+                              {copy.summary}
+                            </p>
+
+                            <ul className="hidden md:block mt-5 border-t border-hb-ink/15 divide-y divide-hb-border">
+                              {copy.points.map((pt) => (
+                                <li
+                                  key={pt}
+                                  className="flex items-center gap-2 py-2.5 text-hb-sm font-medium text-hb-ink break-keep"
                                 >
-                                  <dt className="text-hb-xs font-medium text-hb-text-secondary shrink-0">
-                                    {metric.label}
-                                  </dt>
-                                  <dd className="text-hb-sm font-semibold text-hb-ink text-right break-keep">
-                                    {metric.value}
-                                  </dd>
-                                </div>
+                                  <Icon
+                                    d={ICON.check}
+                                    className="w-3.5 h-3.5 shrink-0 text-hb-trust"
+                                  />
+                                  <span>{pt}</span>
+                                </li>
                               ))}
-                            </dl>
+                            </ul>
                           </div>
 
                           <div className="pt-2.5 md:pt-4 border-t border-hb-border flex items-center gap-2 text-hb-xs sm:text-hb-sm font-bold text-hb-trust">

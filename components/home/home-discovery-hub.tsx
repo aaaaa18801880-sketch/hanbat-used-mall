@@ -1,0 +1,474 @@
+// 파일 경로: components/home/home-discovery-hub.tsx
+"use client";
+
+import React, { useMemo, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { Icon, ICON } from "../../lib/icons";
+import {
+  STORE,
+  canUseNextImageUrl,
+  formatProductPrice,
+  hasProductPrice,
+  isProductSold,
+  normalizeProductCategory,
+  splitImages,
+  trackEvent,
+  triggerQuickInquiry,
+} from "../../lib/site";
+import { buildProductCardDisplay } from "../../lib/product-card-meta";
+import { SafeImg } from "../../lib/ui";
+import {
+  SHOWROOM_CATEGORIES,
+  type PictogramKey,
+  type ShowroomCategoryItem,
+} from "../../lib/showroom-categories";
+import type { ProductItem } from "../products/product-card";
+
+const MAX_SPOTLIGHT_ITEMS = 6;
+
+const COMPACT_CATEGORY_LABELS: Record<PictogramKey, string> = {
+  all: "전체",
+  aircon: "에어컨",
+  fridge: "냉장고",
+  washer: "세탁·건조",
+  small: "TV·소형",
+  bizFridge: "업소냉장",
+  showcase: "쇼케이스",
+  kitchen: "제빙·주방",
+};
+
+const QUICK_CATEGORY_IMAGES: Record<PictogramKey, string> = {
+  all: "/images/quick/cat-all.webp",
+  aircon: "/images/quick/cat-aircon.webp",
+  fridge: "/images/quick/cat-fridge.webp",
+  washer: "/images/quick/cat-washer.webp",
+  small: "/images/quick/cat-small.webp",
+  bizFridge: "/images/quick/cat-bizfridge.webp",
+  showcase: "/images/quick/cat-showcase.webp",
+  kitchen: "/images/quick/cat-kitchen.webp",
+};
+
+export function HomeDiscoveryHub({
+  products,
+  loading,
+  selectedCategoryKey,
+  onSelectCategory,
+  onOpenVisitModal,
+}: {
+  products: readonly ProductItem[];
+  loading: boolean;
+  selectedCategoryKey: PictogramKey;
+  onSelectCategory: (item: ShowroomCategoryItem) => void;
+  onOpenVisitModal: () => void;
+}) {
+  const [spotlightIndex, setSpotlightIndex] = useState(0);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+
+  // 가격이 명시된 최근 입고 실매물을 우선 노출 (없으면 전체 실매물 폴백)
+  const spotlightItems = useMemo(() => {
+    const withPhoto = products.filter(
+      (p) => !isProductSold(p.status) && splitImages(p.image_url).length > 0
+    );
+    const priced = withPhoto.filter((p) => hasProductPrice(p.price));
+    const unpriced = withPhoto.filter((p) => !hasProductPrice(p.price));
+    const ordered = [...priced, ...unpriced];
+    const pool = ordered.length > 0 ? ordered : products;
+    return pool.slice(0, MAX_SPOTLIGHT_ITEMS);
+  }, [products]);
+
+  const safeIndex =
+    spotlightItems.length > 0 ? spotlightIndex % spotlightItems.length : 0;
+  const currentProduct = spotlightItems[safeIndex] ?? null;
+
+  const currentDisplay = useMemo(() => {
+    if (!currentProduct) return null;
+    const categoryLabel = normalizeProductCategory(currentProduct.category);
+    const display = buildProductCardDisplay({
+      title: currentProduct.title,
+      categoryLabel,
+      modelName: currentProduct.model_name,
+      specCapsules: currentProduct.spec_capsules,
+    });
+    const imgs = splitImages(currentProduct.image_url);
+    return {
+      categoryLabel,
+      primaryImage: imgs[0] ?? null,
+      brandLabel: display.hasBrand ? display.brandLabel : categoryLabel,
+      title: display.displayTitle,
+      subMetaLine: display.subMetaLine,
+    };
+  }, [currentProduct]);
+
+  const moveSpotlight = (delta: number) => {
+    if (spotlightItems.length <= 1) return;
+    setSpotlightIndex(
+      (prev) => (prev + delta + spotlightItems.length) % spotlightItems.length
+    );
+  };
+
+  const scrollToSection = (sectionId: string) => {
+    if (typeof document === "undefined") return;
+    const target = document.getElementById(sectionId);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
+  const handleCategoryPick = (item: ShowroomCategoryItem) => {
+    trackEvent("filter_gallery", {
+      category: item.label,
+      location: "home_discovery_hub",
+    });
+    onSelectCategory(item);
+    scrollToSection("featured-products-section");
+  };
+
+  const serviceShortcuts = [
+    {
+      id: "buyback",
+      label: "방문 매입",
+      imageSrc: "/images/quick/svc-buyback.webp",
+      imageAlt: "가전 방문 매입 3D 아이콘",
+      kind: "link" as const,
+      href: "/purchase#purchase-form",
+      onClick: () =>
+        trackEvent("begin_buyback_inquiry", {
+          action: "discovery_buyback",
+          location: "home_discovery_hub",
+        }),
+    },
+    {
+      id: "quote",
+      label: "셀프견적",
+      imageSrc: "/images/quick/svc-quote.webp",
+      imageAlt: "온라인 셀프견적서 3D 아이콘",
+      kind: "link" as const,
+      href: "/quote",
+      onClick: () =>
+        trackEvent("begin_bulk_inquiry", {
+          action: "discovery_quote",
+          location: "home_discovery_hub",
+        }),
+    },
+    {
+      id: "visit",
+      label: "전시장 방문",
+      imageSrc: "/images/quick/svc-visit.webp",
+      imageAlt: "대전 중촌동 전시장 방문 3D 아이콘",
+      kind: "action" as const,
+      onClick: () => {
+        trackEvent("open_showroom_modal", {
+          location: "home_discovery_hub",
+        });
+        onOpenVisitModal();
+      },
+    },
+    {
+      id: "kakao",
+      label: "카톡 상담",
+      imageSrc: "/images/quick/svc-kakao.webp",
+      imageAlt: "카카오톡 1:1 상담 3D 아이콘",
+      kind: "external" as const,
+      href: STORE.kakaoChat,
+      onClick: () =>
+        trackEvent("click_kakao_consult", {
+          location: "home_discovery_hub",
+        }),
+    },
+    {
+      id: "reviews",
+      label: "배송 현장",
+      imageSrc: "/images/quick/svc-delivery.webp",
+      imageAlt: "매장 기사 직배송 현장 3D 아이콘",
+      kind: "action" as const,
+      onClick: () => scrollToSection("reviews-section"),
+    },
+    {
+      id: "inquiry",
+      label: "1:1 문의",
+      imageSrc: "/images/quick/svc-inquiry.webp",
+      imageAlt: "1:1 빠른 문의 3D 아이콘",
+      kind: "action" as const,
+      onClick: () => triggerQuickInquiry({ type: "구매 문의" }),
+    },
+  ];
+
+  return (
+    <section
+      id="buyback-summary-section"
+      aria-label="최근 입고 실매물 및 품목 빠른 탐색"
+      className="border-b border-hb-border bg-white py-9 sm:py-11 lg:py-12"
+    >
+      <div className="hb-container">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          {/* 좌측 5열: 오픈형 최근 입고 실매물 스포트라이트 */}
+          <div className="lg:col-span-5 lg:border-r lg:border-hb-border lg:pr-9 xl:pr-10">
+            {loading ? (
+              <div className="flex items-center justify-between gap-6 animate-pulse py-2">
+                <div className="flex-1 space-y-3">
+                  <div className="h-6 w-24 rounded-full bg-hb-warm" />
+                  <div className="h-5 w-4/5 rounded bg-hb-warm" />
+                  <div className="h-4 w-3/5 rounded bg-hb-warm" />
+                  <div className="h-7 w-32 rounded bg-hb-warm" />
+                </div>
+                <div className="w-[164px] h-[200px] sm:w-[192px] sm:h-[232px] shrink-0 rounded-2xl bg-hb-warm" />
+              </div>
+            ) : currentProduct && currentDisplay ? (
+              <div className="flex items-center justify-between gap-5 sm:gap-7">
+                {/* 좌측 텍스트 영역 */}
+                <div className="min-w-0 flex-1 flex flex-col">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center rounded-full bg-hb-ink px-3 py-1 text-hb-xs font-semibold text-white shadow-2xs whitespace-nowrap">
+                      최근 입고
+                    </span>
+                  </div>
+
+                  <p className="mt-3.5 text-hb-xs font-semibold text-hb-text-muted truncate">
+                    {currentDisplay.brandLabel}
+                  </p>
+
+                  <Link
+                    href={`/${currentProduct.id}`}
+                    prefetch={false}
+                    className="mt-1 block font-display text-hb-lg sm:text-hb-xl font-bold text-hb-ink hover:text-hb-brand-text leading-snug line-clamp-2 break-keep transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink rounded"
+                  >
+                    {currentDisplay.title}
+                  </Link>
+
+                  {currentDisplay.subMetaLine && (
+                    <p className="mt-1.5 text-hb-xs text-hb-text-secondary truncate">
+                      {currentDisplay.subMetaLine}
+                    </p>
+                  )}
+
+                  {hasProductPrice(currentProduct.price) && (
+                    <p className="mt-3 font-display text-hb-2xl font-bold text-hb-ink tabular-nums tracking-[-0.03em]">
+                      {formatProductPrice(
+                        currentProduct.price,
+                        currentDisplay.categoryLabel
+                      )}
+                    </p>
+                  )}
+
+                  {/* 하단 입체감 있는 원형 페이징 + 캡슐 상세 버튼 */}
+                  <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                    {spotlightItems.length > 1 && (
+                      <div className="inline-flex items-center gap-1.5 rounded-full border border-hb-border bg-hb-canvas p-0.5 shadow-2xs">
+                        <button
+                          type="button"
+                          onClick={() => moveSpotlight(-1)}
+                          aria-label="이전 최근 입고 매물"
+                          className="grid h-7 w-7 place-items-center rounded-full bg-white text-hb-ink shadow-2xs hover:bg-hb-ink hover:text-white active:scale-[0.94] transition-[background-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                        >
+                          <Icon d={ICON.left} className="w-3.5 h-3.5" />
+                        </button>
+                        <span className="font-mono text-hb-xs font-bold text-hb-ink tabular-nums px-1.5 select-none">
+                          {safeIndex + 1}
+                          <span className="font-normal text-hb-text-muted">
+                            {" "}
+                            / {spotlightItems.length}
+                          </span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => moveSpotlight(1)}
+                          aria-label="다음 최근 입고 매물"
+                          className="grid h-7 w-7 place-items-center rounded-full bg-white text-hb-ink shadow-2xs hover:bg-hb-ink hover:text-white active:scale-[0.94] transition-[background-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                        >
+                          <Icon d={ICON.right} className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
+
+                    <Link
+                      href={`/${currentProduct.id}`}
+                      prefetch={false}
+                      className="inline-flex h-8 items-center gap-1 rounded-full border border-hb-border-strong bg-white px-3.5 text-hb-xs font-semibold text-hb-ink shadow-2xs hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.97] transition-[background-color,color,border-color,transform] duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                    >
+                      <span>상세 보기</span>
+                      <Icon d={ICON.right} className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </div>
+
+                {/* 우측 세로형 갤러리 액자 프레임 + 뒷장 스택 레이어 */}
+                <Link
+                  href={`/${currentProduct.id}`}
+                  prefetch={false}
+                  aria-label={`${currentProduct.title} 상세 보기`}
+                  className="group relative w-[160px] h-[196px] sm:w-[192px] sm:h-[232px] xl:w-[204px] xl:h-[244px] shrink-0 mr-2 mb-2 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2"
+                >
+                  {/* 뒷장 매물 카드 스택 암시 레이어 */}
+                  {spotlightItems.length > 1 && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 translate-x-2 translate-y-2 rounded-2xl border border-hb-border bg-hb-surface-muted transition-transform duration-300 ease-out group-hover:translate-x-2.5 group-hover:translate-y-2.5"
+                    />
+                  )}
+
+                  {/* 전면 갤러리 매트 액자 카드 */}
+                  <div className="relative h-full w-full rounded-2xl border border-hb-border bg-white p-1.5 shadow-card transition-[transform,box-shadow,border-color] duration-200 ease-out group-hover:-translate-y-0.5 group-hover:border-hb-border-strong group-hover:shadow-card-hover">
+                    <div className="hb-product-photo-stage relative h-full w-full overflow-hidden rounded-xl border border-hb-border/70">
+                      {currentDisplay.primaryImage &&
+                      canUseNextImageUrl(currentDisplay.primaryImage) &&
+                      failedSrc !== currentDisplay.primaryImage ? (
+                        <Image
+                          key={currentDisplay.primaryImage}
+                          src={currentDisplay.primaryImage}
+                          alt={currentProduct.title}
+                          fill
+                          sizes="(max-width: 640px) 160px, 204px"
+                          loading="eager"
+                          quality={85}
+                          referrerPolicy="no-referrer"
+                          onError={() => setFailedSrc(currentDisplay.primaryImage)}
+                          className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.04]"
+                        />
+                      ) : (
+                        <SafeImg
+                          src={currentDisplay.primaryImage}
+                          alt={currentProduct.title}
+                          eager
+                          className="h-full w-full object-cover object-center"
+                        />
+                      )}
+                    </div>
+                  </div>
+                </Link>
+              </div>
+            ) : (
+              <div className="flex flex-col justify-center gap-3 py-4">
+                <p className="text-hb-sm font-semibold text-hb-ink">
+                  전시장 실매물을 불러오고 있습니다.
+                </p>
+                <Link
+                  href="/gallery"
+                  className="hb-btn-primary h-9 self-start px-4 text-hb-xs"
+                >
+                  <span>판매 제품 보기</span>
+                  <Icon d={ICON.arrow} className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            )}
+          </div>
+
+          {/* 우측 7열: 1행 3D 입체 원형 서비스 6종 + 2행 세로 캡슐형 리치 실사 품목 8종 */}
+          <div className="lg:col-span-7 flex flex-col gap-6">
+            {/* 1행: 3D 입체 스튜디오 서비스 버튼 6종 */}
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-x-3 gap-y-4">
+              {serviceShortcuts.map((item) => {
+                const body = (
+                  <>
+                    <span className="relative block h-16 w-16 sm:h-[74px] sm:w-[74px] overflow-hidden rounded-full border border-hb-orange-border/70 bg-hb-orange-subtle shadow-card group-hover:shadow-card-hover group-hover:-translate-y-1 group-hover:border-hb-border-strong group-active:scale-[0.96] transition-[transform,box-shadow,border-color] duration-200">
+                      <Image
+                        src={item.imageSrc}
+                        alt={item.imageAlt}
+                        fill
+                        sizes="80px"
+                        quality={90}
+                        referrerPolicy="no-referrer"
+                        className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.07]"
+                      />
+                    </span>
+                    <span className="text-hb-xs sm:text-hb-sm font-semibold text-hb-ink group-hover:text-hb-brand-text transition-colors whitespace-nowrap">
+                      {item.label}
+                    </span>
+                  </>
+                );
+
+                const tileClass =
+                  "group flex flex-col items-center gap-2 rounded-md py-0.5 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]";
+
+                if (item.kind === "link") {
+                  return (
+                    <Link
+                      key={item.id}
+                      href={item.href}
+                      onClick={item.onClick}
+                      className={tileClass}
+                    >
+                      {body}
+                    </Link>
+                  );
+                }
+
+                if (item.kind === "external") {
+                  return (
+                    <a
+                      key={item.id}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={item.onClick}
+                      className={tileClass}
+                    >
+                      {body}
+                    </a>
+                  );
+                }
+
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={item.onClick}
+                    className={`${tileClass} cursor-pointer`}
+                  >
+                    {body}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* 2행: 세로 캡슐형(3:4 rounded-full) 실사 인테리어 품목 8종 */}
+            <div className="pt-5 border-t border-hb-border">
+              <div className="grid grid-cols-4 sm:grid-cols-8 gap-x-2 sm:gap-x-2.5 gap-y-4">
+                {SHOWROOM_CATEGORIES.map((item) => {
+                  const isSelected = selectedCategoryKey === item.key;
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      aria-pressed={isSelected}
+                      aria-label={item.label}
+                      onClick={() => handleCategoryPick(item)}
+                      className="group flex flex-col items-center gap-2 rounded-md py-0.5 text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                    >
+                      <span
+                        className={`relative block w-[66px] h-[88px] sm:w-[74px] sm:h-[98px] xl:w-[80px] xl:h-[104px] overflow-hidden rounded-full bg-hb-surface-muted border shadow-2xs group-hover:shadow-card-hover group-hover:-translate-y-1 group-active:scale-[0.96] transition-[transform,box-shadow,border-color] duration-200 ${
+                          isSelected
+                            ? "border-transparent ring-2 ring-hb-ink ring-offset-2 shadow-card"
+                            : "border-hb-border/60 group-hover:border-hb-border-strong"
+                        }`}
+                      >
+                        <Image
+                          src={QUICK_CATEGORY_IMAGES[item.key]}
+                          alt={item.imageAlt}
+                          fill
+                          sizes="96px"
+                          quality={88}
+                          referrerPolicy="no-referrer"
+                          className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.08]"
+                        />
+                      </span>
+                      <span
+                        className={`block text-hb-xs leading-tight whitespace-nowrap transition-colors ${
+                          isSelected
+                            ? "font-bold text-hb-ink"
+                            : "font-semibold text-hb-text-secondary group-hover:text-hb-ink"
+                        }`}
+                      >
+                        {COMPACT_CATEGORY_LABELS[item.key]}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

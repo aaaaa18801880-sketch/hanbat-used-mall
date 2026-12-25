@@ -1,7 +1,15 @@
 // 파일 경로: app/layout.tsx
 import type { Metadata } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "react-hot-toast";
 import Script from "next/script";
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  display: "swap",
+  variable: "--font-num",
+});
 import {
   NAVER_WCS_ACCOUNT_ID,
   STORE,
@@ -136,7 +144,7 @@ export default function RootLayout({
   const localBusinessJsonLd = buildLocalBusinessJsonLd();
 
   return (
-    <html lang="ko">
+    <html lang="ko" className={plusJakartaSans.variable}>
       <head>
         <meta name="text-scale" content="scale" />
         <link
@@ -154,6 +162,12 @@ export default function RootLayout({
           rel="stylesheet"
           href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
           integrity="sha384-GIdEBaqGN9mNkDkMkzMHW8EKUqtpPIe/sLj1X7DIrnc9uPtLROJgmuDlh+3rBw0j"
+          crossOrigin="anonymous"
+          referrerPolicy="no-referrer"
+        />
+        <link
+          rel="stylesheet"
+          href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css"
           crossOrigin="anonymous"
           referrerPolicy="no-referrer"
         />

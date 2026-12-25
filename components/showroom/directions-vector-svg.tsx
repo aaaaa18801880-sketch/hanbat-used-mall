@@ -31,6 +31,7 @@ export function DirectionsVectorSvg({
 }: DirectionsVectorSvgProps) {
   const uid = useId().replace(/:/g, "");
   const arrowId = `hb-dir-arrow-${uid}`;
+  const arrowGradId = `hb-dir-arrow-grad-${uid}`;
   const routeGradId = `hb-route-grad-${uid}`;
   const riverGradId = `hb-river-grad-${uid}`;
 
@@ -131,7 +132,13 @@ export function DirectionsVectorSvg({
     >
       <defs>
         <linearGradient id={routeGradId} x1="100%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#2563EB" />
+          <stop offset="0%" stopColor="#38BDF8" />
+          <stop offset="48%" stopColor="#2563EB" />
+          <stop offset="100%" stopColor="#1E40AF" />
+        </linearGradient>
+
+        <linearGradient id={arrowGradId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#3B82F6" />
           <stop offset="100%" stopColor="#1D4ED8" />
         </linearGradient>
 
@@ -142,18 +149,27 @@ export function DirectionsVectorSvg({
 
         <marker
           id={arrowId}
-          viewBox="0 0 14 14"
-          refX="9.5"
-          refY="7"
-          markerWidth="6"
-          markerHeight="6"
+          viewBox="0 0 18 18"
+          refX="11.2"
+          refY="9"
+          markerWidth="7.4"
+          markerHeight="7.4"
           orient="auto-start-reverse"
         >
+          {/* 입체 날개형 내비게이션 화살촉 + 화이트 케이싱 + 글로시 내부 쉐브론 */}
           <path
-            d="M 1.5 2 L 12 7 L 1.5 12 L 4.2 7 Z"
-            fill="#1D4ED8"
+            d="M 2.2 2.4 L 15.8 9 L 2.2 15.6 L 5.6 9 Z"
+            fill={`url(#${arrowGradId})`}
             stroke="#FFFFFF"
-            strokeWidth="0.9"
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M 5.4 5.5 L 11.4 9 L 5.4 12.5"
+            fill="none"
+            stroke="#E0F2FE"
+            strokeWidth="1.25"
+            strokeLinecap="round"
             strokeLinejoin="round"
           />
         </marker>
@@ -415,7 +431,7 @@ export function DirectionsVectorSvg({
         />
       </g>
 
-      {/* 6. 주행 동선 (코발트 블루 핵심 경로 · 방면 전환 시 부드러운 경로 드로잉 애니메이션) */}
+      {/* 6. 주행 동선 (입체 내비게이션 리본 + 끊임없는 방향 광류 · 광선 스윕 애니메이션) */}
       <g
         key={`route-${activeRoute}`}
         fill="none"
@@ -424,14 +440,47 @@ export function DirectionsVectorSvg({
       >
         {isAll && (
           <>
-            <path d="M 570 184 L 296 262" stroke="#FFFFFF" strokeWidth="13" />
+            {/* 부드러운 코발트 글로우 그림자 */}
+            <path
+              d="M 570 184 L 296 262"
+              stroke="#1D4ED8"
+              strokeOpacity="0.16"
+              strokeWidth="18"
+            />
+            {/* 화이트 케이싱 */}
+            <path d="M 570 184 L 296 262" stroke="#FFFFFF" strokeWidth="14" />
+            {/* 코발트-스카이 그라데이션 본선 + 날개형 화살촉 */}
             <path
               d="M 570 184 L 296 262"
               stroke={`url(#${routeGradId})`}
-              strokeWidth="7.5"
+              strokeWidth="8.5"
               pathLength={1}
               className="hb-route-draw"
               markerEnd={`url(#${arrowId})`}
+            />
+            {/* 끊임없이 흐르는 스카이 광선 스윕 */}
+            <path
+              d="M 570 184 L 306 259"
+              stroke="#BAE6FD"
+              strokeWidth="5.2"
+              pathLength={1}
+              className="hb-route-beam"
+            />
+            {/* 끊임없이 흐르는 화이트 진행 방향 대시 스트림 */}
+            <path
+              d="M 570 184 L 306 259"
+              stroke="#FFFFFF"
+              strokeOpacity="0.9"
+              strokeWidth="2.6"
+              className="hb-route-stream"
+            />
+            {/* 화살촉 도착 지점 잔잔한 리플 펄스 */}
+            <circle
+              cx="296"
+              cy="262"
+              r="11"
+              fill="#3B82F6"
+              className="hb-route-tip-pulse"
             />
           </>
         )}
@@ -440,16 +489,43 @@ export function DirectionsVectorSvg({
           <>
             <path
               d="M 678 14 L 552 69 Q 542 74 545 86 L 566 171 Q 570 184 556 188 L 296 262"
+              stroke="#1D4ED8"
+              strokeOpacity="0.16"
+              strokeWidth="18"
+            />
+            <path
+              d="M 678 14 L 552 69 Q 542 74 545 86 L 566 171 Q 570 184 556 188 L 296 262"
               stroke="#FFFFFF"
-              strokeWidth="13"
+              strokeWidth="14"
             />
             <path
               d="M 678 14 L 552 69 Q 542 74 545 86 L 566 171 Q 570 184 556 188 L 296 262"
               stroke={`url(#${routeGradId})`}
-              strokeWidth="7.5"
+              strokeWidth="8.5"
               pathLength={1}
               className="hb-route-draw"
               markerEnd={`url(#${arrowId})`}
+            />
+            <path
+              d="M 678 14 L 552 69 Q 542 74 545 86 L 566 171 Q 570 184 556 188 L 306 259"
+              stroke="#BAE6FD"
+              strokeWidth="5.2"
+              pathLength={1}
+              className="hb-route-beam"
+            />
+            <path
+              d="M 678 14 L 552 69 Q 542 74 545 86 L 566 171 Q 570 184 556 188 L 306 259"
+              stroke="#FFFFFF"
+              strokeOpacity="0.9"
+              strokeWidth="2.6"
+              className="hb-route-stream"
+            />
+            <circle
+              cx="296"
+              cy="262"
+              r="11"
+              fill="#3B82F6"
+              className="hb-route-tip-pulse"
             />
           </>
         )}
@@ -459,10 +535,16 @@ export function DirectionsVectorSvg({
             {/* 선화동·중앙로 북상(우측 차로) → 중촌지하차도 앞 유턴 → 남행(좌측 차로) → 하나마트 옆 우회전 */}
             <path
               d="M 624 364 L 578 182 L 550 72 L 535 24 C 530 10, 513 12, 517 27 L 534 76 L 560 172 Q 564 185 550 189 L 296 262"
-              stroke="#FFFFFF"
-              strokeWidth="12"
+              stroke="#1D4ED8"
+              strokeOpacity="0.14"
+              strokeWidth="16"
             />
-            {/* 북상 접근 구간 (선화동·중앙로 → 중촌지하차도) */}
+            <path
+              d="M 624 364 L 578 182 L 550 72 L 535 24 C 530 10, 513 12, 517 27 L 534 76 L 560 172 Q 564 185 550 189 L 296 262"
+              stroke="#FFFFFF"
+              strokeWidth="13"
+            />
+            {/* 북상 접근 구간 (선화동·중앙로 → 중촌지하차도 · 연속 흐름 대시) */}
             <path
               d="M 624 364 L 578 182 L 550 72 L 535 24 C 530 10, 513 12, 517 27"
               stroke="#3B82F6"
@@ -474,10 +556,31 @@ export function DirectionsVectorSvg({
             <path
               d="M 517 27 L 534 76 L 560 172 Q 564 185 550 189 L 296 262"
               stroke={`url(#${routeGradId})`}
-              strokeWidth="7"
+              strokeWidth="8"
               pathLength={1}
               className="hb-route-draw-delayed"
               markerEnd={`url(#${arrowId})`}
+            />
+            <path
+              d="M 517 27 L 534 76 L 560 172 Q 564 185 550 189 L 306 259"
+              stroke="#BAE6FD"
+              strokeWidth="4.8"
+              pathLength={1}
+              className="hb-route-beam"
+            />
+            <path
+              d="M 517 27 L 534 76 L 560 172 Q 564 185 550 189 L 306 259"
+              stroke="#FFFFFF"
+              strokeOpacity="0.9"
+              strokeWidth="2.5"
+              className="hb-route-stream"
+            />
+            <circle
+              cx="296"
+              cy="262"
+              r="11"
+              fill="#3B82F6"
+              className="hb-route-tip-pulse"
             />
             {/* 중촌지하차도 앞 유턴 강조 배지 */}
             <g className="hb-route-badge-pop">

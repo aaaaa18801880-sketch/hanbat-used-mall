@@ -370,24 +370,12 @@ export function CategoryPictogramBar({
           />
         </div>
 
-        {/* 3. 세부 품목 선택 시 노출되는 절제된 검수·보증 요약 바 */}
+        {/* 3. 세부 품목 선택 시 노출되는 간결한 필터 안내 바 */}
         {selectedItem.key !== "all" && (
           <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-md border border-hb-border bg-white px-4 py-3 sm:px-5">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
-              <span className="inline-flex items-center gap-1.5 text-hb-xs font-bold text-hb-trust whitespace-nowrap shrink-0">
-                <Icon d={ICON.shieldCheck} className="w-3.5 h-3.5 shrink-0" />
-                <span>{getShowroomCategoryWarrantyLabel(selectedItem)}</span>
-              </span>
-              <span className="hidden sm:inline text-hb-border-strong" aria-hidden="true">
-                ·
-              </span>
-              <p className="text-hb-xs sm:text-hb-sm font-medium text-hb-ink break-keep">
-                {selectedItem.tagline}
-              </p>
-              <span className="hidden lg:inline text-hb-xs text-hb-text-muted">
-                · {selectedItem.specPoint}
-              </span>
-            </div>
+            <p className="text-hb-xs sm:text-hb-sm font-medium text-hb-ink break-keep min-w-0">
+              {selectedItem.label} · {selectedItem.subLabel}
+            </p>
 
             <div className="flex items-center gap-3 shrink-0">
               {onSelectCategory && (

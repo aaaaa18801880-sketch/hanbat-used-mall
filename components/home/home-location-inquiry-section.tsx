@@ -1,18 +1,20 @@
 // 파일 경로: components/home/home-location-inquiry-section.tsx
 "use client";
 
-import React, { useState, useSyncExternalStore } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { SectionHeading } from "../../lib/ui";
 import { Icon, ICON } from "../../lib/icons";
 import {
   STORE,
+  STORE_MERCHANT_POLICY,
   STORE_NAVIGATION,
   INQUIRY_STATUS,
   isMobileNavigationDevice,
   maskName,
   getInquiryTypeLabel,
+  telHref,
   type InquiryTypeValue,
 } from "../../lib/site";
 import {
@@ -34,6 +36,25 @@ export type HomeInquiryRow = {
 };
 
 const INITIAL_RECENT_COUNT = 7;
+
+const QUICK_FAQS: ReadonlyArray<{ q: string; a: string }> = [
+  {
+    q: "배송과 방문 매입은 어느 지역까지 가능한가요?",
+    a: "대전 전 지역을 비롯해 세종·청주·천안·공주·계룡·논산 등 충청권 전역에 매장 기사가 직접 배송·설치 및 방문 매입을 진행합니다.",
+  },
+  {
+    q: "사용 중 이상이 생기면 A/S는 어떻게 접수하나요?",
+    a: `대표전화(${STORE.tel})나 카카오톡으로 증상을 알려주시면 기사 확인 후 점검해 드립니다. ${STORE_MERCHANT_POLICY.warrantyAircon} · ${STORE_MERCHANT_POLICY.warrantyMajor} 범위에서 정상 사용 중 고장은 수리 또는 동급 교환으로 안내합니다.`,
+  },
+  {
+    q: "기존 가전 수거나 보상판매도 같이 되나요?",
+    a: "새 가전 배송일에 기존 가전을 현장에서 바로 수거할 수 있습니다. 연식과 작동 상태가 양호한 제품은 매입 금액만큼 차감하는 보상판매로 안내해 드립니다.",
+  },
+  {
+    q: "계단 운반·에어컨 설치비·세금계산서 발급은요?",
+    a: "엘리베이터 없는 2층 이상, 사다리차, 에어컨 배관 추가 등 현장 조건에 따른 비용은 사전에 안내해 드립니다. 카드 결제·현금영수증·사업자 전자세금계산서 발행 모두 가능합니다.",
+  },
+];
 
 const emptySubscribe = () => () => {};
 let cachedClientNowMs: number | null = null;
@@ -65,12 +86,26 @@ export function HomeLocationInquirySection({
   onOpenInquiry: (type?: InquiryTypeValue, productTitle?: string) => void;
 }) {
   const [mapMode, setMapMode] = useState<"schematic" | "exterior">("schematic");
+  const [rightTab, setRightTab] = useState<"recent" | "faq">("recent");
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [showAllRecent, setShowAllRecent] = useState(false);
   const clientNowMs = useSyncExternalStore(
     emptySubscribe,
     getClientNowSnapshot,
     getServerNowSnapshot
   );
+
+  // 상세 페이지 등에서 /#faq-section으로 진입하면 자주 묻는 질문 탭을 자동으로 활성화
+  useEffect(() => {
+    const syncHash = () => {
+      if (typeof window !== "undefined" && window.location.hash === "#faq-section") {
+        setRightTab("faq");
+      }
+    };
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, []);
 
   const handleCopyAddress = async () => {
     try {
@@ -101,7 +136,7 @@ export function HomeLocationInquirySection({
   return (
     <section
       id="inquiry-section"
-      className="hb-section-deferred border-b border-hb-border bg-white py-14 sm:py-20"
+      className="hb-section-deferred border-b border-hb-border bg-hb-canvas py-14 sm:py-20"
       aria-labelledby="cta-title"
     >
       <div className="hb-container">
@@ -242,18 +277,48 @@ export function HomeLocationInquirySection({
             </div>
           </div>
 
-          {/* 우측 (5열): 실시간 고객 문의 현황 보드 */}
-          <div className="lg:col-span-5 min-w-0 flex flex-col justify-between">
+          {/* 우측 (5열): 실시간 문의 현황 · 자주 묻는 질문 통합 보드 (#faq-section) */}
+          <div
+            id="faq-section"
+            className="scroll-mt-24 lg:col-span-5 min-w-0 flex flex-col justify-between"
+          >
             <div className="rounded-md border border-hb-border bg-white overflow-hidden flex-1 flex flex-col justify-between">
               <div>
-                <div className="bg-white border-b border-hb-border px-4 py-3.5 sm:px-5">
+                <div className="bg-white border-b border-hb-border px-4 py-3 sm:px-5">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-hb-sm sm:text-hb-base font-bold text-hb-ink truncate">
-                      실시간 접수된 문의 현황
-                    </h3>
+                    <div
+                      role="tablist"
+                      aria-label="문의 현황 및 자주 묻는 질문"
+                      className="inline-flex items-center gap-0.5 rounded bg-hb-canvas p-0.5 border border-hb-border"
+                    >
+                      {(
+                        [
+                          { id: "recent", label: "실시간 문의" },
+                          { id: "faq", label: "자주 묻는 질문" },
+                        ] as const
+                      ).map((tab) => {
+                        const active = rightTab === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            onClick={() => setRightTab(tab.id)}
+                            className={`min-h-[34px] sm:min-h-0 rounded px-3 py-1.5 text-hb-xs font-bold whitespace-nowrap transition-colors cursor-pointer text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
+                              active
+                                ? "bg-hb-ink text-white"
+                                : "text-hb-text-secondary hover:text-hb-ink"
+                            }`}
+                          >
+                            {tab.label}
+                          </button>
+                        );
+                      })}
+                    </div>
                     <Link
                       href="/inquiry"
-                      className="inline-flex items-center gap-0.5 rounded text-hb-xs font-bold text-hb-brand-text hover:underline shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                      className="inline-flex items-center gap-0.5 rounded text-hb-xs font-bold text-hb-brand-text hover:underline shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                     >
                       <span>전체 게시판</span>
                       <Icon d={ICON.right} className="h-3.5 w-3.5" />
@@ -261,7 +326,74 @@ export function HomeLocationInquirySection({
                   </div>
                 </div>
 
-                {/* 최근 문의 피드 리스트 */}
+                {/* 탭 콘텐츠: 실시간 문의 리스트 vs 자주 묻는 질문 4선 */}
+                {rightTab === "faq" ? (
+                  <div className="divide-y divide-hb-border px-4 sm:px-5">
+                    {QUICK_FAQS.map((item, idx) => {
+                      const open = openFaqIdx === idx;
+                      return (
+                        <div key={item.q} className="py-1">
+                          <button
+                            type="button"
+                            aria-expanded={open}
+                            aria-controls={`quick-faq-panel-${idx}`}
+                            onClick={() => setOpenFaqIdx(open ? null : idx)}
+                            className="flex w-full items-center justify-between gap-3 py-3 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink rounded [touch-action:manipulation]"
+                          >
+                            <span className="flex items-center gap-2.5 min-w-0">
+                              <span
+                                className={`grid h-5 w-5 shrink-0 place-items-center rounded font-mono text-hb-xs font-bold ${
+                                  open
+                                    ? "bg-hb-ink text-white"
+                                    : "bg-hb-canvas text-hb-text-muted border border-hb-border"
+                                }`}
+                                aria-hidden="true"
+                              >
+                                Q
+                              </span>
+                              <span className="text-hb-xs sm:text-hb-sm font-bold text-hb-ink leading-snug break-keep">
+                                {item.q}
+                              </span>
+                            </span>
+                            <Icon
+                              d={ICON.down}
+                              className={`h-4 w-4 shrink-0 text-hb-text-muted transition-transform duration-200 ${
+                                open ? "rotate-180 text-hb-ink" : ""
+                              }`}
+                            />
+                          </button>
+                          <div
+                            id={`quick-faq-panel-${idx}`}
+                            data-open={open ? "true" : "false"}
+                            aria-hidden={!open}
+                            inert={!open}
+                            className="hb-faq-panel"
+                          >
+                            <div className="hb-faq-panel-inner">
+                              <p className="pb-3.5 pl-7 pr-2 text-hb-xs sm:text-hb-sm leading-relaxed text-hb-text-secondary break-keep">
+                                {item.a.includes(STORE.tel)
+                                  ? item.a.split(STORE.tel).map((part, pIdx, arr) => (
+                                      <React.Fragment key={pIdx}>
+                                        {part}
+                                        {pIdx < arr.length - 1 && (
+                                          <a
+                                            href={telHref(STORE.tel)}
+                                            className="font-bold text-hb-brand-text hover:underline tabular-nums"
+                                          >
+                                            {STORE.tel}
+                                          </a>
+                                        )}
+                                      </React.Fragment>
+                                    ))
+                                  : item.a}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
                 <div className="px-4 sm:px-5">
                   {recent.length === 0 ? (
                     <div className="py-6 text-hb-xs text-hb-text-secondary space-y-1.5">
@@ -374,6 +506,7 @@ export function HomeLocationInquirySection({
                     </>
                   )}
                 </div>
+                )}
               </div>
 
               {/* 하단 즉시 견적 접수 영역 */}

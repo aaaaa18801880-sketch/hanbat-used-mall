@@ -8,7 +8,7 @@ description: >
   Unobstructed full-bleed photography leads the entry stage on warm stone/ivory (#f7f7f5,
   #f2f2ee) and pure white (#ffffff) surfaces, anchored by deep charcoal-navy (#17212d),
   muted slate (#384454), restrained industrial orange (#e8521a / #c24112), and trust teal (#0f766e).
-stack: "Next.js 16 (App Router) + Tailwind CSS v3 + Pretendard Variable"
+stack: "Next.js 16 (App Router) + Tailwind CSS v3 + Wanted Sans Variable / Plus Jakarta Sans / Pretendard Variable"
 tokens_source:
   css: "app/globals.css"
   tailwind: "tailwind.config.js"
@@ -37,14 +37,15 @@ colors:
   border-strong: "#cbd2d9"    # --hb-border-strong (inputs, outline buttons, hover frames)
 
 typography:
+  font-display: 'var(--font-num), "Wanted Sans Variable", "Pretendard Variable", Pretendard, system-ui, sans-serif'
   font-sans: '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif'
-  hb-3xl: { size: 38px, lineHeight: 1.18, letterSpacing: -0.034em }
-  hb-2xl: { size: 28px, lineHeight: 1.24, letterSpacing: -0.03em }
-  hb-xl: { size: 22px, lineHeight: 1.34, letterSpacing: -0.024em }
-  hb-lg: { size: 19px, lineHeight: 1.44, letterSpacing: -0.02em }
-  hb-base: { size: 16px, lineHeight: 1.64, letterSpacing: -0.014em }
-  hb-sm: { size: 14px, lineHeight: 1.56, letterSpacing: -0.012em }
-  hb-xs: { size: 13px, lineHeight: 1.48, letterSpacing: -0.01em }
+  hb-3xl: { size: 2.375rem, lineHeight: 1.16, letterSpacing: -0.034em }
+  hb-2xl: { size: 1.75rem, lineHeight: 1.22, letterSpacing: -0.03em }
+  hb-xl: { size: 1.375rem, lineHeight: 1.32, letterSpacing: -0.026em }
+  hb-lg: { size: 1.1875rem, lineHeight: 1.42, letterSpacing: -0.022em }
+  hb-base: { size: 1rem, lineHeight: 1.64, letterSpacing: -0.014em }
+  hb-sm: { size: 0.875rem, lineHeight: 1.56, letterSpacing: -0.012em }
+  hb-xs: { size: 0.8125rem, lineHeight: 1.48, letterSpacing: -0.01em }
 
 rounded:
   control: "4px (rounded)"
@@ -55,15 +56,15 @@ rounded:
   hero-cta: "9999px (rounded-full, BALMUDA compact capsule)"
 
 spacing:
-  container-max: "1200px (.hb-container)"
-  header-max: "1280px"
+  container-max: "1440px (.hb-container)"
+  header-max: "1440px"
   section-major: "64px / 88px (py-16 sm:py-22)"
   section-compact: "48px / 64px (py-12 sm:py-16)"
   card-pad: "20px / 24px (p-5 sm:p-6)"
 
 components:
-  header: "64px single-row 3-zone architectural bar (transparent overlay on home hero -> solid white on scroll)"
-  hero: "Full-bleed 100svh unobstructed architectural photography slider (V-ZUG/BALMUDA/RETIGO): title-first 600 typography, quiet editorial subline, compact capsule CTA, and V-ZUG bottom hairline slide tabs (zero fog washouts, zero numbered kickers, zero overlaid stat strips)"
+  header: "64px sticky search & utility bar + non-sticky 44px category & nav bar on desktop, unified to 1440px axis"
+  hero: "Full-bleed 100vw architectural photography slider (시안 B style) aligned to 1440px axis with viewport-height clamp fitting cleanly below the 2-row header on 1280x720, 1440x900, 1920x1080, and mobile"
   button: ".hb-btn-primary (Deep Navy) / .hb-btn-accent (Orange) / .hb-btn-outline at 4px radius"
   product-card: "4:5 honest photo stage (#f2f2ee) on white grid; CSS subgrid 3-track alignment; 6px frame"
   dialog-drawer: "Native <dialog> top-layer with 8px modal radius and closedby='any'"

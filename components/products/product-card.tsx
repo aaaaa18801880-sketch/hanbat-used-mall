@@ -21,11 +21,7 @@ import {
   toggleQuoteBasketItem,
   trackEvent,
 } from "../../lib/site";
-import {
-  buildProductCardDisplay,
-  resolveCardWarrantyCategory,
-  splitWarrantyHighlight,
-} from "../../lib/product-card-meta";
+import { buildProductCardDisplay } from "../../lib/product-card-meta";
 import {
   Icon,
   ICON,
@@ -179,29 +175,17 @@ export function ProductCard({
           product.category
         );
 
-  const {
-    brandLabel,
-    hasBrand,
-    displayTitle,
-    specSummary,
-    subMetaLine,
-  } = buildProductCardDisplay({
-    title: product.title,
-    categoryLabel,
-    modelName,
-    specCapsules,
-  });
+  const { brandLabel, hasBrand, displayTitle, subMetaLine } =
+    buildProductCardDisplay({
+      title: product.title,
+      categoryLabel,
+      modelName,
+      specCapsules,
+    });
   const cardHeadingTitle = hasBrand
     ? `${brandLabel} ${displayTitle}`
     : displayTitle;
-  const compactMetaLine = subMetaLine || specSummary || "\u00A0";
-  const warrantyCategory = resolveCardWarrantyCategory(
-    categoryLabel,
-    product.title
-  );
-  const warrantyHighlight = splitWarrantyHighlight(
-    getCategoryWarrantyInfo(warrantyCategory).compactLabel
-  );
+  const compactMetaLine = subMetaLine || "\u00A0";
 
   const basketItems = useQuoteBasket();
   const inBasket = basketItems.some((x) => x.id === product.id);
@@ -447,50 +431,26 @@ export function ProductCard({
         </p>
       </div>
 
-      {/* 3. 가격 · 보증 (CSS Subgrid 3번 트랙 — 하단 기준선 정렬) */}
+      {/* 3. 가격 (CSS Subgrid 3번 트랙 — 하단 기준선 정렬) */}
       <div
         className={`hb-product-footer mt-auto self-end w-full min-w-0 ${
           isMinimal ? "pt-2.5 px-1 text-center" : "pt-2.5"
         }`}
       >
         {isMinimal ? (
-          <div className="flex flex-col items-center sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-center gap-x-1.5 gap-y-0.5 text-center min-w-0">
+          <div className="flex items-baseline justify-center gap-x-1.5 text-center min-w-0">
             {sold ? (
-              <>
-                <span className="text-hb-sm font-bold text-hb-text-muted">
-                  판매완료
-                </span>
-                <span
-                  className="hidden sm:inline text-hb-border-strong"
-                  aria-hidden="true"
-                >
-                  ·
-                </span>
-                <span className="text-hb-xs text-hb-text-muted">
-                  유사매물 문의
-                </span>
-              </>
+              <span className="text-hb-sm font-bold text-hb-text-muted">
+                판매완료
+              </span>
+            ) : hasProductPrice(product.price) ? (
+              <span className="font-display text-hb-sm sm:text-hb-base font-bold text-hb-ink tabular-nums whitespace-nowrap tracking-[-0.02em]">
+                {formatProductPrice(product.price, categoryLabel)}
+              </span>
             ) : (
-              <>
-                {hasProductPrice(product.price) ? (
-                  <span className="text-hb-sm sm:text-hb-base font-bold text-hb-ink tabular-nums whitespace-nowrap tracking-[-0.02em]">
-                    {formatProductPrice(product.price, categoryLabel)}
-                  </span>
-                ) : (
-                  <span className="text-hb-sm font-semibold text-hb-ink whitespace-nowrap tracking-[-0.016em]">
-                    가격 상담
-                  </span>
-                )}
-                <span
-                  className="hidden sm:inline text-hb-border-strong"
-                  aria-hidden="true"
-                >
-                  ·
-                </span>
-                <span className="text-hb-xs font-medium text-hb-trust tabular-nums whitespace-nowrap">
-                  {warrantyHighlight.accent} {warrantyHighlight.label}
-                </span>
-              </>
+              <span className="text-hb-sm font-semibold text-hb-text-secondary whitespace-nowrap tracking-[-0.016em]">
+                가격 상담
+              </span>
             )}
           </div>
         ) : (
@@ -504,21 +464,14 @@ export function ProductCard({
                   유사매물 문의
                 </span>
               </>
+            ) : hasProductPrice(product.price) ? (
+              <span className="font-display text-hb-base font-bold text-hb-ink tabular-nums whitespace-nowrap tracking-[-0.02em]">
+                {formatProductPrice(product.price, categoryLabel)}
+              </span>
             ) : (
-              <>
-                {hasProductPrice(product.price) ? (
-                  <span className="text-hb-base font-bold text-hb-ink tabular-nums whitespace-nowrap tracking-[-0.02em]">
-                    {formatProductPrice(product.price, categoryLabel)}
-                  </span>
-                ) : (
-                  <span className="text-hb-sm font-bold text-hb-brand-text whitespace-nowrap tracking-[-0.016em]">
-                    가격 상담
-                  </span>
-                )}
-                <span className="hb-product-warranty truncate text-hb-xs font-medium text-hb-trust tabular-nums">
-                  {warrantyHighlight.accent} {warrantyHighlight.label}
-                </span>
-              </>
+              <span className="text-hb-sm font-bold text-hb-brand-text whitespace-nowrap tracking-[-0.016em]">
+                가격 상담
+              </span>
             )}
           </div>
         )}

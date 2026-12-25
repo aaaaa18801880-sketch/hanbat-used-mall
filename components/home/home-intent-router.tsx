@@ -61,7 +61,7 @@ export function HomeIntentRouter({
       mobileTitle: "실매물 보기",
       titleLine1: "가정용부터 업소용까지",
       titleLine2: "전시장 실매물 바로 보기",
-      desc: "에어컨 최대 8개월 · 가전 최대 4개월 보증",
+      desc: "전시장 1·2층에서 직접 보고 고르는 가전",
       ctaLabel: "전체 실매물 보기",
       imageSrc: "/images/intent/showroom-3d.webp",
       imageAlt:
