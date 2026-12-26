@@ -703,12 +703,12 @@ export default async function ProductDetailPage({
             sectionId="detail-info"
           />
 
-          {/* 전시장 검수 · 배송 · 매장 안내 (중첩 회색 박스 제거, 깔끔한 사진 + 헤어라인 실무 안내) */}
+          {/* 전시장 검수 · 배송 · 매장 안내 (실제 출고 4단계 실사 스트립) */}
           <section
             id="detail-service"
             tabIndex={-1}
             aria-label="점검 · 배송 · 매장 안내"
-            className="scroll-mt-36 rounded-2xl border border-hb-border bg-white p-6 sm:p-8 lg:p-10 shadow-2xs focus:outline-none space-y-7"
+            className="scroll-mt-36 rounded-2xl border border-hb-border bg-white p-6 sm:p-8 lg:p-10 shadow-2xs focus:outline-none space-y-6"
           >
             <h2 className="font-display text-hb-lg sm:text-hb-xl font-bold tracking-[-0.025em] text-hb-ink">
               점검 · 배송 · 매장 안내
@@ -743,36 +743,6 @@ export default async function ProductDetailPage({
                 </div>
               ))}
             </div>
-
-            {/* 배송 · 방문 확인 · 결제/A/S 헤어라인 3열 안내 */}
-            <dl className="grid grid-cols-1 md:grid-cols-3 gap-6 border-t border-hb-border pt-6">
-              <div className="space-y-1">
-                <dt className="text-hb-sm font-bold text-hb-ink">
-                  직접 배송 · 설치
-                </dt>
-                <dd className="text-hb-xs sm:text-hb-sm leading-relaxed text-hb-text-secondary break-keep">
-                  대전·세종·충청권 매장 기사가 직접 운반해 배치·수평·기본 설치를 지원합니다.
-                </dd>
-              </div>
-
-              <div className="space-y-1">
-                <dt className="text-hb-sm font-bold text-hb-ink">
-                  전시장 실물 확인
-                </dt>
-                <dd className="text-hb-xs sm:text-hb-sm leading-relaxed text-hb-text-secondary break-keep">
-                  {STORE.roadAddress} 직영 전시장({STORE.hours})에서 외관과 작동을 직접 확인할 수 있습니다.
-                </dd>
-              </div>
-
-              <div className="space-y-1">
-                <dt className="text-hb-sm font-bold text-hb-ink">
-                  결제 · 증빙 · A/S
-                </dt>
-                <dd className="text-hb-xs sm:text-hb-sm leading-relaxed text-hb-text-secondary break-keep">
-                  카드·현금영수증·전자세금계산서 발행 및 사용 중 이상 시 대표번호({STORE.tel}) 직접 지원.
-                </dd>
-              </div>
-            </dl>
           </section>
         </div>
 

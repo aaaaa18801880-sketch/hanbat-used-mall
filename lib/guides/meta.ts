@@ -119,7 +119,7 @@ export function toGuideBoardSummary(
     updatedAt: article.updatedAt,
     keywords: article.keywords,
     hasTable: article.sections.some((section) => Boolean(section.table)),
-    hasDiagram: Boolean(article.heroImage),
+    hasDiagram: article.sections.some((section) => Boolean(section.diagram)),
     thumbnailSrc: thumb.src,
     thumbnailAlt: thumb.alt,
   };
@@ -140,6 +140,10 @@ export function splitReadableParagraphs(text: string): string[] {
     .split(/(?<=(?:다|요|까|죠|네)[.?!])\s+(?=[^\s)])/)
     .map((s) => s.trim())
     .filter(Boolean);
+
+  if (sentences.length === 2 && clean.length >= 185) {
+    return sentences;
+  }
 
   if (sentences.length < 3) return [clean];
 

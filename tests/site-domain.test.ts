@@ -5,6 +5,7 @@ import {
   STORE,
   STORE_NAVIGATION,
   STORE_MERCHANT_POLICY,
+  PRODUCT_CATEGORIES,
   NAVER_WCS_ACCOUNT_ID,
   mapEventToNaverConversion,
   formatPhone,
@@ -224,6 +225,34 @@ describe("정보 가이드 데이터 및 계산기 브릿지 무결성 테스트
         false,
         `소비자 가독성 위배 문구 발견: #${article.number} ${article.slug}`
       );
+
+      // 모든 70편은 최소 1개 이상의 비교표와 시각 다이어그램, 그리고 유효한 내부 링크를 유지해야 한다
+      assert.ok(
+        article.sections.some((sec) => Boolean(sec.table)),
+        `비교표(table) 누락: #${article.number} ${article.slug}`
+      );
+      assert.ok(
+        article.sections.some((sec) => Boolean(sec.diagram)),
+        `시각 도해(diagram) 누락: #${article.number} ${article.slug}`
+      );
+      const validGalleryCategories = new Set<string>(PRODUCT_CATEGORIES);
+      for (const cta of article.ctas) {
+        const catMatch = cta.href.match(/^\/gallery\?category=(.+)$/);
+        if (catMatch) {
+          const decodedCat = decodeURIComponent(catMatch[1]);
+          assert.ok(
+            validGalleryCategories.has(decodedCat),
+            `잘못된 갤러리 카테고리 CTA: #${article.number} ${article.slug} -> ${cta.href}`
+          );
+        }
+        if (cta.href.startsWith("/guide/")) {
+          const targetSlug = cta.href.replace("/guide/", "");
+          assert.ok(
+            isKnownGuideSlug(targetSlug),
+            `존재하지 않는 가이드 CTA 링크: #${article.number} ${article.slug} -> ${cta.href}`
+          );
+        }
+      }
     }
 
     for (const slug of Object.keys(SLUG_TO_GUIDE_TOOL)) {
@@ -392,14 +421,19 @@ describe("정보 가이드 데이터 및 계산기 브릿지 무결성 테스트
     assert.equal(boardSummary.slug, firstGuide.slug);
     assert.equal("sections" in boardSummary, false);
     assert.equal("checklist" in boardSummary, false);
-    assert.equal(typeof boardSummary.hasTable, "boolean");
-    assert.equal(typeof boardSummary.hasDiagram, "boolean");
+    assert.equal(boardSummary.hasTable, true);
+    assert.equal(boardSummary.hasDiagram, true);
 
     const longPara =
       "전선에도 전기 저항이 있어 전기가 흐르면 무조건 열이 발생합니다. 줄을 길게 바닥에 다 풀어 놓으면 열이 공기로 바로 빠져나가 문제가 없지만, 둥글게 감겨 있는 상태에서는 안쪽 전선의 열이 겹겹이 갇혀 온도가 급격히 올라갑니다. 소방청과 소방본부의 실제 재연 실험에서도 정격을 넘는 고전력 기기를 감긴 릴선에 연결하면 불과 수 분(약 7~12분) 만에 중심부 온도가 100~180℃ 이상 치솟아 피복이 녹고 스파크 화재로 이어지는 것이 확인됐습니다.";
     const chunks = splitReadableParagraphs(longPara);
     assert.equal(chunks.length, 2);
     assert.equal(chunks.join(" "), longPara);
+    const twoSentenceDense =
+      "과거 2000년대 중반~2010년대 초 모델에 쓰이던 1세대 R-22는 오존층 파괴 및 지구온난화 규제로 국내 신규 생산과 수입이 단계적으로 제한되어 현재 보충 단가가 매우 비쌉니다. 따라서 중고 에어컨을 고를 때는 실외기 측면 명판에서 R-410A 또는 R-32 냉매 표기를 먼저 확인하고 구매하는 편이 향후 유지비 면에서 훨씬 유리합니다.";
+    const denseChunks = splitReadableParagraphs(twoSentenceDense);
+    assert.equal(denseChunks.length, 2);
+    assert.equal(denseChunks.join(" "), twoSentenceDense);
     assert.deepEqual(
       splitReadableParagraphs("짧은 문장은 그대로 유지됩니다."),
       ["짧은 문장은 그대로 유지됩니다."]

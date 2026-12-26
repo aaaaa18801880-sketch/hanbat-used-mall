@@ -69,7 +69,7 @@ function GuideBoardStaticFallback() {
           key={article.slug}
           href={`/guide/${article.slug}`}
           prefetch={false}
-          className="group flex flex-col overflow-hidden rounded-md border border-hb-border bg-white transition-colors hover:border-hb-ink"
+          className="group flex flex-col overflow-hidden rounded-xl border border-hb-border bg-white transition-colors hover:border-hb-ink"
         >
           <div className="relative aspect-[16/9] w-full overflow-hidden bg-hb-surface-muted border-b border-hb-border">
             <GuideThumbnailImage
@@ -116,7 +116,7 @@ export default async function GuideBoardPage() {
         "@type": "CollectionPage",
         name: `가전 · 전기 · 설치 정보 게시판 | ${STORE.name}`,
         description:
-          "대전 한밭중고전자 매장에서 직접 설치·점검하며 정리한 에어컨 A/S, 전기 용량, 사다리차, 가전 관리 안내",
+          `${STORE.name} 현장에서 직접 설치·점검하며 정리한 에어컨 A/S, 전기 용량, 사다리차, 가전 관리 안내`,
         url: `${STORE.url}/guide`,
         mainEntity: {
           "@type": "ItemList",

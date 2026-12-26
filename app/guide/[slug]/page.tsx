@@ -53,7 +53,7 @@ import { GuideShareButton } from "../../../components/guide/guide-share-button";
 import { GuideThumbnailImage } from "../../../components/guide/guide-thumbnail-image";
 import { GuideReadingProgress } from "../../../components/guide/guide-reading-progress";
 
-// 69편 정적 가이드의 시간 기반 ISR Write 폭증 방지를 위해 12시간 주기로 완화
+// 70편 정적 가이드의 시간 기반 ISR Write 폭증 방지를 위해 12시간 주기로 완화
 export const revalidate = 43200;
 
 export function generateStaticParams() {
@@ -350,7 +350,7 @@ export default async function GuideDetailPage({
             )}
 
             {/* 본문 목차 (1열 전체 표기로 말줄임 없이 명확한 탐색) */}
-            {article.sections.length > 2 && (
+            {article.sections.length >= 2 && (
               <nav
                 aria-label="본문 목차"
                 className="border-y border-hb-border py-5 space-y-2.5"
@@ -792,7 +792,7 @@ export default async function GuideDetailPage({
               ) : (
                 <div className="rounded-xl border border-hb-border bg-hb-canvas p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <p className="text-hb-sm text-hb-text-secondary">
-                    전시장 실시간 재고는 전체 매물 갤러리에서 확인하실 수 있습니다.
+                    전시장 보유 재고는 판매 제품 전체보기에서 확인하실 수 있습니다.
                   </p>
                   <Link
                     href={bridge.galleryHref}
