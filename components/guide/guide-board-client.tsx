@@ -58,13 +58,13 @@ function GuideCard({
   const preScaled = resolveGuideBoardThumbUrls(article.thumbnailSrc);
 
   return (
-    <li className="h-full">
+    <li>
       <Link
         href={`/guide/${article.slug}`}
         prefetch={false}
-        className="hb-guide-font group flex h-full flex-col overflow-hidden rounded-xl border border-hb-border bg-white shadow-2xs transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-hb-border-strong hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
+        className="hb-guide-font group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-4 [touch-action:manipulation]"
       >
-        <div className="relative aspect-[16/9] w-full overflow-hidden bg-hb-canvas border-b border-hb-border">
+        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-hb-border bg-hb-canvas shadow-2xs transition-[transform,box-shadow,border-color] duration-200 group-hover:-translate-y-0.5 group-hover:border-hb-border-strong group-hover:shadow-card-hover">
           {preScaled ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -84,7 +84,7 @@ function GuideCard({
                 img.removeAttribute("srcset");
                 img.src = article.thumbnailSrc;
               }}
-              className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
+              className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.015]"
             />
           ) : (
             <GuideThumbnailImage
@@ -94,53 +94,47 @@ function GuideCard({
               loading={eager ? "eager" : "lazy"}
               sizes="(max-width: 640px) 100vw, (max-width: 1440px) 48vw, 660px"
               baseQuality={85}
-              className="object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
+              className="object-cover object-center transition-transform duration-300 group-hover:scale-[1.015]"
             />
           )}
           {topRank && (
-            <span className="absolute left-3 top-3 inline-flex h-6 items-center rounded-full bg-hb-ink/85 px-2.5 text-hb-xs font-bold text-white tabular-nums backdrop-blur-sm">
+            <span className="absolute left-3.5 top-3.5 inline-flex h-6 items-center rounded-full bg-hb-ink/85 px-2.5 text-hb-xs font-bold text-white tabular-nums backdrop-blur-sm">
               인기 {topRank}위
             </span>
           )}
         </div>
 
-        <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
-          <div>
-            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-hb-xs text-hb-text-muted">
-              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                <span className="font-semibold text-hb-brand-text">
-                  {article.category}
-                </span>
-                <span aria-hidden="true" className="text-hb-border-strong">
-                  ·
-                </span>
-                <span className="font-mono tabular-nums">
-                  {article.readMinutes}분
-                </span>
-                {hasTool && (
-                  <>
-                    <span aria-hidden="true" className="text-hb-border-strong">
-                      ·
-                    </span>
-                    <span className="font-semibold text-hb-trust">계산기</span>
-                  </>
-                )}
-              </div>
-              {views > 0 && (
-                <span className="font-mono text-hb-xs text-hb-text-muted tabular-nums">
-                  조회 {views.toLocaleString()}
-                </span>
+        <div className="pt-3.5 px-1 space-y-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-hb-xs text-hb-text-muted">
+            <div className="flex items-center gap-1.5">
+              <span className="font-semibold text-hb-brand-text">
+                {article.category}
+              </span>
+              <span aria-hidden="true" className="text-hb-border-strong">
+                ·
+              </span>
+              <span className="font-mono tabular-nums">
+                {article.readMinutes}분
+              </span>
+              {hasTool && (
+                <>
+                  <span aria-hidden="true" className="text-hb-border-strong">
+                    ·
+                  </span>
+                  <span className="font-semibold text-hb-trust">계산기</span>
+                </>
               )}
             </div>
-
-            <h2 className="mt-2.5 font-display text-hb-base sm:text-hb-xl font-bold leading-[1.36] tracking-[-0.025em] text-hb-ink break-keep [text-wrap:balance] transition-colors group-hover:text-hb-brand-text line-clamp-2">
-              {article.title}
-            </h2>
-
-            <p className="mt-2 line-clamp-2 text-hb-sm sm:text-hb-base leading-[1.68] text-hb-text-secondary break-keep">
-              {article.summary}
-            </p>
+            {views > 0 && (
+              <span className="font-mono tabular-nums">
+                조회 {views.toLocaleString()}
+              </span>
+            )}
           </div>
+
+          <h2 className="font-display text-hb-base sm:text-hb-lg font-bold leading-[1.36] tracking-[-0.022em] text-hb-ink break-keep transition-colors group-hover:text-hb-brand-text line-clamp-1">
+            {article.title}
+          </h2>
         </div>
       </Link>
     </li>
@@ -536,7 +530,7 @@ export function GuideBoardClient({
           </div>
         ) : (
           <>
-            <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:gap-7">
+            <ul className="grid grid-cols-1 gap-x-7 gap-y-9 sm:grid-cols-2 sm:gap-y-11">
               {pagedArticles.map((article, idx) => (
                 <GuideCard
                   key={article.slug}

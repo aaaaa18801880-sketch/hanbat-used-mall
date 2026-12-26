@@ -63,15 +63,15 @@ function GuideBoardStaticFallback() {
   );
 
   return (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:gap-7">
+    <div className="grid grid-cols-1 gap-x-7 gap-y-9 sm:grid-cols-2 sm:gap-y-11">
       {prioritized.slice(0, 12).map((article) => (
         <Link
           key={article.slug}
           href={`/guide/${article.slug}`}
           prefetch={false}
-          className="group flex flex-col overflow-hidden rounded-xl border border-hb-border bg-white transition-colors hover:border-hb-ink"
+          className="group block"
         >
-          <div className="relative aspect-[16/9] w-full overflow-hidden bg-hb-surface-muted border-b border-hb-border">
+          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-hb-border bg-hb-surface-muted shadow-2xs">
             <GuideThumbnailImage
               src={article.thumbnailSrc}
               alt={article.thumbnailAlt}
@@ -81,7 +81,7 @@ function GuideBoardStaticFallback() {
               className="object-cover object-center"
             />
           </div>
-          <div className="p-5 sm:p-6">
+          <div className="pt-3.5 px-1 space-y-1.5">
             <div className="flex items-center gap-1.5 text-hb-xs text-hb-text-muted">
               <span className="font-semibold text-hb-brand-text">
                 {article.category}
@@ -93,12 +93,9 @@ function GuideBoardStaticFallback() {
                 {article.readMinutes}분
               </span>
             </div>
-            <h2 className="mt-2 text-hb-base font-bold text-hb-ink group-hover:text-hb-brand-text transition-colors break-keep line-clamp-2">
+            <h2 className="text-hb-base sm:text-hb-lg font-bold text-hb-ink group-hover:text-hb-brand-text transition-colors break-keep line-clamp-1">
               {article.title}
             </h2>
-            <p className="mt-1.5 line-clamp-2 text-hb-xs sm:text-hb-sm text-hb-text-secondary leading-[1.6]">
-              {article.summary}
-            </p>
           </div>
         </Link>
       ))}
