@@ -112,10 +112,18 @@ export async function generateMetadata({
       modifiedTime: article.updatedAt,
       images: [
         {
+          url: `${STORE.url}${resolvedThumb.ogSrc}`,
+          width: 1200,
+          height: 630,
+          alt: `${article.title} - ${STORE.name} 정보 가이드`,
+          type: "image/jpeg",
+        },
+        {
           url: `${STORE.url}${resolvedThumb.src}`,
-          width: 1376,
-          height: 768,
+          width: 1280,
+          height: 720,
           alt: resolvedThumb.alt,
+          type: "image/jpeg",
         },
       ],
     },
@@ -123,7 +131,7 @@ export async function generateMetadata({
       card: "summary_large_image",
       title: `${article.title} | ${STORE.name}`,
       description: metaDescription,
-      images: [`${STORE.url}${resolvedThumb.src}`],
+      images: [`${STORE.url}${resolvedThumb.ogSrc}`],
     },
   };
 }
@@ -163,6 +171,8 @@ export default async function GuideDetailPage({
   const articleTopRank = topRanks[article.slug];
   const canonicalUrl = `${STORE.url}/guide/${article.slug}`;
   const articleImageUrl = `${STORE.url}${resolvedThumb.src}`;
+  const articleSquareImageUrl = `${STORE.url}${resolvedThumb.squareSrc}`;
+  const articleOgImageUrl = `${STORE.url}${resolvedThumb.ogSrc}`;
   const metaDescription = buildGuideMetaDescription(article);
 
   const jsonLd = {
@@ -173,7 +183,26 @@ export default async function GuideDetailPage({
         headline: article.title,
         description: metaDescription,
         keywords: article.keywords.join(", "),
-        image: [articleImageUrl],
+        image: [
+          {
+            "@type": "ImageObject",
+            url: articleImageUrl,
+            width: 1280,
+            height: 720,
+          },
+          {
+            "@type": "ImageObject",
+            url: articleSquareImageUrl,
+            width: 800,
+            height: 800,
+          },
+          {
+            "@type": "ImageObject",
+            url: articleOgImageUrl,
+            width: 1200,
+            height: 630,
+          },
+        ],
         datePublished: article.updatedAt,
         dateModified: article.updatedAt,
         articleSection: article.category,
@@ -318,19 +347,35 @@ export default async function GuideDetailPage({
         {/* 중앙 단일 에디토리얼 리딩 시트 (우측 사이드바 제거 · 한글 최적 줄길이/행간/문단 여백 적용) */}
         <div className="hb-guide-container px-4 sm:px-6 lg:px-8 pt-7 sm:pt-9">
           <article className="hb-guide-font rounded-2xl border border-hb-border bg-white px-5 py-6 sm:px-10 sm:py-10 lg:px-12 lg:py-12 shadow-2xs space-y-9 sm:space-y-11">
-            {/* 대표 실사 이미지 */}
-            <div className="rounded-xl bg-hb-canvas overflow-hidden border border-hb-border">
-              <GuideThumbnailImage
-                src={resolvedThumb.src}
-                alt={resolvedThumb.alt}
-                width={1280}
-                height={720}
-                sizes="(max-width: 960px) 100vw, 824px"
-                baseQuality={85}
-                fetchPriority="high"
-                loading="eager"
-                className="w-full aspect-video object-cover block"
-              />
+            {/* 대표 이미지 (실사는 풀블리드 16:9, 도표는 캔버스 매트 프레임) */}
+            <div
+              className={`rounded-xl bg-hb-canvas overflow-hidden border border-hb-border ${
+                resolvedThumb.kind === "diagram" ? "p-3 sm:p-4" : ""
+              }`}
+            >
+              <div
+                className={
+                  resolvedThumb.kind === "diagram"
+                    ? "overflow-hidden rounded-lg border border-hb-border/80 bg-white"
+                    : "overflow-hidden"
+                }
+              >
+                <GuideThumbnailImage
+                  src={resolvedThumb.src}
+                  alt={resolvedThumb.alt}
+                  width={1280}
+                  height={720}
+                  sizes="(max-width: 960px) 100vw, 824px"
+                  baseQuality={85}
+                  fetchPriority="high"
+                  loading="eager"
+                  className={`w-full aspect-video block ${
+                    resolvedThumb.kind === "diagram"
+                      ? "object-contain bg-white"
+                      : "object-cover"
+                  }`}
+                />
+              </div>
             </div>
 
             {/* 핵심 요약 3가지 (빠른 스캔용 경량 콜아웃) */}
@@ -726,6 +771,7 @@ export default async function GuideDetailPage({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {relatedArticles.map((item) => {
                 const relThumb = resolveGuideThumbnail(item);
+                const isRelDiagram = relThumb.kind === "diagram";
                 return (
                   <Link
                     key={item.slug}
@@ -733,15 +779,36 @@ export default async function GuideDetailPage({
                     prefetch={false}
                     className="group overflow-hidden rounded-xl border border-hb-border bg-white shadow-2xs hover:-translate-y-0.5 hover:border-hb-border-strong hover:shadow-card-hover transition-[transform,box-shadow,border-color] duration-200 flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                   >
-                    <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-hb-border bg-hb-warm">
-                      <GuideThumbnailImage
-                        src={relThumb.src}
-                        alt={relThumb.alt}
-                        fill
-                        sizes="(max-width: 640px) 100vw, 290px"
-                        baseQuality={80}
-                        className="object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
+                    <div
+                      className={`relative aspect-[16/9] w-full overflow-hidden border-b border-hb-border bg-hb-canvas ${
+                        isRelDiagram ? "p-2" : ""
+                      }`}
+                    >
+                      <div
+                        className={
+                          isRelDiagram
+                            ? "relative h-full w-full overflow-hidden rounded-md border border-hb-border/80 bg-white"
+                            : "relative h-full w-full overflow-hidden"
+                        }
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={relThumb.thumb760Src}
+                          srcSet={`${relThumb.thumb400Src} 400w, ${relThumb.thumb760Src} 760w, ${relThumb.src} 1280w`}
+                          sizes="(max-width: 640px) 100vw, 290px"
+                          alt={relThumb.alt}
+                          width={760}
+                          height={428}
+                          loading="lazy"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          className={`h-full w-full transition-transform duration-300 ${
+                            isRelDiagram
+                              ? "object-contain bg-white group-hover:scale-[1.02]"
+                              : "object-cover object-center group-hover:scale-105"
+                          }`}
+                        />
+                      </div>
                     </div>
                     <div className="p-4 space-y-1">
                       <span className="block text-hb-xs font-semibold text-hb-brand-text">

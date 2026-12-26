@@ -1,4 +1,6 @@
 // 파일 경로: app/feed.xml/route.ts
+import fs from "node:fs";
+import path from "node:path";
 import { NextResponse } from "next/server";
 import { STORE } from "../../lib/site";
 import { INFO_GUIDE_ARTICLES } from "../../lib/info-guides";
@@ -22,6 +24,15 @@ function resolveEnclosureMimeType(src: string): string {
   return "image/jpeg";
 }
 
+function resolveEnclosureLength(src: string): number {
+  try {
+    const abs = path.join(process.cwd(), "public", src.replace(/^\//, ""));
+    return fs.statSync(abs).size;
+  } catch {
+    return 0;
+  }
+}
+
 export async function GET() {
   const sortedArticles = [...INFO_GUIDE_ARTICLES].sort((a, b) => {
     const dateDiff = b.updatedAt.localeCompare(a.updatedAt);
@@ -36,7 +47,8 @@ export async function GET() {
     const pubDate = new Date(`${article.updatedAt}T09:00:00+09:00`).toUTCString();
     const fullDesc = `${article.summary} [핵심 정리] 1) ${article.keyPoints[0]} 2) ${article.keyPoints[1]} 3) ${article.keyPoints[2]}`;
     const thumb = resolveGuideThumbnail(article);
-    const imageTag = `<enclosure url="${escapeXml(`${STORE.url}${thumb.src}`)}" type="${resolveEnclosureMimeType(thumb.src)}" />`;
+    const enclosureLen = resolveEnclosureLength(thumb.src);
+    const imageTag = `<enclosure url="${escapeXml(`${STORE.url}${thumb.src}`)}" length="${enclosureLen}" type="${resolveEnclosureMimeType(thumb.src)}" />`;
 
     return `    <item>
       <title>${escapeXml(article.title)}</title>

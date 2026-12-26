@@ -19,7 +19,10 @@ export {
 };
 
 import { STORE } from "../site";
-import { resolveGuideThumbnail } from "./thumbnails";
+import {
+  resolveGuideThumbnail,
+  type GuideThumbnailKind,
+} from "./thumbnails";
 
 function truncateMetaText(text: string, maxLen: number): string {
   const clean = text.replace(/\s+/g, " ").trim();
@@ -82,6 +85,7 @@ export interface GuideBoardSummaryItem {
   hasDiagram: boolean;
   thumbnailSrc: string;
   thumbnailAlt: string;
+  thumbnailKind?: GuideThumbnailKind;
 }
 
 export function sortGuidesByPriority<
@@ -122,6 +126,7 @@ export function toGuideBoardSummary(
     hasDiagram: article.sections.some((section) => Boolean(section.diagram)),
     thumbnailSrc: thumb.src,
     thumbnailAlt: thumb.alt,
+    thumbnailKind: thumb.kind,
   };
 }
 

@@ -10,7 +10,10 @@ import {
 import { serializeJsonLd } from "../../lib/json-ld";
 import { SiteHeader, SiteFooter, MobileCtaBar } from "../../lib/ui";
 import { GuideBoardClient } from "../../components/guide/guide-board-client";
-import { GuideThumbnailImage } from "../../components/guide/guide-thumbnail-image";
+import {
+  GUIDE_BOARD_OG_IMAGE_SRC,
+  buildGuideThumbnailVariantPaths,
+} from "../../lib/guides/thumbnails";
 import { getCachedGuideStatsMap } from "../../lib/guide-cache";
 
 // 정적 가이드 목록이므로 6시간 주기로 완화 (조회/도움됨 수치는 클라이언트에서 실시간 동기화)
@@ -41,10 +44,10 @@ export const metadata: Metadata = {
       "에어컨·냉장고·세탁기·업소용 주방설비를 들이거나 수리하기 전 확인해 두면 좋은 현장 기준을 모았습니다.",
     images: [
       {
-        url: `${STORE.url}/og-image.jpg`,
+        url: `${STORE.url}${GUIDE_BOARD_OG_IMAGE_SRC}`,
         width: 1200,
         height: 630,
-        alt: `${STORE.name} 가전·전기 정보 게시판`,
+        alt: `${STORE.name} 가전·전기·설치 정보 게시판 대표 카드`,
       },
     ],
   },
@@ -53,7 +56,7 @@ export const metadata: Metadata = {
     title: `가전 · 전기 · 설치 정보 게시판 | ${STORE.name}`,
     description:
       "에어컨·냉장고·세탁기·업소용 주방설비 설치·전기·고장 현장 실전 가이드를 모았습니다.",
-    images: [`${STORE.url}/og-image.jpg`],
+    images: [`${STORE.url}${GUIDE_BOARD_OG_IMAGE_SRC}`],
   },
 };
 
@@ -64,44 +67,67 @@ function GuideBoardStaticFallback() {
 
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:gap-7">
-      {prioritized.slice(0, 12).map((article) => (
-        <Link
-          key={article.slug}
-          href={`/guide/${article.slug}`}
-          prefetch={false}
-          className="group flex flex-col overflow-hidden rounded-xl border border-hb-border bg-white transition-colors hover:border-hb-ink"
-        >
-          <div className="relative aspect-[16/9] w-full overflow-hidden bg-hb-surface-muted border-b border-hb-border">
-            <GuideThumbnailImage
-              src={article.thumbnailSrc}
-              alt={article.thumbnailAlt}
-              fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1440px) 48vw, 660px"
-              baseQuality={85}
-              className="object-cover object-center"
-            />
-          </div>
-          <div className="p-5 sm:p-6">
-            <div className="flex items-center gap-1.5 text-hb-xs text-hb-text-muted">
-              <span className="font-semibold text-hb-brand-text">
-                {article.category}
-              </span>
-              <span aria-hidden="true" className="text-hb-border-strong">
-                ·
-              </span>
-              <span className="font-mono tabular-nums">
-                {article.readMinutes}분
-              </span>
+      {prioritized.slice(0, 12).map((article) => {
+        const variants = buildGuideThumbnailVariantPaths(article.slug);
+        const isDiagram = article.thumbnailKind === "diagram";
+        return (
+          <Link
+            key={article.slug}
+            href={`/guide/${article.slug}`}
+            prefetch={false}
+            className="group flex flex-col overflow-hidden rounded-xl border border-hb-border bg-white shadow-2xs transition-colors hover:border-hb-border-strong"
+          >
+            <div
+              className={`relative aspect-[16/9] w-full overflow-hidden bg-hb-canvas border-b border-hb-border ${
+                isDiagram ? "p-2 sm:p-3" : ""
+              }`}
+            >
+              <div
+                className={
+                  isDiagram
+                    ? "relative h-full w-full overflow-hidden rounded-lg border border-hb-border/80 bg-white"
+                    : "relative h-full w-full overflow-hidden"
+                }
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={article.thumbnailSrc}
+                  srcSet={`${variants.thumb400Src} 400w, ${variants.thumb760Src} 760w, ${article.thumbnailSrc} 1280w`}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1440px) 48vw, 660px"
+                  alt={article.thumbnailAlt}
+                  width={1280}
+                  height={720}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className={`h-full w-full ${
+                    isDiagram ? "object-contain bg-white" : "object-cover object-center"
+                  }`}
+                />
+              </div>
             </div>
-            <h2 className="mt-2 text-hb-base font-bold text-hb-ink group-hover:text-hb-brand-text transition-colors break-keep line-clamp-2">
-              {article.title}
-            </h2>
-            <p className="mt-1.5 line-clamp-2 text-hb-xs sm:text-hb-sm text-hb-text-secondary leading-[1.6]">
-              {article.summary}
-            </p>
-          </div>
-        </Link>
-      ))}
+            <div className="p-5 sm:p-6">
+              <div className="flex items-center gap-1.5 text-hb-xs text-hb-text-muted">
+                <span className="font-semibold text-hb-brand-text">
+                  {article.category}
+                </span>
+                <span aria-hidden="true" className="text-hb-border-strong">
+                  ·
+                </span>
+                <span className="font-mono tabular-nums">
+                  {article.readMinutes}분
+                </span>
+              </div>
+              <h2 className="mt-2.5 text-hb-base sm:text-hb-xl font-bold text-hb-ink group-hover:text-hb-brand-text transition-colors break-keep line-clamp-2">
+                {article.title}
+              </h2>
+              <p className="mt-2 line-clamp-2 text-hb-sm sm:text-hb-base text-hb-text-secondary leading-[1.68]">
+                {article.summary}
+              </p>
+            </div>
+          </Link>
+        );
+      })}
     </div>
   );
 }

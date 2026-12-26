@@ -64,39 +64,59 @@ function GuideCard({
         prefetch={false}
         className="hb-guide-font group flex h-full flex-col overflow-hidden rounded-xl border border-hb-border bg-white shadow-2xs transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-hb-border-strong hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
       >
-        <div className="relative aspect-[16/9] w-full overflow-hidden bg-hb-canvas border-b border-hb-border">
-          {preScaled ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={article.thumbnailSrc}
-              srcSet={`${preScaled.src400} 400w, ${preScaled.src760} 760w, ${article.thumbnailSrc} 1280w`}
-              sizes="(max-width: 640px) 100vw, (max-width: 1440px) 48vw, 660px"
-              alt={article.thumbnailAlt}
-              width={1280}
-              height={720}
-              loading={eager ? "eager" : "lazy"}
-              decoding="async"
-              referrerPolicy="no-referrer"
-              onError={(e) => {
-                const img = e.currentTarget;
-                if (img.dataset.fallbackApplied) return;
-                img.dataset.fallbackApplied = "1";
-                img.removeAttribute("srcset");
-                img.src = article.thumbnailSrc;
-              }}
-              className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
-            />
-          ) : (
-            <GuideThumbnailImage
-              src={article.thumbnailSrc}
-              alt={article.thumbnailAlt}
-              fill
-              loading={eager ? "eager" : "lazy"}
-              sizes="(max-width: 640px) 100vw, (max-width: 1440px) 48vw, 660px"
-              baseQuality={85}
-              className="object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
-            />
-          )}
+        <div
+          className={`relative aspect-[16/9] w-full overflow-hidden bg-hb-canvas border-b border-hb-border ${
+            article.thumbnailKind === "diagram" ? "p-2 sm:p-3" : ""
+          }`}
+        >
+          <div
+            className={
+              article.thumbnailKind === "diagram"
+                ? "relative h-full w-full overflow-hidden rounded-lg border border-hb-border/80 bg-white"
+                : "relative h-full w-full overflow-hidden"
+            }
+          >
+            {preScaled ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={article.thumbnailSrc}
+                srcSet={`${preScaled.src400} 400w, ${preScaled.src760} 760w, ${article.thumbnailSrc} 1280w`}
+                sizes="(max-width: 640px) 100vw, (max-width: 1440px) 48vw, 660px"
+                alt={article.thumbnailAlt}
+                width={1280}
+                height={720}
+                loading={eager ? "eager" : "lazy"}
+                decoding="async"
+                referrerPolicy="no-referrer"
+                onError={(e) => {
+                  const img = e.currentTarget;
+                  if (img.dataset.fallbackApplied) return;
+                  img.dataset.fallbackApplied = "1";
+                  img.removeAttribute("srcset");
+                  img.src = article.thumbnailSrc;
+                }}
+                className={`h-full w-full ${
+                  article.thumbnailKind === "diagram"
+                    ? "object-contain bg-white transition-transform duration-300 group-hover:scale-[1.015]"
+                    : "object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
+                }`}
+              />
+            ) : (
+              <GuideThumbnailImage
+                src={article.thumbnailSrc}
+                alt={article.thumbnailAlt}
+                fill
+                loading={eager ? "eager" : "lazy"}
+                sizes="(max-width: 640px) 100vw, (max-width: 1440px) 48vw, 660px"
+                baseQuality={85}
+                className={
+                  article.thumbnailKind === "diagram"
+                    ? "object-contain bg-white transition-transform duration-300 group-hover:scale-[1.015]"
+                    : "object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
+                }
+              />
+            )}
+          </div>
           {topRank && (
             <span className="absolute left-3 top-3 inline-flex h-6 items-center rounded-full bg-hb-ink/85 px-2.5 text-hb-xs font-bold text-white tabular-nums backdrop-blur-sm">
               인기 {topRank}위

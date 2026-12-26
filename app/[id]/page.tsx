@@ -75,21 +75,6 @@ const getProductById = cache(async (id: string) => {
   return { product, error };
 });
 
-function resolveGuideThumbWebp(thumbnailSrc: string): {
-  src400: string;
-  src760: string;
-} | null {
-  const match = thumbnailSrc.match(
-    /^\/images\/guide\/photos\/([^/?#]+)\.(?:jpg|jpeg|png|webp)$/i
-  );
-  if (!match?.[1]) return null;
-  const base = match[1];
-  return {
-    src400: `/images/guide/thumbs/${base}-400w.webp`,
-    src760: `/images/guide/thumbs/${base}-760w.webp`,
-  };
-}
-
 async function RelatedProductsSection({
   currentProduct,
   rawCategory,
@@ -795,7 +780,7 @@ export default async function ProductDetailPage({
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {relatedGuides.map((guide) => {
                 const thumb = resolveGuideThumbnail(guide);
-                const preScaled = resolveGuideThumbWebp(thumb.src);
+                const isDiagram = thumb.kind === "diagram";
                 return (
                   <Link
                     key={guide.slug}
@@ -803,12 +788,22 @@ export default async function ProductDetailPage({
                     prefetch={false}
                     className="group overflow-hidden rounded-xl border border-hb-border bg-white shadow-2xs hover:-translate-y-0.5 hover:border-hb-border-strong hover:shadow-card-hover transition-[transform,box-shadow,border-color] duration-200 flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                   >
-                    <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-hb-border bg-hb-canvas">
-                      {preScaled ? (
-                        // eslint-disable-next-line @next/next/no-img-element
+                    <div
+                      className={`relative aspect-[16/9] w-full overflow-hidden border-b border-hb-border bg-hb-canvas ${
+                        isDiagram ? "p-2" : ""
+                      }`}
+                    >
+                      <div
+                        className={
+                          isDiagram
+                            ? "relative h-full w-full overflow-hidden rounded-md border border-hb-border/80 bg-white"
+                            : "relative h-full w-full overflow-hidden"
+                        }
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={preScaled.src760}
-                          srcSet={`${preScaled.src400} 400w, ${preScaled.src760} 760w`}
+                          src={thumb.thumb760Src}
+                          srcSet={`${thumb.thumb400Src} 400w, ${thumb.thumb760Src} 760w, ${thumb.src} 1280w`}
                           sizes="(max-width: 768px) 100vw, 440px"
                           alt={thumb.alt}
                           width={760}
@@ -816,19 +811,13 @@ export default async function ProductDetailPage({
                           loading="lazy"
                           decoding="async"
                           referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+                          className={`h-full w-full transition-transform duration-300 ${
+                            isDiagram
+                              ? "object-contain bg-white group-hover:scale-[1.02]"
+                              : "object-cover object-center group-hover:scale-[1.03]"
+                          }`}
                         />
-                      ) : (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={thumb.src}
-                          alt={thumb.alt}
-                          loading="lazy"
-                          decoding="async"
-                          referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
-                        />
-                      )}
+                      </div>
                     </div>
                     <div className="flex flex-1 flex-col justify-between gap-3 p-5">
                       <div>
