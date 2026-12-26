@@ -1,6 +1,9 @@
 // 파일 경로: app/api/telegram/route.ts
 import { NextRequest } from "next/server";
-import { getInquiryTypeLabel } from "../../../lib/site";
+import {
+  extractInquiryImages,
+  getInquiryTypeLabel,
+} from "../../../lib/site";
 import {
   createAnonServerClient,
   createServiceRoleClient,
@@ -19,6 +22,7 @@ import {
   postTelegramInquiryMessage,
   TELEGRAM_DEDUP_WINDOW_MS,
 } from "../../../lib/server-notifications";
+import { signInquiryImageLists } from "../../../lib/inquiry-attachments";
 
 export const runtime = "nodejs";
 
@@ -104,6 +108,11 @@ export async function POST(req: NextRequest) {
       phone?: string | null;
       inquiry_type?: string | null;
       category?: string | null;
+      model?: string | null;
+      region?: string | null;
+      description?: string | null;
+      images?: string[] | null;
+      image_url?: string | null;
       is_notice?: boolean | null;
       created_at?: string | null;
     } | null = null;
@@ -111,7 +120,9 @@ export async function POST(req: NextRequest) {
     if (inquiryId) {
       const { data, error: dbErr } = await supabase
         .from("purchase_requests")
-        .select("id, name, phone, inquiry_type, category, is_notice, created_at")
+        .select(
+          "id, name, phone, inquiry_type, category, model, region, description, images, image_url, is_notice, created_at"
+        )
         .eq("id", inquiryId)
         .maybeSingle();
 
@@ -157,11 +168,45 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 알림 메시지 본문은 클라이언트 전달값이 아닌 DB에 저장된 실제 레코드(dbInquiry)를 100% 우선 사용
+    // 알림 메시지 본문 및 첨부 사진은 클라이언트 전달값이 아닌 DB에 저장된 실제 레코드(dbInquiry)를 100% 우선 사용
     const name = String(dbInquiry?.name || body.name || "").trim().slice(0, 40);
     const phone = String(dbInquiry?.phone || body.phone || "").trim().slice(0, 20);
     const type = getInquiryTypeLabel(dbInquiry?.inquiry_type || body.type || "문의");
     const title = String(dbInquiry?.category || body.title || "").trim().slice(0, 100);
+    const description =
+      typeof dbInquiry?.description === "string"
+        ? dbInquiry.description
+        : typeof body.description === "string"
+        ? body.description.slice(0, 4000)
+        : "";
+    const region =
+      typeof dbInquiry?.region === "string"
+        ? dbInquiry.region
+        : typeof body.region === "string"
+        ? body.region.slice(0, 80)
+        : "";
+    const model =
+      typeof dbInquiry?.model === "string"
+        ? dbInquiry.model
+        : typeof body.model === "string"
+        ? body.model.slice(0, 100)
+        : "";
+
+    let signedPhotoUrls: string[] = [];
+    if (dbInquiry) {
+      const rawImages = extractInquiryImages(dbInquiry);
+      if (rawImages.length > 0) {
+        try {
+          const [signed] = await signInquiryImageLists(supabase, [rawImages]);
+          signedPhotoUrls = signed ?? [];
+        } catch (signErr) {
+          console.warn(
+            "[telegram POST] 첨부 사진 서명 URL 발급 실패:",
+            signErr instanceof Error ? signErr.message : signErr
+          );
+        }
+      }
+    }
 
     if (!name || !title) {
       return notificationJson("telegram", 400, {
@@ -216,7 +261,11 @@ export async function POST(req: NextRequest) {
       phone,
       type,
       title,
-      timeoutMs: 5000,
+      description,
+      region,
+      model,
+      photoUrls: signedPhotoUrls,
+      timeoutMs: 8000,
     });
 
     if (result.outcome === "http_error") {
@@ -254,12 +303,26 @@ export async function POST(req: NextRequest) {
 
     await markNotificationSent(dedupKey, TELEGRAM_DEDUP_WINDOW_MS);
 
+    if (result.photoError) {
+      console.warn(
+        "[telegram POST] 텔레그램 텍스트 전송 완료, 사진 전송 일부 실패:",
+        result.photoError
+      );
+    }
+
+    const successMessage =
+      result.photosTotal > 0
+        ? result.photosSent > 0
+          ? `텔레그램 알림(첨부사진 ${result.photosSent}장 포함)이 정상 발송되었습니다.`
+          : "텔레그램 텍스트 알림이 발송되었습니다. (첨부사진은 관리자 대시보드에서 확인해 주세요.)"
+        : "텔레그램 알림이 정상 발송되었습니다.";
+
     return notificationJson("telegram", 200, {
       success: true,
       status: "SUCCESS",
       sent: true,
       retryable: false,
-      message: "텔레그램 알림이 정상 발송되었습니다.",
+      message: successMessage,
       timestamp: nowIso,
     });
   } catch {

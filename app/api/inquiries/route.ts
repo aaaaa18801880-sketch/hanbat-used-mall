@@ -21,7 +21,10 @@ import {
   verifyAdminRequest,
   verifySameOriginRequest,
 } from "../../../lib/server-security";
-import { sanitizeInquiryImageUrls } from "../../../lib/inquiry-attachments";
+import {
+  sanitizeInquiryImageUrls,
+  signInquiryImageLists,
+} from "../../../lib/inquiry-attachments";
 import {
   postTelegramInquiryMessage,
   TELEGRAM_DEDUP_WINDOW_MS,
@@ -272,6 +275,19 @@ export async function POST(req: NextRequest) {
           );
           if (isDuplicate) return;
 
+          let signedPhotoUrls: string[] = [];
+          if (images.length > 0) {
+            try {
+              const [signed] = await signInquiryImageLists(supabase, [images]);
+              signedPhotoUrls = signed ?? [];
+            } catch (signErr) {
+              console.warn(
+                "[inquiries POST] 텔레그램 첨부 사진 서명 URL 발급 실패:",
+                signErr instanceof Error ? signErr.message : signErr
+              );
+            }
+          }
+
           const telegramRes = await postTelegramInquiryMessage({
             botToken,
             chatId,
@@ -280,9 +296,19 @@ export async function POST(req: NextRequest) {
             phone,
             type: displayType,
             title,
-            timeoutMs: 4000,
+            description,
+            region,
+            model,
+            photoUrls: signedPhotoUrls,
+            timeoutMs: 8000,
           });
           if (telegramRes.outcome === "sent") {
+            if (telegramRes.photoError) {
+              console.warn(
+                "[inquiries POST] 텔레그램 텍스트 전송 완료, 사진 전송 일부 실패:",
+                telegramRes.photoError
+              );
+            }
             await markNotificationSent(dedupKey, TELEGRAM_DEDUP_WINDOW_MS);
           } else {
             const failReason =
