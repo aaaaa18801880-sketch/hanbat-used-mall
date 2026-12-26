@@ -223,7 +223,7 @@ const SLUG_THUMBNAIL_MAP: Record<string, ResolvedGuideThumbnail> = {
   },
   "aircon-refrigerant-r22-r410a-r32-guide": {
     src: "/images/guide/photos/aircon-refrigerant-r22-r410a-r32-guide.jpg",
-    alt: "에어컨 냉매 R-22·R-410A·R-32 3세대 실린더와 규제·비용 비교 도해 이미지",
+    alt: "에어컨 냉매 R-22·R-410A·R-32·R-454B 4세대 실린더 비교 도해 이미지",
   },
   "commercial-fryer-gas-vs-electric-k-class": {
     src: "/images/guide/photos/commercial-fryer-gas-vs-electric-k-class.jpg",

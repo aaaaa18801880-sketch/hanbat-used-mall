@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { INFO_GUIDE_ARTICLES, getInfoGuideBySlug } from "../lib/info-guides";
@@ -54,6 +55,7 @@ test("all 72 guide articles have unique existing photorealistic main images with
   assert.equal(INFO_GUIDE_ARTICLES.length, 72);
   const banned = /분해세척|분해 세척|24시간|부하 시운전|UV|고온스팀/;
   const seenSrcs = new Set<string>();
+  const seenHashes = new Map<string, string>();
 
   for (const article of INFO_GUIDE_ARTICLES) {
     const ctx = getGuideConversionContext(article);
@@ -74,8 +76,14 @@ test("all 72 guide articles have unique existing photorealistic main images with
 
     const diskPath = path.join(process.cwd(), "public", thumb.src.replace(/^\//, ""));
     assert.ok(fs.existsSync(diskPath), `missing guide photo on disk: ${diskPath}`);
-    const stat = fs.statSync(diskPath);
-    assert.ok(stat.size > 10_000, `guide photo too small (${stat.size}B): ${diskPath}`);
+    const fileBuf = fs.readFileSync(diskPath);
+    assert.ok(fileBuf.length > 10_000, `guide photo too small (${fileBuf.length}B): ${diskPath}`);
+    const sha1 = crypto.createHash("sha1").update(fileBuf).digest("hex");
+    assert.ok(
+      !seenHashes.has(sha1),
+      `duplicate image file bytes: ${article.slug} matches ${seenHashes.get(sha1)}`
+    );
+    seenHashes.set(sha1, article.slug);
 
     assert.ok(!thumb.alt.includes("일러스트"), `outdated illustration alt on ${article.slug}`);
     assert.doesNotMatch(ctx.bottomDescription, banned, `banned wording in ${article.slug}`);

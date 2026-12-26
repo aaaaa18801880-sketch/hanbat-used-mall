@@ -303,15 +303,9 @@ h3 {
     letter-spacing: -0.014em;
     font-weight: 400;
     color: var(--banner-h1-top);
-    min-height: 2.5rem;
+    min-height: calc(1.58em * 2);
     word-break: keep-all;
     text-wrap: pretty;
-  }
-
-  @media (min-width: 640px) {
-    .hb-banner-subtitle {
-      min-height: 1.65rem;
-    }
   }
 
   .hb-intent-display {

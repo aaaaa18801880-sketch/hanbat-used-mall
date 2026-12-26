@@ -63,7 +63,7 @@ function GuideBoardStaticFallback() {
   );
 
   return (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:gap-7">
       {prioritized.slice(0, 12).map((article) => (
         <Link
           key={article.slug}
@@ -76,12 +76,12 @@ function GuideBoardStaticFallback() {
               src={article.thumbnailSrc}
               alt={article.thumbnailAlt}
               fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"
+              sizes="(max-width: 640px) 100vw, (max-width: 1440px) 48vw, 660px"
               baseQuality={85}
               className="object-cover object-center"
             />
           </div>
-          <div className="p-4 sm:p-5">
+          <div className="p-5 sm:p-6">
             <div className="flex items-center gap-1.5 text-hb-xs text-hb-text-muted">
               <span className="font-semibold text-hb-brand-text">
                 {article.category}

@@ -68,12 +68,12 @@ function GuideCard({
           {preScaled ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={preScaled.src760}
-              srcSet={`${preScaled.src400} 400w, ${preScaled.src760} 760w`}
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"
+              src={article.thumbnailSrc}
+              srcSet={`${preScaled.src400} 400w, ${preScaled.src760} 760w, ${article.thumbnailSrc} 1280w`}
+              sizes="(max-width: 640px) 100vw, (max-width: 1440px) 48vw, 660px"
               alt={article.thumbnailAlt}
-              width={760}
-              height={428}
+              width={1280}
+              height={720}
               loading={eager ? "eager" : "lazy"}
               decoding="async"
               referrerPolicy="no-referrer"
@@ -84,7 +84,7 @@ function GuideCard({
                 img.removeAttribute("srcset");
                 img.src = article.thumbnailSrc;
               }}
-              className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+              className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
             />
           ) : (
             <GuideThumbnailImage
@@ -92,9 +92,9 @@ function GuideCard({
               alt={article.thumbnailAlt}
               fill
               loading={eager ? "eager" : "lazy"}
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"
+              sizes="(max-width: 640px) 100vw, (max-width: 1440px) 48vw, 660px"
               baseQuality={85}
-              className="object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+              className="object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
             />
           )}
           {topRank && (
@@ -104,7 +104,7 @@ function GuideCard({
           )}
         </div>
 
-        <div className="flex flex-1 flex-col justify-between p-5">
+        <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-hb-xs text-hb-text-muted">
               <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
@@ -133,11 +133,11 @@ function GuideCard({
               )}
             </div>
 
-            <h2 className="mt-2 font-display text-hb-base sm:text-hb-lg font-bold leading-[1.38] tracking-[-0.02em] text-hb-ink break-keep [text-wrap:balance] transition-colors group-hover:text-hb-brand-text line-clamp-2">
+            <h2 className="mt-2.5 font-display text-hb-base sm:text-hb-xl font-bold leading-[1.36] tracking-[-0.025em] text-hb-ink break-keep [text-wrap:balance] transition-colors group-hover:text-hb-brand-text line-clamp-2">
               {article.title}
             </h2>
 
-            <p className="mt-2 line-clamp-2 text-hb-xs sm:text-hb-sm leading-[1.68] text-hb-text-secondary break-keep">
+            <p className="mt-2 line-clamp-2 text-hb-sm sm:text-hb-base leading-[1.68] text-hb-text-secondary break-keep">
               {article.summary}
             </p>
           </div>
@@ -536,14 +536,14 @@ export function GuideBoardClient({
           </div>
         ) : (
           <>
-            <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:gap-7">
               {pagedArticles.map((article, idx) => (
                 <GuideCard
                   key={article.slug}
                   article={article}
                   views={liveStats[article.slug]?.views ?? 0}
                   topRank={topRanks[article.slug]}
-                  eager={safePage === 1 && idx < 3}
+                  eager={safePage === 1 && idx < 2}
                 />
               ))}
             </ul>
