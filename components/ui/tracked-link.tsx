@@ -21,3 +21,24 @@ export function TrackedLink({
     />
   );
 }
+
+type TrackedExternalLinkProps = Omit<
+  React.ComponentPropsWithoutRef<"a">,
+  "onClick"
+> & {
+  eventName: AnalyticsEventName;
+  eventParams?: Parameters<typeof trackEvent>[1];
+};
+
+export function TrackedExternalLink({
+  eventName,
+  eventParams,
+  ...props
+}: TrackedExternalLinkProps) {
+  return (
+    <a
+      {...props}
+      onClick={() => trackEvent(eventName, eventParams)}
+    />
+  );
+}

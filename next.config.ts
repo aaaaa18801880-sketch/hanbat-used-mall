@@ -83,6 +83,25 @@ const nextConfig: NextConfig = {
     // Next.js 16 개발 경고 방지용 허용 quality 목록 (unoptimized 환경에서는 실제 변환 미수행)
     qualities: [70, 75, 80, 85, 90, 95, 100],
   },
+  async redirects() {
+    return [
+      {
+        source: "/guide/aircon-refrigerant-r32-r410a-r454b-guide",
+        destination: "/guide/aircon-refrigerant-r22-r410a-r32-guide",
+        permanent: true,
+      },
+      {
+        source: "/guide/aircon-refrigerant-recovery-and-leak-check",
+        destination: "/guide/aircon-removal-pump-down-piping",
+        permanent: true,
+      },
+      {
+        source: "/guide/aircon-refrigerant-recharge-cost-and-leak-first",
+        destination: "/guide/aircon-refrigerant-annual-recharge-myth",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

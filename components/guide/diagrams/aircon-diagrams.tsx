@@ -2226,3 +2226,135 @@ export function PipeInsulationThicknessDiagram() {
     </DiagramFigure>
   );
 }
+
+/* ------------------------------------------------------------------ */
+/*  67. 창문형·이동식 vs 벽걸이 에어컨 구조·소음·냉방효율 비교 도해        */
+/* ------------------------------------------------------------------ */
+export function WindowPortableVsWallAirconDiagram() {
+  return (
+    <DiagramFigure
+      title="창문형 · 이동식 vs 벽걸이 에어컨 구조·소음·냉방효율 비교"
+      caption="압축기(소음·열원)가 실내에 함께 있느냐 실외로 분리되어 있느냐에 따라 체감 소음과 실제 냉방 효율, 전기요금 차이가 크게 벌어집니다."
+      badgeLabel="구조 비교"
+    >
+      <div className="p-2 sm:p-3 grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="rounded-xl border border-hb-trust/35 bg-hb-trust-soft/30 p-4 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex h-6 items-center rounded-full bg-hb-trust px-2.5 text-hb-xs font-bold text-white">
+              벽걸이 (분리형)
+            </span>
+            <span className="font-mono text-hb-xs font-bold text-hb-trust tabular-nums">
+              효율 최상
+            </span>
+          </div>
+          <p className="text-hb-xs font-semibold text-hb-ink">
+            실내기·실외기 완전 분리 구조
+          </p>
+          <ul className="space-y-1.5 text-hb-xs text-hb-text-secondary leading-relaxed break-keep">
+            <li>· 압축기가 실외에 있어 실내 소음이 가장 적음</li>
+            <li>· 동일 평형 대비 냉방 속도와 에너지 효율 우수</li>
+            <li>· 벽 타공·실외기 거치 가능 시 장기·재판매 모두 유리</li>
+          </ul>
+        </div>
+
+        <div className="rounded-xl border border-hb-border bg-white p-4 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex h-6 items-center rounded-full bg-hb-canvas border border-hb-border px-2.5 text-hb-xs font-bold text-hb-ink">
+              창문형 (일체형)
+            </span>
+            <span className="font-mono text-hb-xs font-bold text-hb-brand-text tabular-nums">
+              타공 불가 대안
+            </span>
+          </div>
+          <p className="text-hb-xs font-semibold text-hb-ink">
+            창틀 거치 · 전면 냉기 / 후면 배기
+          </p>
+          <ul className="space-y-1.5 text-hb-xs text-hb-text-secondary leading-relaxed break-keep">
+            <li>· 벽 타공·실외기 공간 없을 때 설치·철거 간편</li>
+            <li>· 압축기가 창틀에 붙어 저주파·진동 소음 체감 있음</li>
+            <li>· 창문 틈 단열·결로 관리와 4~6평 소형 방 위주 권장</li>
+          </ul>
+        </div>
+
+        <div className="rounded-xl border border-hb-orange-border bg-hb-orange-subtle/40 p-4 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex h-6 items-center rounded-full bg-hb-orange px-2.5 text-hb-xs font-bold text-white">
+              이동식 (배기덕트)
+            </span>
+            <span className="font-mono text-hb-xs font-bold text-hb-brand-text tabular-nums">
+              임시·보조용
+            </span>
+          </div>
+          <p className="text-hb-xs font-semibold text-hb-ink">
+            실내 본체 + 창문 배기호스
+          </p>
+          <ul className="space-y-1.5 text-hb-xs text-hb-text-secondary leading-relaxed break-keep">
+            <li>· 단일 덕트 방식은 실내 공기를 빼내 더운 외기 유입(음압)</li>
+            <li>· 본체 소음과 배기호스 발열로 수면 방에는 부담 큼</li>
+            <li>· 창틀 설치마저 불가한 임시 작업실·보조 냉방용 적합</li>
+          </ul>
+        </div>
+      </div>
+    </DiagramFigure>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  71. 여름 첫 가동 전 에어컨 셀프 점검 & 쉰내 예방 5단계 도해             */
+/* ------------------------------------------------------------------ */
+export function SummerAirconPrecheckDiagram() {
+  const steps = [
+    {
+      no: "01",
+      title: "전원·차단기 확인",
+      desc: "전용 차단기를 올리고 플러그 먼지·리모컨 건전지를 점검합니다.",
+    },
+    {
+      no: "02",
+      title: "극세필터 세척·건조",
+      desc: "미지근한 물과 중성세제로 씻어 그늘에서 완전히 말린 뒤 끼웁니다.",
+    },
+    {
+      no: "03",
+      title: "18℃ 냉방 20분 테스트",
+      desc: "토출 바람이 확실히 차가운지, 배수호스로 물이 잘 빠지는지 확인합니다.",
+    },
+    {
+      no: "04",
+      title: "송풍 30~60분 건조",
+      desc: "냉방 직후 송풍(자동건조)으로 열교환기 습기를 날려 쉰내를 줄입니다.",
+    },
+    {
+      no: "05",
+      title: "실외기 통풍 확인",
+      desc: "실외기 앞 적치물을 치우고 방열 루버창을 완전히 열어둡니다.",
+    },
+  ];
+
+  return (
+    <DiagramFigure
+      title="5~6월 성수기 전 에어컨 셀프 점검 & 쉰내 줄이는 5단계"
+      caption="폭염 시작 뒤 고장을 발견하면 서비스센터와 설치 일정이 2~4주씩 밀립니다. 5~6월 중 20분 테스트로 이상 유무를 먼저 확인해 두세요."
+      badgeLabel="5단계 셀프 점검"
+    >
+      <div className="p-2 sm:p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+        {steps.map((step) => (
+          <div
+            key={step.no}
+            className="rounded-xl border border-hb-border bg-white p-3.5 space-y-1.5"
+          >
+            <span className="inline-flex h-6 items-center rounded-full bg-hb-canvas border border-hb-border px-2 font-mono text-hb-xs font-bold text-hb-brand-text tabular-nums">
+              STEP {step.no}
+            </span>
+            <p className="text-hb-sm font-bold text-hb-ink break-keep">
+              {step.title}
+            </p>
+            <p className="text-hb-xs text-hb-text-secondary leading-relaxed break-keep">
+              {step.desc}
+            </p>
+          </div>
+        ))}
+      </div>
+    </DiagramFigure>
+  );
+}

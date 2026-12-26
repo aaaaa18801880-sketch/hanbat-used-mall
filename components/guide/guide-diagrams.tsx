@@ -25,6 +25,8 @@ import {
   ThinVsStandardCopperPipeDiagram,
   AirconPipeLengthProfileDiagram,
   PipeInsulationThicknessDiagram,
+  WindowPortableVsWallAirconDiagram,
+  SummerAirconPrecheckDiagram,
 } from "./diagrams/aircon-diagrams";
 import {
   ApplianceNameplateLifespanDiagram,
@@ -47,6 +49,8 @@ import {
   WastePickupVsBuybackDiagram,
   WattAmpSpecBreakdownDiagram,
   AmpOutletLoadBarDiagram,
+  OneRoomApplianceSetDiagram,
+  UsedApplianceTaxInvoiceDiagram,
 } from "./diagrams/electrical-ops-diagrams";
 import {
   AirVsWaterCooledDiagram,
@@ -72,6 +76,7 @@ import {
   WasherTubInspectionDiagram,
   WaterHeaterInstantVsStorageDiagram,
   WinterKitchenFreezeCareDiagram,
+  DeliveryDayInstallChecklistDiagram,
 } from "./diagrams/home-kitchen-diagrams";
 
 export type GuideDiagramId =
@@ -141,7 +146,12 @@ export type GuideDiagramId =
   | "aircon-pipe-length-profile"
   | "aircon-insulation-condensation"
   | "watt-amp-spec-breakdown"
-  | "amp-outlet-load-bar";
+  | "amp-outlet-load-bar"
+  | "one-room-appliance-set-budget"
+  | "window-portable-vs-wall-aircon"
+  | "used-appliance-tax-invoice-flow"
+  | "summer-aircon-precheck-steps"
+  | "delivery-day-install-checklist";
 
 export function GuideSectionDiagram({ id }: { id: GuideDiagramId }) {
   switch (id) {
@@ -279,5 +289,15 @@ export function GuideSectionDiagram({ id }: { id: GuideDiagramId }) {
       return <WattAmpSpecBreakdownDiagram />;
     case "amp-outlet-load-bar":
       return <AmpOutletLoadBarDiagram />;
+    case "one-room-appliance-set-budget":
+      return <OneRoomApplianceSetDiagram />;
+    case "window-portable-vs-wall-aircon":
+      return <WindowPortableVsWallAirconDiagram />;
+    case "used-appliance-tax-invoice-flow":
+      return <UsedApplianceTaxInvoiceDiagram />;
+    case "summer-aircon-precheck-steps":
+      return <SummerAirconPrecheckDiagram />;
+    case "delivery-day-install-checklist":
+      return <DeliveryDayInstallChecklistDiagram />;
   }
 }

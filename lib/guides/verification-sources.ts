@@ -464,7 +464,7 @@ export const GUIDE_VERIFICATION_BY_SLUG: Record<string, InfoGuideVerification> =
       "전기 안전과 위생 기준은 KESCO·관계 지침 기준이며, 식당 현장 설치 전 체크 순서는 매장 납품 경험입니다.",
   },
   "aircon-refrigerant-annual-recharge-myth": {
-    verifiedAt: VERIFIED_DATE,
+    verifiedAt: "2026-12-26",
     contentTypes: ["공식자료 기반", "현장사례 기반"],
     riskLevel: "안전·법률 정보 (권장 재검토 3개월)",
     primarySources: [
@@ -476,6 +476,13 @@ export const GUIDE_VERIFICATION_BY_SLUG: Record<string, InfoGuideVerification> =
         usedFor: "정상 밀폐 배관에서는 냉매가 소모되지 않으며 부족 시 누설 점검이 우선임 확인",
       },
       {
+        org: "대한설비공학회(SAREK) · 한국소비자원",
+        title: "밀폐 냉매 회로 기밀(질소 압력) 테스트 및 냉매 재충전 소비자분쟁 예방 가이드",
+        url: URLS.KCA,
+        date: "학술 · 소비자 안내",
+        usedFor: "단순 반복 보충 대신 플레어 너트·서비스 밸브 누설 수리 후 명판 정량 충전 원칙 확인",
+      },
+      {
         org: "국가법령정보센터 · 환경부",
         title: "대기환경보전법 및 고압가스 안전관리 관련 냉매 회수·누출 관리 안내",
         url: URLS.LAW,
@@ -484,7 +491,7 @@ export const GUIDE_VERIFICATION_BY_SLUG: Record<string, InfoGuideVerification> =
       },
     ],
     fieldNote:
-      "밀폐 순환·법적 관리 원칙은 제조사 FAQ와 환경 법령 기준이며, 주요 3대 누설 부위(연결 나사·용접부·코일)는 수리 현장 사례입니다.",
+      "밀폐 순환·법적 관리 원칙과 소비자 안내 기준은 제조사 FAQ·소비자원·법령에 근거하며, 플레어 너트 기름 얼룩 등 3대 누설 부위는 수리 현장 사례입니다.",
   },
   "aircon-pyeong-sizing-cafe-restaurant": {
     verifiedAt: VERIFIED_DATE,
@@ -945,16 +952,23 @@ export const GUIDE_VERIFICATION_BY_SLUG: Record<string, InfoGuideVerification> =
       "화재 예방 수칙과 고압 차단 원리는 소방청·소비자원 공식 자료 기준이며, 전동 자동 루버창 고착 점검 팁은 현장 설치 경험입니다.",
   },
   "aircon-removal-pump-down-piping": {
-    verifiedAt: VERIFIED_DATE,
+    verifiedAt: "2026-12-26",
     contentTypes: ["공식자료 기반", "현장사례 기반"],
     riskLevel: "기술·성능 정보 (권장 재검토 6개월)",
     primarySources: [
       {
         org: "삼성전자서비스 · LG전자서비스",
-        title: "에어컨 철거·이전설치 시 냉매 회수(펌프다운) 및 배관 끝단 밀폐 안내",
+        title: "에어컨 철거·이전설치 시 냉매 회수(펌프다운), 진공 작업 및 배관 끝단 밀폐 안내",
         url: URLS.SAMSUNG,
         date: "공식 서비스 기준",
         usedFor: "펌프다운 미실시 및 배관 습기·이물질 유입 시 냉동오일 변질·압축기 소손 → 시공 과실 유상 판정 기준 확인",
+      },
+      {
+        org: "국가법령정보센터 · 대기환경보전법",
+        title: "공조용 냉매회수 및 대기 방출 억제 적정 처리 기준",
+        url: URLS.LAW,
+        date: "현행 법령 기준",
+        usedFor: "에어컨 철거·이전 시 냉매 대기 방출 억제 및 회수 관리 필요성 확인",
       },
       {
         org: "한국소비자원",
@@ -965,7 +979,7 @@ export const GUIDE_VERIFICATION_BY_SLUG: Record<string, InfoGuideVerification> =
       },
     ],
     fieldNote:
-      "시공 과실 판정과 분쟁 구제 절차는 제조사·한국소비자원 기준이며, 철거 전 정상 작동 영상 촬영 및 매입 연계 방식은 매장 실무 기준입니다.",
+      "시공 과실 판정, 냉매 회수 원칙 및 분쟁 구제 절차는 제조사·관계 법령·한국소비자원 기준이며, 철거 전 정상 작동 영상 촬영 및 매입 연계 방식은 매장 실무 기준입니다.",
   },
   "wash-tower-all-in-one-vs-separate-cleaning": {
     verifiedAt: VERIFIED_DATE,
@@ -1267,7 +1281,7 @@ export const GUIDE_VERIFICATION_BY_SLUG: Record<string, InfoGuideVerification> =
       "품목별 부품 보유기간·기산점 기준은 공정위 소비자분쟁해결기준 공식 고시에 따르며, 실내·외기 혼합 연식 대조와 명판 기반 매입 상담은 매장 실무 경험입니다.",
   },
   "aircon-refrigerant-r22-r410a-r32-guide": {
-    verifiedAt: VERIFIED_DATE,
+    verifiedAt: "2026-12-26",
     contentTypes: ["공식자료 기반", "현장사례 기반"],
     riskLevel: "안전·법률 정보 (권장 재검토 3개월)",
     primarySources: [
@@ -1276,18 +1290,18 @@ export const GUIDE_VERIFICATION_BY_SLUG: Record<string, InfoGuideVerification> =
         title: "오존층 보호를 위한 특정물질의 제조규제 등에 관한 법률 및 키갈리 개정서 HFC 단계적 감축 안내",
         url: URLS.LAW,
         date: "현행 법령 기준",
-        usedFor: "R-22(HCFC) 생산·수입 전면 금지 및 R-410A(GWP 2,088) 단계 감축, 저GWP(R-32 GWP 675) 전환 배경 확인",
+        usedFor: "R-22(HCFC) 생산·수입 전면 금지 및 한국 2024년 동결·2029년 10%·2035년 30%·2045년 80% 감축 로드맵 확인",
       },
       {
-        org: "국가기술표준원 · 냉동공조 안전기준",
-        title: "R-32 약가연성(A2L) 냉매 에어컨 안전기준 및 혼합 충전·용접 화기 주의사항",
-        url: URLS.KATS,
-        date: "공식 안전 기준",
-        usedFor: "R-32의 A2L 약가연성 등급 특성, 타 냉매(R-410A 등) 혼합 금지, R-410A 50:50 혼합 냉매의 진공 후 액상 정량 충전 원리 확인",
+        org: "ASHRAE · 국가기술표준원",
+        title: "냉매 종류(R-22 · R-410A · R-32 · R-454B) GWP 및 A2L 약가연성 안전기준",
+        url: URLS.ASHRAE,
+        date: "국제 · 국가 표준",
+        usedFor: "R-32(GWP 675)·R-454B(GWP 466) A2L 약가연성 등급, 오일 비호환성 및 타 냉매 혼용 금지 원칙 확인",
       },
     ],
     fieldNote:
-      "냉매별 ODP·GWP와 규제 및 A2L 안전 등급은 관계 법령·표준에 기반하며, R-22 단종 모델의 중고 수리 한계 사례는 매장 현장 점검 경험입니다.",
+      "냉매별 ODP·GWP와 키갈리 감축 일정·A2L 안전 등급은 관계 법령·ASHRAE·국가표준에 기반하며, R-22 단종 모델의 중고 수리 한계 사례는 매장 현장 점검 경험입니다.",
   },
   "commercial-fryer-gas-vs-electric-k-class": {
     verifiedAt: VERIFIED_DATE,
@@ -1542,74 +1556,74 @@ export const GUIDE_VERIFICATION_BY_SLUG: Record<string, InfoGuideVerification> =
     fieldNote:
       "개별 보온 및 결로 방지 원리는 설비공학회·제조사 지침 기반이며, 일반 PVC 테이프 경화 후 벽지·천장 젖음 민원 사례는 매장 점검·재시공 경험입니다.",
   },
-  "aircon-refrigerant-r32-r410a-r454b-guide": {
-    verifiedAt: "2026-11-20",
+  "one-room-used-appliance-set-guide": {
+    verifiedAt: "2026-12-26",
     contentTypes: ["공식자료 기반", "현장사례 기반"],
-    riskLevel: "기술·성능 정보 (권장 재검토 6개월)",
+    riskLevel: "일반 정보 (권장 재검토 12개월)",
     primarySources: [
-      {
-        org: "환경부 · 국가법령정보센터",
-        title: "오존층 보호를 위한 특정물질의 제조규제 등에 관한 법률 및 키갈리 개정서 HFC 단계별 감축 일정",
-        url: URLS.LAW,
-        date: "현행 법령 기준",
-        usedFor: "한국의 2024년 동결, 2029년 10% 감축, 2045년 80% 감축 등 HFC 냉매 관리 흐름 확인",
-      },
-      {
-        org: "ASHRAE · 삼성·LG전자 서비스 기술자료",
-        title: "냉매 종류(R-22 · R-410A · R-32 · R-454B) GWP 및 실외기 명판 표기 기준",
-        url: URLS.ASHRAE,
-        date: "공식 기술 기준",
-        usedFor: "냉매 세대별 지구온난화지수(GWP), 오일 비호환성 및 동일 냉매 정량 보충 원칙 확인",
-      },
-    ],
-    fieldNote:
-      "국제·국내 HFC 감축 로드맵과 GWP 기준은 환경부·법령 및 ASHRAE/제조사 자료에 근거하며, 중고 에어컨 입고·명판 판독 판단은 매장 점검 경험입니다.",
-  },
-  "aircon-refrigerant-recovery-and-leak-check": {
-    verifiedAt: "2026-11-20",
-    contentTypes: ["공식자료 기반", "현장사례 기반"],
-    riskLevel: "기술·성능 정보 (권장 재검토 6개월)",
-    primarySources: [
-      {
-        org: "국가법령정보센터 · 대기환경보전법",
-        title: "공조용 냉매회수 및 적정 처리 기준",
-        url: URLS.LAW,
-        date: "현행 법령 기준",
-        usedFor: "에어컨 철거·이전 시 냉매 대기 방출 억제 및 회수 관리 필요성 확인",
-      },
-      {
-        org: "삼성전자 · LG전자 설치 지침",
-        title: "이전·철거 시 펌프다운(Pump Down), 진공 작업 및 누설 점검 절차",
-        url: URLS.LG,
-        date: "공식 설치 기준",
-        usedFor: "액관·가스관 순차 폐쇄, 배관 내 수분·공기 진공 제거 및 콤프레샤 보호 원칙 확인",
-      },
-    ],
-    fieldNote:
-      "냉매 회수 법령 기준과 펌프다운·진공 절차는 관계 법령 및 제조사 매뉴얼에 따르며, 매입 철거·출고 압력 점검 사례는 매장 현장 실무 경험입니다.",
-  },
-  "aircon-refrigerant-recharge-cost-and-leak-first": {
-    verifiedAt: "2026-11-20",
-    contentTypes: ["공식자료 기반", "현장사례 기반"],
-    riskLevel: "기술·성능 정보 (권장 재검토 6개월)",
-    primarySources: [
-      {
-        org: "대한설비공학회(SAREK) · 제조사 설치 지침",
-        title: "밀폐 냉매 회로 원리 및 플레어 접속부·밸브 기밀(질소 압력) 테스트",
-        url: URLS.SAREK,
-        date: "설비 기술 기준",
-        usedFor: "정상 배관 비소모 원칙 및 냉매 부족 시 누설 원인 수리 우선 기준 확인",
-      },
       {
         org: "공정거래위원회 · 한국소비자원",
-        title: "에어컨 냉방 불량·냉매 재충전 관련 소비자분쟁 예방 가이드",
+        title: "소비자분쟁해결기준 (가전제품 품질보증기간·부품보유기간 및 중고거래 소비자 유의사항)",
         url: URLS.KCA,
-        date: "소비자 안내",
-        usedFor: "원인 수리 없는 반복 보충 방지 및 명판 정량 충전 원칙 확인",
+        date: "현행 고시 기준",
+        usedFor: "가전 품목별 부품보유기간 및 개인 직거래 대비 사업자 보증·증빙 기준 확인",
+      },
+      {
+        org: "한국에너지공단(KEA)",
+        title: "가정용 냉장고·세탁기·에어컨 효율관리기자재 용량별 소비전력량 안내",
+        url: URLS.KEA_EEP,
+        date: "공식 효율 기준",
+        usedFor: "1인·2인 가구 적정 용량 선정과 인버터·효율 선택 기준 확인",
       },
     ],
     fieldNote:
-      "밀폐 회로·누설 탐지 기준은 설비공학회·제조사·소비자원 기준이며, 플레어 너트 오일 비침 등 현장 고장 사례는 매장 A/S 경험입니다.",
+      "보증·효율 기준은 공정위·한국에너지공단 공개 자료에 근거하며, 원룸·신혼 세트 용량 조합과 합배송 반입 폭 실측 기준은 매장 배송 실무 경험입니다.",
+  },
+  "window-portable-vs-wall-aircon": {
+    verifiedAt: "2026-12-26",
+    contentTypes: ["공식자료 기반", "현장사례 기반"],
+    riskLevel: "기술·성능 정보 (권장 재검토 6개월)",
+    primarySources: [
+      {
+        org: "한국소비자원",
+        title: "창문형·벽걸이 에어컨 냉방성능·소음·소비전력 품질 비교 시험 결과",
+        url: URLS.KCA,
+        date: "소비자 비교 정보",
+        usedFor: "창문형 일체형과 벽걸이 분리형 에어컨의 실내 소음·냉방속도·효율 차이 확인",
+      },
+      {
+        org: "삼성전자 · LG전자 고객지원",
+        title: "창문형·이동식·벽걸이 에어컨 설치 환경(창틀 규격·배기덕트·배수) 안내",
+        url: URLS.LG,
+        date: "공식 설치 가이드",
+        usedFor: "창틀 미닫이 규격, 단일 배기호스 열손실 및 벽걸이 타공·드레인 배수 구조 확인",
+      },
+    ],
+    fieldNote:
+      "소음·냉방 성능과 설치 규격은 한국소비자원·제조사 안내 기준이며, 전·월세 기존 타공 구멍 활용 및 중고 재판매 수요 차이는 매장 현장 상담 경험입니다.",
+  },
+  "used-appliance-tax-invoice-vat-guide": {
+    verifiedAt: "2026-12-26",
+    contentTypes: ["공식자료 기반", "현장사례 기반"],
+    riskLevel: "안전·법률 정보 (권장 재검토 3개월)",
+    primarySources: [
+      {
+        org: "국세청 · 국가법령정보센터",
+        title: "부가가치세법 제38조·제39조 (매입세액 공제 및 사업자등록 전 대표자 주민번호 발급분 공제 특례)",
+        url: URLS.NTS,
+        date: "현행 법령 기준",
+        usedFor: "일반과세자 부가세 10% 매입세액 공제 요건 및 과세기간 종료 후 20일 이내 사업자등록 특례 확인",
+      },
+      {
+        org: "국세청 홈택스",
+        title: "전자세금계산서 발급·적격증빙(지출증빙 현금영수증·사업자카드) 및 간이과세자 매입세액 공제 안내",
+        url: URLS.NTS,
+        date: "공식 세정 안내",
+        usedFor: "개인 직거래 대비 과세사업자 적격증빙 효력 및 간이과세자·일반과세자 공제 차이 확인",
+      },
+    ],
+    fieldNote:
+      "세법·증빙 규정은 국세청·부가가치세법 기준이며 개별 사업자의 환급·감가상각 적용은 세무사 확인이 필요합니다. 업소용 다품목 전자세금계산서 발행 흐름은 매장 정산 실무입니다.",
   },
   "commercial-aircon-refrigerant-management-guide": {
     verifiedAt: "2026-11-20",
@@ -1656,6 +1670,52 @@ export const GUIDE_VERIFICATION_BY_SLUG: Record<string, InfoGuideVerification> =
     ],
     fieldNote:
       "전력·전류·멀티탭 16A 안전 기준과 kWh 계산 원리는 국가표준·KESCO·한전 기준이며, 18평 스탠드(2,250W · 10.3A)와 업소용 설비의 분전함 확인 사례는 매장 설치 현장 경험입니다.",
+  },
+  "summer-aircon-precheck-and-odor-guide": {
+    verifiedAt: "2026-12-26",
+    contentTypes: ["공식자료 기반", "현장사례 기반"],
+    riskLevel: "기술·성능 정보 (권장 재검토 6개월)",
+    primarySources: [
+      {
+        org: "삼성전자 · LG전자 고객지원",
+        title: "여름철 에어컨 사전 점검 방법(필터 세척·18℃ 냉방 테스트·송풍 건조 및 실외기 통풍)",
+        url: URLS.SAMSUNG,
+        date: "공식 사전 점검 안내",
+        usedFor: "성수기 이전 자가 점검 5단계, 쉰내 예방을 위한 송풍 건조 원리 및 세정제 주의사항 확인",
+      },
+      {
+        org: "소방청 · 한국소비자원",
+        title: "여름철 에어컨 실외기 화재 예방 및 성수기 수리·설치 소비자 주의사항",
+        url: URLS.NFA,
+        date: "공식 안전 안내",
+        usedFor: "실외기실 루버창 개방·적치물 제거 안전 수칙 및 비수기 사전 점검 권장 배경 확인",
+      },
+    ],
+    fieldNote:
+      "사전 점검 절차와 실외기 안전 수칙은 제조사·소방청 기준이며, 노후 정속형 고장 시 수리비 대비 교체 판단 기준은 매장 상담 현장 경험입니다.",
+  },
+  "used-appliance-delivery-day-checklist": {
+    verifiedAt: "2026-12-26",
+    contentTypes: ["공식자료 기반", "현장사례 기반"],
+    riskLevel: "일반 정보 (권장 재검토 12개월)",
+    primarySources: [
+      {
+        org: "삼성전자 · LG전자 고객지원",
+        title: "냉장고 설치 시 방열 간격·이동 후 전원 투입 대기 및 세탁기 수평·급배수 점검 가이드",
+        url: URLS.LG,
+        date: "공식 사용설명서 기준",
+        usedFor: "냉장고 뒷벽 방열 여유, 운반 후 전원 대기·초기 냉기 형성 시간 및 세탁기 수평·누수 확인 기준",
+      },
+      {
+        org: "한국소비자원",
+        title: "대형 가전 배송·설치 시 반입 동선 확인 및 소비자 피해 예방 안내",
+        url: URLS.KCA,
+        date: "소비자 안내",
+        usedFor: "배송 당일 출입구·기존 가전 정리·보증 확인을 통한 분쟁 예방 절차 확인",
+      },
+    ],
+    fieldNote:
+      "방열 간격·초기 냉각·급배수 기준은 제조사 사용설명서 기준이며, 당일 4단계 현장 점검 순서와 기존 가전 동시 정리 요령은 매장 직배송 실무 경험입니다.",
   },
 };
 

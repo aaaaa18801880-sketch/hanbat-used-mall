@@ -35,6 +35,7 @@ import {
   INFO_GUIDE_CATEGORY_LIST,
   getInfoGuideBySlug,
   getGuideCommerceBridge,
+  getRelatedInfoGuides,
   sortGuidesByPriority,
   toGuideBoardSummary,
 } from "../lib/info-guides";
@@ -180,8 +181,8 @@ describe("lib/site 도메인 파서·검증·SSOT 테스트", () => {
 });
 
 describe("정보 가이드 데이터 및 계산기 브릿지 무결성 테스트", () => {
-  it("70개 가이드의 번호와 slug가 모두 고유하고 순차적이다", () => {
-    assert.equal(INFO_GUIDE_ARTICLES.length, 70);
+  it("72개 가이드의 번호와 slug가 모두 고유하고 순차적이다", () => {
+    assert.equal(INFO_GUIDE_ARTICLES.length, 72);
     assert.equal(INFO_GUIDE_CATEGORY_LIST.length, 6);
     const activeCategories = new Set<string>(
       INFO_GUIDE_CATEGORY_LIST.filter((c) => c !== "전체")
@@ -226,7 +227,7 @@ describe("정보 가이드 데이터 및 계산기 브릿지 무결성 테스트
         `소비자 가독성 위배 문구 발견: #${article.number} ${article.slug}`
       );
 
-      // 모든 70편은 최소 1개 이상의 비교표와 시각 다이어그램, 그리고 유효한 내부 링크를 유지해야 한다
+      // 모든 72편은 최소 1개 이상의 비교표와 시각 다이어그램, 그리고 유효한 내부 링크를 유지해야 한다
       assert.ok(
         article.sections.some((sec) => Boolean(sec.table)),
         `비교표(table) 누락: #${article.number} ${article.slug}`
@@ -294,8 +295,8 @@ describe("정보 가이드 데이터 및 계산기 브릿지 무결성 테스트
       }
     }
 
-    assert.equal(tier1Count, 35);
-    assert.equal(tier2Count, 35);
+    assert.equal(tier1Count, 38);
+    assert.equal(tier2Count, 34);
     assert.equal(tier1Count + tier2Count, INFO_GUIDE_ARTICLES.length);
 
     const sorted = sortGuidesByPriority(INFO_GUIDE_ARTICLES);
@@ -323,6 +324,26 @@ describe("정보 가이드 데이터 및 계산기 브릿지 무결성 테스트
 
     assert.equal(sorted[0]?.slug, "appliance-buyback-no-deduction-guide");
     assert.equal(sorted[1]?.slug, "why-used-over-new-and-store-over-p2p");
+  });
+
+  it("가이드별 최신 updatedAt이 유지되고 관련 글 추천이 앞번호에 쏠리지 않는다", () => {
+    const newSetGuide = getInfoGuideBySlug("one-room-used-appliance-set-guide");
+    assert.ok(newSetGuide);
+    assert.equal(newSetGuide.updatedAt, "2026-12-26");
+
+    const refrigerantGuide = getInfoGuideBySlug("aircon-refrigerant-r22-r410a-r32-guide");
+    const windowGuide = getInfoGuideBySlug("window-portable-vs-wall-aircon");
+    assert.ok(refrigerantGuide && windowGuide);
+
+    const refRelated = getRelatedInfoGuides(refrigerantGuide, 3).map((a) => a.slug);
+    const winRelated = getRelatedInfoGuides(windowGuide, 3).map((a) => a.slug);
+    assert.equal(refRelated.length, 3);
+    assert.equal(winRelated.length, 3);
+    assert.notDeepEqual(
+      refRelated,
+      winRelated,
+      "같은 카테고리 내 서로 다른 주제의 글은 주제 유사도 기반의 서로 다른 관련 글을 추천해야 합니다."
+    );
   });
 
   it("가이드 조회수 및 도움됐어요 가중치와 인기 TOP 3 산출이 정확하다", () => {

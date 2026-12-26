@@ -2070,3 +2070,138 @@ export function AmpOutletLoadBarDiagram() {
     </DiagramFigure>
   );
 }
+
+export function OneRoomApplianceSetDiagram() {
+  return (
+    <DiagramFigure
+      title="1인 원룸·자취 vs 2인 신혼 중고가전 풀세트 용량·예산 구성 비교"
+      caption="가전 3~4종을 따로 직거래하면 배송비와 설치 일정이 각각 듭니다. 공간 크기에 맞는 표준 용량을 한 번에 묶어 반입하면 예산과 일정을 크게 줄일 수 있습니다."
+      badgeLabel="세트 구성 비교"
+    >
+      <div className="p-2 sm:p-3 grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <div className="rounded-xl border border-hb-border bg-white p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex h-6 items-center rounded-full bg-hb-canvas border border-hb-border px-2.5 text-hb-xs font-bold text-hb-ink">
+              1인 원룸 · 자취 표준 세트
+            </span>
+            <span className="font-mono text-hb-xs font-bold text-hb-brand-text tabular-nums">
+              5~8평 기준
+            </span>
+          </div>
+          <ul className="space-y-2 text-hb-xs text-hb-text-secondary">
+            <li className="flex items-center justify-between gap-2 border-b border-hb-border/70 pb-1.5">
+              <span className="font-semibold text-hb-ink">냉장고</span>
+              <span className="tabular-nums">150 ~ 320L (2도어 일반형)</span>
+            </li>
+            <li className="flex items-center justify-between gap-2 border-b border-hb-border/70 pb-1.5">
+              <span className="font-semibold text-hb-ink">세탁기</span>
+              <span className="tabular-nums">10 ~ 15kg (통돌이 · 소형 드럼)</span>
+            </li>
+            <li className="flex items-center justify-between gap-2 border-b border-hb-border/70 pb-1.5">
+              <span className="font-semibold text-hb-ink">에어컨</span>
+              <span className="tabular-nums">6 ~ 7평형 벽걸이 인버터</span>
+            </li>
+            <li className="flex items-center justify-between gap-2">
+              <span className="font-semibold text-hb-ink">보조 가전</span>
+              <span className="tabular-nums">전자레인지 · 32~43인치 TV</span>
+            </li>
+          </ul>
+          <p className="rounded-lg bg-hb-canvas px-3 py-2 text-hb-xs text-hb-text-secondary leading-relaxed break-keep">
+            현관·베란다 폭이 좁은 원룸이 많아 <strong className="text-hb-ink">가로 60cm 안팎</strong> 슬림 규격과 1회 합배송 조합이 유리합니다.
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-hb-trust/30 bg-hb-trust-soft/30 p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex h-6 items-center rounded-full bg-hb-trust px-2.5 text-hb-xs font-bold text-white">
+              2인 신혼 · 투룸 실속 세트
+            </span>
+            <span className="font-mono text-hb-xs font-bold text-hb-trust tabular-nums">
+              15~25평 기준
+            </span>
+          </div>
+          <ul className="space-y-2 text-hb-xs text-hb-text-secondary">
+            <li className="flex items-center justify-between gap-2 border-b border-hb-border/70 pb-1.5">
+              <span className="font-semibold text-hb-ink">냉장고</span>
+              <span className="tabular-nums">500 ~ 820L (양문형 · 4도어)</span>
+            </li>
+            <li className="flex items-center justify-between gap-2 border-b border-hb-border/70 pb-1.5">
+              <span className="font-semibold text-hb-ink">세탁 · 건조</span>
+              <span className="tabular-nums">15 ~ 21kg 드럼 + 히트펌프 건조기</span>
+            </li>
+            <li className="flex items-center justify-between gap-2 border-b border-hb-border/70 pb-1.5">
+              <span className="font-semibold text-hb-ink">에어컨</span>
+              <span className="tabular-nums">16 ~ 18평 스탠드 또는 2in1</span>
+            </li>
+            <li className="flex items-center justify-between gap-2">
+              <span className="font-semibold text-hb-ink">보조 가전</span>
+              <span className="tabular-nums">55~65인치 TV · 스탠드 김치냉장고</span>
+            </li>
+          </ul>
+          <p className="rounded-lg bg-white border border-hb-trust/25 px-3 py-2 text-hb-xs text-hb-text-secondary leading-relaxed break-keep">
+            신품 대비 <strong className="text-hb-ink">40~60% 예산 절감</strong>이 가능하며, 연식 3~6년 이내 대기업 표준 모델이 향후 재판매에도 유리합니다.
+          </p>
+        </div>
+      </div>
+    </DiagramFigure>
+  );
+}
+
+export function UsedApplianceTaxInvoiceDiagram() {
+  return (
+    <DiagramFigure
+      title="개인 직거래 vs 사업자 매장(전자세금계산서) 창업 가전 세무 증빙 비교"
+      caption="창업 초기 업소용 주방설비와 에어컨은 금액이 커서 적격증빙 여부에 따라 부가세 10% 매입세액 공제와 종합소득세·법인세 경비 처리가 크게 달라집니다."
+      badgeLabel="세무 증빙 구조"
+    >
+      <div className="p-2 sm:p-3 space-y-3.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div className="rounded-xl border border-hb-orange-border bg-hb-orange-subtle/40 p-4 space-y-2.5">
+            <span className="inline-flex h-6 items-center rounded-full bg-hb-orange px-2.5 text-hb-xs font-bold text-white">
+              개인 간 직거래 (비사업자)
+            </span>
+            <ul className="space-y-1.5 text-hb-xs text-hb-text-secondary leading-relaxed break-keep">
+              <li>· 세금계산서 · 현금영수증 발행 불가</li>
+              <li>· 부가가치세 10% 매입세액 공제 불가</li>
+              <li>· 3만 원 초과 거래 시 적격증빙 미비로 경비 입증 부담</li>
+            </ul>
+          </div>
+
+          <div className="rounded-xl border border-hb-trust/35 bg-hb-trust-soft/40 p-4 space-y-2.5">
+            <span className="inline-flex h-6 items-center rounded-full bg-hb-trust px-2.5 text-hb-xs font-bold text-white">
+              중고가전 전문 매장 (과세사업자)
+            </span>
+            <ul className="space-y-1.5 text-hb-xs text-hb-text-secondary leading-relaxed break-keep">
+              <li>· 국세청 홈택스 전자세금계산서 · 법인카드 · 지출증빙 영수증 발행</li>
+              <li>· 일반과세자 기준 부가세 10% 매입세액 환급·공제 대상</li>
+              <li>· 창업 설비 자산·경비 처리 및 A/S 보증 증빙 동시 확보</li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-hb-border bg-hb-canvas p-3.5">
+          <p className="text-hb-xs font-bold text-hb-ink mb-2">
+            사업자등록증 나오기 전 장비를 먼저 사야 할 때 (부가가치세법 제39조 실무 흐름)
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-hb-xs">
+            <div className="rounded-lg bg-white border border-hb-border px-3 py-2">
+              <span className="font-mono font-bold text-hb-brand-text">STEP 01</span>
+              <p className="mt-0.5 font-semibold text-hb-ink">대표자 주민번호로 발급</p>
+              <p className="text-hb-text-muted break-keep">매장 결제 시 대표자 주민등록번호로 세금계산서 요청</p>
+            </div>
+            <div className="rounded-lg bg-white border border-hb-border px-3 py-2">
+              <span className="font-mono font-bold text-hb-brand-text">STEP 02</span>
+              <p className="mt-0.5 font-semibold text-hb-ink">기한 내 사업자등록</p>
+              <p className="text-hb-text-muted break-keep">공급시기 속한 과세기간 종료 후 20일 이내 등록 신청</p>
+            </div>
+            <div className="rounded-lg bg-white border border-hb-border px-3 py-2">
+              <span className="font-mono font-bold text-hb-trust">STEP 03</span>
+              <p className="mt-0.5 font-semibold text-hb-ink">부가세 신고 시 공제</p>
+              <p className="text-hb-text-muted break-keep">홈택스 매입세액 공제 · 조기환급 대상 반영(세무사 확인)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </DiagramFigure>
+  );
+}

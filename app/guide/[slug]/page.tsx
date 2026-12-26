@@ -52,8 +52,12 @@ import { getGuideConversionContext } from "../../../lib/guides/conversion";
 import { GuideShareButton } from "../../../components/guide/guide-share-button";
 import { GuideThumbnailImage } from "../../../components/guide/guide-thumbnail-image";
 import { GuideReadingProgress } from "../../../components/guide/guide-reading-progress";
+import {
+  TrackedExternalLink,
+  TrackedLink,
+} from "../../../components/ui/tracked-link";
 
-// 70편 정적 가이드의 시간 기반 ISR Write 폭증 방지를 위해 12시간 주기로 완화
+// 72편 정적 가이드의 시간 기반 ISR Write 폭증 방지를 위해 12시간 주기로 완화
 export const revalidate = 43200;
 
 export function generateStaticParams() {
@@ -159,6 +163,7 @@ export default async function GuideDetailPage({
   const articleTopRank = topRanks[article.slug];
   const canonicalUrl = `${STORE.url}/guide/${article.slug}`;
   const articleImageUrl = `${STORE.url}${resolvedThumb.src}`;
+  const metaDescription = buildGuideMetaDescription(article);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -166,7 +171,7 @@ export default async function GuideDetailPage({
       {
         "@type": "Article",
         headline: article.title,
-        description: article.summary,
+        description: metaDescription,
         keywords: article.keywords.join(", "),
         image: [articleImageUrl],
         datePublished: article.updatedAt,
@@ -500,6 +505,63 @@ export default async function GuideDetailPage({
                       </ul>
                     </div>
                   )}
+
+                  {/* 본문 중간 맥락 전환 바 (1번 섹션 직후 핵심 해답 확인 시점에 저피로 1행 행동 연결) */}
+                  {sectionIdx === 0 && article.sections.length >= 2 && (
+                    <aside
+                      aria-label="관련 상담 및 매물 바로가기"
+                      className="mt-2 rounded-xl border border-hb-border bg-hb-canvas/85 px-4 py-4 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
+                    >
+                      <div className="space-y-0.5 min-w-0">
+                        <p className="text-hb-sm font-bold text-hb-ink leading-snug break-keep">
+                          {conversion.midBarTitle}
+                        </p>
+                        <p className="text-hb-xs text-hb-text-secondary leading-relaxed break-keep">
+                          {conversion.midBarDesc}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        <TrackedLink
+                          href={conversion.midBarActionHref}
+                          eventName={
+                            conversion.intent === "sell"
+                              ? "begin_buyback_inquiry"
+                              : conversion.midBarActionHref.includes("type=bulk")
+                              ? "begin_bulk_inquiry"
+                              : "begin_buy_inquiry"
+                          }
+                          eventParams={{
+                            location: "guide_mid_bar",
+                            slug: article.slug,
+                            category: article.category,
+                          }}
+                          className={`min-h-[40px] rounded-full px-4 py-2 text-hb-xs sm:text-hb-sm whitespace-nowrap [touch-action:manipulation] ${
+                            conversion.intent === "sell"
+                              ? "hb-btn-accent"
+                              : "hb-btn-primary"
+                          }`}
+                        >
+                          <span>{conversion.midBarActionLabel}</span>
+                          <Icon d={ICON.arrow} className="w-3.5 h-3.5" />
+                        </TrackedLink>
+                        <TrackedExternalLink
+                          href={STORE.kakaoChat}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          eventName="click_kakao_consult"
+                          eventParams={{
+                            location: "guide_mid_bar",
+                            slug: article.slug,
+                            category: article.category,
+                          }}
+                          className="hb-btn-kakao min-h-[40px] rounded-full px-3.5 py-2 text-hb-xs sm:text-hb-sm whitespace-nowrap [touch-action:manipulation]"
+                        >
+                          <Icon d={ICON.chat} className="w-3.5 h-3.5" />
+                          <span>카톡 상담</span>
+                        </TrackedExternalLink>
+                      </div>
+                    </aside>
+                  )}
                 </section>
                 );
               })}
@@ -714,28 +776,43 @@ export default async function GuideDetailPage({
                     {conversion.bottomDescription}
                   </p>
                   <div className="pt-2 flex flex-wrap items-center gap-2.5">
-                    <Link
+                    <TrackedLink
                       href={conversion.primaryCta.href}
+                      eventName="begin_buyback_inquiry"
+                      eventParams={{
+                        location: "guide_bottom_sell",
+                        slug: article.slug,
+                      }}
                       className="hb-btn-accent min-h-[44px] rounded-full px-5 py-2.5 text-hb-sm [touch-action:manipulation]"
                     >
                       <span>{conversion.primaryCta.label}</span>
                       <Icon d={ICON.arrow} className="w-4 h-4" />
-                    </Link>
-                    <a
+                    </TrackedLink>
+                    <TrackedExternalLink
                       href={STORE.kakaoChat}
                       target="_blank"
                       rel="noopener noreferrer"
+                      eventName="click_kakao_consult"
+                      eventParams={{
+                        location: "guide_bottom_sell",
+                        slug: article.slug,
+                      }}
                       className="hb-btn-kakao min-h-[44px] rounded-full px-4 py-2.5 text-hb-sm [touch-action:manipulation]"
                     >
                       <Icon d={ICON.chat} className="w-4 h-4" />
                       <span>카톡으로 사진 보내기</span>
-                    </a>
-                    <Link
+                    </TrackedExternalLink>
+                    <TrackedLink
                       href={conversion.secondaryCta.href}
+                      eventName="begin_buy_inquiry"
+                      eventParams={{
+                        location: "guide_bottom_sell_gallery",
+                        slug: article.slug,
+                      }}
                       className="hb-btn-outline min-h-[44px] rounded-full px-4 py-2.5 text-hb-sm [touch-action:manipulation]"
                     >
                       <span>{conversion.secondaryCta.label}</span>
-                    </Link>
+                    </TrackedLink>
                   </div>
                 </div>
                 <div className="relative aspect-[16/10] lg:aspect-auto lg:h-full lg:col-span-5 bg-hb-ink">
@@ -763,19 +840,33 @@ export default async function GuideDetailPage({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  <Link
+                  <TrackedLink
                     href={conversion.primaryCta.href}
+                    eventName="begin_buy_inquiry"
+                    eventParams={{
+                      location: "guide_bottom_buy_primary",
+                      slug: article.slug,
+                    }}
                     className="hb-btn-primary min-h-[40px] rounded-full px-4 py-2 text-hb-xs sm:text-hb-sm [touch-action:manipulation]"
                   >
                     <span>{conversion.primaryCta.label}</span>
                     <Icon d={ICON.arrow} className="w-4 h-4 text-hb-orange-light" />
-                  </Link>
-                  <Link
+                  </TrackedLink>
+                  <TrackedLink
                     href={conversion.secondaryCta.href}
+                    eventName={
+                      conversion.secondaryCta.href.includes("type=bulk")
+                        ? "begin_bulk_inquiry"
+                        : "begin_buy_inquiry"
+                    }
+                    eventParams={{
+                      location: "guide_bottom_buy_secondary",
+                      slug: article.slug,
+                    }}
                     className="hb-btn-outline min-h-[40px] rounded-full px-4 py-2 text-hb-xs sm:text-hb-sm [touch-action:manipulation]"
                   >
                     <span>{conversion.secondaryCta.label}</span>
-                  </Link>
+                  </TrackedLink>
                 </div>
               </div>
 

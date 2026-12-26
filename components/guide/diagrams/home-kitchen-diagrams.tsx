@@ -2219,3 +2219,55 @@ export function GasketMoldSafeCleaningDiagram() {
     </DiagramFigure>
   );
 }
+
+export function DeliveryDayInstallChecklistDiagram() {
+  return (
+    <DiagramFigure
+      title="중고 냉장고·세탁기 배송 설치 당일 4단계 필수 점검 흐름"
+      caption="배송 당일 출입구 동선 확보부터 전원 투입 대기, 급배수 누수·수평 확인까지 10분만 순서대로 체크하면 초기 고장과 층간 소음 분쟁을 예방할 수 있습니다."
+      badgeLabel="당일 점검 순서"
+    >
+      <div className="p-2 sm:p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="rounded-xl border border-hb-border bg-white p-3.5 space-y-1.5">
+          <span className="inline-flex h-6 items-center rounded-full bg-hb-canvas border border-hb-border px-2.5 font-mono text-hb-xs font-bold text-hb-brand-text">
+            01 도착 전
+          </span>
+          <p className="text-hb-sm font-bold text-hb-ink">반입 동선·주차 확보</p>
+          <p className="text-hb-xs text-hb-text-secondary leading-relaxed break-keep">
+            현관 신발장·중문·복도 짐을 비우고, 엘리베이터 이용이나 사다리차 정차 공간을 미리 확인합니다.
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-hb-border bg-white p-3.5 space-y-1.5">
+          <span className="inline-flex h-6 items-center rounded-full bg-hb-canvas border border-hb-border px-2.5 font-mono text-hb-xs font-bold text-hb-brand-text">
+            02 냉장고 배치
+          </span>
+          <p className="text-hb-sm font-bold text-hb-ink">방열 간격·전원 대기</p>
+          <p className="text-hb-xs text-hb-text-secondary leading-relaxed break-keep">
+            뒷벽 5~10cm 여유를 두고 수평을 맞춘 뒤, 운반 중 흔들린 오일 안정화를 위해 안내 시간 후 전원을 켭니다.
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-hb-trust/30 bg-hb-trust-soft/30 p-3.5 space-y-1.5">
+          <span className="inline-flex h-6 items-center rounded-full bg-hb-trust px-2.5 font-mono text-hb-xs font-bold text-white">
+            03 세탁기 작동 확인
+          </span>
+          <p className="text-hb-sm font-bold text-hb-ink">급배수·수평·탈수 확인</p>
+          <p className="text-hb-xs text-hb-text-secondary leading-relaxed break-keep">
+            수도꼭지 연결부 물방울 여부, 배수호스 꺾임 유무, 헹굼·탈수 시 흔들림과 소음을 현장에서 함께 확인합니다.
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-hb-border bg-hb-canvas p-3.5 space-y-1.5">
+          <span className="inline-flex h-6 items-center rounded-full bg-hb-ink px-2.5 font-mono text-hb-xs font-bold text-white">
+            04 마무리
+          </span>
+          <p className="text-hb-sm font-bold text-hb-ink">기존 가전·보증 확인</p>
+          <p className="text-hb-xs text-hb-text-secondary leading-relaxed break-keep">
+            기존 가전 수거·폐기 처리와 영수증·보증 기간, 문제 발생 시 연락할 매장 번호를 확인하고 마무리합니다.
+          </p>
+        </div>
+      </div>
+    </DiagramFigure>
+  );
+}

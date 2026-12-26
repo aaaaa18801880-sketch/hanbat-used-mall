@@ -34,8 +34,24 @@ test("getGuideConversionContext attaches SSOT aircon warranty to aircon guides",
   assert.equal(ctx.mobilePrimaryHref, "#guide-recommended-products");
 });
 
-test("all 70 guide articles have unique existing photorealistic main images without AI slop", () => {
-  assert.equal(INFO_GUIDE_ARTICLES.length, 70);
+test("getGuideConversionContext routes one-room set & tax invoice guides to tailored conversion flows", () => {
+  const setGuide = getInfoGuideBySlug("one-room-used-appliance-set-guide");
+  assert.ok(setGuide, "one-room set guide must exist");
+  const setCtx = getGuideConversionContext(setGuide);
+  assert.equal(setCtx.intent, "buy");
+  assert.equal(setCtx.midBarActionHref, "/quote");
+  assert.equal(setCtx.primaryCta.href, "/quote");
+
+  const taxGuide = getInfoGuideBySlug("used-appliance-tax-invoice-vat-guide");
+  assert.ok(taxGuide, "tax invoice guide must exist");
+  const taxCtx = getGuideConversionContext(taxGuide);
+  assert.equal(taxCtx.intent, "buy");
+  assert.equal(taxCtx.primaryCategory, "업소용기기");
+  assert.equal(taxCtx.midBarActionHref, "/inquiry?write=1&type=bulk");
+});
+
+test("all 72 guide articles have unique existing photorealistic main images without AI slop", () => {
+  assert.equal(INFO_GUIDE_ARTICLES.length, 72);
   const banned = /분해세척|분해 세척|24시간|부하 시운전|UV|고온스팀/;
   const seenSrcs = new Set<string>();
 
@@ -44,6 +60,8 @@ test("all 70 guide articles have unique existing photorealistic main images with
     const thumb = resolveGuideThumbnail(article);
 
     assert.ok(ctx.eyebrow.length > 0, `eyebrow missing for ${article.slug}`);
+    assert.ok(ctx.midBarTitle.length > 0, `midBarTitle missing for ${article.slug}`);
+    assert.ok(ctx.midBarActionHref.startsWith("/"), `invalid midBarActionHref for ${article.slug}`);
     assert.ok(ctx.primaryCta.href.startsWith("/"), `invalid primaryCta href for ${article.slug}`);
     assert.ok(ctx.secondaryCta.href.startsWith("/"), `invalid secondaryCta href for ${article.slug}`);
     assert.equal(
@@ -62,9 +80,10 @@ test("all 70 guide articles have unique existing photorealistic main images with
     assert.ok(!thumb.alt.includes("일러스트"), `outdated illustration alt on ${article.slug}`);
     assert.doesNotMatch(ctx.bottomDescription, banned, `banned wording in ${article.slug}`);
     assert.doesNotMatch(ctx.sidebarDesc, banned, `banned wording in sidebarDesc for ${article.slug}`);
+    assert.doesNotMatch(ctx.midBarDesc, banned, `banned wording in midBarDesc for ${article.slug}`);
   }
 
-  assert.equal(seenSrcs.size, 70, "all 70 articles must have distinct main images");
+  assert.equal(seenSrcs.size, 72, "all 72 articles must have distinct main images");
 });
 
 test("guide image retry ladder escalates from Next.js optimizer retry to direct static recovery", () => {

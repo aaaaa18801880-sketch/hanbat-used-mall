@@ -192,6 +192,18 @@ const TIER1_GUIDE_PRIORITY_CONFIG: Record<
     priorityRole: "구매·선택",
     priorityRank: 35,
   },
+  "one-room-used-appliance-set-guide": {
+    priorityRole: "구매·선택",
+    priorityRank: 36,
+  },
+  "used-appliance-tax-invoice-vat-guide": {
+    priorityRole: "설치·계약",
+    priorityRank: 37,
+  },
+  "window-portable-vs-wall-aircon": {
+    priorityRole: "구매·선택",
+    priorityRank: 38,
+  },
 };
 
 const TIER2_GUIDE_ROLE_MAP: Record<string, InfoGuidePriorityRole> = {
@@ -226,6 +238,9 @@ const TIER2_GUIDE_ROLE_MAP: Record<string, InfoGuidePriorityRole> = {
   "aircon-thin-copper-pipe-risks": "고장·점검",
   "aircon-pipe-length-and-refrigerant": "고장·점검",
   "aircon-insulation-thickness-condensation": "안전·관리",
+  "commercial-aircon-refrigerant-management-guide": "안전·관리",
+  "summer-aircon-precheck-and-odor-guide": "안전·관리",
+  "used-appliance-delivery-day-checklist": "안전·관리",
 };
 
 function resolveGuidePriorityMeta(article: InfoGuideArticle): GuidePriorityMeta {
@@ -259,7 +274,7 @@ export const INFO_GUIDE_ARTICLES: readonly PrioritizedInfoGuideArticle[] = [
   .map((article) => ({
     ...article,
     ...resolveGuidePriorityMeta(article),
-    updatedAt: "2026-11-15",
+    updatedAt: article.updatedAt || "2026-11-15",
     verification: article.verification ?? getGuideVerification(article.slug),
   }))
   .sort((a, b) => a.number - b.number);
@@ -281,17 +296,90 @@ export function getAdjacentInfoGuides(slug: string): {
   };
 }
 
+const RELATED_GUIDE_STOP_WORDS = new Set([
+  "기준",
+  "방법",
+  "차이",
+  "차이점",
+  "가이드",
+  "중고",
+  "가전",
+  "정리",
+  "이유",
+  "원인",
+  "점검",
+  "확인",
+  "비교",
+  "체크",
+  "체크리스트",
+  "주의",
+  "주의점",
+  "주의사항",
+  "고르는",
+  "오해",
+  "필수",
+]);
+
+function extractGuideSemanticTokens(article: InfoGuideArticle): Set<string> {
+  const raw = `${article.title} ${article.keywords.join(" ")}`
+    .toLowerCase()
+    .replace(/[^0-9a-z가-힣]+/g, " ");
+  const tokens = new Set<string>();
+  for (const part of raw.split(/\s+/)) {
+    if (part.length < 2 || RELATED_GUIDE_STOP_WORDS.has(part)) continue;
+    tokens.add(part);
+  }
+  return tokens;
+}
+
 export function getRelatedInfoGuides(
   current: InfoGuideArticle,
   limit = 3
 ): InfoGuideArticle[] {
-  const sameCategory = INFO_GUIDE_ARTICLES.filter(
-    (a) => a.slug !== current.slug && a.category === current.category
+  const currentTokens = extractGuideSemanticTokens(current);
+  const currentKeywords = new Set(
+    current.keywords.map((kw) => kw.trim().toLowerCase()).filter(Boolean)
   );
-  const others = INFO_GUIDE_ARTICLES.filter(
-    (a) => a.slug !== current.slug && a.category !== current.category
-  );
-  return [...sameCategory, ...others].slice(0, limit);
+  const total = INFO_GUIDE_ARTICLES.length;
+
+  return INFO_GUIDE_ARTICLES.filter((a) => a.slug !== current.slug)
+    .map((candidate) => {
+      let score = 0;
+      if (candidate.category === current.category) {
+        score += 4;
+      }
+
+      for (const kw of candidate.keywords) {
+        if (currentKeywords.has(kw.trim().toLowerCase())) {
+          score += 5;
+        }
+      }
+
+      const candidateTokens = extractGuideSemanticTokens(candidate);
+      let sharedTokens = 0;
+      for (const token of candidateTokens) {
+        if (currentTokens.has(token)) {
+          sharedTokens += 1;
+        }
+      }
+      score += sharedTokens * 3;
+
+      if (candidate.priorityTier === 1) {
+        score += 1;
+      }
+
+      // 동점일 때 특정 앞번호(#1/#8/#9)에만 링크가 몰리지 않도록 원형 순번 거리로 분산
+      const circularDist =
+        (candidate.number - current.number + total) % total || total;
+
+      return { candidate, score, circularDist };
+    })
+    .sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      return a.circularDist - b.circularDist;
+    })
+    .slice(0, limit)
+    .map((entry) => entry.candidate);
 }
 
 /**
@@ -315,9 +403,13 @@ export function getRecommendedProductCategories(
     article.slug === "electricity-bill-capacity-and-kepco" ||
     article.slug === "commercial-induction-plug-vs-breaker" ||
     article.slug === "cafe-plumbing-drain-checklist" ||
-    article.slug === "resale-value-commercial-appliances"
+    article.slug === "resale-value-commercial-appliances" ||
+    article.slug === "used-appliance-tax-invoice-vat-guide"
   ) {
     return ["업소용기기", "에어컨/냉난방기", "냉장고"];
+  }
+  if (article.slug === "one-room-used-appliance-set-guide") {
+    return ["냉장고", "세탁기/건조기", "에어컨/냉난방기"];
   }
   if (
     article.slug === "top-load-vs-front-load-washer-used-tips" ||
@@ -407,6 +499,8 @@ export function getInfoGuidesForProductCategory(
     "에어컨/냉난방기": [
       "appliance-watt-amp-kwh-spec-guide",
       "aircon-pyeong-sizing-cafe-restaurant",
+      "window-portable-vs-wall-aircon",
+      "summer-aircon-precheck-and-odor-guide",
       "aircon-single-large-vs-multi-split",
       "aircon-relocation-cost-variables",
       "inverter-aircon-24h-on-vs-off-electricity",
@@ -415,6 +509,7 @@ export function getInfoGuidesForProductCategory(
       "aircon-indoor-water-leak-causes",
     ],
     냉장고: [
+      "used-appliance-delivery-day-checklist",
       "appliance-watt-amp-kwh-spec-guide",
       "fridge-warm-not-cooling-defrost",
       "kimchi-fridge-lid-vs-stand-used-tips",
@@ -422,6 +517,7 @@ export function getInfoGuidesForProductCategory(
       "energy-efficiency-rating-myth-and-kwh",
     ],
     "세탁기/건조기": [
+      "used-appliance-delivery-day-checklist",
       "appliance-watt-amp-kwh-spec-guide",
       "top-load-vs-front-load-washer-used-tips",
       "heat-pump-vs-heater-dryer-used-tips",
@@ -429,6 +525,7 @@ export function getInfoGuidesForProductCategory(
       "ladder-truck-and-clearance",
     ],
     업소용기기: [
+      "used-appliance-tax-invoice-vat-guide",
       "commercial-45box-direct-vs-fan-cooling",
       "appliance-watt-amp-kwh-spec-guide",
       "commercial-fridge-repair-vs-replace",
@@ -439,6 +536,7 @@ export function getInfoGuidesForProductCategory(
       "resale-value-commercial-appliances",
     ],
     기타: [
+      "one-room-used-appliance-set-guide",
       "appliance-watt-amp-kwh-spec-guide",
       "energy-efficiency-rating-myth-and-kwh",
       "why-used-over-new-and-store-over-p2p",

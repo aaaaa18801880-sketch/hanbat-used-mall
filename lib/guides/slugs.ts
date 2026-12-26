@@ -68,11 +68,13 @@ export const VALID_GUIDE_SLUGS = new Set<string>([
   "aircon-thin-copper-pipe-risks",
   "aircon-pipe-length-and-refrigerant",
   "aircon-insulation-thickness-condensation",
-  "aircon-refrigerant-r32-r410a-r454b-guide",
-  "aircon-refrigerant-recovery-and-leak-check",
-  "aircon-refrigerant-recharge-cost-and-leak-first",
+  "one-room-used-appliance-set-guide",
+  "window-portable-vs-wall-aircon",
+  "used-appliance-tax-invoice-vat-guide",
   "commercial-aircon-refrigerant-management-guide",
   "appliance-watt-amp-kwh-spec-guide",
+  "summer-aircon-precheck-and-odor-guide",
+  "used-appliance-delivery-day-checklist",
 ]);
 
 export function isKnownGuideSlug(slug: string): boolean {

@@ -1,5 +1,5 @@
 // 파일 경로: lib/guides/thumbnails.ts
-// 정보 게시판 70편 전체에 게시글 주제별 고유 메인 이미지를 1:1 매핑하는 결정론적 헬퍼
+// 정보 게시판 72편 전체에 게시글 주제별 고유 메인 이미지를 1:1 매핑하는 결정론적 헬퍼
 
 import type { InfoGuideCategory, InfoGuideHeroImage } from "./types";
 
@@ -269,25 +269,33 @@ const SLUG_THUMBNAIL_MAP: Record<string, ResolvedGuideThumbnail> = {
     src: "/images/guide/photos/aircon-insulation-thickness-condensation.jpg",
     alt: "에어컨 배관 보온재 두께 부족으로 인한 결로 및 누수 예방 안내 이미지",
   },
-  "aircon-refrigerant-r32-r410a-r454b-guide": {
-    src: "/images/guide/photos/aircon-refrigerant-r32-r410a-r454b-guide.jpg",
-    alt: "차세대 에어컨 냉매 R-410A·R-32·R-454B 지구온난화지수(GWP) 비교 도해 이미지",
+  "one-room-used-appliance-set-guide": {
+    src: "/images/guide/photos/one-room-used-appliance-set-guide.jpg",
+    alt: "원룸과 신혼집 공간에 맞춘 중고 냉장고·세탁기·벽걸이 에어컨 풀세트 배치 실사 사진",
   },
-  "aircon-refrigerant-recovery-and-leak-check": {
-    src: "/images/guide/photos/aircon-refrigerant-recovery-and-leak-check.jpg",
-    alt: "에어컨 철거 시 펌프다운 냉매 회수부터 진공·기밀 점검까지 3단계 공정 도해 이미지",
+  "window-portable-vs-wall-aircon": {
+    src: "/images/guide/photos/window-portable-vs-wall-aircon.jpg",
+    alt: "창문 틀에 거치한 창문형 에어컨과 벽걸이 에어컨 설치 구조를 비교하는 실내 실사 사진",
   },
-  "aircon-refrigerant-recharge-cost-and-leak-first": {
-    src: "/images/guide/photos/aircon-refrigerant-recharge-cost-and-leak-first.jpg",
-    alt: "에어컨 냉매 충전 전 플레어 너트·서비스밸브·열교환기 3대 누설 부위 우선 점검 도해 이미지",
+  "used-appliance-tax-invoice-vat-guide": {
+    src: "/images/guide/photos/used-appliance-tax-invoice-vat-guide.jpg",
+    alt: "업소용 스테인리스 주방 냉장고와 창업 세무 증빙·전자세금계산서 정리를 보여주는 실사 사진",
   },
   "commercial-aircon-refrigerant-management-guide": {
     src: "/images/guide/photos/commercial-aircon-refrigerant-management-guide.jpg",
-    alt: "업소용·중대형 시스템 에어컨의 배관 정량 관리·R-32 환기·사전 시운전 4대 기준 도해 이미지",
+    alt: "업소용·중대형 시스템 에어컨의 배관 정량 관리와 R-32 환기 안전 기준 안내 사진",
   },
   "appliance-watt-amp-kwh-spec-guide": {
     src: "/images/guide/photos/appliance-watt-amp-kwh-spec-guide.jpg",
     alt: "단상 220V 벽면 콘센트에 연결된 스탠드 에어컨 전류(A)와 소비전력(W)을 점검하는 현장 실사 사진",
+  },
+  "summer-aircon-precheck-and-odor-guide": {
+    src: "/images/guide/photos/summer-aircon-precheck-and-odor-guide.jpg",
+    alt: "여름 첫 가동 전 벽걸이 에어컨 극세필터를 분리해 먼지와 쉰내 원인을 점검하는 실사 사진",
+  },
+  "used-appliance-delivery-day-checklist": {
+    src: "/images/guide/photos/used-appliance-delivery-day-checklist.jpg",
+    alt: "배송 설치 당일 냉장고 뒷벽 방열 간격과 수평계·줄자 실측을 확인하는 실내 실사 사진",
   },
 };
 
