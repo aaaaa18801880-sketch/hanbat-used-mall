@@ -61,7 +61,7 @@ export function SiteFooter({
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <HanbatBrandLogo dark size="compact" />
               <span className="text-hb-sm font-medium text-white/60 tabular-nums">
-                · {STORE.since}년 개업 대전 직영 전시장
+                · {STORE.since}년 개업 중고가전 직영 전시장
               </span>
             </div>
 

@@ -536,7 +536,7 @@ export function HeroPromoCarousel({
                 <h1 id="hero-title" className="hb-banner-h1">
                   <span className="hb-banner-h1-lead hb-hero-enter block sm:whitespace-nowrap">
                     {activeSlide.headlineTop}
-                  </span>
+                  </span>{" "}
                   <span className="hb-banner-h1-accent hb-hero-enter-2 block mt-1 sm:mt-1.5 sm:whitespace-nowrap">
                     {activeSlide.headlineBottom.replace(/ · /g, "\u00A0· ")}
                   </span>

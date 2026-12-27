@@ -2,11 +2,7 @@
 import type { Metadata } from "next";
 import { Toaster } from "react-hot-toast";
 import Script from "next/script";
-import {
-  NAVER_WCS_ACCOUNT_ID,
-  STORE,
-  getCategoryWarrantyInfo,
-} from "../lib/site";
+import { NAVER_WCS_ACCOUNT_ID, STORE } from "../lib/site";
 import { serializeJsonLd } from "../lib/json-ld";
 import {
   buildWebsiteJsonLd,
@@ -18,8 +14,9 @@ import "./globals.css";
 
 const GA_MEASUREMENT_ID =
   (process.env.NEXT_PUBLIC_GA_ID || "").trim() || "G-32CDGHN1F0";
-const AIRCON_WARRANTY = getCategoryWarrantyInfo("에어컨/냉난방기");
-const MAJOR_WARRANTY = getCategoryWarrantyInfo("냉장고");
+const HOME_META_TITLE = `${STORE.name} | 중고가전, 위생·고장 걱정 없이 알뜰하게`;
+const HOME_META_DESCRIPTION =
+  "비싼 새 가전, 굳이 제값 다 주고 살 필요 없습니다. 고압세척과 작동 점검을 마치고 무상 A/S까지 챙겨드리는 중고가전을 합리적인 가격에 만나보세요. 자취·이사 가전부터 에어컨, 업소용 주방기기 판매와 방문 매입까지 한곳에서 해결합니다.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(STORE.url),
@@ -42,11 +39,10 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
   },
   title: {
-    default: `${STORE.name} | 대전 중고가전·중고에어컨 직영매장`,
+    default: HOME_META_TITLE,
     template: `%s | ${STORE.name}`,
   },
-  description:
-    `${STORE.name}(hanbatmall.com) 공식 홈페이지. ${STORE.since}년 개업 대전 중구 중촌동 1·2층 직영매장. 에어컨·냉난방기(${AIRCON_WARRANTY.compactLabel})·중고가전·업소용 주방기기 판매·매입·렌탈 상담. 세금계산서 100% 정식 발행.`,
+  description: HOME_META_DESCRIPTION,
   keywords: [
     "대전 중고가전",
     "대전 중고가전 매입",
@@ -76,9 +72,8 @@ export const metadata: Metadata = {
     locale: "ko_KR",
     url: STORE.url,
     siteName: STORE.name,
-    title: `${STORE.name} | 대전 중고가전·업소용 주방설비 직영 매장 (${AIRCON_WARRANTY.compactLabel})`,
-    description:
-      `SINCE ${STORE.since} 대전 중구 중촌동 직영 매장. 고압세척·배송 전 작동 점검 완료 실매물, 에어컨 ${AIRCON_WARRANTY.compactLabel} · 주요가전 ${MAJOR_WARRANTY.compactLabel}. 가정용 가전부터 식당·카페 창업 설비 판매 및 당일 현금 방문매입.`,
+    title: HOME_META_TITLE,
+    description: HOME_META_DESCRIPTION,
     images: [
       {
         url: "/store-exterior.jpg",
@@ -105,9 +100,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${STORE.name} | 대전 중고가전·업소용 주방설비 직영 매장 (${AIRCON_WARRANTY.compactLabel})`,
-    description:
-      `SINCE ${STORE.since} 대전 중구 중촌동 직영 매장. 고압세척·배송 전 작동 점검 완료 실매물, 에어컨 ${AIRCON_WARRANTY.compactLabel} · 주요가전 ${MAJOR_WARRANTY.compactLabel}. 가정용 가전부터 식당·카페 창업 설비 판매 및 당일 현금 방문매입.`,
+    title: HOME_META_TITLE,
+    description: HOME_META_DESCRIPTION,
     images: ["/store-exterior.jpg", "/og-image.jpg"],
   },
   verification: {

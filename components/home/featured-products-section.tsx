@@ -221,7 +221,7 @@ export function FeaturedProductsSection({
                   activeCategoryTitle
                 ) : (
                   <>
-                    전시장 <span className="hb-heading-accent">실매물</span>
+                    중고가전 <span className="hb-heading-accent">실매물</span>
                   </>
                 )}
               </h2>
@@ -240,6 +240,11 @@ export function FeaturedProductsSection({
                 </button>
               )}
             </div>
+            {(!selectedCategory || selectedCategory.key === "all") && (
+              <p className="mt-1 text-hb-sm text-hb-text-muted break-keep">
+                고압세척과 작동 점검을 마친 가정용·업소용 중고가전 실매물을 직접 확인하세요.
+              </p>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">

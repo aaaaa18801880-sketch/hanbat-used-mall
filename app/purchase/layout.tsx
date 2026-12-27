@@ -8,10 +8,9 @@ import {
 } from "../../lib/seo-schema";
 
 export const metadata: Metadata = {
-  title:
-    "대전·세종·충청 중고가전 매입 · 식당/카페 폐업 설비 철거 (당일 방문·현금 정산)",
+  title: "중고가전·에어컨 방문 매입, 사진 2장으로 사전 시세 확인",
   description:
-    "대전(서구·유성구·중구·동구·대덕구)·세종·충청권 가정용 중고가전 매입부터 식당·카페·사무실 폐업 주방집기 및 냉난방기 일괄 철거·매입까지. 정면·명판 사진 접수 시 사전 시세 안내 후 방문 수거·현장 즉시 정산해 드립니다.",
+    "이사 가전 처분이나 식당·카페 폐업 정리, 헐값·현장 감가 걱정 없이 정리하세요. 제품 정면과 명판 사진만 보내주시면 사전 매입 시세를 먼저 안내하고, 방문 수거 후 현장에서 바로 정산해 드립니다.",
   keywords: [
     "대전 중고가전 매입",
     "세종 중고가전 매입",
@@ -28,9 +27,9 @@ export const metadata: Metadata = {
     locale: "ko_KR",
     url: `${STORE.url}/purchase`,
     siteName: STORE.name,
-    title: `중고가전 · 업소용 주방설비 방문 매입 신청 (현장 즉시 정산) | ${STORE.name}`,
+    title: `중고가전·에어컨 방문 매입, 사진 2장으로 사전 시세 확인 | ${STORE.name}`,
     description:
-      "정면 사진과 제조년월 명판 사진만 보내주시면 감가 없는 사전 매입 시세를 안내해 드립니다. 약속된 일정에 방문 수거 후 즉시 송금.",
+      "이사 가전 처분이나 식당·카페 폐업 정리, 헐값·현장 감가 걱정 없이 정리하세요. 제품 정면과 명판 사진만 보내주시면 사전 매입 시세를 먼저 안내하고, 방문 수거 후 현장에서 바로 정산해 드립니다.",
     images: [
       {
         url: `${STORE.url}/images/guide/buyback-appraisal.jpg`,
@@ -42,9 +41,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `중고가전 · 폐업 설비 방문 매입 신청 | ${STORE.name}`,
+    title: `중고가전·에어컨 방문 매입, 사진 2장으로 사전 시세 확인 | ${STORE.name}`,
     description:
-      "정면·명판 사진 2장으로 사전 시세 확인 후 대전·세종·충청 직영 방문 수거·현장 즉시 정산.",
+      "이사 가전 처분이나 식당·카페 폐업 정리, 헐값·현장 감가 걱정 없이 정리하세요. 제품 정면과 명판 사진만 보내주시면 사전 매입 시세를 먼저 안내하고, 방문 수거 후 현장에서 바로 정산해 드립니다.",
     images: [`${STORE.url}/images/guide/buyback-appraisal.jpg`],
   },
 };

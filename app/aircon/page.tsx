@@ -38,14 +38,14 @@ const AIRCON_GALLERY_HREF =
 const HERO_IMAGE = "/images/banners/hero-aircon-v8-1600w.webp";
 
 export const metadata: Metadata = {
-  title: "대전 중고에어컨·냉난방기 판매·매입·렌탈",
-  description: `${STORE.since}년 개업 ${STORE.address} ${STORE.name} 직영 매장. 가정용·업소용 중고에어컨·냉난방기 실매물 조회, ${AIRCON_WARRANTY.compactLabel}, 판매·매입·렌탈 상담, 전자세금계산서 발행.`,
+  title: "중고 에어컨·냉난방기, 평형별 실매물과 무상보증",
+  description: `비싼 에어컨·냉난방기, 벽걸이부터 스탠드·업소용 중대형까지 고압세척과 작동 점검을 마친 실매물로 알뜰하게 고르세요. 평형별 맞춤 추천과 ${AIRCON_WARRANTY.compactLabel}, 방문 매입·전자세금계산서 발행까지 한 번에 안내합니다.`,
   alternates: {
     canonical: "/aircon",
   },
   openGraph: {
-    title: `대전 중고에어컨·냉난방기 판매·매입·렌탈 | ${STORE.name}`,
-    description: `${STORE.since}년 개업 직영 매장. 가정용·업소용 중고에어컨·냉난방기 실매물, ${AIRCON_WARRANTY.detailLabel}, 판매·매입·렌탈 상담.`,
+    title: `중고 에어컨·냉난방기, 평형별 실매물과 무상보증 | ${STORE.name}`,
+    description: `비싼 에어컨·냉난방기, 벽걸이부터 스탠드·업소용 중대형까지 고압세척과 작동 점검을 마친 실매물로 알뜰하게 고르세요. 평형별 맞춤 추천과 ${AIRCON_WARRANTY.compactLabel}, 방문 매입·전자세금계산서 발행까지 한 번에 안내합니다.`,
     url: `${STORE.url}/aircon`,
     siteName: STORE.name,
     type: "website",
