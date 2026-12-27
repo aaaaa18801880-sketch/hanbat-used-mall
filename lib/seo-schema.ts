@@ -1,7 +1,13 @@
 // 파일 경로: lib/seo-schema.ts
 // SEO · AI 검색(GEO) · Schema.org JSON-LD 단일 출처 빌더 (SSOT)
 
-import { STORE, getCategoryWarrantyInfo } from "./site";
+import {
+  STORE,
+  STORE_SHIPPING_POLICY,
+  formatOfferPriceValidUntil,
+  getCategoryWarrantyInfo,
+  hasProductPrice,
+} from "./site";
 import { REFURBISH_STEPS } from "./refurbish-process";
 
 export interface BreadcrumbEntry {
@@ -173,6 +179,188 @@ export function buildStoreSameAsUrls(): string[] {
   );
 }
 
+export function buildStoreMerchantReturnPolicy() {
+  return {
+    "@type": "MerchantReturnPolicy",
+    applicableCountry: "KR",
+    returnPolicyCategory:
+      "https://schema.org/MerchantReturnFiniteReturnWindow",
+    merchantReturnDays: 7,
+    returnMethod: "https://schema.org/ReturnInStore",
+    returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
+  };
+}
+
+export interface ProductDetailJsonLdInput {
+  id: string;
+  title: string;
+  categoryLabel: string;
+  description?: string | null;
+  images: readonly string[];
+  price?: number | null;
+  sold: boolean;
+  modelName?: string | null;
+  detectedBrand?: string | null;
+  specCapsules: readonly string[];
+  createdAt?: string | null;
+}
+
+export function buildProductDetailJsonLd(
+  input: ProductDetailJsonLdInput
+): Record<string, unknown> {
+  const productUrl = `${STORE.url}/${input.id}`;
+  const description =
+    input.description || `${STORE.name} ${input.categoryLabel} ${input.title}`;
+  const imageList =
+    input.images.length > 0 ? [...input.images] : [`${STORE.url}/og-image.jpg`];
+  const priced = hasProductPrice(input.price);
+
+  const breadcrumbList = {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: STORE.name,
+        item: STORE.url,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "판매 제품",
+        item: `${STORE.url}/gallery`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: input.categoryLabel,
+        item: `${STORE.url}/gallery?category=${encodeURIComponent(
+          input.categoryLabel
+        )}`,
+      },
+      {
+        "@type": "ListItem",
+        position: 4,
+        name: input.title,
+        item: productUrl,
+      },
+    ],
+  };
+
+  if (!priced) {
+    return {
+      "@context": "https://schema.org",
+      "@graph": [
+        breadcrumbList,
+        {
+          "@type": "ItemPage",
+          "@id": `${productUrl}#webpage`,
+          url: productUrl,
+          name: input.title,
+          description,
+          isPartOf: {
+            "@id": `${STORE.url}/#website`,
+          },
+          primaryImageOfPage: {
+            "@type": "ImageObject",
+            url: imageList[0],
+          },
+          about: {
+            "@type": "Thing",
+            name: input.title,
+            description,
+            image: imageList[0],
+            url: productUrl,
+          },
+        },
+      ],
+    };
+  }
+
+  const priceValidUntil = formatOfferPriceValidUntil(input.createdAt);
+  const additionalProperties = [
+    {
+      "@type": "PropertyValue",
+      name: "품목분류",
+      value: input.categoryLabel,
+    },
+    ...input.specCapsules.map((tag) => ({
+      "@type": "PropertyValue",
+      name: "핵심규격",
+      value: tag,
+    })),
+  ];
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      breadcrumbList,
+      {
+        "@type": "Product",
+        "@id": `${productUrl}#product`,
+        name: input.title,
+        sku: String(input.id),
+        ...(input.modelName
+          ? { model: input.modelName, mpn: input.modelName }
+          : {}),
+        description,
+        image: imageList,
+        itemCondition: "https://schema.org/UsedCondition",
+        brand: {
+          "@type": "Brand",
+          name: input.detectedBrand || STORE.name,
+        },
+        additionalProperty: additionalProperties,
+        offers: {
+          "@type": "Offer",
+          url: productUrl,
+          priceCurrency: "KRW",
+          price: Number(input.price),
+          priceValidUntil,
+          availability: input.sold
+            ? "https://schema.org/OutOfStock"
+            : "https://schema.org/InStock",
+          itemCondition: "https://schema.org/UsedCondition",
+          hasMerchantReturnPolicy: buildStoreMerchantReturnPolicy(),
+          shippingDetails: {
+            "@type": "OfferShippingDetails",
+            shippingRate: {
+              "@type": "MonetaryAmount",
+              value: STORE_SHIPPING_POLICY.rate,
+              currency: STORE_SHIPPING_POLICY.currency,
+            },
+            shippingDestination: {
+              "@type": "DefinedRegion",
+              addressCountry: STORE_SHIPPING_POLICY.destinationCountry,
+            },
+            deliveryTime: {
+              "@type": "ShippingDeliveryTime",
+              handlingTime: {
+                "@type": "QuantitativeValue",
+                minValue: STORE_SHIPPING_POLICY.minHandlingDays,
+                maxValue: STORE_SHIPPING_POLICY.maxHandlingDays,
+                unitCode: "d",
+              },
+              transitTime: {
+                "@type": "QuantitativeValue",
+                minValue: STORE_SHIPPING_POLICY.minTransitDays,
+                maxValue: STORE_SHIPPING_POLICY.maxTransitDays,
+                unitCode: "d",
+              },
+            },
+          },
+          seller: {
+            "@type": "ElectronicsStore",
+            name: STORE.name,
+            telephone: STORE.tel,
+            address: STORE.roadAddress,
+          },
+        },
+      },
+    ],
+  };
+}
+
 /**
  * 루트 레이아웃용 공식 Organization & Brand 로고 구조화 데이터
  */
@@ -194,6 +382,7 @@ export function buildOrganizationJsonLd() {
     },
     image: `${STORE.url}/store-exterior.jpg`,
     telephone: STORE.tel,
+    hasMerchantReturnPolicy: buildStoreMerchantReturnPolicy(),
     sameAs: buildStoreSameAsUrls(),
   };
 }

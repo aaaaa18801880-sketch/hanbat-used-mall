@@ -7,6 +7,7 @@ import {
   buildLlmsProcessMarkdown,
   buildOrganizationJsonLd,
   buildLocalBusinessJsonLd,
+  buildProductDetailJsonLd,
   buildStoreSameAsUrls,
   HOME_SCHEMA_FAQS,
 } from "../lib/seo-schema";
@@ -74,6 +75,10 @@ test("buildStoreSameAsUrls includes KakaoMap and conditionally accepts https Goo
     assert.ok(base.includes(STORE.daangnLocalProfile));
     assert.deepEqual(buildOrganizationJsonLd().sameAs, base);
     assert.deepEqual(buildLocalBusinessJsonLd().sameAs, base);
+    assert.equal(
+      buildOrganizationJsonLd().hasMerchantReturnPolicy.applicableCountry,
+      "KR"
+    );
 
     process.env.NEXT_PUBLIC_GOOGLE_MAP_URL = "https://maps.app.goo.gl/example";
     process.env.NEXT_PUBLIC_BING_PLACES_URL = "javascript:alert(1)";
@@ -102,5 +107,72 @@ test("buildGuideMetaDescription produces 120-158 char Bing/SEO-safe descriptions
       false,
       `${article.slug} contains banned claim: ${desc}`
     );
+  }
+});
+
+test("buildProductDetailJsonLd emits valid Product/Offer schema for priced items without invalid category", () => {
+  const doc = buildProductDetailJsonLd({
+    id: "2b7bde36-1397-4710-a991-907adc2c542a",
+    title: "LG 휘센 30평형 4way 천장형 인버터 냉난방기",
+    categoryLabel: "에어컨/냉난방기",
+    description: "점검 완료 실매물",
+    images: ["https://hanbatmall.com/sample.jpg"],
+    price: 450000,
+    sold: false,
+    modelName: "RNW1100",
+    detectedBrand: null,
+    specCapsules: ["30평형", "3상 380V"],
+    createdAt: "2026-12-20T00:00:00.000Z",
+  });
+
+  const graph = doc["@graph"] as Array<Record<string, unknown>>;
+  assert.equal(graph.length, 2);
+  assert.equal(graph[0]["@type"], "BreadcrumbList");
+
+  const product = graph[1];
+  assert.equal(product["@type"], "Product");
+  assert.equal(product.category, undefined);
+
+  const brand = product.brand as Record<string, unknown>;
+  assert.equal(brand["@type"], "Brand");
+  assert.equal(brand.name, STORE.name);
+
+  const props = product.additionalProperty as Array<Record<string, unknown>>;
+  assert.ok(props.some((p) => p.name === "품목분류" && p.value === "에어컨/냉난방기"));
+
+  const offers = product.offers as Record<string, unknown>;
+  assert.equal(offers["@type"], "Offer");
+  assert.equal(offers.price, 450000);
+  assert.equal(offers.priceCurrency, "KRW");
+
+  const policy = offers.hasMerchantReturnPolicy as Record<string, unknown>;
+  assert.equal(policy["@type"], "MerchantReturnPolicy");
+  assert.equal(policy.applicableCountry, "KR");
+});
+
+test("buildProductDetailJsonLd emits ItemPage instead of Offer-less Product for inquiry-only items", () => {
+  for (const unpricedValue of [null, 0] as const) {
+    const doc = buildProductDetailJsonLd({
+      id: "8cc31cb4-556a-44cc-a9f3-d0791e6aa4ca",
+      title: "캐리어 7평형 인버터 벽걸이형 냉난방기",
+      categoryLabel: "에어컨/냉난방기",
+      description: "견적 상담 상품",
+      images: [],
+      price: unpricedValue,
+      sold: false,
+      modelName: null,
+      detectedBrand: "캐리어",
+      specCapsules: ["7평형"],
+      createdAt: "2026-12-20T00:00:00.000Z",
+    });
+
+    const graph = doc["@graph"] as Array<Record<string, unknown>>;
+    assert.equal(graph.length, 2);
+    assert.equal(graph[0]["@type"], "BreadcrumbList");
+    assert.equal(graph[1]["@type"], "ItemPage");
+
+    const serialized = JSON.stringify(doc);
+    assert.equal(serialized.includes('"@type":"Product"'), false);
+    assert.equal(serialized.includes('"@type":"Offer"'), false);
   }
 });

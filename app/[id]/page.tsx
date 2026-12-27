@@ -7,16 +7,15 @@ import { notFound } from "next/navigation";
 import { createAnonServerClient } from "../../lib/supabase";
 import { serializeJsonLd } from "../../lib/json-ld";
 import { resolveGuideThumbnail } from "../../lib/guides/thumbnails";
+import { buildProductDetailJsonLd } from "../../lib/seo-schema";
 import {
   STORE,
-  STORE_SHIPPING_POLICY,
   splitImages,
   isValidProductRouteId,
   isProductPendingReview,
   isProductSold,
   PRODUCT_STATUS,
   normalizeProductCategory,
-  formatOfferPriceValidUntil,
   formatProductPrice,
   hasProductPrice,
   extractManufacturerBrand,
@@ -325,118 +324,19 @@ export default async function ProductDetailPage({
         timeZone: "Asia/Seoul",
       })
     : null;
-  const priceValidUntil = formatOfferPriceValidUntil(product.created_at);
-
-  const productJsonLd: Record<string, unknown> = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: STORE.name,
-            item: STORE.url,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "판매 제품",
-            item: `${STORE.url}/gallery`,
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: categoryLabel,
-            item: `${STORE.url}/gallery?category=${encodeURIComponent(
-              categoryLabel
-            )}`,
-          },
-          {
-            "@type": "ListItem",
-            position: 4,
-            name: product.title,
-            item: `${STORE.url}/${product.id}`,
-          },
-        ],
-      },
-      {
-        "@type": "Product",
-        "@id": `${STORE.url}/${product.id}#product`,
-        name: product.title,
-        sku: String(product.id),
-        ...(modelName ? { model: modelName, mpn: modelName } : {}),
-        category: categoryLabel,
-        description:
-          product.description ||
-          `${STORE.name} ${categoryLabel} ${product.title}`,
-        image: images.length > 0 ? images : [`${STORE.url}/og-image.jpg`],
-        itemCondition: "https://schema.org/UsedCondition",
-        brand: detectedBrand
-          ? {
-              "@type": "Brand",
-              name: detectedBrand,
-            }
-          : {
-              "@type": "Organization",
-              name: STORE.name,
-            },
-        ...(specCapsules.length > 0
-          ? {
-              additionalProperty: specCapsules.map((tag) => ({
-                "@type": "PropertyValue",
-                name: "핵심규격",
-                value: tag,
-              })),
-            }
-          : {}),
-        offers: {
-          "@type": "Offer",
-          url: `${STORE.url}/${product.id}`,
-          priceCurrency: "KRW",
-          ...(priced ? { price: Number(product.price), priceValidUntil } : {}),
-          availability: sold
-            ? "https://schema.org/OutOfStock"
-            : "https://schema.org/InStock",
-          itemCondition: "https://schema.org/UsedCondition",
-          shippingDetails: {
-            "@type": "OfferShippingDetails",
-            shippingRate: {
-              "@type": "MonetaryAmount",
-              value: STORE_SHIPPING_POLICY.rate,
-              currency: STORE_SHIPPING_POLICY.currency,
-            },
-            shippingDestination: {
-              "@type": "DefinedRegion",
-              addressCountry: STORE_SHIPPING_POLICY.destinationCountry,
-            },
-            deliveryTime: {
-              "@type": "ShippingDeliveryTime",
-              handlingTime: {
-                "@type": "QuantitativeValue",
-                minValue: STORE_SHIPPING_POLICY.minHandlingDays,
-                maxValue: STORE_SHIPPING_POLICY.maxHandlingDays,
-                unitCode: "d",
-              },
-              transitTime: {
-                "@type": "QuantitativeValue",
-                minValue: STORE_SHIPPING_POLICY.minTransitDays,
-                maxValue: STORE_SHIPPING_POLICY.maxTransitDays,
-                unitCode: "d",
-              },
-            },
-          },
-          seller: {
-            "@type": "ElectronicsStore",
-            name: STORE.name,
-            telephone: STORE.tel,
-            address: STORE.roadAddress,
-          },
-        },
-      },
-    ],
-  };
+  const productJsonLd = buildProductDetailJsonLd({
+    id: String(product.id),
+    title: product.title,
+    categoryLabel,
+    description: product.description,
+    images,
+    price: product.price,
+    sold,
+    modelName,
+    detectedBrand,
+    specCapsules,
+    createdAt: product.created_at,
+  });
 
   const relatedGuides = getInfoGuidesForProductCategory(categoryLabel, 3);
 
