@@ -15,6 +15,7 @@ interface ApplianceCategoryTilesProps {
   subTypeCounts: Record<string, number>;
   onSelectCategory: (category: string) => void;
   onSelectSubType: (subType: string) => void;
+  className?: string;
 }
 
 /** 카테고리별 미니멀 라인아트 가전 일러스트 (1.5px 균일 스트로크, currentColor 연동) */
@@ -185,17 +186,17 @@ export function ApplianceCategoryIllustration({
 }
 
 const SHORT_CATEGORY_LABELS: Record<string, string> = {
-  전체: "전체 실매물",
-  "에어컨/냉난방기": "에어컨·냉난방",
-  냉장고: "냉장고·김치",
-  "세탁기/건조기": "세탁기·건조기",
-  업소용기기: "업소용 설비",
+  전체: "전체",
+  "에어컨/냉난방기": "에어컨/냉난방기",
+  냉장고: "냉장고",
+  "세탁기/건조기": "세탁기/건조기",
+  업소용기기: "업소용기기",
   기타: "TV·소형가전",
 };
 
 /**
  * 판매 제품 상단 쇼룸 실사 썸네일 카테고리 셸프.
- * - 1단: 메인 페이지와 동일한 세로 캡슐형(3:4 rounded-full) 실사 썸네일로 직관 탐색
+ * - 1단: 정사각 스튜디오 라운드 타일(rounded-xl)로 직관 탐색
  * - 2단: 품목 선택 시 세부 유형(냉방기·냉난방기·스탠드·벽걸이·천장형 등)을 깔끔한 캡슐 버튼으로 즉시 필터링
  */
 export function ApplianceCategoryTiles({
@@ -205,19 +206,20 @@ export function ApplianceCategoryTiles({
   subTypeCounts,
   onSelectCategory,
   onSelectSubType,
+  className = "",
 }: ApplianceCategoryTilesProps) {
   const subTypeOptions = getApplianceSubTypeOptions(activeCategory);
 
   return (
     <section
       aria-label="가전 품목별 시각 탐색"
-      className="mb-6 sm:mb-8 pb-5 sm:pb-6 border-b border-hb-border"
+      className={`mb-5 sm:mb-6 ${className}`}
     >
-      {/* 1단: 메인 페이지와 통일된 세로 캡슐형(3:4 rounded-full) 실사 썸네일 품목 셸프 */}
+      {/* 1단: 스튜디오 정사각 타일 품목 셸프 */}
       <div
         role="tablist"
         aria-label="주요 가전 품목 선택"
-        className="flex items-start justify-start sm:justify-center gap-4 sm:gap-6 lg:gap-8 overflow-x-auto scrollbar-none py-1.5 px-1"
+        className="flex items-start justify-start sm:justify-center gap-3 sm:gap-5 overflow-x-auto scrollbar-none py-1 px-0.5"
       >
         {CATEGORIES_WITH_ALL.map((cat) => {
           const isActive = activeCategory === cat;
@@ -232,13 +234,13 @@ export function ApplianceCategoryTiles({
               role="tab"
               aria-selected={isActive}
               onClick={() => onSelectCategory(cat)}
-              className="group flex flex-col items-center shrink-0 min-w-[78px] sm:min-w-[92px] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 rounded-md py-0.5"
+              className="group flex flex-col items-center shrink-0 min-w-[74px] sm:min-w-[88px] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 rounded-xl py-0.5"
             >
               <span
-                className={`relative block w-[66px] h-[88px] sm:w-[74px] sm:h-[98px] rounded-full overflow-hidden bg-hb-surface-muted border shadow-2xs transition-[transform,border-color,box-shadow] duration-200 ${
+                className={`relative block w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-hb-canvas border transition-[transform,border-color,box-shadow] duration-200 ${
                   isActive
-                    ? "border-transparent ring-2 ring-hb-ink ring-offset-2 shadow-card"
-                    : "border-hb-border/70 group-hover:-translate-y-1 group-hover:border-hb-border-strong group-hover:shadow-card-hover"
+                    ? "border-transparent ring-2 ring-hb-ink ring-offset-2 ring-offset-hb-canvas shadow-card"
+                    : "border-hb-border/80 shadow-2xs group-hover:-translate-y-0.5 group-hover:border-hb-border-strong group-hover:shadow-card"
                 }`}
               >
                 {thumb ? (
@@ -247,35 +249,35 @@ export function ApplianceCategoryTiles({
                     src={thumb.src}
                     alt={thumb.alt}
                     width={160}
-                    height={213}
+                    height={160}
                     loading="eager"
                     decoding="async"
                     referrerPolicy="no-referrer"
                     className="h-full w-full object-cover object-center"
                   />
                 ) : (
-                  <span className="flex w-full h-full items-center justify-center">
+                  <span className="flex w-full h-full items-center justify-center bg-white">
                     <ApplianceCategoryIllustration
                       category={cat}
-                      className="w-10 h-10 text-hb-text-muted"
+                      className="w-9 h-9 text-hb-text-muted"
                     />
                   </span>
                 )}
               </span>
 
               <span
-                className={`mt-2.5 text-hb-xs sm:text-hb-sm font-bold tracking-[-0.018em] whitespace-nowrap leading-tight transition-colors ${
+                className={`mt-2 text-hb-xs tracking-[-0.015em] whitespace-nowrap leading-tight transition-colors ${
                   isActive
-                    ? "text-hb-ink"
-                    : "text-hb-text-secondary group-hover:text-hb-ink"
+                    ? "font-semibold text-hb-ink"
+                    : "font-medium text-hb-text-secondary group-hover:text-hb-ink"
                 }`}
               >
                 {shortLabel}
               </span>
               <span
-                className={`mt-0.5 font-mono text-hb-xs tabular-nums leading-none ${
+                className={`mt-0.5 text-hb-xs tabular-nums leading-none ${
                   isActive
-                    ? "font-bold text-hb-brand-text"
+                    ? "font-semibold text-hb-brand-text"
                     : "text-hb-text-muted"
                 }`}
               >
@@ -288,10 +290,10 @@ export function ApplianceCategoryTiles({
 
       {/* 2단: 세부 유형 필터 바 (캡슐형 통일 버튼) */}
       {subTypeOptions.length > 0 && (
-        <div className="mt-4 pt-4 border-t border-hb-border">
+        <div className="mt-3.5">
           <div
             role="tablist"
-            aria-label={`${activeCategory} 세부 유형 선택`}
+            aria-label={`${SHORT_CATEGORY_LABELS[activeCategory] ?? activeCategory} 세부 유형 선택`}
             className="flex items-center justify-start sm:justify-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5"
           >
             {subTypeOptions.map((opt) => {
@@ -305,15 +307,15 @@ export function ApplianceCategoryTiles({
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => onSelectSubType(opt.value)}
-                  className={`inline-flex items-center gap-1.5 min-h-[34px] rounded-full px-3.5 py-1.5 text-hb-xs sm:text-hb-sm font-semibold whitespace-nowrap shrink-0 transition-[background-color,border-color,color,transform] duration-150 cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 active:scale-[0.98] ${
+                  className={`inline-flex items-center gap-1.5 min-h-[34px] rounded-full px-3.5 py-1.5 text-hb-xs whitespace-nowrap shrink-0 transition-[background-color,border-color,color,transform] duration-150 cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 active:scale-[0.98] ${
                     isSelected
-                      ? "bg-hb-ink text-white border border-hb-ink shadow-xs"
-                      : "bg-hb-canvas text-hb-text-secondary border border-hb-border hover:border-hb-border-strong hover:text-hb-ink"
+                      ? "bg-hb-ink text-white border border-hb-ink font-semibold shadow-2xs"
+                      : "bg-white text-hb-text-secondary border border-hb-border font-medium hover:border-hb-border-strong hover:text-hb-ink"
                   }`}
                 >
                   <span>{opt.label}</span>
                   <span
-                    className={`font-mono text-hb-xs tabular-nums ${
+                    className={`text-hb-xs tabular-nums ${
                       isSelected ? "text-white/75" : "text-hb-text-muted"
                     }`}
                   >

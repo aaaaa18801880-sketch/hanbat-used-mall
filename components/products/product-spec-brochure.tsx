@@ -620,9 +620,9 @@ function EnergyOrCoolingBlock({ energy }: { energy: VisualEnergyOrCooling }) {
   if (energy.energyGrade !== null) {
     const grades = [1, 2, 3, 4, 5] as const;
     return (
-      <div className="space-y-2 pt-2 border-t border-hb-border">
+      <div className="space-y-2.5">
         <div
-          className="grid grid-cols-5 gap-1.5"
+          className="grid grid-cols-5 gap-1 rounded-lg bg-white/80 p-1"
           aria-label={`에너지소비효율 ${energy.energyGrade}등급`}
         >
           {grades.map((grade) => {
@@ -630,12 +630,12 @@ function EnergyOrCoolingBlock({ energy }: { energy: VisualEnergyOrCooling }) {
             return (
               <div
                 key={grade}
-                className={`rounded-lg py-1.5 text-center text-hb-xs font-bold tabular-nums border ${
+                className={`rounded-md py-1.5 text-center text-hb-xs tabular-nums transition-colors ${
                   active
                     ? grade === 1
-                      ? "bg-hb-trust text-white border-hb-trust"
-                      : "bg-hb-ink text-white border-hb-ink"
-                    : "bg-white text-hb-text-muted border-hb-border"
+                      ? "bg-hb-trust text-white font-semibold"
+                      : "bg-hb-ink text-white font-semibold"
+                    : "text-hb-text-muted font-medium"
                 }`}
               >
                 {grade}등급
@@ -645,7 +645,10 @@ function EnergyOrCoolingBlock({ energy }: { energy: VisualEnergyOrCooling }) {
         </div>
         {energy.coolingType && (
           <p className="text-hb-xs text-hb-text-secondary">
-            냉각 방식: <span className="font-bold text-hb-ink">{energy.coolingType}</span>
+            냉각 방식:{" "}
+            <span className="font-semibold text-hb-ink">
+              {energy.coolingType}
+            </span>
           </p>
         )}
       </div>
@@ -654,10 +657,10 @@ function EnergyOrCoolingBlock({ energy }: { energy: VisualEnergyOrCooling }) {
 
   if (energy.coolingType) {
     return (
-      <div className="space-y-1.5 pt-2 border-t border-hb-border">
+      <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2 text-hb-xs">
           <span className="font-medium text-hb-text-muted">냉각 방식</span>
-          <span className="font-bold text-hb-ink">{energy.coolingType}</span>
+          <span className="font-semibold text-hb-ink">{energy.coolingType}</span>
         </div>
         {energy.note && (
           <p className="text-hb-xs text-hb-text-muted leading-relaxed break-keep">
@@ -705,9 +708,9 @@ export function ProductSpecBrochure({
         id={sectionId}
         tabIndex={-1}
         aria-label="주요 제원"
-        className={`scroll-mt-36 rounded-2xl border border-hb-border bg-white p-6 sm:p-8 shadow-2xs focus:outline-none ${className}`.trim()}
+        className={`scroll-mt-36 hb-card-elevated rounded-2xl bg-white p-6 sm:p-8 focus:outline-none ${className}`.trim()}
       >
-        <h2 className="font-display text-hb-lg sm:text-hb-xl font-bold tracking-[-0.025em] text-hb-ink">
+        <h2 className="text-hb-lg sm:text-hb-xl font-semibold tracking-[-0.025em] text-hb-ink">
           주요 제원
         </h2>
         <p className="mt-3 text-hb-sm leading-relaxed text-hb-text-muted">
@@ -723,9 +726,9 @@ export function ProductSpecBrochure({
         id={sectionId}
         tabIndex={-1}
         aria-label="주요 제원"
-        className={`scroll-mt-36 rounded-2xl border border-hb-border bg-white p-6 sm:p-8 lg:p-10 shadow-2xs focus:outline-none space-y-5 ${className}`.trim()}
+        className={`scroll-mt-36 hb-card-elevated rounded-2xl bg-white p-6 sm:p-8 lg:p-10 focus:outline-none space-y-5 ${className}`.trim()}
       >
-        <h2 className="font-display text-hb-lg sm:text-hb-xl font-bold tracking-[-0.025em] text-hb-ink">
+        <h2 className="text-hb-lg sm:text-hb-xl font-semibold tracking-[-0.025em] text-hb-ink">
           주요 제원
         </h2>
         <p className="text-hb-sm sm:text-hb-base leading-[1.75] text-hb-text-secondary whitespace-pre-line break-keep">
@@ -740,6 +743,9 @@ export function ProductSpecBrochure({
   const hasPowerMetricDetail = Boolean(
     power && (power.watts !== null || power.amps !== null || power.isThreePhase)
   );
+  const hasRightWellContent = Boolean(
+    headline || hasPowerMetricDetail || power?.voltageLabel || energy
+  );
   const allMatrixItems = [
     ...basicItems,
     ...installItems.filter(
@@ -752,17 +758,17 @@ export function ProductSpecBrochure({
       id={sectionId}
       tabIndex={-1}
       aria-label="주요 제원 · 치수 · 설치 규격"
-      className={`hb-guide-font scroll-mt-36 rounded-2xl border border-hb-border bg-white p-5 sm:p-8 lg:p-10 shadow-2xs focus:outline-none space-y-6 ${className}`.trim()}
+      className={`scroll-mt-36 hb-card-elevated rounded-2xl bg-white p-5 sm:p-8 lg:p-10 focus:outline-none space-y-7 ${className}`.trim()}
     >
       {/* 1. 상단 브로셔 헤더 + 제조사 모델 스펙 외부 검색 버튼 */}
-      <div className="flex flex-wrap items-end justify-between gap-3 pb-4 border-b border-hb-border">
+      <div className="flex flex-wrap items-end justify-between gap-3 pb-5 border-b border-hb-border">
         <div className="min-w-0">
           {(modelCode || brand) && (
-            <p className="font-mono text-hb-xs font-bold text-hb-brand-text tabular-nums truncate">
+            <p className="font-mono text-hb-xs font-medium text-hb-brand-text tabular-nums truncate">
               {[brand, modelCode].filter(Boolean).join(" · ")}
             </p>
           )}
-          <h2 className="mt-0.5 font-display text-hb-lg sm:text-hb-xl font-bold tracking-[-0.025em] text-hb-ink">
+          <h2 className="mt-0.5 text-hb-lg sm:text-hb-xl font-semibold tracking-[-0.025em] text-hb-ink">
             {hasVisualContent ? "주요 제원 · 치수 · 설치 규격" : "주요 제원"}
           </h2>
         </div>
@@ -772,7 +778,7 @@ export function ProductSpecBrochure({
             href={officialSearchUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-hb-border-strong bg-hb-canvas px-3.5 text-hb-xs font-semibold text-hb-ink hover:border-hb-ink hover:bg-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-hb-border-strong bg-white px-3.5 text-hb-xs font-medium text-hb-ink hover:border-hb-ink transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
           >
             <span>{officialSearchLabel}</span>
             <Icon d={ICON.external} className="h-3.5 w-3.5 text-hb-text-muted shrink-0" />
@@ -780,23 +786,27 @@ export function ProductSpecBrochure({
         )}
       </div>
 
-      {/* 2. 시안 B 핵심 비주얼: 좌 7열 치수/규격 도해 + 우 5열 핵심 수치 스택 */}
+      {/* 2. 테크니컬 도해 + 핵심 수치 (보더 없는 소프트 웰 + 1px 헤어라인 구분) */}
       {hasVisualContent && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-          {/* 좌측 7열: 벡터 Blueprint 도해 패널 */}
-          <div className="lg:col-span-7 rounded-2xl border border-hb-border bg-hb-canvas/60 p-4 sm:p-5 flex flex-col justify-between gap-4">
+          {/* 좌측 7열: 벡터 Blueprint 도해 소프트 웰 */}
+          <div
+            className={`${
+              hasRightWellContent ? "lg:col-span-7" : "lg:col-span-12"
+            } rounded-xl bg-hb-canvas/70 p-5 sm:p-6 flex flex-col justify-between gap-4`}
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-hb-xs font-bold text-hb-ink">
+              <span className="text-hb-xs font-semibold text-hb-ink">
                 {dimensions
                   ? `${dimensions.sourceLabel ?? "외관 치수"} 도해 (단위: mm)`
                   : `${shapeLabel} 규격 도해`}
               </span>
               {dimHeaderText ? (
-                <span className="font-mono text-hb-xs font-semibold tabular-nums text-hb-text-secondary">
+                <span className="font-mono text-hb-xs font-medium tabular-nums text-hb-text-secondary">
                   {dimHeaderText}
                 </span>
               ) : headline ? (
-                <span className="font-mono text-hb-xs font-semibold tabular-nums text-hb-text-secondary">
+                <span className="font-mono text-hb-xs font-medium tabular-nums text-hb-text-secondary">
                   {headline.value}
                 </span>
               ) : null}
@@ -811,23 +821,23 @@ export function ProductSpecBrochure({
               />
             </div>
 
-            {/* 좌측 하단 체크 바: 치수 있으면 반입 문폭 체크, 치수 없으면 용량 스케일 바 */}
+            {/* 좌측 하단 헤어라인 체크 바 */}
             {dimensions?.doorwayNote ? (
-              <div className="rounded-xl border border-hb-border bg-white px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-hb-xs">
-                <span className="font-bold text-hb-ink break-keep">
+              <div className="border-t border-hb-border/80 pt-3.5 flex flex-wrap items-center justify-between gap-2 text-hb-xs">
+                <span className="font-medium text-hb-ink break-keep">
                   반입 체크 · {dimensions.doorwayNote}
                 </span>
                 <Link
                   href="/guide/ladder-truck-and-clearance"
                   prefetch={false}
-                  className="font-semibold text-hb-text-muted underline decoration-hb-border-strong underline-offset-4 hover:text-hb-brand-text hover:decoration-hb-brand-text transition-colors shrink-0"
+                  className="font-medium text-hb-text-muted underline decoration-hb-border-strong underline-offset-4 hover:text-hb-brand-text hover:decoration-hb-brand-text transition-colors shrink-0"
                 >
                   문폭 실측법
                 </Link>
               </div>
             ) : showScaleInLeftFooter && headline?.scale ? (
-              <div className="rounded-xl border border-hb-border bg-white px-3.5 py-3 space-y-2">
-                <div className="h-2 rounded-full bg-hb-warm overflow-hidden">
+              <div className="border-t border-hb-border/80 pt-3.5 space-y-2">
+                <div className="h-1.5 rounded-full bg-hb-warm overflow-hidden">
                   <div
                     className="h-full rounded-full bg-hb-ink"
                     style={{ width: `${headline.scale.pct}%` }}
@@ -835,7 +845,7 @@ export function ProductSpecBrochure({
                 </div>
                 <div className="flex items-center justify-between gap-2 text-hb-xs tabular-nums">
                   <span className="text-hb-text-muted">{headline.scale.minLabel}</span>
-                  <span className="font-bold text-hb-ink">
+                  <span className="font-semibold text-hb-ink">
                     이 제품 {headline.scale.markerLabel}
                   </span>
                   <span className="text-hb-text-muted">{headline.scale.maxLabel}</span>
@@ -844,143 +854,143 @@ export function ProductSpecBrochure({
             ) : null}
           </div>
 
-          {/* 우측 5열: 핵심 사실 수치 스택 (있는 항목만 표시) */}
-          <div className="lg:col-span-5 flex flex-col justify-between gap-3">
-            {/* 카드 1: 용량 · 평형 · 화면 크기 */}
-            {headline && (
-              <div className="rounded-xl border border-hb-border bg-hb-canvas/60 p-4 space-y-1.5">
-                <p className="text-hb-xs font-medium text-hb-text-muted">
-                  {headline.label}
-                </p>
-                <p className="font-display text-hb-2xl font-bold tracking-[-0.03em] tabular-nums text-hb-ink">
-                  {headline.value}
-                </p>
-                {headline.sub && (
-                  <p className="text-hb-xs text-hb-text-secondary break-keep">
-                    {headline.sub}
+          {/* 우측 5열: 핵심 사실 수치 통합 소프트 웰 (헤어라인 구분) */}
+          {hasRightWellContent && (
+            <div className="lg:col-span-5 rounded-xl bg-hb-canvas/70 p-5 sm:p-6 flex flex-col justify-between divide-y divide-hb-border/80">
+              {/* 용량 · 평형 · 화면 크기 */}
+              {headline && (
+                <div className="py-4 first:pt-0 last:pb-0 space-y-1.5">
+                  <p className="text-hb-xs font-medium text-hb-text-muted">
+                    {headline.label}
                   </p>
-                )}
-                {!showScaleInLeftFooter && headline.scale && (
-                  <div className="pt-2 space-y-1.5">
-                    <div className="h-2 rounded-full bg-hb-warm overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-hb-ink"
-                        style={{ width: `${headline.scale.pct}%` }}
-                      />
+                  <p className="text-hb-2xl font-bold tracking-[-0.03em] tabular-nums text-hb-ink">
+                    {headline.value}
+                  </p>
+                  {headline.sub && (
+                    <p className="text-hb-xs text-hb-text-secondary break-keep">
+                      {headline.sub}
+                    </p>
+                  )}
+                  {!showScaleInLeftFooter && headline.scale && (
+                    <div className="pt-2 space-y-1.5">
+                      <div className="h-1.5 rounded-full bg-hb-warm overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-hb-ink"
+                          style={{ width: `${headline.scale.pct}%` }}
+                        />
+                      </div>
+                      <div className="flex items-center justify-between text-hb-xs text-hb-text-muted tabular-nums">
+                        <span>{headline.scale.minLabel}</span>
+                        <span className="font-semibold text-hb-ink">
+                          {headline.scale.markerLabel}
+                        </span>
+                        <span>{headline.scale.maxLabel}</span>
+                      </div>
                     </div>
-                    <div className="flex items-center justify-between text-hb-xs text-hb-text-muted tabular-nums">
-                      <span>{headline.scale.minLabel}</span>
-                      <span className="font-semibold text-hb-ink">
-                        {headline.scale.markerLabel}
-                      </span>
-                      <span>{headline.scale.maxLabel}</span>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* 카드 2: 소비전력 · 운전전류 · 16A 콘센트 안전 부하 */}
-            {hasPowerMetricDetail && power && (
-              <div className="rounded-xl border border-hb-border bg-hb-canvas/60 p-4 space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-hb-xs font-medium text-hb-text-muted">
-                    소비전력 · 운전전류
-                  </span>
-                  {power.outletStatus && (
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-hb-xs font-bold whitespace-nowrap ${
-                        power.outletTone === "trust"
-                          ? "border-hb-trust/25 bg-hb-trust-soft text-hb-trust"
-                          : "border-hb-orange-border bg-hb-orange-subtle text-hb-brand-text"
-                      }`}
-                    >
-                      {power.outletStatus}
-                    </span>
                   )}
                 </div>
+              )}
 
-                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                  {power.watts !== null && (
-                    <span className="font-display text-hb-xl font-bold tracking-[-0.025em] tabular-nums text-hb-ink">
-                      {power.watts.toLocaleString()}W
-                    </span>
-                  )}
-                  {power.amps !== null && (
-                    <span className="text-hb-sm font-semibold tabular-nums text-hb-text-secondary">
-                      ({power.isEstimatedAmps ? "약 " : ""}
-                      {power.amps}A
-                      {power.kwhPerHour ? ` · ${power.kwhPerHour}` : ""})
-                    </span>
-                  )}
-                </div>
-
-                {power.loadPct !== null && (
-                  <div className="space-y-1">
-                    <div className="h-2 rounded-full bg-hb-warm overflow-hidden">
-                      <div
-                        className={`h-full rounded-full ${
-                          power.outletTone === "trust"
-                            ? "bg-hb-trust"
-                            : "bg-hb-brand"
-                        }`}
-                        style={{ width: `${power.loadPct}%` }}
-                      />
-                    </div>
-                    <div className="flex items-center justify-between text-hb-xs text-hb-text-muted tabular-nums">
-                      <span>0A</span>
-                      <span>단독 권장 10A</span>
-                      <span>벽면 16A</span>
-                    </div>
-                  </div>
-                )}
-
-                {power.outletNote && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-hb-xs">
-                    <span className="text-hb-text-secondary break-keep">
-                      {power.outletNote}
-                    </span>
-                    <Link
-                      href={
-                        power.isThreePhase
-                          ? "/guide/voltage-220v-vs-380v"
-                          : "/guide/appliance-watt-amp-kwh-spec-guide"
-                      }
-                      prefetch={false}
-                      className="font-semibold text-hb-text-muted underline decoration-hb-border-strong underline-offset-4 hover:text-hb-brand-text hover:decoration-hb-brand-text transition-colors shrink-0"
-                    >
-                      읽는 법
-                    </Link>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* 카드 3: 전원 규격 + 에너지효율등급 / 냉각방식 */}
-            {(power?.voltageLabel || energy) && (
-              <div className="rounded-xl border border-hb-border bg-hb-canvas/60 p-4 space-y-2.5">
-                {power?.voltageLabel && (
-                  <div className="flex items-center justify-between gap-3">
+              {/* 소비전력 · 운전전류 · 16A 콘센트 안전 부하 */}
+              {hasPowerMetricDetail && power && (
+                <div className="py-4 first:pt-0 last:pb-0 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-hb-xs font-medium text-hb-text-muted">
-                      전원 규격
+                      소비전력 · 운전전류
                     </span>
-                    <span className="text-hb-sm font-bold tabular-nums text-hb-ink">
-                      {power.voltageLabel}
-                    </span>
+                    {power.outletStatus && (
+                      <span
+                        className={`inline-flex items-center rounded-md px-2 py-0.5 text-hb-xs font-medium whitespace-nowrap ${
+                          power.outletTone === "trust"
+                            ? "bg-hb-trust-soft text-hb-trust"
+                            : "bg-hb-orange-subtle text-hb-brand-text"
+                        }`}
+                      >
+                        {power.outletStatus}
+                      </span>
+                    )}
                   </div>
-                )}
-                {energy && <EnergyOrCoolingBlock energy={energy} />}
-              </div>
-            )}
-          </div>
+
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                    {power.watts !== null && (
+                      <span className="text-hb-xl font-bold tracking-[-0.025em] tabular-nums text-hb-ink">
+                        {power.watts.toLocaleString()}W
+                      </span>
+                    )}
+                    {power.amps !== null && (
+                      <span className="text-hb-sm font-medium tabular-nums text-hb-text-secondary">
+                        ({power.isEstimatedAmps ? "약 " : ""}
+                        {power.amps}A
+                        {power.kwhPerHour ? ` · ${power.kwhPerHour}` : ""})
+                      </span>
+                    )}
+                  </div>
+
+                  {power.loadPct !== null && (
+                    <div className="space-y-1">
+                      <div className="h-1.5 rounded-full bg-hb-warm overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${
+                            power.outletTone === "trust"
+                              ? "bg-hb-trust"
+                              : "bg-hb-brand"
+                          }`}
+                          style={{ width: `${power.loadPct}%` }}
+                        />
+                      </div>
+                      <div className="flex items-center justify-between text-hb-xs text-hb-text-muted tabular-nums">
+                        <span>0A</span>
+                        <span>단독 권장 10A</span>
+                        <span>벽면 16A</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {power.outletNote && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-hb-xs">
+                      <span className="text-hb-text-secondary break-keep">
+                        {power.outletNote}
+                      </span>
+                      <Link
+                        href={
+                          power.isThreePhase
+                            ? "/guide/voltage-220v-vs-380v"
+                            : "/guide/appliance-watt-amp-kwh-spec-guide"
+                        }
+                        prefetch={false}
+                        className="font-medium text-hb-text-muted underline decoration-hb-border-strong underline-offset-4 hover:text-hb-brand-text hover:decoration-hb-brand-text transition-colors shrink-0"
+                      >
+                        읽는 법
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* 전원 규격 + 에너지효율등급 / 냉각방식 */}
+              {(power?.voltageLabel || energy) && (
+                <div className="py-4 first:pt-0 last:pb-0 space-y-3">
+                  {power?.voltageLabel && (
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-hb-xs font-medium text-hb-text-muted">
+                        전원 규격
+                      </span>
+                      <span className="text-hb-sm font-semibold tabular-nums text-hb-ink">
+                        {power.voltageLabel}
+                      </span>
+                    </div>
+                  )}
+                  {energy && <EnergyOrCoolingBlock energy={energy} />}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
 
-      {/* 3. 하단 2열 컴팩트 전체 제원 매트릭스 */}
+      {/* 3. 하단 2열 헤어라인 상세 제원 */}
       <div className="space-y-3 pt-1">
-        <h3 className="text-hb-xs font-bold text-hb-text-muted">
-          전체 제원 매트릭스
-        </h3>
+        <h3 className="text-hb-sm font-semibold text-hb-ink">상세 제원</h3>
 
         <dl className="grid grid-cols-1 md:grid-cols-2 border-t border-hb-border">
           {allMatrixItems.map((item, idx) => {
@@ -993,7 +1003,7 @@ export function ProductSpecBrochure({
             return (
               <div
                 key={`matrix-${item.label}-${idx}`}
-                className="flex items-baseline justify-between gap-4 py-3 border-b border-hb-border md:odd:pr-7 md:even:pl-7"
+                className="flex items-baseline justify-between gap-4 py-3 border-b border-hb-border md:odd:pr-8 md:even:pl-8"
               >
                 <dt className="text-hb-xs sm:text-hb-sm font-medium text-hb-text-muted shrink-0 break-keep">
                   {item.label}

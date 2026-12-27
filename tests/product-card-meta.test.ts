@@ -2,12 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   buildProductCardDisplay,
+  extractCardHighlightSpecs,
   extractProductBrand,
   formatCleanCardMeta,
   formatQuoteListProductTitle,
   isEligibleForSelfQuoteList,
   resolveCardWarrantyCategory,
   sanitizeCardModelCode,
+  splitCardPriceDisplay,
   splitWarrantyHighlight,
 } from "../lib/product-card-meta";
 import { getCategoryWarrantyInfo } from "../lib/site";
@@ -364,6 +366,70 @@ test("isEligibleForSelfQuoteList excludes aircon items without visible pyeong wh
     }),
     true
   );
+});
+
+test("extractCardHighlightSpecs preserves compound units, filters modelCode, and falls back to specSummary", () => {
+  assert.deepEqual(
+    extractCardHighlightSpecs({
+      subMetaLine: "도시가스 LNG · 28,000kcal/h · KSNRN-701",
+      modelCode: "KSNRN-701",
+      specSummary: "업소용 주방·냉장설비",
+    }),
+    ["도시가스 LNG", "28,000kcal/h"]
+  );
+
+  // subMetaLine에 모델코드만 있거나 trailing modelCode만 있는 경우 specSummary로 폴백
+  assert.deepEqual(
+    extractCardHighlightSpecs({
+      subMetaLine: "dsh-406 · 모델 DSH-406",
+      modelCode: "DSH-406",
+      specSummary: "전기 수저소독기 · 6구 · DSH-406",
+    }),
+    ["전기 수저소독기", "6구"]
+  );
+
+  // 대소문자 무시 중복 제거, 구분자(|, •) 처리 및 maxCount 제한
+  assert.deepEqual(
+    extractCardHighlightSpecs({
+      subMetaLine: "단상 220V | 단상 220v • 16평형 • 인버터",
+      modelCode: null,
+      maxCount: 2,
+    }),
+    ["단상 220V", "16평형"]
+  );
+
+  assert.deepEqual(
+    extractCardHighlightSpecs({
+      subMetaLine: null,
+      modelCode: "CSV-Q161AW",
+      specSummary: "냉방 6.5kW · 난방 7.5kW · 단상 220V",
+      maxCount: 1,
+    }),
+    ["냉방 6.5kW"]
+  );
+});
+
+test("splitCardPriceDisplay splits numeric amount and unit suffix cleanly", () => {
+  assert.deepEqual(splitCardPriceDisplay("450,000원"), {
+    amount: "450,000",
+    suffix: "원",
+  });
+  assert.deepEqual(splitCardPriceDisplay("450,000원~"), {
+    amount: "450,000",
+    suffix: "원~",
+  });
+  assert.deepEqual(splitCardPriceDisplay(" 45만원~ "), {
+    amount: "45",
+    suffix: "만원~",
+  });
+  assert.deepEqual(splitCardPriceDisplay("가격 상담"), {
+    amount: "가격 상담",
+    suffix: null,
+  });
+  assert.deepEqual(splitCardPriceDisplay(null), {
+    amount: "",
+    suffix: null,
+  });
 });
 
 

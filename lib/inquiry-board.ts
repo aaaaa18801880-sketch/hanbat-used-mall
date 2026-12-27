@@ -89,6 +89,58 @@ export function filterRegularInquiries<
   });
 }
 
+const REDUNDANT_BOARD_PREFIX_RE =
+  /^\[\s*(?:구매\s*문의|내\s*물건\s*팔기|매입\s*신청|방문\s*매입|대량[·・\s]*업소용\s*상담|업소용\s*상담|기타\s*문의)\s*\]\s*/;
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+export function formatInquiryBoardTitle(
+  rawTitle: string | null | undefined,
+  inquiryType?: string | null
+): string {
+  const trimmed = (rawTitle ?? "").trim();
+  if (!trimmed) return "문의드립니다.";
+
+  let cleaned = trimmed.replace(REDUNDANT_BOARD_PREFIX_RE, "").trim();
+
+  const normalizedType = (inquiryType ?? "").trim();
+  if (cleaned === trimmed && normalizedType) {
+    const typePrefixRe = new RegExp(
+      `^\\[\\s*${escapeRegExp(normalizedType)}\\s*\\]\\s*`
+    );
+    cleaned = trimmed.replace(typePrefixRe, "").trim();
+  }
+
+  return cleaned || trimmed;
+}
+
+export function summarizeInquiryBoardMetrics(
+  regularList: readonly Pick<BoardInquiryItem, "status">[]
+): {
+  totalCount: number;
+  answeredCount: number;
+  activeCount: number;
+} {
+  const totalCount = regularList.length;
+  const answeredCount = regularList.filter((item) =>
+    (item.status || "").includes("완료")
+  ).length;
+  const activeCount = Math.max(0, totalCount - answeredCount);
+
+  return { totalCount, answeredCount, activeCount };
+}
+
+export function getVisibleInquiryTabs(
+  tabCounts: Record<InquiryBoardTab, number>,
+  activeTab: InquiryBoardTab
+): InquiryBoardTab[] {
+  return INQUIRY_BOARD_TABS.filter(
+    (tab) => tab === "전체" || (tabCounts[tab] || 0) > 0 || tab === activeTab
+  );
+}
+
 export function buildPageWindow(
   current: number,
   total: number

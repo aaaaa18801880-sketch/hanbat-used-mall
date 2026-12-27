@@ -58,7 +58,7 @@ export function HomeGuideShowcase({
             <div className="min-w-0">
               <h2
                 id="home-guide-heading"
-                className="text-hb-2xl sm:text-hb-3xl font-bold leading-[1.2] tracking-[-0.032em] text-hb-ink break-keep [text-wrap:balance]"
+                className="text-hb-2xl sm:text-hb-3xl font-semibold leading-[1.2] tracking-[-0.025em] text-hb-ink break-keep [text-wrap:balance]"
               >
                 구매 전 확인하면 좋은{" "}
                 <span className="hb-heading-accent">정보게시판</span>
@@ -72,7 +72,7 @@ export function HomeGuideShowcase({
                   location: "home_guide_showcase_all",
                 })
               }
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-hb-ink hover:bg-hb-navy-hover text-white px-4 text-hb-xs sm:text-hb-sm font-semibold transition-colors shrink-0 self-start sm:self-auto whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-hb-ink hover:bg-hb-navy-hover text-white px-4 text-hb-xs sm:text-hb-sm font-semibold transition-colors shrink-0 self-start sm:self-auto whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
             >
               <span>정보 게시판 전체 보기 ({totalCount}편)</span>
               <Icon d={ICON.arrow} className="h-3.5 w-3.5 text-white/80" />
@@ -96,10 +96,10 @@ export function HomeGuideShowcase({
                 <Link
                   href={`/guide/${article.slug}`}
                   prefetch={false}
-                  className="group flex w-full flex-col overflow-hidden rounded-xl border border-hb-border bg-white shadow-2xs transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-hb-border-strong hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
+                  className="hb-card-elevated group flex w-full flex-col overflow-hidden rounded-2xl bg-white transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
                 >
                   {fallbackSrc && (
-                    <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-hb-border bg-hb-canvas">
+                    <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-hb-border/60 bg-hb-canvas">
                       {preScaled ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
@@ -137,31 +137,33 @@ export function HomeGuideShowcase({
 
                   <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
                     <div>
-                      <div className="flex items-center justify-between gap-2 text-hb-xs">
-                        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-semibold text-hb-text-muted">
-                          <span className="text-hb-brand-text font-bold">
-                            {article.category}
-                          </span>
-                          {article.hasTool && (
-                            <>
-                              <span
-                                className="text-hb-border-strong"
-                                aria-hidden="true"
-                              >
-                                ·
-                              </span>
-                              <span className="font-bold text-hb-trust">
-                                계산기 포함
-                              </span>
-                            </>
-                          )}
-                        </div>
-                        <span className="font-mono text-hb-xs font-bold text-hb-text-muted tabular-nums shrink-0">
+                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-hb-xs font-medium text-hb-text-muted">
+                        <span className="text-hb-brand-text">
+                          {article.category}
+                        </span>
+                        {article.hasTool && (
+                          <>
+                            <span
+                              className="text-hb-border-strong"
+                              aria-hidden="true"
+                            >
+                              ·
+                            </span>
+                            <span>계산기 포함</span>
+                          </>
+                        )}
+                        <span
+                          className="text-hb-border-strong"
+                          aria-hidden="true"
+                        >
+                          ·
+                        </span>
+                        <span className="tabular-nums">
                           {article.readMinutes}분
                         </span>
                       </div>
 
-                      <h3 className="mt-2.5 text-hb-base sm:text-hb-lg font-bold tracking-[-0.024em] text-hb-ink group-hover:text-hb-brand-text transition-colors leading-[1.36] line-clamp-2 break-keep">
+                      <h3 className="mt-2.5 text-hb-base sm:text-hb-lg font-semibold tracking-[-0.02em] text-hb-ink group-hover:text-hb-brand-text transition-colors leading-[1.38] line-clamp-2 break-keep">
                         {article.title}
                       </h3>
                       <p className="mt-2 text-hb-xs sm:text-hb-sm text-hb-text-secondary leading-[1.6] line-clamp-2 break-keep">
@@ -169,8 +171,8 @@ export function HomeGuideShowcase({
                       </p>
                     </div>
 
-                    <div className="mt-5 pt-3.5 border-t border-hb-border flex items-center justify-end text-hb-xs sm:text-hb-sm">
-                      <span className="inline-flex items-center gap-1 font-bold text-hb-ink group-hover:text-hb-brand-text transition-colors">
+                    <div className="mt-5 flex items-center justify-end text-hb-xs sm:text-hb-sm">
+                      <span className="inline-flex items-center gap-1 font-medium text-hb-ink group-hover:text-hb-brand-text transition-colors">
                         <span>자세히 보기</span>
                         <Icon
                           d={ICON.right}

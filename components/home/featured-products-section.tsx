@@ -6,7 +6,6 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import {
   hasProductPrice,
-  isProductSold,
   normalizeProductCategory,
   STORE,
   telHref,
@@ -167,11 +166,6 @@ export function FeaturedProductsSection({
     [filteredProducts, visibleCount]
   );
 
-  const totalSellingCount = useMemo(
-    () => products.filter((p) => !isProductSold(p.status)).length,
-    [products]
-  );
-
   const hasAnyActiveFilter =
     currentCategoryKey !== "all" ||
     trimmedSearch.length > 0 ||
@@ -221,7 +215,7 @@ export function FeaturedProductsSection({
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
               <h2
                 id="featured-heading"
-                className="font-display text-hb-2xl sm:text-hb-3xl font-bold tracking-[-0.03em] text-hb-ink"
+                className="font-display text-hb-2xl sm:text-hb-3xl font-semibold tracking-[-0.025em] text-hb-ink"
               >
                 {selectedCategory && selectedCategory.key !== "all" ? (
                   activeCategoryTitle
@@ -232,7 +226,7 @@ export function FeaturedProductsSection({
                 )}
               </h2>
               {trimmedSearch && (
-                <span className="font-mono text-hb-sm font-bold text-hb-text-muted tabular-nums">
+                <span className="text-hb-sm font-medium text-hb-text-muted tabular-nums">
                   &lsquo;{trimmedSearch}&rsquo; {filteredProducts.length}건
                 </span>
               )}
@@ -240,7 +234,7 @@ export function FeaturedProductsSection({
                 <button
                   type="button"
                   onClick={resetAllFilters}
-                  className="inline-flex h-8 items-center rounded-full border border-hb-border-strong bg-white px-3 text-hb-xs font-semibold text-hb-ink hover:border-hb-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                  className="inline-flex h-8 items-center rounded-lg border border-hb-border-strong bg-white px-3 text-hb-xs font-medium text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 >
                   필터 초기화
                 </button>
@@ -251,14 +245,14 @@ export function FeaturedProductsSection({
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <Link
               href={tableViewHref}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-hb-border-strong bg-white px-4 text-hb-xs sm:text-hb-sm font-semibold text-hb-ink hover:border-hb-ink transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-hb-border-strong bg-white px-3.5 text-hb-xs sm:text-hb-sm font-medium text-hb-ink hover:border-hb-ink transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
             >
               <Icon d={ICON.list} className="w-3.5 h-3.5 text-hb-brand-text" />
               <span>스펙 일람표</span>
             </Link>
             <Link
               href={galleryHref}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-hb-ink hover:bg-hb-navy-hover text-white px-4 text-hb-xs sm:text-hb-sm font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-hb-ink hover:bg-hb-navy-hover text-white px-4 text-hb-xs sm:text-hb-sm font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
             >
               <span>전체 제품 목록</span>
               <Icon d={ICON.arrow} className="w-3.5 h-3.5 text-white/80" />
@@ -266,15 +260,15 @@ export function FeaturedProductsSection({
           </div>
         </div>
 
-        {/* 통합 2단 캡슐 필터 바 (조건 · 자주 찾는 품목 · 브랜드) */}
+        {/* 쇼룸 필터 바 (조건 세그먼트 · 자주 찾는 품목 · 브랜드) */}
         {!loading && !error && (
-          <div className="mt-4 space-y-2.5">
-            <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-              {/* 조건 탭 */}
+          <div className="mt-4 space-y-3">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              {/* 조건 세그먼트 탭 */}
               <div
                 role="tablist"
                 aria-label="조건별 빠른 필터"
-                className="flex flex-wrap items-center gap-1.5"
+                className="inline-flex flex-wrap items-center gap-1 self-start rounded-xl bg-white p-1 ring-1 ring-hb-ink/5"
               >
                 {conditionTabs.map((tab) => {
                   const isActive = activeCondition === tab.key;
@@ -285,10 +279,10 @@ export function FeaturedProductsSection({
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => setQuickCondition(tab.key)}
-                      className={`h-8 rounded-full border px-3.5 text-hb-xs font-semibold shadow-2xs transition-[background-color,color,border-color,transform] duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
+                      className={`h-8 rounded-lg px-3 text-hb-xs transition-[background-color,color,transform] duration-150 active:scale-[0.98] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
                         isActive
-                          ? "border-hb-ink bg-hb-ink text-white shadow-xs"
-                          : "border-hb-border-strong bg-white text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink"
+                          ? "bg-hb-ink text-white font-semibold"
+                          : "text-hb-text-secondary font-medium hover:bg-hb-canvas/70 hover:text-hb-ink"
                       }`}
                     >
                       <span>{tab.label}</span>
@@ -297,10 +291,10 @@ export function FeaturedProductsSection({
                 })}
               </div>
 
-              {/* 인기 검색 키워드 칩 */}
+              {/* 자주 찾는 품목 텍스트 칩 */}
               {onSearchQueryChange && (
-                <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5">
-                  <span className="text-hb-xs font-semibold text-hb-text-muted shrink-0 mr-0.5">
+                <div className="flex items-center gap-1 overflow-x-auto scrollbar-none pb-0.5">
+                  <span className="text-hb-xs font-medium text-hb-text-muted shrink-0 mr-1.5">
                     자주 찾는 품목
                   </span>
                   {HOME_QUICK_SEARCH_KEYWORDS.map((kw) => {
@@ -313,10 +307,10 @@ export function FeaturedProductsSection({
                           onResetCategory?.();
                           onSearchQueryChange(isActive ? "" : kw);
                         }}
-                        className={`h-8 shrink-0 rounded-full border px-3 text-hb-xs font-medium shadow-2xs transition-[background-color,color,border-color,transform] duration-150 active:scale-[0.97] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
+                        className={`h-8 shrink-0 rounded-lg px-2.5 text-hb-xs transition-[background-color,color,transform] duration-150 active:scale-[0.98] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
                           isActive
-                            ? "border-hb-brand bg-hb-orange-subtle text-hb-brand-text font-bold"
-                            : "border-hb-border bg-white text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink"
+                            ? "bg-hb-ink text-white font-semibold"
+                            : "bg-transparent text-hb-text-secondary font-medium hover:bg-white hover:text-hb-ink"
                         }`}
                       >
                         {kw}
@@ -327,19 +321,19 @@ export function FeaturedProductsSection({
               )}
             </div>
 
-            {/* 브랜드 빠른 선택 바 (실제 재고 보유 브랜드만 노출) */}
+            {/* 브랜드 텍스트 탭 스트립 (실제 재고 보유 브랜드만 노출) */}
             {topBrands.length >= 2 && (
-              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pt-2.5 border-t border-hb-border/70 pb-0.5">
-                <span className="text-hb-xs font-semibold text-hb-text-muted shrink-0 mr-0.5">
+              <div className="flex items-center gap-1 overflow-x-auto scrollbar-none pt-3 border-t border-hb-border/70 pb-0.5">
+                <span className="text-hb-xs font-medium text-hb-text-muted shrink-0 mr-1.5">
                   브랜드
                 </span>
                 <button
                   type="button"
                   onClick={() => setSelectedBrand("all")}
-                  className={`h-7 shrink-0 rounded-full border px-3 text-hb-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
+                  className={`h-7 shrink-0 rounded-lg px-2.5 text-hb-xs transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
                     activeBrand === "all"
-                      ? "border-hb-ink bg-hb-ink text-white"
-                      : "border-hb-border bg-white text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink"
+                      ? "bg-hb-ink text-white font-semibold"
+                      : "bg-transparent text-hb-text-secondary font-medium hover:bg-white hover:text-hb-ink"
                   }`}
                 >
                   전체
@@ -353,10 +347,10 @@ export function FeaturedProductsSection({
                       onClick={() =>
                         setSelectedBrand(isSelected ? "all" : brand)
                       }
-                      className={`h-7 shrink-0 rounded-full border px-3 text-hb-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
+                      className={`h-7 shrink-0 rounded-lg px-2.5 text-hb-xs transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
                         isSelected
-                          ? "border-hb-ink bg-hb-ink text-white"
-                          : "border-hb-border bg-white text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink"
+                          ? "bg-hb-ink text-white font-semibold"
+                          : "bg-transparent text-hb-text-secondary font-medium hover:bg-white hover:text-hb-ink"
                       }`}
                     >
                       <span>{brand}</span>
@@ -370,14 +364,14 @@ export function FeaturedProductsSection({
 
         {/* 셀프견적함에 매물을 담았을 때 노출되는 연동 툴바 */}
         {!loading && !error && basketItems.length > 0 && (
-          <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between rounded-md border border-hb-border bg-white px-4 py-2.5">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="grid h-7 w-7 place-items-center rounded bg-hb-ink text-hb-orange-light shrink-0">
+          <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between rounded-xl bg-white ring-1 ring-hb-ink/5 shadow-2xs px-4 py-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="grid h-7 w-7 place-items-center rounded-lg bg-hb-ink text-hb-orange-light shrink-0">
                 <Icon d={ICON.columns} className="w-3.5 h-3.5" />
               </span>
-              <p className="text-hb-xs sm:text-hb-sm font-bold text-hb-ink truncate">
+              <p className="text-hb-xs sm:text-hb-sm font-medium text-hb-ink truncate">
                 셀프견적함에{" "}
-                <span className="font-mono text-hb-brand-text tabular-nums">
+                <span className="font-semibold text-hb-brand-text tabular-nums">
                   {basketItems.length}종
                 </span>
                 이 담겼습니다
@@ -394,7 +388,7 @@ export function FeaturedProductsSection({
                   });
                   setCompareOpen(true);
                 }}
-                className="hb-btn-outline h-9 px-3 text-hb-xs font-semibold whitespace-nowrap cursor-pointer bg-white"
+                className="hb-btn-outline h-9 px-3 text-hb-xs font-medium whitespace-nowrap cursor-pointer bg-white"
               >
                 <Icon
                   d={ICON.columns}
@@ -423,19 +417,24 @@ export function FeaturedProductsSection({
             {Array.from({ length: 8 }).map((_, idx) => (
               <div
                 key={idx}
-                className="animate-pulse rounded-xl border border-hb-border bg-white p-2.5 sm:p-3"
+                className="animate-pulse overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-hb-ink/5"
               >
-                <div className="aspect-[4/5] rounded-lg bg-hb-warm" />
-                <div className="pt-3.5 px-0.5 flex flex-col items-start space-y-2">
-                  <div className="h-4 w-4/5 rounded bg-hb-surface-muted" />
-                  <div className="h-3 w-3/5 rounded bg-hb-surface-muted" />
+                <div className="aspect-[4/5] w-full bg-hb-warm" />
+                <div className="px-3.5 pt-3.5 pb-3.5 sm:px-5 sm:pt-4 sm:pb-4">
+                  <div className="h-3 w-14 rounded bg-hb-surface-muted" />
+                  <div className="mt-2 h-4 w-4/5 rounded bg-hb-surface-muted" />
+                  <div className="mt-2 h-3 w-3/5 rounded bg-hb-surface-muted" />
+                  <div className="mt-4 flex items-center justify-between">
+                    <div className="h-4 w-20 rounded bg-hb-surface-muted" />
+                    <div className="h-7 w-7 rounded-full bg-hb-surface-muted" />
+                  </div>
                 </div>
               </div>
             ))}
           </div>
         ) : error ? (
-          <div className="mt-5 rounded-md bg-white border border-hb-border p-8 sm:p-10 text-center">
-            <p className="text-hb-base font-bold text-hb-ink">
+          <div className="mt-5 rounded-2xl bg-white ring-1 ring-hb-ink/5 shadow-card p-8 sm:p-10 text-center">
+            <p className="text-hb-base font-semibold text-hb-ink">
               상품 목록을 불러오지 못했습니다.
             </p>
             <p className="mt-1.5 text-hb-sm text-hb-text-secondary">
@@ -459,9 +458,9 @@ export function FeaturedProductsSection({
             </div>
           </div>
         ) : displayedProducts.length === 0 ? (
-          <div className="mt-5 flex flex-col items-start justify-between gap-6 rounded-md bg-white border border-hb-border p-6 sm:p-8 sm:flex-row sm:items-center">
+          <div className="mt-5 flex flex-col items-start justify-between gap-6 rounded-2xl bg-white ring-1 ring-hb-ink/5 shadow-card p-6 sm:p-8 sm:flex-row sm:items-center">
             <div>
-              <p className="text-hb-lg font-bold text-hb-ink break-keep">
+              <p className="text-hb-lg font-semibold text-hb-ink break-keep">
                 {trimmedSearch
                   ? `'${trimmedSearch}' 조건에 맞는 온라인 등록 매물이 없습니다.`
                   : "선택하신 조건에 해당하는 온라인 등록 매물이 없습니다."}
@@ -524,7 +523,7 @@ export function FeaturedProductsSection({
                 <button
                   type="button"
                   onClick={() => setVisibleCount((prev) => prev + 12)}
-                  className="inline-flex h-11 items-center gap-1.5 rounded-full border border-hb-border-strong bg-white px-6 text-hb-sm font-semibold text-hb-ink hover:border-hb-ink transition-colors cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                  className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-hb-border-strong bg-white px-5 text-hb-sm font-medium text-hb-ink hover:border-hb-ink transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 >
                   <span>매물 더보기</span>
                   <Icon d={ICON.down} className="w-4 h-4" />
@@ -532,7 +531,7 @@ export function FeaturedProductsSection({
               )}
               <Link
                 href={galleryHref}
-                className="inline-flex h-11 items-center gap-1.5 rounded-full bg-hb-ink hover:bg-hb-navy-hover text-white px-6 text-hb-sm font-semibold transition-colors active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
+                className="inline-flex h-11 items-center gap-1.5 rounded-lg bg-hb-ink hover:bg-hb-navy-hover text-white px-6 text-hb-sm font-semibold transition-colors active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
               >
                 <span>전체 제품 목록 보기</span>
                 <Icon d={ICON.arrow} className="w-4 h-4 text-white/80" />

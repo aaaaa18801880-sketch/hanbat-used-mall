@@ -1,6 +1,6 @@
 // 파일 경로: app/[id]/page.tsx
 import type { Metadata } from "next";
-import { cache, Suspense } from "react";
+import { cache, Fragment, Suspense } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
@@ -48,7 +48,10 @@ import {
 import { ProductStructuredDescription } from "../../components/products/product-structured-description";
 import { RecentViewedStrip } from "../../components/products/recent-viewed-strip";
 import { getInfoGuidesForProductCategory } from "../../lib/info-guides";
-import { formatQuoteListProductTitle } from "../../lib/product-card-meta";
+import {
+  formatQuoteListProductTitle,
+  splitCardPriceDisplay,
+} from "../../lib/product-card-meta";
 import { buildProductSpecMatrix } from "../../lib/product-spec-matrix";
 import { REFURBISH_STEPS } from "../../lib/refurbish-process";
 import { selectRelatedProducts } from "../../lib/related-products";
@@ -122,12 +125,12 @@ async function RelatedProductsSection({
       className="scroll-mt-36 mt-12 pt-8 border-t border-hb-border focus:outline-none"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <h2 className="font-display text-hb-xl sm:text-hb-2xl font-bold tracking-[-0.025em] text-hb-ink">
+        <h2 className="text-hb-xl sm:text-hb-2xl font-semibold tracking-[-0.025em] text-hb-ink">
           {headingLabel}
         </h2>
         <Link
           href={`/gallery?category=${encodeURIComponent(categoryLabel)}`}
-          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-hb-border-strong bg-white px-4 text-hb-xs sm:text-hb-sm font-semibold text-hb-ink hover:border-hb-ink transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-hb-border-strong bg-white px-3.5 text-hb-xs sm:text-hb-sm font-medium text-hb-ink hover:border-hb-ink transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
         >
           <span>{categoryLabel} 전체 보기</span>
           <Icon d={ICON.arrow} className="w-3.5 h-3.5 text-hb-brand-text" />
@@ -278,6 +281,8 @@ export default async function ProductDetailPage({
     : priced
     ? formatProductPrice(product.price, categoryLabel)
     : null;
+  const heroPriceParts =
+    !sold && priced && priceDisplay ? splitCardPriceDisplay(priceDisplay) : null;
 
   const modelName = extractModelName(product.description, product.title);
   const detectedBrand = extractManufacturerBrand(product.title, product.description);
@@ -312,7 +317,7 @@ export default async function ProductDetailPage({
   })();
   const sectionNavLinks = [
     { id: "detail-info", label: "주요 제원" },
-    { id: "detail-service", label: "점검 · 배송 · 매장" },
+    { id: "detail-service", label: "출고 점검 공정" },
     { id: "detail-related", label: "비슷한 매물" },
   ] as const;
   const createdDate = product.created_at
@@ -516,12 +521,12 @@ export default async function ProductDetailPage({
 
           {/* 우측 5컬럼: 필수 정보 중심 구매·문의 콘솔 (중복·상투어 제거) */}
           <div className="lg:col-span-5 min-w-0 flex">
-            <div className="flex w-full flex-col justify-between rounded-2xl border border-hb-border bg-white p-5 sm:p-6 xl:p-7 shadow-card">
+            <div className="hb-card-elevated flex w-full flex-col justify-between rounded-2xl bg-white p-5 sm:p-6 xl:p-7">
               <div>
                 {/* 상단 상태 · 등록일 · 조회수 */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span
-                    className={`inline-flex items-center gap-1.5 text-hb-xs font-bold ${
+                    className={`text-hb-xs font-semibold ${
                       sold
                         ? "text-hb-text-muted"
                         : product.status === "예약중"
@@ -529,16 +534,6 @@ export default async function ProductDetailPage({
                         : "text-hb-trust"
                     }`}
                   >
-                    <span
-                      aria-hidden="true"
-                      className={`h-1.5 w-1.5 rounded-full ${
-                        sold
-                          ? "bg-hb-text-muted"
-                          : product.status === "예약중"
-                          ? "bg-hb-orange"
-                          : "bg-hb-trust"
-                      }`}
-                    />
                     {sold
                       ? "판매완료"
                       : product.status === "예약중"
@@ -563,7 +558,7 @@ export default async function ProductDetailPage({
                 </div>
 
                 {/* 제품명 */}
-                <h1 className="mt-3 font-display text-hb-xl sm:text-hb-2xl font-bold leading-[1.28] tracking-[-0.03em] text-hb-ink break-keep [text-wrap:balance]">
+                <h1 className="mt-3 text-hb-xl sm:text-hb-2xl font-semibold leading-[1.3] tracking-[-0.025em] text-hb-ink break-keep [text-wrap:balance]">
                   {cleanDisplayTitle}
                 </h1>
 
@@ -573,8 +568,13 @@ export default async function ProductDetailPage({
                     {displayModelCode && (
                       <CopyModelCodeButton modelCode={displayModelCode} />
                     )}
+                    {displayModelCode && product.condition_grade && (
+                      <span aria-hidden="true" className="text-hb-border-strong">
+                        ·
+                      </span>
+                    )}
                     {product.condition_grade && (
-                      <span className="inline-flex h-6 items-center rounded-full border border-hb-border bg-white px-2.5 text-hb-xs font-semibold text-hb-text-secondary">
+                      <span className="text-hb-xs font-medium text-hb-text-secondary">
                         {product.condition_grade}
                       </span>
                     )}
@@ -584,13 +584,26 @@ export default async function ProductDetailPage({
                 {/* 가격 (가격이 등록되었거나 판매완료인 경우에만 표기) */}
                 {priceDisplay && (
                   <div className="mt-4">
-                    <span
-                      className={`font-display text-hb-2xl sm:text-hb-3xl font-bold tabular-nums tracking-[-0.03em] ${
-                        sold ? "text-hb-text-muted" : "text-hb-ink"
-                      }`}
-                    >
-                      {priceDisplay}
-                    </span>
+                    {sold ? (
+                      <span className="text-hb-2xl sm:text-hb-3xl font-semibold tracking-[-0.025em] text-hb-text-muted">
+                        판매완료
+                      </span>
+                    ) : heroPriceParts ? (
+                      <span className="inline-flex items-baseline gap-1 text-hb-ink tabular-nums">
+                        <span className="text-hb-2xl sm:text-hb-3xl font-bold tracking-[-0.03em]">
+                          {heroPriceParts.amount}
+                        </span>
+                        {heroPriceParts.suffix && (
+                          <span className="text-hb-base sm:text-hb-lg font-medium text-hb-text-secondary">
+                            {heroPriceParts.suffix}
+                          </span>
+                        )}
+                      </span>
+                    ) : (
+                      <span className="text-hb-2xl sm:text-hb-3xl font-bold tabular-nums tracking-[-0.03em] text-hb-ink">
+                        {priceDisplay}
+                      </span>
+                    )}
                   </div>
                 )}
 
@@ -618,16 +631,21 @@ export default async function ProductDetailPage({
                   </dl>
                 ) : (
                   specCapsules.length > 0 && (
-                    <div className="mt-4 flex flex-wrap gap-1.5">
-                      {specCapsules.map((tag) => (
-                        <span
-                          key={tag}
-                          className="inline-flex h-7 items-center rounded-full border border-hb-border bg-hb-canvas px-3 text-hb-xs font-semibold text-hb-ink tabular-nums"
-                        >
-                          {tag}
-                        </span>
+                    <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-hb-xs font-medium text-hb-text-secondary tabular-nums">
+                      {specCapsules.map((tag, idx) => (
+                        <Fragment key={tag}>
+                          {idx > 0 && (
+                            <span
+                              aria-hidden="true"
+                              className="text-hb-border-strong"
+                            >
+                              ·
+                            </span>
+                          )}
+                          <span>{tag}</span>
+                        </Fragment>
                       ))}
-                    </div>
+                    </p>
                   )
                 )}
               </div>
@@ -688,15 +706,15 @@ export default async function ProductDetailPage({
             sectionId="detail-info"
           />
 
-          {/* 전시장 검수 · 배송 · 매장 안내 (실제 출고 4단계 실사 스트립) */}
+          {/* 출고 전 4단계 점검 공정 (실제 출고 4단계 실사 스트립) */}
           <section
             id="detail-service"
             tabIndex={-1}
-            aria-label="점검 · 배송 · 매장 안내"
-            className="scroll-mt-36 rounded-2xl border border-hb-border bg-white p-6 sm:p-8 lg:p-10 shadow-2xs focus:outline-none space-y-6"
+            aria-label="출고 전 4단계 점검 공정"
+            className="scroll-mt-36 hb-card-elevated rounded-2xl bg-white p-6 sm:p-8 lg:p-10 focus:outline-none space-y-6"
           >
-            <h2 className="font-display text-hb-lg sm:text-hb-xl font-bold tracking-[-0.025em] text-hb-ink">
-              점검 · 배송 · 매장 안내
+            <h2 className="text-hb-lg sm:text-hb-xl font-semibold tracking-[-0.025em] text-hb-ink">
+              출고 전 4단계 점검 공정
             </h2>
 
             {/* 실제 출고 4단계 실사 스트립 */}
@@ -713,12 +731,12 @@ export default async function ProductDetailPage({
                       referrerPolicy="no-referrer"
                       className="h-full w-full object-cover object-center"
                     />
-                    <span className="absolute left-2.5 top-2.5 inline-flex h-5 items-center rounded-full bg-hb-ink/80 px-2 font-mono text-hb-xs font-bold text-white tabular-nums backdrop-blur-sm">
+                    <span className="absolute left-2.5 top-2.5 inline-flex h-5 items-center rounded-md bg-hb-ink/75 px-2 font-mono text-hb-xs font-medium text-white tabular-nums backdrop-blur-sm">
                       {step.stepNumber}
                     </span>
                   </div>
                   <div className="space-y-0.5 px-0.5">
-                    <p className="text-hb-sm font-bold text-hb-ink leading-snug">
+                    <p className="text-hb-sm font-semibold text-hb-ink leading-snug">
                       {step.shortTitle}
                     </p>
                     <p className="text-hb-xs leading-snug text-hb-text-muted break-keep">
@@ -735,13 +753,21 @@ export default async function ProductDetailPage({
         <Suspense
           fallback={
             <section className="mt-12 pt-8 border-t border-hb-border">
-              <div className="h-6 w-48 rounded bg-hb-warm animate-pulse mb-5" />
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5">
+              <div className="h-7 w-48 rounded-lg bg-hb-warm animate-pulse mb-5" />
+              <div className="hb-product-grid hb-product-grid-minimal grid grid-cols-2 md:grid-cols-4">
                 {Array.from({ length: 4 }).map((_, i) => (
                   <div
                     key={i}
-                    className="aspect-[4/5] rounded-xl bg-hb-warm animate-pulse"
-                  />
+                    className="overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-hb-ink/5"
+                  >
+                    <div className="aspect-[4/5] w-full bg-hb-warm animate-pulse" />
+                    <div className="p-3.5 sm:p-5 space-y-2.5">
+                      <div className="h-3 w-16 rounded bg-hb-warm animate-pulse" />
+                      <div className="h-4 w-full rounded bg-hb-warm animate-pulse" />
+                      <div className="h-4 w-2/3 rounded bg-hb-warm animate-pulse" />
+                      <div className="pt-2 h-5 w-24 rounded bg-hb-warm animate-pulse" />
+                    </div>
+                  </div>
                 ))}
               </div>
             </section>
@@ -766,12 +792,12 @@ export default async function ProductDetailPage({
             className="mt-12 pt-8 border-t border-hb-border"
           >
             <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-              <h2 className="font-display text-hb-xl sm:text-hb-2xl font-bold tracking-[-0.025em] text-hb-ink">
+              <h2 className="text-hb-xl sm:text-hb-2xl font-semibold tracking-[-0.025em] text-hb-ink">
                 관련 정보게시판
               </h2>
               <Link
                 href="/guide"
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-hb-border-strong bg-white px-4 text-hb-xs sm:text-hb-sm font-semibold text-hb-ink hover:border-hb-ink transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-hb-border-strong bg-white px-3.5 text-hb-xs sm:text-hb-sm font-medium text-hb-ink hover:border-hb-ink transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
               >
                 <span>정보 게시판 전체 보기</span>
                 <Icon d={ICON.arrow} className="w-3.5 h-3.5 text-hb-brand-text" />
@@ -786,17 +812,17 @@ export default async function ProductDetailPage({
                     key={guide.slug}
                     href={`/guide/${guide.slug}`}
                     prefetch={false}
-                    className="group overflow-hidden rounded-xl border border-hb-border bg-white shadow-2xs hover:-translate-y-0.5 hover:border-hb-border-strong hover:shadow-card-hover transition-[transform,box-shadow,border-color] duration-200 flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                    className="group hb-card-elevated rounded-2xl overflow-hidden bg-white hover:-translate-y-0.5 transition-[transform,box-shadow] duration-200 flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                   >
                     <div
-                      className={`relative aspect-[16/9] w-full overflow-hidden border-b border-hb-border bg-hb-canvas ${
-                        isDiagram ? "p-2" : ""
+                      className={`relative aspect-[16/9] w-full overflow-hidden border-b border-hb-border/70 bg-hb-canvas ${
+                        isDiagram ? "p-2.5" : ""
                       }`}
                     >
                       <div
                         className={
                           isDiagram
-                            ? "relative h-full w-full overflow-hidden rounded-md border border-hb-border/80 bg-white"
+                            ? "relative h-full w-full overflow-hidden rounded-lg bg-white"
                             : "relative h-full w-full overflow-hidden"
                         }
                       >
@@ -821,17 +847,17 @@ export default async function ProductDetailPage({
                     </div>
                     <div className="flex flex-1 flex-col justify-between gap-3 p-5">
                       <div>
-                        <span className="text-hb-xs font-bold text-hb-brand-text">
+                        <span className="text-hb-xs font-medium text-hb-brand-text">
                           {guide.category}
                         </span>
-                        <h3 className="mt-1.5 text-hb-base font-bold text-hb-ink group-hover:text-hb-brand-text transition-colors leading-snug break-keep line-clamp-2">
+                        <h3 className="mt-1.5 text-hb-base font-semibold text-hb-ink group-hover:text-hb-brand-text transition-colors leading-snug break-keep line-clamp-2">
                           {guide.title}
                         </h3>
                         <p className="mt-1.5 text-hb-xs text-hb-text-secondary leading-[1.6] line-clamp-2 break-keep">
                           {guide.summary}
                         </p>
                       </div>
-                      <span className="inline-flex items-center gap-1 text-hb-xs font-bold text-hb-ink group-hover:text-hb-brand-text">
+                      <span className="inline-flex items-center gap-1 text-hb-xs font-medium text-hb-ink group-hover:text-hb-brand-text">
                         <span>자세히 보기</span>
                         <Icon d={ICON.right} className="w-3.5 h-3.5" />
                       </span>

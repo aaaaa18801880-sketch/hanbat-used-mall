@@ -75,17 +75,17 @@ function GuideBoardStaticFallback() {
             key={article.slug}
             href={`/guide/${article.slug}`}
             prefetch={false}
-            className="group flex flex-col overflow-hidden rounded-xl border border-hb-border bg-white shadow-2xs transition-colors hover:border-hb-border-strong"
+            className="hb-card-elevated group flex flex-col overflow-hidden rounded-2xl bg-white transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5"
           >
             <div
-              className={`relative aspect-[16/9] w-full overflow-hidden bg-hb-canvas border-b border-hb-border ${
-                isDiagram ? "p-2 sm:p-3" : ""
+              className={`relative aspect-[16/9] w-full overflow-hidden bg-hb-canvas border-b border-hb-border/60 ${
+                isDiagram ? "p-2.5 sm:p-3.5" : ""
               }`}
             >
               <div
                 className={
                   isDiagram
-                    ? "relative h-full w-full overflow-hidden rounded-lg border border-hb-border/80 bg-white"
+                    ? "relative h-full w-full overflow-hidden rounded-xl bg-white"
                     : "relative h-full w-full overflow-hidden"
                 }
               >
@@ -108,17 +108,17 @@ function GuideBoardStaticFallback() {
             </div>
             <div className="p-5 sm:p-6">
               <div className="flex items-center gap-1.5 text-hb-xs text-hb-text-muted">
-                <span className="font-semibold text-hb-brand-text">
+                <span className="font-medium text-hb-brand-text">
                   {article.category}
                 </span>
                 <span aria-hidden="true" className="text-hb-border-strong">
                   ·
                 </span>
-                <span className="font-mono tabular-nums">
+                <span className="tabular-nums">
                   {article.readMinutes}분
                 </span>
               </div>
-              <h2 className="mt-2.5 text-hb-base sm:text-hb-xl font-bold text-hb-ink group-hover:text-hb-brand-text transition-colors break-keep line-clamp-2">
+              <h2 className="mt-2.5 text-hb-base sm:text-hb-xl font-semibold text-hb-ink group-hover:text-hb-brand-text transition-colors break-keep line-clamp-2">
                 {article.title}
               </h2>
               <p className="mt-2 line-clamp-2 text-hb-sm sm:text-hb-base text-hb-text-secondary leading-[1.68]">
@@ -176,7 +176,7 @@ export default async function GuideBoardPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-hb-ink font-sans">
+    <div className="min-h-screen flex flex-col bg-hb-canvas/45 text-hb-ink font-sans">
       <SiteHeader />
 
       {/* 상단 에디토리얼 헤더 밴드 (갤러리·셀프견적·문의와 톤 통일) */}
@@ -198,7 +198,7 @@ export default async function GuideBoardPage() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div className="min-w-0 max-w-2xl">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h1 className="text-hb-2xl sm:text-hb-3xl font-bold text-hb-ink tracking-tight leading-[1.2] break-keep [text-wrap:balance]">
+                <h1 className="text-hb-2xl sm:text-hb-3xl font-semibold text-hb-ink tracking-[-0.025em] leading-[1.2] break-keep [text-wrap:balance]">
                   정보 게시판
                 </h1>
                 <span className="text-hb-sm text-hb-text-muted tabular-nums">

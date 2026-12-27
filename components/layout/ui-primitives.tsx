@@ -95,7 +95,7 @@ export function showUndoToast(
             onUndo();
             toast.success(restoredMessage);
           }}
-          className="shrink-0 rounded border border-hb-brand/30 bg-hb-orange-subtle px-2.5 py-1 text-hb-xs font-semibold text-hb-brand-text hover:bg-hb-brand hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+          className="shrink-0 rounded-lg border border-hb-brand/30 bg-hb-orange-subtle px-2.5 py-1 text-hb-xs font-semibold text-hb-brand-text hover:bg-hb-brand hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
         >
           {undoLabel}
         </button>
@@ -241,7 +241,7 @@ export function HanbatBrandLogo({
       </span>
       <span className="relative inline-flex items-center gap-1.5">
         <span
-          className={`font-display font-bold tracking-[-0.034em] leading-none transition-colors duration-200 ${
+          className={`font-semibold tracking-[-0.025em] leading-none transition-colors duration-200 ${
             size === "compact"
               ? "text-hb-lg"
               : "text-hb-lg sm:text-hb-xl"
@@ -363,7 +363,7 @@ export function SectionHeading({
     <div
       className={`${
         action
-          ? "flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
+          ? "flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
           : ""
       } ${className}`}
     >
@@ -371,14 +371,14 @@ export function SectionHeading({
         {eyebrow && (
           <p
             className={`mb-2 text-hb-xs font-medium tracking-[-0.01em] ${
-              dark ? "text-white/65" : "text-hb-text-muted"
+              dark ? "text-white/60" : "text-hb-text-muted"
             }`}
           >
             {eyebrow}
           </p>
         )}
         <h2
-          className={`text-hb-2xl sm:text-hb-3xl font-bold leading-[1.18] tracking-[-0.034em] break-keep [text-wrap:balance] ${
+          className={`text-hb-2xl sm:text-hb-3xl font-semibold leading-[1.2] tracking-[-0.025em] break-keep [text-wrap:balance] ${
             dark ? "text-white" : "text-hb-ink"
           }`}
         >
@@ -386,8 +386,8 @@ export function SectionHeading({
         </h2>
         {desc && (
           <p
-            className={`mt-2.5 max-w-2xl text-hb-sm sm:text-hb-base leading-[1.64] break-keep [text-wrap:pretty] ${
-              dark ? "text-white/75" : "text-hb-text-secondary"
+            className={`mt-3 max-w-2xl text-hb-sm sm:text-hb-base leading-[1.64] break-keep [text-wrap:pretty] ${
+              dark ? "text-white/80" : "text-hb-text-secondary"
             }`}
           >
             {desc}
@@ -627,8 +627,14 @@ export function Modal({
           onClose();
         }
       }}
-      className={`hb-dialog m-auto w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain bg-transparent p-0 border-0 rounded-lg focus:outline-none ${
+      className={`hb-dialog m-auto w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain bg-transparent p-0 border-0 focus:outline-none ${
         sheet ? "hb-dialog-sheet" : ""
+      } ${
+        variant === "lightbox"
+          ? ""
+          : sheet
+          ? "rounded-t-2xl sm:rounded-2xl shadow-floating"
+          : "rounded-2xl shadow-floating"
       } ${panelClassName}`}
     >
       {open || closing ? children : null}

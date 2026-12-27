@@ -56,22 +56,27 @@ export function ProductStatusBadge({
     isNewArrivalProduct(createdAt, todayKstKey, 7);
 
   return (
-    <div className={`inline-flex flex-wrap items-center gap-1.5 ${className}`}>
+    <div
+      className={`inline-flex flex-wrap items-center gap-1.5 text-hb-xs ${className}`}
+    >
       <span
-        className={`inline-flex items-center rounded px-2 py-0.5 text-hb-xs font-semibold ${
+        className={`font-semibold ${
           sold
-            ? "bg-hb-ink-soft text-white"
+            ? "text-hb-text-muted"
             : reserved
-            ? "bg-hb-brand-text text-white"
-            : "bg-hb-ink text-white"
+            ? "text-hb-brand-text"
+            : "text-hb-trust"
         }`}
       >
         {label}
       </span>
       {isFresh && (
-        <span className="inline-flex items-center rounded bg-hb-orange-subtle border border-hb-orange-border px-2 py-0.5 text-hb-xs font-semibold text-hb-brand-text">
-          신규입고
-        </span>
+        <>
+          <span aria-hidden="true" className="text-hb-border-strong">
+            ·
+          </span>
+          <span className="font-medium text-hb-brand-text">신규입고</span>
+        </>
       )}
     </div>
   );

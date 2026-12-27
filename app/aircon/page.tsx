@@ -126,25 +126,25 @@ export default async function AirconLandingPage() {
               sizes="100vw"
               loading="eager"
               fetchPriority="high"
-              className="object-cover object-center opacity-45"
+              className="object-cover object-center opacity-50"
             />
             <div
-              className="absolute inset-0 bg-gradient-to-r from-hb-ink via-hb-ink/85 to-hb-ink/40"
+              className="absolute inset-0 bg-gradient-to-r from-hb-ink/95 via-hb-ink/80 to-hb-ink/35"
               aria-hidden="true"
             />
           </div>
 
           <div className="relative hb-container py-12 sm:py-16 lg:py-20">
             <div className="max-w-2xl">
-              <p className="text-hb-xs sm:text-hb-sm font-medium text-hb-orange-light tabular-nums">
+              <p className="text-hb-xs sm:text-hb-sm font-medium text-white/75 tabular-nums">
                 {STORE.since}년 개업 · 대전 중촌동 1·2층 직영 매장 · 영업 {STORE.hours}
               </p>
               <h1
                 id="aircon-hero-title"
-                className="mt-3 text-hb-2xl sm:text-hb-3xl font-semibold tracking-tight leading-tight break-keep"
+                className="mt-3 text-hb-2xl sm:text-hb-3xl font-semibold text-white tracking-[-0.03em] leading-[1.2] break-keep"
               >
                 중고 에어컨 · 냉난방기
-                <span className="mt-1 block text-hb-orange-light">
+                <span className="mt-1 block">
                   판매 · 매입 · 렌탈 직영 상담
                 </span>
               </h1>
@@ -152,7 +152,7 @@ export default async function AirconLandingPage() {
                 {AIRCON_WARRANTY.detailLabel}. 가정용 벽걸이·스탠드부터 업소용 대형·천장형 냉난방기까지 고압세척과 냉방·누설 점검을 마친 실매물만 안내해 드립니다.
               </p>
               <AirconHeroCtas />
-              <p className="mt-4 text-hb-xs text-white/75 break-keep">
+              <p className="mt-4 text-hb-xs text-white/70 break-keep">
                 출장 중에도 사진·지역·평수만 남겨주시면 확인 즉시 회신드립니다.
               </p>
             </div>
@@ -161,43 +161,43 @@ export default async function AirconLandingPage() {
 
         {/* 2. 핵심 신뢰 지표 + 1인·소상공인 특화 안내 */}
         <section className="bg-white border-b border-hb-border">
-          <div className="hb-container py-7">
-            <dl className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="rounded-md border border-hb-border bg-hb-canvas p-4">
+          <div className="hb-container py-7 sm:py-8">
+            <dl className="grid grid-cols-2 sm:grid-cols-4 gap-y-5 gap-x-5 sm:gap-0 sm:divide-x divide-hb-border">
+              <div className="sm:pr-5 lg:pr-7">
                 <dt className="text-hb-xs font-medium text-hb-text-muted">
                   사후 무상 A/S
                 </dt>
-                <dd className="mt-1 text-hb-base sm:text-hb-lg font-semibold text-hb-brand-text tabular-nums break-keep">
+                <dd className="mt-1.5 text-hb-base sm:text-hb-lg font-semibold text-hb-trust tabular-nums break-keep">
                   {AIRCON_WARRANTY.compactLabel}
                 </dd>
               </div>
-              <div className="rounded-md border border-hb-border bg-hb-canvas p-4">
+              <div className="sm:px-5 lg:px-7">
                 <dt className="text-hb-xs font-medium text-hb-text-muted">
                   출고 전 점검
                 </dt>
-                <dd className="mt-1 text-hb-base sm:text-hb-lg font-semibold text-hb-ink break-keep">
+                <dd className="mt-1.5 text-hb-base sm:text-hb-lg font-semibold text-hb-ink break-keep">
                   고압세척 · 가스 누설 점검
                 </dd>
               </div>
-              <div className="rounded-md border border-hb-border bg-hb-canvas p-4">
+              <div className="sm:px-5 lg:px-7">
                 <dt className="text-hb-xs font-medium text-hb-text-muted">
                   상담 범위
                 </dt>
-                <dd className="mt-1 text-hb-base sm:text-hb-lg font-semibold text-hb-ink break-keep">
+                <dd className="mt-1.5 text-hb-base sm:text-hb-lg font-semibold text-hb-ink break-keep">
                   판매 · 매입 · 렌탈
                 </dd>
               </div>
-              <div className="rounded-md border border-hb-border bg-hb-canvas p-4">
+              <div className="sm:pl-5 lg:pl-7">
                 <dt className="text-hb-xs font-medium text-hb-text-muted">
                   방문 안내
                 </dt>
-                <dd className="mt-1 text-hb-base sm:text-hb-lg font-semibold text-hb-ink break-keep">
+                <dd className="mt-1.5 text-hb-base sm:text-hb-lg font-semibold text-hb-ink break-keep">
                   매장 앞 전용 주차장
                 </dd>
               </div>
             </dl>
 
-            <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-3 pt-5 border-t border-hb-border text-hb-sm text-hb-text-secondary">
+            <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-3 pt-5 border-t border-hb-border text-hb-sm text-hb-text-secondary">
               <p className="flex items-start gap-2 break-keep">
                 <Icon
                   d={ICON.check}
@@ -258,7 +258,7 @@ export default async function AirconLandingPage() {
               </div>
               <Link
                 href={AIRCON_GALLERY_HREF}
-                className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded border border-hb-border-strong bg-white hover:bg-hb-surface-muted px-4 py-2 text-hb-sm font-semibold text-hb-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-full border border-hb-border-strong bg-white hover:border-hb-ink px-4 py-2 text-hb-sm font-semibold text-hb-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
               >
                 전체 에어컨 매물 보기
                 <Icon d={ICON.arrow} className="w-4 h-4 shrink-0" />
@@ -266,17 +266,18 @@ export default async function AirconLandingPage() {
             </div>
 
             {airconProducts.length > 0 ? (
-              <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+              <div className="hb-product-grid hb-product-grid-minimal grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {airconProducts.map((product, idx) => (
                   <ProductCard
                     key={product.id}
                     product={product}
                     eager={idx < 4}
+                    variant="minimal"
                   />
                 ))}
               </div>
             ) : (
-              <div className="rounded-md border border-hb-border bg-white p-8 sm:p-10 text-center">
+              <div className="hb-card-elevated rounded-2xl p-8 sm:p-10 text-center">
                 <p className="text-hb-base font-semibold text-hb-ink break-keep">
                   신규 입고 매물을 정리 중입니다.
                 </p>
@@ -286,7 +287,7 @@ export default async function AirconLandingPage() {
                 <div className="mt-5 flex justify-center">
                   <Link
                     href={AIRCON_GALLERY_HREF}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded bg-hb-navy hover:bg-hb-navy-hover px-5 py-2.5 text-hb-sm font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-hb-navy hover:bg-hb-navy-hover px-5 py-2.5 text-hb-sm font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                   >
                     전체 판매 제품 둘러보기
                     <Icon d={ICON.arrow} className="w-4 h-4 shrink-0" />
@@ -314,8 +315,8 @@ export default async function AirconLandingPage() {
             </p>
 
             <div className="mt-7 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-              <article className="flex flex-col rounded-md border border-hb-border bg-hb-canvas p-6">
-                <p className="text-hb-xs font-semibold text-hb-brand-text">
+              <article className="flex flex-col rounded-2xl border border-hb-border bg-hb-canvas p-6">
+                <p className="text-hb-xs font-medium text-hb-text-muted">
                   구매 · 설치
                 </p>
                 <h3 className="mt-2 text-hb-lg font-semibold text-hb-ink break-keep">
@@ -335,8 +336,8 @@ export default async function AirconLandingPage() {
                 </div>
               </article>
 
-              <article className="flex flex-col rounded-md border border-hb-border bg-hb-canvas p-6">
-                <p className="text-hb-xs font-semibold text-hb-trust">
+              <article className="flex flex-col rounded-2xl border border-hb-border bg-hb-canvas p-6">
+                <p className="text-hb-xs font-medium text-hb-text-muted">
                   렌탈 상담
                 </p>
                 <h3 className="mt-2 text-hb-lg font-semibold text-hb-ink break-keep">
@@ -355,8 +356,8 @@ export default async function AirconLandingPage() {
                 </div>
               </article>
 
-              <article className="flex flex-col rounded-md border border-hb-border bg-hb-canvas p-6">
-                <p className="text-hb-xs font-semibold text-hb-text-secondary">
+              <article className="flex flex-col rounded-2xl border border-hb-border bg-hb-canvas p-6">
+                <p className="text-hb-xs font-medium text-hb-text-muted">
                   매입 · 철거
                 </p>
                 <h3 className="mt-2 text-hb-lg font-semibold text-hb-ink break-keep">
@@ -368,7 +369,7 @@ export default async function AirconLandingPage() {
                 <div className="mt-5">
                   <Link
                     href="/purchase#purchase-form"
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded border border-hb-border-strong bg-white hover:bg-hb-canvas px-5 py-2.5 text-hb-sm font-semibold text-hb-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-hb-border-strong bg-white hover:border-hb-ink hover:bg-hb-canvas px-5 py-2.5 text-hb-sm font-semibold text-hb-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                   >
                     사진으로 매입 신청
                     <Icon d={ICON.arrow} className="w-4 h-4 shrink-0" />
@@ -384,8 +385,8 @@ export default async function AirconLandingPage() {
           <div className="hb-container space-y-6">
             <AirconQuickTemplatePanel />
 
-            <div className="rounded-md border border-hb-border bg-white p-7 sm:p-10 text-center">
-              <p className="text-hb-xs font-semibold text-hb-brand-text tabular-nums">
+            <div className="hb-card-elevated rounded-2xl p-7 sm:p-10 text-center">
+              <p className="text-hb-xs font-medium text-hb-text-muted tabular-nums">
                 {STORE.roadAddress} ({STORE.addressNote})
               </p>
               <h2 className="mt-2 text-hb-xl sm:text-hb-2xl font-semibold text-hb-ink tracking-tight break-keep">

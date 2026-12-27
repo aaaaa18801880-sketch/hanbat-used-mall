@@ -8,7 +8,7 @@ description: >
   Unobstructed full-bleed photography leads the entry stage on warm stone/ivory (#f7f7f5,
   #f2f2ee) and pure white (#ffffff) surfaces, anchored by deep charcoal-navy (#17212d),
   muted slate (#384454), restrained industrial orange (#e8521a / #c24112), and trust teal (#0f766e).
-stack: "Next.js 16 (App Router) + Tailwind CSS v3 + Wanted Sans Variable / Plus Jakarta Sans / Pretendard Variable"
+stack: "Next.js 16 (App Router) + Tailwind CSS v3 + Pretendard Variable"
 tokens_source:
   css: "app/globals.css"
   tailwind: "tailwind.config.js"
@@ -37,8 +37,8 @@ colors:
   border-strong: "#cbd2d9"    # --hb-border-strong (inputs, outline buttons, hover frames)
 
 typography:
-  font-display: 'var(--font-num), "Wanted Sans Variable", "Pretendard Variable", Pretendard, system-ui, sans-serif'
-  font-sans: '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif'
+  font-display: '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", sans-serif'
+  font-sans: '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", sans-serif'
   hb-3xl: { size: 2.375rem, lineHeight: 1.16, letterSpacing: -0.034em }
   hb-2xl: { size: 1.75rem, lineHeight: 1.22, letterSpacing: -0.03em }
   hb-xl: { size: 1.375rem, lineHeight: 1.32, letterSpacing: -0.026em }
@@ -48,11 +48,11 @@ typography:
   hb-xs: { size: 0.8125rem, lineHeight: 1.48, letterSpacing: -0.01em }
 
 rounded:
-  control: "4px (rounded)"
-  card: "6px (rounded-md)"
-  media-frame: "6px / 8px (rounded-md / rounded-lg)"
-  modal: "8px (rounded-lg)"
-  sheet: "12px top (rounded-t-xl)"
+  control: "8px (rounded-lg)"
+  card: "12px / 16px (rounded-xl / rounded-2xl)"
+  media-frame: "12px / 16px (rounded-xl / rounded-2xl)"
+  modal: "12px / 16px (rounded-xl / rounded-2xl)"
+  sheet: "16px top (rounded-t-2xl)"
   hero-cta: "9999px (rounded-full, BALMUDA compact capsule)"
 
 spacing:
@@ -65,9 +65,9 @@ spacing:
 components:
   header: "64px sticky search & utility bar + non-sticky 44px category & nav bar on desktop, unified to 1440px axis"
   hero: "Full-bleed 100vw architectural photography slider (시안 B style) aligned to 1440px axis with viewport-height clamp fitting cleanly below the 2-row header on 1280x720, 1440x900, 1920x1080, and mobile"
-  button: ".hb-btn-primary (Deep Navy) / .hb-btn-accent (Orange) / .hb-btn-outline at 4px radius"
-  product-card: "4:5 honest photo stage (#f2f2ee) on white grid; CSS subgrid 3-track alignment; 6px frame"
-  dialog-drawer: "Native <dialog> top-layer with 8px modal radius and closedby='any'"
+  button: ".hb-btn-primary (Deep Navy) / .hb-btn-accent (Orange) / .hb-btn-outline at 8px (rounded-lg) radius; .hb-btn-pill at 9999px (rounded-full)"
+  product-card: "4:5 honest photo stage (#f2f2ee) on white grid; CSS subgrid 3-track alignment; 12px–16px elevated showroom cards (.hb-card-elevated / .hb-product-card-elevated)"
+  dialog-drawer: "Native <dialog> top-layer with 12px–16px modal radius and closedby='any'"
 ---
 
 # DESIGN.md — 한밭중고전자 (`hanbat-mall`)
@@ -77,8 +77,8 @@ components:
 ## 1. Visual Theme & Atmosphere
 
 - **Unobstructed architectural photography first:** The homepage hero lets full-bleed interior and studio appliance photography fill the viewport cleanly without artificial white side-fog washouts, numbered kicker prefixes (`01 —`), floating drop-shadow arrow bubbles, or stat bars stamped over furniture.
-- **Quiet luxury over shopping-mall noise:** Use refined Medium/SemiBold (`500`/`600`) architectural titles paired with calm declarative sublines rather than oversized `800` promotional slogans or badge clusters.
-- **Swiss grid restraint:** 4px–8px architectural corners across catalog/form pages, 1px hairline dividers (`hb-border`), whisper-quiet elevation, and alternating pure white (`#ffffff`) and warm stone gray (`#f7f7f5`) bands create effortless visual rhythm.
+- **Quiet luxury over shopping-mall noise:** Use refined Medium/SemiBold (`500`/`600`) architectural titles paired with calm declarative sublines rather than oversized promotional slogans or badge clusters. (Exception: homepage hero slide campaign titles `.hb-banner-h1` / `.hb-banner-h1-accent` use `700`/`800` weight hierarchy per explicit visual direction.)
+- **Architectural restraint:** `8px` (`rounded-lg`) controls and `12px–16px` (`rounded-xl` / `rounded-2xl`) elevated showroom cards and modals, 1px hairline dividers (`hb-border`), whisper-quiet elevation, and alternating pure white (`#ffffff`) and warm stone gray (`#f7f7f5`) bands create effortless visual rhythm.
 - **Authentic copy & real imagery only:** All store facts, warranty terms, and refurbishment steps follow SSOT in `lib/site.ts` and `lib/refurbish-process.ts` (enforced by `tests/anti-slop-guard.test.ts`). Never fabricate AI staff or fake showroom scenes.
 
 ## 2. Color Palette & Roles
@@ -99,7 +99,7 @@ components:
 
 ## 3. Typography & Geometry Rules
 
-- **Typeface:** `Pretendard Variable` (`word-break: keep-all`, `tabular-nums` globally enabled on `body`).
-- **Weight discipline:** Hero architectural titles `600` + calm editorial sublines `400`; body `400`/`500`, section headings & tabular figures `600`/`700`. Zero arbitrary pixel sizes (`text-hb-xs`–`text-hb-3xl` only).
+- **Typeface:** Unified `Pretendard Variable` across `font-sans`, `font-display`, and `font-mono` (`word-break: keep-all`, `font-size-adjust: from-font` with `1.44` line-height fallback, and `tabular-nums` globally enabled on `body`).
+- **Weight discipline:** Calm `600` (SemiBold) architectural headings across page, section, and intent titles paired with calm `400` editorial sublines; body `400`/`500`, key emphasis and tabular figures `600`. Only homepage hero slide campaign titles (`.hb-banner-h1` / `.hb-banner-h1-accent`) use isolated `700`/`800` weights for photographic contrast. Zero arbitrary pixel sizes (`text-hb-xs`–`text-hb-3xl` only).
 - **Zero-pill metadata:** Render categories, dates, read times, and statuses as clean unboxed text separated by `·`.
-- **Swiss radius scale:** `4px` (`rounded`) for buttons/inputs/tabs, `6px` (`rounded-md`) for cards/image frames, `8px` (`rounded-lg`) for modals; compact capsule (`rounded-full`) reserved for the hero architectural CTA. Zero `border-l-4` accent bars or decorative status dots.
+- **Showroom radius scale:** `8px` (`rounded-lg`) for buttons, inputs, and controls (`.hb-btn`, `.hb-input`), `12px–16px` (`rounded-xl` / `rounded-2xl`) for elevated showroom cards, surfaces, and modals (`.hb-surface-card`, `.hb-card-elevated`, `.hb-product-card-elevated`), and `rounded-full` for pill actions (`.hb-btn-pill`) and the hero architectural CTA. Zero `border-l-4` accent bars or decorative status dots.

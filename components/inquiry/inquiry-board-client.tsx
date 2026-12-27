@@ -6,6 +6,8 @@ import dynamic from "next/dynamic";
 import toast from "react-hot-toast";
 import { useIsAdminSession } from "../../lib/use-admin-session";
 import {
+  STORE,
+  telHref,
   maskName,
   formatKstBoardDate,
   isSellInquiry,
@@ -19,7 +21,10 @@ import {
   buildPageWindow,
   countInquiriesByTab,
   filterRegularInquiries,
+  formatInquiryBoardTitle,
+  getVisibleInquiryTabs,
   parseInquiryQueryParams,
+  summarizeInquiryBoardMetrics,
   type BoardInquiryItem,
   type InquiryBoardTab,
 } from "../../lib/inquiry-board";
@@ -111,21 +116,60 @@ function StatusText({
   status: string | null;
   notice?: boolean;
 }) {
-  if (notice) return <span className="text-hb-text-muted">-</span>;
+  if (notice) return <span className="text-hb-xs text-hb-text-muted">-</span>;
   const label = status || "접수";
-  const badgeClass = label.includes("완료")
-    ? "bg-hb-trust-soft text-hb-trust"
-    : label.includes("상담") || label.includes("진행")
-      ? "bg-hb-orange-subtle text-hb-brand-text"
-      : "bg-hb-warm text-hb-text-secondary";
+  if (label.includes("완료")) {
+    return (
+      <span className="inline-flex items-center gap-1 text-hb-xs font-semibold text-hb-trust whitespace-nowrap">
+        <Icon d={ICON.check} className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} />
+        <span>{label}</span>
+      </span>
+    );
+  }
+  const toneClass =
+    label.includes("상담") || label.includes("진행")
+      ? "text-hb-brand-text font-semibold"
+      : "text-hb-text-muted font-medium";
 
   return (
-    <span
-      className={`inline-flex items-center rounded px-2 py-0.5 text-hb-xs font-semibold whitespace-nowrap ${badgeClass}`}
-    >
+    <span className={`text-hb-xs whitespace-nowrap ${toneClass}`}>
       {label}
     </span>
   );
+}
+
+const QUICK_INQUIRY_CARDS: ReadonlyArray<{
+  type: InquiryTypeValue;
+  title: string;
+  desc: string;
+  icon: string;
+  iconWrapClass: string;
+}> = [
+  {
+    type: "구매 문의",
+    title: "구매 · 재고 문의",
+    desc: "실매물 재고·배송·설치 견적 확인",
+    icon: ICON.bag,
+    iconWrapClass: "bg-hb-canvas text-hb-ink",
+  },
+  {
+    type: "내 물건 팔기",
+    title: "내 가전 팔기",
+    desc: "사진 첨부로 방문 매입·수거 견적 요청",
+    icon: ICON.camera,
+    iconWrapClass: "bg-hb-orange-subtle text-hb-brand-text",
+  },
+  {
+    type: "대량·업소용 상담",
+    title: "대량 · 업소용 상담",
+    desc: "식당·카페 창업 세트 및 폐업 일괄 정리",
+    icon: ICON.building,
+    iconWrapClass: "bg-hb-trust-soft text-hb-trust",
+  },
+];
+
+function getTabDomId(tab: InquiryBoardTab): string {
+  return `inquiry-board-tab-${INQUIRY_BOARD_TABS.indexOf(tab)}`;
 }
 
 export function InquiryBoardClient({
@@ -170,6 +214,7 @@ export function InquiryBoardClient({
   const [isAdminAuthModalOpen, setIsAdminAuthModalOpen] = useState(false);
   const [replyContent, setReplyContent] = useState("");
   const [isReplying, setIsReplying] = useState(false);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const getOptionalAdminHeaders = useCallback(
     async (): Promise<Record<string, string>> => {
@@ -254,6 +299,16 @@ export function InquiryBoardClient({
     [regularList]
   );
 
+  const metrics = useMemo(
+    () => summarizeInquiryBoardMetrics(regularList),
+    [regularList]
+  );
+
+  const visibleTabs = useMemo(
+    () => getVisibleInquiryTabs(tabCounts, activeTab),
+    [tabCounts, activeTab]
+  );
+
   const filteredList = useMemo(
     () => filterRegularInquiries(regularList, activeTab, keyword),
     [regularList, activeTab, keyword]
@@ -270,10 +325,52 @@ export function InquiryBoardClient({
   );
   const showNotices =
     noticeList.length > 0 && !keyword.trim() && activeTab === "전체";
+  const hasActiveFilter = activeTab !== "전체" || keyword.trim() !== "";
 
   const goPage = (p: number) => {
     setCurrentPage(p);
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleSelectTab = (tab: InquiryBoardTab) => {
+    setActiveTab(tab);
+    setCurrentPage(1);
+  };
+
+  const handleResetFilters = () => {
+    setActiveTab("전체");
+    setKeyword("");
+    setCurrentPage(1);
+  };
+
+  const handleTabKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    index: number
+  ) => {
+    if (visibleTabs.length === 0) return;
+    let nextIndex: number | null = null;
+    if (e.key === "ArrowRight") {
+      nextIndex = (index + 1) % visibleTabs.length;
+    } else if (e.key === "ArrowLeft") {
+      nextIndex = (index - 1 + visibleTabs.length) % visibleTabs.length;
+    } else if (e.key === "Home") {
+      nextIndex = 0;
+    } else if (e.key === "End") {
+      nextIndex = visibleTabs.length - 1;
+    }
+    if (nextIndex === null) return;
+    e.preventDefault();
+    const nextTab = visibleTabs[nextIndex];
+    handleSelectTab(nextTab);
+    const nextButton = tabRefs.current[nextIndex];
+    nextButton?.focus();
+    nextButton?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  };
+
+  const handleOpenWriteWithType = (type?: InquiryTypeValue) => {
+    setLinkedProduct(null);
+    setWriteDefaultType(type ?? "구매 문의");
+    setIsWriteOpen(true);
   };
 
   const handleOpenWrite = () => {
@@ -284,9 +381,7 @@ export function InquiryBoardClient({
       activeTab === "기타 문의"
         ? activeTab
         : "구매 문의";
-    setLinkedProduct(null);
-    setWriteDefaultType(nextDefaultType);
-    setIsWriteOpen(true);
+    handleOpenWriteWithType(nextDefaultType);
   };
 
   const handleItemClick = async (item: Inquiry) => {
@@ -506,14 +601,13 @@ export function InquiryBoardClient({
   };
 
   const canManage = Boolean(selectedItem && (isAdmin || !selectedItem.is_notice));
-  const rowTitle = (item: Inquiry) => item.category || "문의드립니다.";
+  const rowTitle = (item: Inquiry) =>
+    item.is_notice
+      ? item.category || "공지사항"
+      : formatInquiryBoardTitle(item.category, item.inquiry_type);
   const hasImages = (item: Inquiry) =>
     Boolean(item.has_images || (item.images && item.images.length > 0));
-  const isEmpty =
-    !isLoading &&
-    !loadError &&
-    currentItems.length === 0 &&
-    (!showNotices || noticeList.length === 0);
+  const isEmpty = !isLoading && !loadError && currentItems.length === 0;
 
   return (
     <div className="min-h-screen bg-white text-hb-ink font-sans flex flex-col">
@@ -521,19 +615,19 @@ export function InquiryBoardClient({
         {isAdmin && (
           <Link
             href="/admin"
-            className="hidden sm:inline-flex items-center rounded border border-hb-border bg-hb-canvas px-3.5 h-9 text-hb-sm font-bold text-hb-ink hover:border-hb-ink whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+            className="hidden sm:inline-flex items-center rounded-lg border border-hb-border bg-hb-canvas px-3.5 h-9 text-hb-sm font-semibold text-hb-ink hover:border-hb-ink whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
           >
             관리자 대시보드
           </Link>
         )}
       </SiteHeader>
 
-      {/* 상단 에디토리얼 헤더 밴드 (갤러리·셀프견적과 톤 통일) */}
-      <section className="bg-hb-canvas border-b border-hb-border pt-7 pb-7 sm:pt-10 sm:pb-9">
+      {/* 상단 컴팩트 상담 허브 밴드 */}
+      <section className="bg-hb-canvas border-b border-hb-border pt-4 pb-4 sm:pt-5 sm:pb-5">
         <div className="hb-container">
           <nav
             aria-label="페이지 경로"
-            className="flex items-center gap-1.5 text-hb-xs text-hb-text-muted mb-3"
+            className="flex items-center gap-1.5 text-hb-xs text-hb-text-muted mb-1.5"
           >
             <Link
               href="/"
@@ -545,17 +639,19 @@ export function InquiryBoardClient({
             <span className="font-medium text-hb-text-secondary">문의 게시판</span>
           </nav>
 
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div className="min-w-0 max-w-2xl">
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h1 className="text-hb-2xl sm:text-hb-3xl font-bold text-hb-ink tracking-tight leading-[1.2] break-keep [text-wrap:balance]">
+              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                <h1 className="text-hb-xl sm:text-hb-2xl font-semibold text-hb-ink tracking-tight leading-[1.2] break-keep [text-wrap:balance]">
                   문의 게시판
                 </h1>
-                <span className="text-hb-sm text-hb-text-muted tabular-nums">
-                  전체 {regularList.length}건
-                </span>
+                {!isLoading && !loadError && metrics.totalCount > 0 && (
+                  <span className="text-hb-xs sm:text-hb-sm text-hb-text-muted tabular-nums">
+                    누적 {metrics.totalCount}건 · 답변 완료 {metrics.answeredCount}건
+                  </span>
+                )}
               </div>
-              <p className="mt-1.5 text-hb-sm sm:text-hb-base text-hb-text-secondary leading-relaxed break-keep">
+              <p className="mt-1 text-hb-xs sm:text-hb-sm text-hb-text-secondary leading-relaxed break-keep [text-wrap:pretty]">
                 구매·매입·업소용 문의를 남겨주시면 확인 후 답변드립니다. 작성 글은 비밀번호로 보호됩니다.
               </p>
             </div>
@@ -563,11 +659,43 @@ export function InquiryBoardClient({
             <button
               type="button"
               onClick={handleOpenWrite}
-              className="hb-btn-accent rounded h-11 px-6 text-hb-sm font-bold shrink-0 whitespace-nowrap self-start sm:self-auto [touch-action:manipulation]"
+              className="hb-btn-accent hidden sm:inline-flex h-10 px-5 text-hb-sm shrink-0 whitespace-nowrap [touch-action:manipulation]"
             >
               <Icon d={ICON.plus} className="w-4 h-4" />
               <span>문의하기</span>
             </button>
+          </div>
+
+          {/* 슬림 3열 원클릭 상담 시작 카드 */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-3 mt-3.5">
+            {QUICK_INQUIRY_CARDS.map((card) => (
+              <button
+                key={card.type}
+                type="button"
+                onClick={() => handleOpenWriteWithType(card.type)}
+                className="hb-card-elevated rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 text-left group flex items-center justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 focus-visible:ring-offset-hb-canvas [touch-action:manipulation]"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span
+                    className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${card.iconWrapClass}`}
+                  >
+                    <Icon d={card.icon} className="w-4 h-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-hb-sm font-semibold text-hb-ink leading-snug break-keep">
+                      {card.title}
+                    </p>
+                    <p className="text-hb-xs text-hb-text-muted leading-snug truncate">
+                      {card.desc}
+                    </p>
+                  </div>
+                </div>
+                <Icon
+                  d={ICON.right}
+                  className="w-4 h-4 text-hb-text-muted group-hover:text-hb-ink group-hover:translate-x-0.5 transition-[color,transform] shrink-0"
+                />
+              </button>
+            ))}
           </div>
         </div>
       </section>
@@ -575,178 +703,219 @@ export function InquiryBoardClient({
       <main
         id="main-content"
         tabIndex={-1}
-        className="hb-container py-7 sm:py-10 pb-16 sm:pb-20 flex-1 w-full focus:outline-none"
+        className="hb-container py-5 sm:py-6 pb-16 sm:pb-20 flex-1 w-full focus:outline-none"
       >
-        {/* 필 카테고리 탭 + 필 검색 바 */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5 mb-6">
-          <div
-            className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 md:pb-0 scrollbar-none"
-            role="tablist"
-            aria-label="문의 구분 필터"
-          >
-            {INQUIRY_BOARD_TABS.map((tab) => {
-              const active = activeTab === tab;
-              return (
-                <button
-                  key={tab}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => {
-                    setActiveTab(tab);
-                    setCurrentPage(1);
-                  }}
-                  className={`inline-flex h-10 items-center gap-1.5 rounded border px-3.5 text-hb-xs sm:text-hb-sm whitespace-nowrap transition-colors duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
-                    active
-                      ? "border-hb-ink bg-hb-ink text-white font-semibold"
-                      : "border-hb-border bg-white text-hb-text-secondary font-medium hover:border-hb-ink/35 hover:text-hb-ink"
-                  }`}
-                >
-                  <span>{tab}</span>
-                  <span
-                    className={`font-mono text-hb-xs tabular-nums ${
-                      active ? "text-white/75" : "text-hb-text-muted"
-                    }`}
-                  >
-                    {tabCounts[tab] || 0}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_340px] gap-6 xl:gap-8 items-start">
+          {/* 좌측 메인 칼럼: 고정 공지 + 단일 탭·검색 툴바 + 통합 반응형 문의 피드 */}
+          <div className="min-w-0">
+            <h2 className="sr-only">최근 문의 현황</h2>
 
-          <div className="relative w-full md:w-[260px] shrink-0">
-            <input
-              type="search"
-              value={keyword}
-              onChange={(e) => {
-                setKeyword(e.target.value);
-                setCurrentPage(1);
-              }}
-              placeholder="제목·품목 검색"
-              aria-label="제목 검색"
-              className="h-10 w-full rounded border border-hb-border bg-hb-canvas/70 pl-10 pr-9 text-hb-sm text-hb-ink placeholder:text-hb-text-muted focus:border-hb-ink focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink/15 transition-colors"
-            />
-            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-hb-text-muted pointer-events-none">
-              <Icon d={ICON.search} className="w-4 h-4" />
-            </span>
-            {keyword.trim() !== "" && (
-              <button
-                type="button"
-                onClick={() => {
-                  setKeyword("");
-                  setCurrentPage(1);
-                }}
-                aria-label="검색어 지우기"
-                className="absolute right-2 top-1/2 -translate-y-1/2 grid h-7 w-7 place-items-center rounded text-hb-text-muted hover:bg-hb-warm hover:text-hb-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+            {/* 전용 고정 공지 배너 */}
+            {!isLoading && !loadError && showNotices && (
+              <section
+                aria-label="고정 공지사항"
+                className="rounded-2xl border border-hb-orange-border/80 bg-hb-orange-subtle/45 overflow-hidden divide-y divide-hb-orange-border/60 mb-3.5"
               >
-                <Icon d={ICON.close} className="w-3.5 h-3.5" />
-              </button>
+                {noticeList.map((notice) => (
+                  <button
+                    key={notice.id}
+                    type="button"
+                    onClick={() => void handleItemClick(notice)}
+                    className="w-full min-h-[44px] px-4 sm:px-5 py-3 text-left flex items-center justify-between gap-3 hover:bg-hb-orange-subtle/80 transition-colors cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-ink [touch-action:manipulation]"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="inline-flex items-center gap-1.5 text-hb-xs font-semibold text-hb-brand-text whitespace-nowrap shrink-0">
+                        <Icon d={ICON.bell} className="w-4 h-4 shrink-0" />
+                        <span>공지</span>
+                      </span>
+                      <span className="text-hb-sm sm:text-hb-base font-semibold text-hb-ink group-hover:text-hb-brand-text transition-colors truncate">
+                        {rowTitle(notice)}
+                      </span>
+                      {hasImages(notice) && (
+                        <Icon
+                          d={ICON.image}
+                          className="w-4 h-4 text-hb-brand-text shrink-0"
+                        />
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2.5 shrink-0 text-hb-xs text-hb-text-muted">
+                      <span className="hidden sm:inline font-medium text-hb-text-secondary">
+                        {notice.name}
+                      </span>
+                      <span className="tabular-nums whitespace-nowrap">
+                        {formatDate(notice.created_at)}
+                      </span>
+                      <Icon
+                        d={ICON.right}
+                        className="w-4 h-4 text-hb-brand-text transition-transform duration-150 group-hover:translate-x-0.5 shrink-0"
+                      />
+                    </div>
+                  </button>
+                ))}
+              </section>
             )}
-          </div>
-        </div>
 
-        {/* 데스크톱 게시판 목록 */}
-        {!loadError && !isEmpty && (
-          <div className="hidden md:block overflow-hidden rounded-md border border-hb-border bg-white shadow-card">
-            <table className="w-full text-hb-sm text-center text-hb-ink">
-              <thead className="bg-hb-canvas/80 text-hb-text-muted text-hb-xs font-semibold border-b border-hb-border">
-                <tr className="h-12">
-                  <th scope="col" className="w-36 px-4">
-                    구분
-                  </th>
-                  <th scope="col" className="text-left px-5">
-                    제목
-                  </th>
-                  <th scope="col" className="w-28">
-                    상태
-                  </th>
-                  <th scope="col" className="w-28">
-                    작성자
-                  </th>
-                  <th scope="col" className="w-28 pr-5">
-                    등록일
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-hb-border-warm">
-                {isLoading ? (
-                  Array.from({ length: 5 }).map((_, i) => (
-                    <tr key={`sk-${i}`} className="h-[60px] animate-pulse">
-                      <td colSpan={5} className="px-5">
-                        <div className="h-4 bg-hb-warm rounded w-full" />
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <>
-                    {showNotices &&
-                      noticeList.map((notice) => (
-                        <tr
-                          key={notice.id}
-                          onClick={() => handleItemClick(notice)}
-                          className="bg-hb-orange-subtle/45 hover:bg-hb-orange-subtle/75 transition-colors h-[60px] cursor-pointer"
+            {/* 탭 + 검색 단일 툴바 (문의 현황 목록 상단 집중 배치) */}
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-2.5 md:gap-4 md:border-b md:border-hb-border mb-3">
+              <div
+                className="flex items-center gap-1 overflow-x-auto scrollbar-none hb-hscroll-fade min-w-0 border-b border-hb-border md:border-b-0"
+                role="tablist"
+                aria-label="문의 구분 필터"
+              >
+                {visibleTabs.map((tab, index) => {
+                  const active = activeTab === tab;
+                  return (
+                    <button
+                      key={tab}
+                      type="button"
+                      id={getTabDomId(tab)}
+                      role="tab"
+                      aria-selected={active}
+                      tabIndex={active ? 0 : -1}
+                      ref={(el) => {
+                        tabRefs.current[index] = el;
+                      }}
+                      onClick={(e) => {
+                        handleSelectTab(tab);
+                        e.currentTarget.scrollIntoView({
+                          block: "nearest",
+                          inline: "nearest",
+                        });
+                      }}
+                      onKeyDown={(e) => handleTabKeyDown(e, index)}
+                      className={`hb-tab-indicator h-10 px-3 sm:px-3.5 inline-flex items-center gap-1.5 text-hb-sm font-semibold whitespace-nowrap transition-colors duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-ink [touch-action:manipulation] ${
+                        active
+                          ? "text-hb-ink"
+                          : "text-hb-text-muted hover:text-hb-ink"
+                      }`}
+                    >
+                      <span>{tab}</span>
+                      {!isLoading && !loadError && (
+                        <span
+                          className={`text-hb-xs tabular-nums ${
+                            active ? "text-hb-brand-text" : "text-hb-text-muted"
+                          }`}
                         >
-                          <td className="px-4">
-                            <span className="inline-flex items-center rounded bg-hb-orange-subtle border border-hb-orange-border px-2 py-0.5 text-hb-xs font-bold text-hb-brand-text whitespace-nowrap">
-                              공지
-                            </span>
-                          </td>
-                          <td className="px-5 text-left">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                void handleItemClick(notice);
-                              }}
-                              className="flex items-center gap-2 font-bold text-hb-ink hover:text-hb-brand-text transition-colors text-left max-w-full rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
-                            >
-                              <span className="truncate">
-                                {rowTitle(notice)}
-                              </span>
-                              {hasImages(notice) && (
-                                <Icon
-                                  d={ICON.image}
-                                  className="w-4 h-4 text-hb-brand-text shrink-0"
-                                />
-                              )}
-                            </button>
-                          </td>
-                          <td>
-                            <StatusText status={null} notice />
-                          </td>
-                          <td className="font-semibold text-hb-brand-text whitespace-nowrap">
-                            {notice.name}
-                          </td>
-                          <td className="pr-5 text-hb-text-muted text-hb-xs tabular-nums whitespace-nowrap">
-                            {formatDate(notice.created_at)}
-                          </td>
-                        </tr>
-                      ))}
-                    {currentItems.map((item) => (
-                      <tr
-                        key={item.id}
-                        onClick={() => handleItemClick(item)}
-                        className="hover:bg-hb-canvas/70 transition-colors h-[60px] cursor-pointer"
+                          {tabCounts[tab] || 0}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center gap-2 pb-1 md:pb-1.5 shrink-0">
+                {hasActiveFilter && (
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="shrink-0 h-8 px-2.5 rounded-lg text-hb-xs font-medium text-hb-text-secondary hover:bg-hb-canvas hover:text-hb-ink whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                  >
+                    초기화
+                  </button>
+                )}
+                <div className="relative w-full md:w-[240px] shrink-0">
+                  <label htmlFor="inquiry-board-search" className="sr-only">
+                    제목·품목 검색
+                  </label>
+                  <input
+                    id="inquiry-board-search"
+                    type="search"
+                    value={keyword}
+                    onChange={(e) => {
+                      setKeyword(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    placeholder="제목·품목 검색"
+                    className="hb-search-input h-9 w-full rounded-lg border border-hb-border bg-hb-canvas/70 pl-9 pr-8 text-hb-sm text-hb-ink placeholder:text-hb-text-muted focus:border-hb-ink focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink/15 transition-colors"
+                  />
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-hb-text-muted pointer-events-none">
+                    <Icon d={ICON.search} className="w-4 h-4" />
+                  </span>
+                  {keyword.trim() !== "" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setKeyword("");
+                        setCurrentPage(1);
+                      }}
+                      aria-label="검색어 지우기"
+                      className="absolute right-1 top-1/2 -translate-y-1/2 grid h-7 w-7 place-items-center rounded-lg text-hb-text-muted hover:bg-hb-warm hover:text-hb-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                    >
+                      <Icon d={ICON.close} className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* 통합 반응형 문의 피드 */}
+            <div
+              role="tabpanel"
+              id="inquiry-board-panel"
+              aria-labelledby={getTabDomId(activeTab)}
+            >
+              {isLoading && (
+                <ul
+                  aria-label="문의 목록 불러오는 중"
+                  className="overflow-hidden rounded-2xl border border-hb-border bg-white shadow-card divide-y divide-hb-border"
+                >
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <li
+                      key={`sk-${i}`}
+                      className="px-4 sm:px-6 py-3.5 animate-pulse flex items-center justify-between gap-4"
+                    >
+                      <div className="space-y-2 min-w-0 flex-1">
+                        <div className="h-3.5 w-32 bg-hb-warm rounded" />
+                        <div className="h-4 w-2/3 bg-hb-warm rounded" />
+                      </div>
+                      <div className="h-4 w-16 bg-hb-warm rounded shrink-0" />
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {!isLoading && !loadError && currentItems.length > 0 && (
+                <ul
+                  role="list"
+                  className="overflow-hidden rounded-2xl border border-hb-border bg-white shadow-card divide-y divide-hb-border"
+                >
+                  {currentItems.map((item) => (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => void handleItemClick(item)}
+                        className="w-full min-h-[44px] px-4 sm:px-6 py-3.5 text-left flex items-center justify-between gap-4 hover:bg-hb-canvas/65 transition-colors cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-ink [touch-action:manipulation]"
                       >
-                        <td className="px-4">
-                          <span
-                            className={`text-hb-xs font-semibold whitespace-nowrap ${typeTextStyle(
-                              item.inquiry_type
-                            )}`}
-                          >
-                            {getInquiryTypeLabel(item.inquiry_type)}
-                          </span>
-                        </td>
-                        <td className="px-5 text-left">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              void handleItemClick(item);
-                            }}
-                            className="flex items-center gap-2 font-semibold text-hb-ink hover:text-hb-brand-text transition-colors text-left max-w-full rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
-                          >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-hb-xs">
+                            <span
+                              className={`font-semibold whitespace-nowrap ${typeTextStyle(
+                                item.inquiry_type
+                              )}`}
+                            >
+                              {getInquiryTypeLabel(item.inquiry_type)}
+                            </span>
+                            <span
+                              className="text-hb-border-strong"
+                              aria-hidden="true"
+                            >
+                              ·
+                            </span>
+                            <span className="text-hb-text-muted whitespace-nowrap">
+                              {item.masked_name || maskName(item.name)}
+                            </span>
+                            <span
+                              className="text-hb-border-strong"
+                              aria-hidden="true"
+                            >
+                              ·
+                            </span>
+                            <span className="text-hb-text-muted tabular-nums whitespace-nowrap">
+                              {formatDate(item.created_at)}
+                            </span>
+                          </div>
+                          <p className="mt-1.5 flex items-center gap-1.5 text-hb-sm sm:text-hb-base font-medium text-hb-ink group-hover:text-hb-brand-text transition-colors min-w-0">
                             {!isAdmin && (
                               <Icon
                                 d={ICON.lock}
@@ -755,227 +924,258 @@ export function InquiryBoardClient({
                             )}
                             <span className="truncate">{rowTitle(item)}</span>
                             {hasImages(item) && (
-                              <Icon
-                                d={ICON.image}
-                                className="w-4 h-4 text-hb-text-muted shrink-0"
-                              />
+                              <span
+                                className="inline-flex items-center text-hb-text-muted shrink-0"
+                                title="사진 첨부됨"
+                              >
+                                <Icon
+                                  d={ICON.image}
+                                  className="w-4 h-4 shrink-0"
+                                />
+                                <span className="sr-only">사진 첨부됨</span>
+                              </span>
                             )}
-                          </button>
-                        </td>
-                        <td>
-                          <StatusText status={item.status} />
-                        </td>
-                        <td className="text-hb-text-secondary whitespace-nowrap">
-                          {item.masked_name || maskName(item.name)}
-                        </td>
-                        <td className="pr-5 text-hb-text-muted text-hb-xs tabular-nums whitespace-nowrap">
-                          {formatDate(item.created_at)}
-                        </td>
-                      </tr>
-                    ))}
-                  </>
-                )}
-              </tbody>
-            </table>
-          </div>
-        )}
-
-        {/* 모바일 게시판 목록 (단일 컨테이너 헤어라인 분할) */}
-        {!loadError && !isEmpty && (
-          <ul className="md:hidden overflow-hidden rounded-md border border-hb-border bg-white shadow-2xs divide-y divide-hb-border">
-            {isLoading ? (
-              Array.from({ length: 4 }).map((_, i) => (
-                <li key={`msk-${i}`} className="p-4 animate-pulse space-y-2">
-                  <div className="h-3.5 w-24 bg-hb-warm rounded" />
-                  <div className="h-4 w-3/4 bg-hb-warm rounded" />
-                </li>
-              ))
-            ) : (
-              <>
-                {showNotices &&
-                  noticeList.map((notice) => (
-                    <li key={notice.id}>
-                      <button
-                        type="button"
-                        onClick={() => handleItemClick(notice)}
-                        className="w-full min-h-[44px] text-left bg-hb-orange/5 hover:bg-hb-orange/10 px-4 py-3.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-ink [touch-action:manipulation]"
-                      >
-                        <div className="flex items-center justify-between gap-2 mb-1">
-                          <span className="text-hb-xs font-bold text-hb-brand-text">
-                            공지
-                          </span>
-                          <span className="text-hb-xs text-hb-text-muted tabular-nums">
-                            {formatDate(notice.created_at)}
-                          </span>
+                          </p>
                         </div>
-                        <p className="font-bold text-hb-ink text-hb-sm sm:text-hb-base line-clamp-2 break-keep">
-                          {rowTitle(notice)}
-                        </p>
+
+                        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                          <StatusText status={item.status} />
+                          <Icon
+                            d={ICON.right}
+                            className="w-4 h-4 text-hb-text-muted group-hover:text-hb-ink transition-transform duration-150 group-hover:translate-x-0.5 shrink-0"
+                          />
+                        </div>
                       </button>
                     </li>
                   ))}
-                {currentItems.map((item) => (
-                  <li key={item.id}>
+                </ul>
+              )}
+
+              {/* 오류 상태 */}
+              {!isLoading && loadError && (
+                <div className="py-14 text-center bg-white rounded-2xl border border-hb-border shadow-2xs px-4">
+                  <p className="text-hb-ink font-semibold mb-1.5">
+                    문의 목록을 불러오지 못했습니다.
+                  </p>
+                  <p className="text-hb-sm text-hb-text-muted mb-5">
+                    잠시 후 다시 시도하시거나 새 문의를 바로 접수해 주세요.
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-2.5">
                     <button
                       type="button"
-                      onClick={() => handleItemClick(item)}
-                      className="w-full min-h-[44px] text-left bg-white hover:bg-hb-canvas px-4 py-3.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-ink [touch-action:manipulation]"
+                      onClick={() => {
+                        void loadData();
+                      }}
+                      className="hb-btn-primary h-10 px-5 text-hb-sm [touch-action:manipulation]"
                     >
-                      <div className="flex items-center justify-between gap-2 mb-1">
-                        <span
-                          className={`text-hb-xs font-semibold ${typeTextStyle(
-                            item.inquiry_type
-                          )}`}
-                        >
-                          {getInquiryTypeLabel(item.inquiry_type)}
-                        </span>
-                        <StatusText status={item.status} />
-                      </div>
-                      <p className="font-semibold text-hb-ink text-hb-sm sm:text-hb-base line-clamp-2 flex items-center gap-1.5 break-keep">
-                        {!isAdmin && (
-                          <Icon
-                            d={ICON.lock}
-                            className="w-3.5 h-3.5 text-hb-text-muted shrink-0"
-                          />
-                        )}
-                        <span className="truncate">{rowTitle(item)}</span>
-                        {hasImages(item) && (
-                          <Icon
-                            d={ICON.image}
-                            className="w-3.5 h-3.5 text-hb-text-muted shrink-0"
-                          />
-                        )}
-                      </p>
-                      <div className="mt-1.5 flex items-center gap-1.5 text-hb-xs text-hb-text-muted">
-                        <span>{item.masked_name || maskName(item.name)}</span>
-                        <span aria-hidden="true">·</span>
-                        <span className="tabular-nums">
-                          {formatDate(item.created_at)}
-                        </span>
-                      </div>
+                      다시 시도
                     </button>
-                  </li>
-                ))}
-              </>
-            )}
-          </ul>
-        )}
+                    <button
+                      type="button"
+                      onClick={handleOpenWrite}
+                      className="hb-btn-outline h-10 px-5 text-hb-sm [touch-action:manipulation]"
+                    >
+                      문의하기
+                    </button>
+                  </div>
+                </div>
+              )}
 
-        {/* 오류 상태 */}
-        {!isLoading && loadError && (
-          <div className="py-14 text-center bg-white rounded-md border border-hb-border shadow-2xs px-4">
-            <p className="text-hb-ink font-bold mb-1.5">
-              문의 목록을 불러오지 못했습니다.
-            </p>
-            <p className="text-hb-sm text-hb-text-muted mb-5">
-              잠시 후 다시 시도하시거나 새 문의를 바로 접수해 주세요.
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  void loadData();
-                }}
-                className="hb-btn-primary h-10 px-5 text-hb-sm [touch-action:manipulation]"
-              >
-                다시 시도
-              </button>
-              <button
-                type="button"
-                onClick={handleOpenWrite}
-                className="hb-btn-outline h-10 px-5 text-hb-sm [touch-action:manipulation]"
-              >
-                문의하기
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* 빈 목록 상태 */}
-        {isEmpty && (
-          <div className="py-16 text-center bg-white rounded-md border border-hb-border shadow-2xs px-4">
-            <p className="text-hb-ink font-bold text-hb-base">
-              {keyword.trim()
-                ? "검색 결과가 없습니다."
-                : "등록된 문의가 없습니다."}
-            </p>
-            <p className="mt-1 text-hb-sm text-hb-text-muted">
-              {keyword.trim()
-                ? "다른 검색어로 찾아보시거나 검색어를 지워주세요."
-                : "궁금한 점이나 매입 문의를 남겨주시면 확인 후 답변드립니다."}
-            </p>
-            <div className="mt-5 flex justify-center gap-2">
-              {keyword.trim() ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setKeyword("");
-                    setCurrentPage(1);
-                  }}
-                  className="hb-btn-outline h-10 px-5 text-hb-sm [touch-action:manipulation]"
-                >
-                  검색 초기화
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleOpenWrite}
-                  className="hb-btn-primary h-10 px-5 text-hb-sm [touch-action:manipulation]"
-                >
-                  문의하기
-                </button>
+              {/* 빈 목록 상태 */}
+              {isEmpty && (
+                <div className="py-16 text-center bg-white rounded-2xl border border-hb-border shadow-2xs px-4">
+                  <p className="text-hb-ink font-semibold text-hb-base">
+                    {keyword.trim()
+                      ? "검색 결과가 없습니다."
+                      : "등록된 문의가 없습니다."}
+                  </p>
+                  <p className="mt-1 text-hb-sm text-hb-text-muted">
+                    {keyword.trim()
+                      ? "다른 검색어로 찾아보시거나 필터를 초기화해 주세요."
+                      : "궁금한 점이나 매입 문의를 남겨주시면 확인 후 답변드립니다."}
+                  </p>
+                  <div className="mt-5 flex flex-wrap justify-center gap-2">
+                    {hasActiveFilter ? (
+                      <button
+                        type="button"
+                        onClick={handleResetFilters}
+                        className="hb-btn-outline h-10 px-5 text-hb-sm [touch-action:manipulation]"
+                      >
+                        필터 초기화
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleOpenWrite}
+                        className="hb-btn-primary h-10 px-5 text-hb-sm [touch-action:manipulation]"
+                      >
+                        문의하기
+                      </button>
+                    )}
+                  </div>
+                </div>
               )}
             </div>
-          </div>
-        )}
 
-        {/* 페이지네이션 */}
-        {totalPages > 1 && !isLoading && !loadError && (
-          <nav
-            className="flex justify-center items-center gap-1.5 mt-8"
-            aria-label="페이지 이동"
-          >
-            <button
-              type="button"
-              onClick={() => goPage(Math.max(safePage - 1, 1))}
-              disabled={safePage === 1}
-              aria-label="이전 페이지"
-              className="w-9 h-9 flex items-center justify-center rounded border border-hb-border bg-white text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink disabled:opacity-30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation]"
-            >
-              <Icon d={ICON.left} className="w-4 h-4" />
-            </button>
-            {buildPageWindow(safePage, totalPages).map((p, i) =>
-              p === "…" ? (
-                <span key={`e${i}`} className="w-6 text-center text-hb-text-muted">
-                  …
-                </span>
-              ) : (
+            {/* 페이지네이션 */}
+            {totalPages > 1 && !isLoading && !loadError && (
+              <nav
+                className="flex justify-center items-center gap-1.5 mt-8"
+                aria-label="페이지 이동"
+              >
                 <button
-                  key={p}
                   type="button"
-                  onClick={() => goPage(p)}
-                  aria-current={safePage === p ? "page" : undefined}
-                  className={`w-9 h-9 rounded text-hb-sm font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation] ${
-                    safePage === p
-                      ? "bg-hb-ink text-white"
-                      : "border border-hb-border bg-white text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink"
-                  }`}
+                  onClick={() => goPage(Math.max(safePage - 1, 1))}
+                  disabled={safePage === 1}
+                  aria-label="이전 페이지"
+                  className="w-9 h-9 flex items-center justify-center rounded-lg border border-hb-border bg-white text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink disabled:opacity-30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation]"
                 >
-                  {p}
+                  <Icon d={ICON.left} className="w-4 h-4" />
                 </button>
-              )
+                {buildPageWindow(safePage, totalPages).map((p, i) =>
+                  p === "…" ? (
+                    <span
+                      key={`e${i}`}
+                      className="w-6 text-center text-hb-text-muted"
+                    >
+                      …
+                    </span>
+                  ) : (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => goPage(p)}
+                      aria-current={safePage === p ? "page" : undefined}
+                      className={`w-9 h-9 rounded-lg text-hb-sm font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation] ${
+                        safePage === p
+                          ? "bg-hb-ink text-white"
+                          : "border border-hb-border bg-white text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink"
+                      }`}
+                    >
+                      {p}
+                    </button>
+                  )
+                )}
+                <button
+                  type="button"
+                  onClick={() => goPage(Math.min(safePage + 1, totalPages))}
+                  disabled={safePage === totalPages}
+                  aria-label="다음 페이지"
+                  className="w-9 h-9 flex items-center justify-center rounded-lg border border-hb-border bg-white text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink disabled:opacity-30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation]"
+                >
+                  <Icon d={ICON.right} className="w-4 h-4" />
+                </button>
+              </nav>
             )}
-            <button
-              type="button"
-              onClick={() => goPage(Math.min(safePage + 1, totalPages))}
-              disabled={safePage === totalPages}
-              aria-label="다음 페이지"
-              className="w-9 h-9 flex items-center justify-center rounded border border-hb-border bg-white text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink disabled:opacity-30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation]"
-            >
-              <Icon d={ICON.right} className="w-4 h-4" />
-            </button>
-          </nav>
-        )}
+          </div>
+
+          {/* 우측 Sticky 빠른 상담 · 이용 안내 레일 */}
+          <aside
+            aria-label="빠른 상담 및 이용 안내"
+            className="lg:sticky lg:top-20 space-y-3.5"
+          >
+            <section className="bg-hb-canvas/75 rounded-2xl border border-hb-border p-4 sm:p-5">
+              <h2 className="text-hb-base font-semibold text-hb-ink tracking-tight">
+                빠른 전화 · 카톡 상담
+              </h2>
+              <p className="mt-1 text-hb-xs text-hb-text-muted tabular-nums">
+                {STORE.hours} · {STORE.closed}
+              </p>
+
+              <div className="mt-3 divide-y divide-hb-border border-y border-hb-border">
+                <a
+                  href={telHref(STORE.tel)}
+                  className="py-2.5 flex items-center justify-between gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink rounded"
+                >
+                  <span className="inline-flex items-center gap-2 text-hb-xs font-medium text-hb-text-secondary">
+                    <Icon d={ICON.phone} className="w-4 h-4 text-hb-text-muted" />
+                    <span>매장 대표전화</span>
+                  </span>
+                  <span className="text-hb-sm font-semibold text-hb-ink tabular-nums group-hover:text-hb-brand-text transition-colors">
+                    {STORE.tel}
+                  </span>
+                </a>
+                <a
+                  href={telHref(STORE.mobile)}
+                  className="py-2.5 flex items-center justify-between gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink rounded"
+                >
+                  <span className="inline-flex items-center gap-2 text-hb-xs font-medium text-hb-text-secondary">
+                    <Icon d={ICON.phone} className="w-4 h-4 text-hb-brand-text" />
+                    <span>방문 매입 직통</span>
+                  </span>
+                  <span className="text-hb-sm font-semibold text-hb-ink tabular-nums group-hover:text-hb-brand-text transition-colors">
+                    {STORE.mobile}
+                  </span>
+                </a>
+              </div>
+
+              <a
+                href={STORE.kakaoChat}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hb-btn-kakao w-full h-10 mt-3 text-hb-sm [touch-action:manipulation]"
+              >
+                <Icon d={ICON.chat} className="w-4 h-4" />
+                <span>카카오톡 1:1 상담</span>
+              </a>
+            </section>
+
+            <section className="bg-white rounded-2xl border border-hb-border p-4 sm:p-5">
+              <h2 className="text-hb-base font-semibold text-hb-ink tracking-tight">
+                문의 이용 안내
+              </h2>
+              <ul className="mt-3 space-y-2.5 text-hb-xs sm:text-hb-sm text-hb-text-secondary leading-relaxed">
+                <li className="flex items-start gap-2.5">
+                  <Icon
+                    d={ICON.lock}
+                    className="w-4 h-4 mt-0.5 text-hb-text-muted shrink-0"
+                  />
+                  <span className="break-keep">
+                    작성하신 문의는 설정한 비밀번호로 보호되어 작성자와 매장
+                    담당자만 열람할 수 있습니다.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Icon
+                    d={ICON.camera}
+                    className="w-4 h-4 mt-0.5 text-hb-brand-text shrink-0"
+                  />
+                  <span className="break-keep">
+                    제품 외관과 모델명 라벨 사진을 함께 올려주시면 더욱 정확한
+                    매입·설치 견적을 안내해 드립니다.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Icon
+                    d={ICON.shieldCheck}
+                    className="w-4 h-4 mt-0.5 text-hb-trust shrink-0"
+                  />
+                  <span className="break-keep">
+                    실매물 상태와 작동 여부는 직영 전시장 방문 또는 유선 상담을
+                    통해 직접 확인하실 수 있습니다.
+                  </span>
+                </li>
+              </ul>
+
+              <div className="mt-4 pt-3 border-t border-hb-border flex flex-col gap-1.5">
+                <Link
+                  href="/gallery"
+                  className="inline-flex items-center justify-between text-hb-sm font-medium text-hb-ink hover:text-hb-brand-text transition-colors py-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                >
+                  <span>판매 제품 둘러보기</span>
+                  <Icon d={ICON.right} className="w-4 h-4 text-hb-text-muted" />
+                </Link>
+                <Link
+                  href="/purchase"
+                  className="inline-flex items-center justify-between text-hb-sm font-medium text-hb-ink hover:text-hb-brand-text transition-colors py-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                >
+                  <span>가전 매입 안내 보기</span>
+                  <Icon d={ICON.right} className="w-4 h-4 text-hb-text-muted" />
+                </Link>
+              </div>
+            </section>
+          </aside>
+        </div>
       </main>
 
       <SiteFooter
@@ -999,13 +1199,13 @@ export function InquiryBoardClient({
           closeOnOverlayClick={false}
           closeOnEsc={false}
         >
-          <div className="bg-white max-h-[92vh] overflow-y-auto rounded-lg shadow-floating border border-hb-border w-full">
+          <div className="bg-white max-h-[92vh] overflow-y-auto rounded-2xl border border-hb-border w-full">
             <div className="flex items-center justify-between px-6 py-4 border-b border-hb-border sticky top-0 bg-white z-10">
-              <h2 className="text-hb-lg font-bold text-hb-ink">문의 작성</h2>
+              <h2 className="text-hb-lg font-semibold text-hb-ink">문의 작성</h2>
               <button
                 type="button"
                 onClick={() => setIsWriteOpen(false)}
-                className="grid h-9 w-9 -mr-1.5 place-items-center rounded text-hb-text-muted hover:bg-hb-canvas hover:text-hb-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                className="grid h-9 w-9 -mr-1.5 place-items-center rounded-lg text-hb-text-muted hover:bg-hb-canvas hover:text-hb-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 aria-label="작성 창 닫기"
               >
                 <Icon d={ICON.close} className="h-5 w-5" />

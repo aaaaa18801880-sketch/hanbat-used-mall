@@ -297,17 +297,17 @@ export default async function GuideDetailPage({
               >
                 홈
               </Link>
-              <Icon d={ICON.right} className="w-3.5 h-3.5 text-hb-border-strong" />
+              <span aria-hidden="true">/</span>
               <Link
                 href="/guide"
                 className="hover:text-hb-ink transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
               >
                 정보 게시판
               </Link>
-              <Icon d={ICON.right} className="w-3.5 h-3.5 text-hb-border-strong" />
+              <span aria-hidden="true">/</span>
               <Link
                 href={`/guide?category=${encodeURIComponent(article.category)}`}
-                className="font-bold text-hb-brand-text hover:underline underline-offset-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                className="font-semibold text-hb-brand-text hover:underline underline-offset-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
               >
                 {article.category}
               </Link>
@@ -315,13 +315,14 @@ export default async function GuideDetailPage({
 
             <div className="space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2.5 text-hb-xs font-medium text-hb-text-muted">
-                  <span className="inline-flex h-6 items-center rounded-full bg-hb-canvas border border-hb-border px-2.5 font-bold text-hb-ink">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-hb-xs font-medium text-hb-text-muted">
+                  <span className="font-semibold text-hb-brand-text">
                     {article.category}
                   </span>
+                  <span aria-hidden="true" className="text-hb-border-strong">·</span>
                   <span className="tabular-nums">약 {article.readMinutes}분 읽기</span>
                   <span aria-hidden="true" className="text-hb-border-strong">·</span>
-                  <time dateTime={article.updatedAt} className="font-mono tabular-nums">
+                  <time dateTime={article.updatedAt} className="tabular-nums">
                     {article.updatedAt}
                   </time>
                   <GuideEngagementHeaderMeta
@@ -333,7 +334,7 @@ export default async function GuideDetailPage({
                 <GuideShareButton slug={article.slug} title={article.title} />
               </div>
 
-              <h1 className="font-display text-hb-2xl sm:text-hb-3xl font-bold text-hb-ink leading-[1.28] tracking-[-0.03em] break-keep [text-wrap:balance]">
+              <h1 className="text-hb-2xl sm:text-hb-3xl font-semibold text-hb-ink leading-[1.28] tracking-[-0.028em] break-keep [text-wrap:balance]">
                 {article.title}
               </h1>
 
@@ -346,17 +347,17 @@ export default async function GuideDetailPage({
 
         {/* 중앙 단일 에디토리얼 리딩 시트 (우측 사이드바 제거 · 한글 최적 줄길이/행간/문단 여백 적용) */}
         <div className="hb-guide-container px-4 sm:px-6 lg:px-8 pt-7 sm:pt-9">
-          <article className="hb-guide-font rounded-2xl border border-hb-border bg-white px-5 py-6 sm:px-10 sm:py-10 lg:px-12 lg:py-12 shadow-2xs space-y-9 sm:space-y-11">
+          <article className="hb-card-elevated hb-guide-font rounded-2xl bg-white px-5 py-6 sm:px-10 sm:py-10 lg:px-12 lg:py-12 space-y-9 sm:space-y-11">
             {/* 대표 이미지 (실사는 풀블리드 16:9, 도표는 캔버스 매트 프레임) */}
             <div
-              className={`rounded-xl bg-hb-canvas overflow-hidden border border-hb-border ${
+              className={`rounded-xl bg-hb-canvas overflow-hidden ${
                 resolvedThumb.kind === "diagram" ? "p-3 sm:p-4" : ""
               }`}
             >
               <div
                 className={
                   resolvedThumb.kind === "diagram"
-                    ? "overflow-hidden rounded-lg border border-hb-border/80 bg-white"
+                    ? "overflow-hidden rounded-xl bg-white"
                     : "overflow-hidden"
                 }
               >
@@ -380,14 +381,14 @@ export default async function GuideDetailPage({
 
             {/* 핵심 요약 3가지 (빠른 스캔용 경량 콜아웃) */}
             {article.keyPoints.length > 0 && (
-              <div className="rounded-xl bg-hb-canvas/85 border border-hb-border px-5 py-5 sm:px-7 sm:py-6 space-y-3">
-                <p className="text-hb-xs font-bold tracking-[0.02em] text-hb-brand-text">
+              <div className="rounded-xl bg-hb-canvas/85 px-5 py-5 sm:px-7 sm:py-6 space-y-3">
+                <p className="text-hb-xs font-semibold tracking-[0.01em] text-hb-brand-text">
                   핵심 요약 3가지
                 </p>
                 <ol className="space-y-3 text-hb-sm sm:text-hb-base text-hb-ink leading-[1.78] tracking-normal tabular-nums">
                   {article.keyPoints.map((point, kpIdx) => (
                     <li key={kpIdx} className="flex items-baseline gap-3">
-                      <span className="w-5 shrink-0 font-mono text-hb-xs font-bold text-hb-brand-text tabular-nums">
+                      <span className="w-5 shrink-0 text-hb-xs font-semibold text-hb-brand-text tabular-nums">
                         {String(kpIdx + 1).padStart(2, "0")}
                       </span>
                       <span className="font-medium break-keep [text-wrap:pretty]">
@@ -405,7 +406,7 @@ export default async function GuideDetailPage({
                 aria-label="본문 목차"
                 className="border-y border-hb-border py-5 space-y-2.5"
               >
-                <p className="text-hb-xs font-bold text-hb-text-muted">
+                <p className="text-hb-xs font-semibold text-hb-text-muted">
                   이 글의 순서
                 </p>
                 <ol className="space-y-2">
@@ -413,9 +414,9 @@ export default async function GuideDetailPage({
                     <li key={section.heading}>
                       <a
                         href={`#section-${idx + 1}`}
-                        className="group inline-flex items-baseline gap-2.5 text-hb-sm font-semibold text-hb-text-secondary hover:text-hb-brand-text transition-colors py-0.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                        className="group inline-flex items-baseline gap-2.5 text-hb-sm font-medium text-hb-text-secondary hover:text-hb-brand-text transition-colors py-0.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                       >
-                        <span className="font-mono text-hb-xs font-bold text-hb-text-muted group-hover:text-hb-brand-text tabular-nums shrink-0">
+                        <span className="text-hb-xs font-semibold text-hb-text-muted group-hover:text-hb-brand-text tabular-nums shrink-0">
                           {String(idx + 1).padStart(2, "0")}
                         </span>
                         <span className="break-keep">{section.heading}</span>
@@ -440,10 +441,10 @@ export default async function GuideDetailPage({
                   className="scroll-mt-24 space-y-5 pt-9 border-t border-hb-border first:border-t-0 first:pt-0"
                 >
                   <div className="space-y-1.5">
-                    <span className="block font-mono text-hb-xs font-bold text-hb-brand-text tabular-nums">
+                    <span className="block text-hb-xs font-semibold text-hb-brand-text tabular-nums">
                       {String(sectionIdx + 1).padStart(2, "0")}
                     </span>
-                    <h2 className="font-display text-hb-lg sm:text-hb-xl font-bold text-hb-ink leading-[1.38] tracking-[-0.025em] break-keep [text-wrap:balance]">
+                    <h2 className="text-hb-lg sm:text-hb-xl font-semibold text-hb-ink leading-[1.38] tracking-[-0.022em] break-keep [text-wrap:balance]">
                       {section.heading}
                     </h2>
                   </div>
@@ -470,7 +471,7 @@ export default async function GuideDetailPage({
                       <table className="w-full min-w-[480px] border-collapse text-left text-hb-xs sm:text-hb-sm tracking-normal tabular-nums">
                         <caption
                           id={tableCaptionId}
-                          className="bg-hb-canvas px-4 py-3 text-left text-hb-xs font-bold text-hb-text-secondary border-b border-hb-border"
+                          className="bg-hb-canvas px-4 py-3 text-left text-hb-xs font-semibold text-hb-text-secondary border-b border-hb-border"
                         >
                           {section.table.caption}
                         </caption>
@@ -480,7 +481,7 @@ export default async function GuideDetailPage({
                               <th
                                 key={header}
                                 scope="col"
-                                className="px-4 py-3 font-bold text-hb-ink [text-wrap:balance]"
+                                className="px-4 py-3 font-medium text-hb-text-secondary [text-wrap:balance]"
                               >
                                 {header}
                               </th>
@@ -498,7 +499,7 @@ export default async function GuideDetailPage({
                                   key={cIdx}
                                   className={`px-4 py-3.5 align-top leading-[1.68] break-keep ${
                                     cIdx === 0
-                                      ? "font-bold text-hb-ink min-w-[120px]"
+                                      ? "font-semibold text-hb-ink min-w-[120px]"
                                       : "text-hb-text-secondary"
                                   }`}
                                 >
@@ -530,8 +531,8 @@ export default async function GuideDetailPage({
                   )}
 
                   {section.tip && (
-                    <div className="rounded-xl bg-hb-canvas/85 border border-hb-border px-5 py-5 sm:px-7 sm:py-6 space-y-3">
-                      <p className="text-hb-sm sm:text-hb-base font-bold text-hb-ink">
+                    <div className="rounded-xl bg-hb-canvas/85 px-5 py-5 sm:px-7 sm:py-6 space-y-3">
+                      <p className="text-hb-sm sm:text-hb-base font-semibold text-hb-ink">
                         {section.tip.title}
                       </p>
                       <ul className="space-y-2.5 text-hb-sm sm:text-hb-base text-hb-text-secondary leading-[1.82] tracking-normal tabular-nums">
@@ -555,10 +556,10 @@ export default async function GuideDetailPage({
                   {sectionIdx === 0 && article.sections.length >= 2 && (
                     <aside
                       aria-label="관련 상담 및 매물 바로가기"
-                      className="mt-2 rounded-xl border border-hb-border bg-hb-canvas/85 px-4 py-4 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
+                      className="mt-2 rounded-xl bg-hb-canvas/85 px-4 py-4 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
                     >
                       <div className="space-y-0.5 min-w-0">
-                        <p className="text-hb-sm font-bold text-hb-ink leading-snug break-keep">
+                        <p className="text-hb-sm font-semibold text-hb-ink leading-snug break-keep">
                           {conversion.midBarTitle}
                         </p>
                         <p className="text-hb-xs text-hb-text-secondary leading-relaxed break-keep">
@@ -580,7 +581,7 @@ export default async function GuideDetailPage({
                             slug: article.slug,
                             category: article.category,
                           }}
-                          className={`min-h-[40px] rounded-full px-4 py-2 text-hb-xs sm:text-hb-sm whitespace-nowrap [touch-action:manipulation] ${
+                          className={`min-h-[40px] px-4 py-2 text-hb-xs sm:text-hb-sm whitespace-nowrap [touch-action:manipulation] ${
                             conversion.intent === "sell"
                               ? "hb-btn-accent"
                               : "hb-btn-primary"
@@ -599,7 +600,7 @@ export default async function GuideDetailPage({
                             slug: article.slug,
                             category: article.category,
                           }}
-                          className="hb-btn-kakao min-h-[40px] rounded-full px-3.5 py-2 text-hb-xs sm:text-hb-sm whitespace-nowrap [touch-action:manipulation]"
+                          className="hb-btn-kakao min-h-[40px] px-3.5 py-2 text-hb-xs sm:text-hb-sm whitespace-nowrap [touch-action:manipulation]"
                         >
                           <Icon d={ICON.chat} className="w-3.5 h-3.5" />
                           <span>카톡 상담</span>
@@ -629,7 +630,7 @@ export default async function GuideDetailPage({
                   <Link
                     key={cta.href + cta.label}
                     href={cta.href}
-                    className={`min-h-[44px] rounded-full px-5 py-2.5 text-hb-sm [touch-action:manipulation] ${
+                    className={`min-h-[44px] px-5 py-2.5 text-hb-sm [touch-action:manipulation] ${
                       cta.variant === "accent"
                         ? "hb-btn-accent"
                         : cta.variant === "outline"
@@ -645,7 +646,7 @@ export default async function GuideDetailPage({
 
               <Link
                 href="/guide"
-                className="inline-flex items-center gap-1.5 text-hb-sm font-bold text-hb-text-secondary hover:text-hb-ink underline underline-offset-4 py-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                className="inline-flex items-center gap-1.5 text-hb-sm font-semibold text-hb-text-secondary hover:text-hb-ink underline underline-offset-4 py-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
               >
                 <Icon d={ICON.left} className="w-4 h-4" />
                 <span>정보 게시판 목록으로</span>
@@ -654,7 +655,7 @@ export default async function GuideDetailPage({
 
             {/* 하단 참고 출처 및 정보 검증 안내 */}
             {article.verification && (
-              <details className="rounded-xl bg-hb-canvas/85 border border-hb-border px-5 py-4 text-hb-xs text-hb-text-secondary">
+              <details className="rounded-xl bg-hb-canvas/85 px-5 py-4 text-hb-xs text-hb-text-secondary">
                 <summary className="cursor-pointer font-semibold text-hb-text-secondary hover:text-hb-ink select-none flex flex-wrap items-center justify-between gap-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]">
                   <span className="inline-flex items-center gap-1.5">
                     <Icon
@@ -672,7 +673,7 @@ export default async function GuideDetailPage({
                     {article.verification.primarySources.map((src, sIdx) => (
                       <li key={sIdx} className="space-y-0.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-bold text-hb-ink">
+                          <span className="font-semibold text-hb-ink">
                             {src.org}
                             {src.date ? ` (${src.date})` : ""}
                           </span>
@@ -681,7 +682,7 @@ export default async function GuideDetailPage({
                               href={src.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 font-semibold text-hb-trust hover:underline shrink-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                              className="inline-flex items-center gap-1 font-medium text-hb-trust hover:underline shrink-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                             >
                               <span>공식 사이트</span>
                               <Icon d={ICON.external} className="w-3 h-3" />
@@ -716,13 +717,13 @@ export default async function GuideDetailPage({
                   <Link
                     href={`/guide/${prev.slug}`}
                     prefetch={false}
-                    className="group rounded-xl border border-hb-border bg-hb-canvas/70 p-4 hover:bg-hb-warm hover:border-hb-border-strong transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                    className="group rounded-xl bg-hb-canvas/70 p-4 hover:bg-hb-warm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                   >
-                    <p className="text-hb-xs font-bold text-hb-text-muted flex items-center gap-1">
+                    <p className="text-hb-xs font-medium text-hb-text-muted flex items-center gap-1">
                       <Icon d={ICON.left} className="w-3.5 h-3.5" />
                       <span>이전 글</span>
                     </p>
-                    <p className="mt-1 text-hb-sm font-bold text-hb-ink group-hover:text-hb-brand-text line-clamp-1">
+                    <p className="mt-1 text-hb-sm font-semibold text-hb-ink group-hover:text-hb-brand-text line-clamp-1">
                       {prev.title}
                     </p>
                   </Link>
@@ -734,13 +735,13 @@ export default async function GuideDetailPage({
                   <Link
                     href={`/guide/${next.slug}`}
                     prefetch={false}
-                    className="group rounded-xl border border-hb-border bg-hb-canvas/70 p-4 hover:bg-hb-warm hover:border-hb-border-strong transition-colors sm:text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                    className="group rounded-xl bg-hb-canvas/70 p-4 hover:bg-hb-warm transition-colors sm:text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                   >
-                    <p className="text-hb-xs font-bold text-hb-text-muted flex items-center sm:justify-end gap-1">
+                    <p className="text-hb-xs font-medium text-hb-text-muted flex items-center sm:justify-end gap-1">
                       <span>다음 글</span>
                       <Icon d={ICON.right} className="w-3.5 h-3.5" />
                     </p>
-                    <p className="mt-1 text-hb-sm font-bold text-hb-ink group-hover:text-hb-brand-text line-clamp-1">
+                    <p className="mt-1 text-hb-sm font-semibold text-hb-ink group-hover:text-hb-brand-text line-clamp-1">
                       {next.title}
                     </p>
                   </Link>
@@ -757,12 +758,12 @@ export default async function GuideDetailPage({
             className="hb-guide-container px-4 sm:px-6 lg:px-8 mt-10"
           >
             <div className="flex items-center justify-between gap-3 mb-4">
-              <h2 className="font-display text-hb-lg sm:text-hb-xl font-bold tracking-[-0.025em] text-hb-ink">
+              <h2 className="text-hb-lg sm:text-hb-xl font-semibold tracking-[-0.02em] text-hb-ink">
                 함께 보면 좋은 글
               </h2>
               <Link
                 href="/guide"
-                className="inline-flex h-8 items-center gap-1 rounded-full border border-hb-border-strong bg-white px-3.5 text-hb-xs font-semibold text-hb-ink hover:border-hb-ink transition-colors whitespace-nowrap"
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-hb-border-strong bg-white px-3 text-hb-xs font-medium text-hb-ink hover:border-hb-ink transition-colors whitespace-nowrap"
               >
                 <span>전체 {INFO_GUIDE_ARTICLES.length}편</span>
                 <Icon d={ICON.arrow} className="w-3 h-3 text-hb-brand-text" />
@@ -777,17 +778,17 @@ export default async function GuideDetailPage({
                     key={item.slug}
                     href={`/guide/${item.slug}`}
                     prefetch={false}
-                    className="group overflow-hidden rounded-xl border border-hb-border bg-white shadow-2xs hover:-translate-y-0.5 hover:border-hb-border-strong hover:shadow-card-hover transition-[transform,box-shadow,border-color] duration-200 flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                    className="hb-card-elevated group overflow-hidden rounded-2xl bg-white hover:-translate-y-0.5 transition-[transform,box-shadow] duration-200 flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                   >
                     <div
-                      className={`relative aspect-[16/9] w-full overflow-hidden border-b border-hb-border bg-hb-canvas ${
-                        isRelDiagram ? "p-2" : ""
+                      className={`relative aspect-[16/9] w-full overflow-hidden border-b border-hb-border/60 bg-hb-canvas ${
+                        isRelDiagram ? "p-2.5" : ""
                       }`}
                     >
                       <div
                         className={
                           isRelDiagram
-                            ? "relative h-full w-full overflow-hidden rounded-md border border-hb-border/80 bg-white"
+                            ? "relative h-full w-full overflow-hidden rounded-lg bg-white"
                             : "relative h-full w-full overflow-hidden"
                         }
                       >
@@ -811,10 +812,10 @@ export default async function GuideDetailPage({
                       </div>
                     </div>
                     <div className="p-4 space-y-1">
-                      <span className="block text-hb-xs font-semibold text-hb-brand-text">
+                      <span className="block text-hb-xs font-medium text-hb-brand-text">
                         {item.category}
                       </span>
-                      <p className="text-hb-sm font-bold text-hb-ink group-hover:text-hb-brand-text transition-colors leading-snug break-keep line-clamp-2">
+                      <p className="text-hb-sm font-semibold text-hb-ink group-hover:text-hb-brand-text transition-colors leading-snug break-keep line-clamp-2">
                         {item.title}
                       </p>
                     </div>
@@ -832,11 +833,11 @@ export default async function GuideDetailPage({
           className="hb-guide-container px-4 sm:px-6 lg:px-8 mt-10 scroll-mt-24"
         >
           {conversion.intent === "sell" ? (
-            <div className="rounded-2xl border border-hb-border bg-white overflow-hidden shadow-2xs">
+            <div className="hb-card-elevated rounded-2xl bg-white overflow-hidden">
               <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
                 <div className="p-6 sm:p-8 lg:col-span-7 space-y-3">
                   <span className="hb-eyebrow">{conversion.eyebrow}</span>
-                  <h2 className="text-hb-xl sm:text-hb-2xl font-bold text-hb-ink leading-snug break-keep [text-wrap:balance]">
+                  <h2 className="text-hb-xl sm:text-hb-2xl font-semibold text-hb-ink leading-snug tracking-[-0.02em] break-keep [text-wrap:balance]">
                     {conversion.bottomHeading}
                   </h2>
                   <p className="text-hb-sm sm:text-hb-base text-hb-text-secondary leading-[1.7] break-keep [text-wrap:pretty]">
@@ -850,7 +851,7 @@ export default async function GuideDetailPage({
                         location: "guide_bottom_sell",
                         slug: article.slug,
                       }}
-                      className="hb-btn-accent min-h-[44px] rounded-full px-5 py-2.5 text-hb-sm [touch-action:manipulation]"
+                      className="hb-btn-accent min-h-[44px] px-5 py-2.5 text-hb-sm [touch-action:manipulation]"
                     >
                       <span>{conversion.primaryCta.label}</span>
                       <Icon d={ICON.arrow} className="w-4 h-4" />
@@ -864,7 +865,7 @@ export default async function GuideDetailPage({
                         location: "guide_bottom_sell",
                         slug: article.slug,
                       }}
-                      className="hb-btn-kakao min-h-[44px] rounded-full px-4 py-2.5 text-hb-sm [touch-action:manipulation]"
+                      className="hb-btn-kakao min-h-[44px] px-4 py-2.5 text-hb-sm [touch-action:manipulation]"
                     >
                       <Icon d={ICON.chat} className="w-4 h-4" />
                       <span>카톡으로 사진 보내기</span>
@@ -876,7 +877,7 @@ export default async function GuideDetailPage({
                         location: "guide_bottom_sell_gallery",
                         slug: article.slug,
                       }}
-                      className="hb-btn-outline min-h-[44px] rounded-full px-4 py-2.5 text-hb-sm [touch-action:manipulation]"
+                      className="hb-btn-outline min-h-[44px] px-4 py-2.5 text-hb-sm [touch-action:manipulation]"
                     >
                       <span>{conversion.secondaryCta.label}</span>
                     </TrackedLink>
@@ -895,10 +896,10 @@ export default async function GuideDetailPage({
               </div>
             </div>
           ) : (
-            <div className="rounded-2xl border border-hb-border bg-white p-5 sm:p-8 shadow-2xs space-y-6">
+            <div className="hb-card-elevated rounded-2xl bg-white p-5 sm:p-8 space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-hb-border">
                 <div className="space-y-1.5">
-                  <h2 className="font-display text-hb-lg sm:text-hb-xl font-bold text-hb-ink leading-snug [text-wrap:balance]">
+                  <h2 className="text-hb-lg sm:text-hb-xl font-semibold text-hb-ink leading-snug tracking-[-0.02em] [text-wrap:balance]">
                     {conversion.bottomHeading}
                   </h2>
                   <p className="max-w-[60ch] text-hb-sm text-hb-text-secondary leading-[1.65] [text-wrap:pretty]">
@@ -914,7 +915,7 @@ export default async function GuideDetailPage({
                       location: "guide_bottom_buy_primary",
                       slug: article.slug,
                     }}
-                    className="hb-btn-primary min-h-[40px] rounded-full px-4 py-2 text-hb-xs sm:text-hb-sm [touch-action:manipulation]"
+                    className="hb-btn-primary min-h-[40px] px-4 py-2 text-hb-xs sm:text-hb-sm [touch-action:manipulation]"
                   >
                     <span>{conversion.primaryCta.label}</span>
                     <Icon d={ICON.arrow} className="w-4 h-4 text-hb-orange-light" />
@@ -930,7 +931,7 @@ export default async function GuideDetailPage({
                       location: "guide_bottom_buy_secondary",
                       slug: article.slug,
                     }}
-                    className="hb-btn-outline min-h-[40px] rounded-full px-4 py-2 text-hb-xs sm:text-hb-sm [touch-action:manipulation]"
+                    className="hb-btn-outline min-h-[40px] px-4 py-2 text-hb-xs sm:text-hb-sm [touch-action:manipulation]"
                   >
                     <span>{conversion.secondaryCta.label}</span>
                   </TrackedLink>
@@ -948,13 +949,13 @@ export default async function GuideDetailPage({
                   ))}
                 </div>
               ) : (
-                <div className="rounded-xl border border-hb-border bg-hb-canvas p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="rounded-xl bg-hb-canvas p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <p className="text-hb-sm text-hb-text-secondary">
                     전시장 보유 재고는 판매 제품 전체보기에서 확인하실 수 있습니다.
                   </p>
                   <Link
                     href={bridge.galleryHref}
-                    className="hb-btn-primary min-h-[40px] rounded-full px-4 py-2 text-hb-sm shrink-0 [touch-action:manipulation]"
+                    className="hb-btn-primary min-h-[40px] px-4 py-2 text-hb-sm shrink-0 [touch-action:manipulation]"
                   >
                     <span>전체 매물 보러가기</span>
                   </Link>

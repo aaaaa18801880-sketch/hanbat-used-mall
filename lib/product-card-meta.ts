@@ -635,4 +635,100 @@ export function isEligibleForSelfQuoteList({
   return VISIBLE_PYEONG_PATTERN.test(shortTitle);
 }
 
+const HIGHLIGHT_SPEC_SPLIT_REGEX = /\s*[·•|]\s*/;
+
+function matchesCardModelCode(
+  token: string,
+  normalizedModel: string,
+  trailingModelRegex: RegExp | null
+): boolean {
+  if (!normalizedModel) return false;
+  const lower = token.toLowerCase();
+  if (lower === normalizedModel) return true;
+  if (trailingModelRegex && trailingModelRegex.test(lower)) return true;
+  return false;
+}
+
+/**
+ * 제품 카드 본문 노출용 핵심 스펙 하이라이트 토큰을 추출합니다.
+ * - `·`, `•`, `|` 구분자만 분리해 `kcal/h` 같은 복합 단위를 보존합니다.
+ * - `subMetaLine`에서 모델코드를 제외한 고유 토큰을 우선 추출하고, 비어 있으면 `specSummary`로 폴백합니다.
+ */
+export function extractCardHighlightSpecs({
+  subMetaLine,
+  modelCode,
+  specSummary,
+  maxCount = 2,
+}: {
+  subMetaLine?: string | null;
+  modelCode?: string | null;
+  specSummary?: string | null;
+  maxCount?: number;
+}): string[] {
+  const limit = Math.max(0, Math.floor(maxCount));
+  if (limit === 0) return [];
+
+  const normalizedModel = (modelCode || "").trim().toLowerCase();
+  const escapedModel = normalizedModel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const trailingModelRegex = normalizedModel
+    ? new RegExp(`(?:^|[^a-z0-9])${escapedModel}[\\s)\\]]*$`, "i")
+    : null;
+
+  const extractFrom = (source?: string | null): string[] => {
+    const safe = (source || "").trim();
+    if (!safe) return [];
+    const seen = new Set<string>();
+    const tokens: string[] = [];
+
+    for (const part of safe.split(HIGHLIGHT_SPEC_SPLIT_REGEX)) {
+      const token = part.trim();
+      if (!token) continue;
+      if (matchesCardModelCode(token, normalizedModel, trailingModelRegex)) {
+        continue;
+      }
+      const lower = token.toLowerCase();
+      if (seen.has(lower)) continue;
+      seen.add(lower);
+      tokens.push(token);
+      if (tokens.length >= limit) break;
+    }
+
+    return tokens;
+  };
+
+  const fromSubMeta = extractFrom(subMetaLine);
+  if (fromSubMeta.length > 0) {
+    return fromSubMeta;
+  }
+
+  return extractFrom(specSummary);
+}
+
+export interface CardPriceDisplayParts {
+  amount: string;
+  suffix: string | null;
+}
+
+const CARD_PRICE_PARTS_REGEX = /^([0-9,]+)\s*(원~?|만원~?)$/;
+
+/**
+ * 포맷된 카드 가격 문자열에서 숫자 금액부와 단위 접미사(`원`, `원~`, `만원`, `만원~`)를 분리합니다.
+ */
+export function splitCardPriceDisplay(
+  formattedPrice: string | null | undefined
+): CardPriceDisplayParts {
+  const trimmed = (formattedPrice || "").trim();
+  const match = trimmed.match(CARD_PRICE_PARTS_REGEX);
+  if (match) {
+    return {
+      amount: match[1],
+      suffix: match[2],
+    };
+  }
+  return {
+    amount: trimmed,
+    suffix: null,
+  };
+}
+
 

@@ -4,7 +4,10 @@ import {
   buildPageWindow,
   countInquiriesByTab,
   filterRegularInquiries,
+  formatInquiryBoardTitle,
+  getVisibleInquiryTabs,
   parseInquiryQueryParams,
+  summarizeInquiryBoardMetrics,
 } from "../lib/inquiry-board";
 
 const SAMPLE_ITEMS = [
@@ -70,4 +73,89 @@ test("parseInquiryQueryParams handles product prefill, bundle, and explicit type
   assert.equal(bundleQuery.shouldOpenWrite, true);
   assert.equal(bundleQuery.defaultType, "대량·업소용 상담");
   assert.equal(bundleQuery.linkedProduct?.useBundle, true);
+});
+
+test("formatInquiryBoardTitle strips redundant category prefixes while keeping meaningful prefixes", () => {
+  assert.equal(
+    formatInquiryBoardTitle("[구매 문의] 세탁기/건조기 견적 신청", "구매 문의"),
+    "세탁기/건조기 견적 신청"
+  );
+  assert.equal(
+    formatInquiryBoardTitle(
+      "[내 물건 팔기] 에어컨/냉난방기 · 냉장고 견적 신청",
+      "내 물건 팔기"
+    ),
+    "에어컨/냉난방기 · 냉장고 견적 신청"
+  );
+  assert.equal(
+    formatInquiryBoardTitle("[매입 신청] 드럼세탁기 방문 수거", "내 물건 팔기"),
+    "드럼세탁기 방문 수거"
+  );
+  assert.equal(
+    formatInquiryBoardTitle(
+      "[대량·업소용 상담] 카페 장비 일괄 견적",
+      "대량·업소용 상담"
+    ),
+    "카페 장비 일괄 견적"
+  );
+  assert.equal(
+    formatInquiryBoardTitle("[상품문의] [냉장고] 삼성 비스포크 4도어", "구매 문의"),
+    "[상품문의] [냉장고] 삼성 비스포크 4도어"
+  );
+  assert.equal(
+    formatInquiryBoardTitle("[유사매물 재고문의] [에어컨/냉난방기] LG 18평", "구매 문의"),
+    "[유사매물 재고문의] [에어컨/냉난방기] LG 18평"
+  );
+  assert.equal(
+    formatInquiryBoardTitle("[구매 문의]", "구매 문의"),
+    "[구매 문의]"
+  );
+  assert.equal(formatInquiryBoardTitle("   ", "구매 문의"), "문의드립니다.");
+  assert.equal(
+    formatInquiryBoardTitle("[특별상담] 설치 일정 문의", "특별상담"),
+    "설치 일정 문의"
+  );
+});
+
+test("summarizeInquiryBoardMetrics counts total, answered, and active inquiries", () => {
+  const metrics = summarizeInquiryBoardMetrics([
+    { status: "답변완료" },
+    { status: "답변 완료" },
+    { status: "상담중" },
+    { status: "접수" },
+    { status: null },
+  ]);
+  assert.deepEqual(metrics, {
+    totalCount: 5,
+    answeredCount: 2,
+    activeCount: 3,
+  });
+
+  assert.deepEqual(summarizeInquiryBoardMetrics([]), {
+    totalCount: 0,
+    answeredCount: 0,
+    activeCount: 0,
+  });
+});
+
+test("getVisibleInquiryTabs hides empty inactive tabs while keeping active and all tabs", () => {
+  const counts = countInquiriesByTab([
+    { inquiry_type: "구매 문의" },
+    { inquiry_type: "내 물건 팔기" },
+    { inquiry_type: "대량·업소용 상담" },
+  ]);
+
+  assert.deepEqual(getVisibleInquiryTabs(counts, "전체"), [
+    "전체",
+    "구매 문의",
+    "내 물건 팔기",
+    "대량·업소용 상담",
+  ]);
+  assert.deepEqual(getVisibleInquiryTabs(counts, "기타 문의"), [
+    "전체",
+    "구매 문의",
+    "내 물건 팔기",
+    "대량·업소용 상담",
+    "기타 문의",
+  ]);
 });

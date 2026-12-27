@@ -503,7 +503,7 @@ export default function Home({
         {isAdmin && (
           <Link
             href="/admin"
-            className="hidden md:inline-flex items-center rounded border border-hb-border-strong bg-white px-3 h-9 text-hb-sm font-semibold text-hb-ink hover:border-hb-ink hover:bg-hb-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 active:scale-[0.98] transition-[border-color,background-color,transform] duration-150 whitespace-nowrap [touch-action:manipulation]"
+            className="hidden md:inline-flex items-center rounded-lg border border-hb-border-strong bg-white px-3 h-9 text-hb-sm font-medium text-hb-ink hover:border-hb-ink hover:bg-hb-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 active:scale-[0.98] transition-[border-color,background-color,transform] duration-150 whitespace-nowrap [touch-action:manipulation]"
           >
             관리자
           </Link>
@@ -574,7 +574,7 @@ export default function Home({
                       location: "home_reviews_section",
                     })
                   }
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-hb-border-strong bg-white px-3.5 text-hb-xs sm:text-hb-sm font-semibold text-hb-ink hover:border-hb-ink transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-hb-border-strong bg-white px-3.5 text-hb-xs sm:text-hb-sm font-medium text-hb-ink hover:border-hb-ink transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 >
                   <span>네이버 지도 리뷰</span>
                   <Icon d={ICON.external} className="w-3.5 h-3.5 text-hb-text-muted" />
@@ -589,7 +589,7 @@ export default function Home({
                       location: "home_reviews_section",
                     })
                   }
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-hb-border-strong bg-white px-3.5 text-hb-xs sm:text-hb-sm font-semibold text-hb-ink hover:border-hb-ink transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-hb-border-strong bg-white px-3.5 text-hb-xs sm:text-hb-sm font-medium text-hb-ink hover:border-hb-ink transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 >
                   <span>당근 비즈 후기</span>
                   <Icon d={ICON.external} className="w-3.5 h-3.5 text-hb-text-muted" />
@@ -598,7 +598,7 @@ export default function Home({
                   <button
                     type="button"
                     onClick={() => setReviewModalOpen(true)}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-hb-ink hover:bg-hb-navy-hover text-white px-4 text-hb-xs font-semibold active:scale-[0.96] cursor-pointer"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-hb-ink hover:bg-hb-navy-hover text-white px-3.5 text-hb-xs font-semibold active:scale-[0.97] cursor-pointer"
                   >
                     <Icon d={ICON.plus} className="h-3.5 w-3.5" /> 인증사진 등록
                   </button>
@@ -620,7 +620,7 @@ export default function Home({
                       setReviewFilter
                     )
                   }
-                  className="inline-flex items-center gap-0.5 rounded-md border border-hb-border bg-white p-0.5"
+                  className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-hb-canvas p-1"
                 >
                   <button
                     type="button"
@@ -628,10 +628,10 @@ export default function Home({
                     tabIndex={reviewFilter === "all" ? 0 : -1}
                     aria-selected={reviewFilter === "all"}
                     onClick={() => setReviewFilter("all")}
-                    className={`hb-trim rounded px-3.5 py-1.5 text-hb-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 active:scale-[0.98] transition-[background-color,color,transform] duration-150 cursor-pointer [touch-action:manipulation] ${
+                    className={`hb-trim rounded-lg px-3.5 py-1.5 text-hb-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 active:scale-[0.98] transition-[background-color,color,transform] duration-150 cursor-pointer [touch-action:manipulation] ${
                       reviewFilter === "all"
-                        ? "bg-hb-ink text-white"
-                        : "text-hb-text-secondary hover:text-hb-ink"
+                        ? "bg-hb-ink text-white font-semibold"
+                        : "text-hb-text-secondary font-medium hover:text-hb-ink"
                     }`}
                   >
                     전체 현장 ({reviews.length})
@@ -642,10 +642,10 @@ export default function Home({
                     tabIndex={reviewFilter === "home" ? 0 : -1}
                     aria-selected={reviewFilter === "home"}
                     onClick={() => setReviewFilter("home")}
-                    className={`hb-trim rounded px-3.5 py-1.5 text-hb-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 active:scale-[0.98] transition-[background-color,color,transform] duration-150 cursor-pointer [touch-action:manipulation] ${
+                    className={`hb-trim rounded-lg px-3.5 py-1.5 text-hb-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 active:scale-[0.98] transition-[background-color,color,transform] duration-150 cursor-pointer [touch-action:manipulation] ${
                       reviewFilter === "home"
-                        ? "bg-hb-ink text-white"
-                        : "text-hb-text-secondary hover:text-hb-ink"
+                        ? "bg-hb-ink text-white font-semibold"
+                        : "text-hb-text-secondary font-medium hover:text-hb-ink"
                     }`}
                   >
                     가정용 (냉장고·세탁기·에어컨)
@@ -656,10 +656,10 @@ export default function Home({
                     tabIndex={reviewFilter === "commercial" ? 0 : -1}
                     aria-selected={reviewFilter === "commercial"}
                     onClick={() => setReviewFilter("commercial")}
-                    className={`hb-trim rounded px-3.5 py-1.5 text-hb-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 active:scale-[0.98] transition-[background-color,color,transform] duration-150 cursor-pointer [touch-action:manipulation] ${
+                    className={`hb-trim rounded-lg px-3.5 py-1.5 text-hb-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 active:scale-[0.98] transition-[background-color,color,transform] duration-150 cursor-pointer [touch-action:manipulation] ${
                       reviewFilter === "commercial"
-                        ? "bg-hb-ink text-white"
-                        : "text-hb-text-secondary hover:text-hb-ink"
+                        ? "bg-hb-ink text-white font-semibold"
+                        : "text-hb-text-secondary font-medium hover:text-hb-ink"
                     }`}
                   >
                     상가·식당 (업소용·냉난방)
@@ -669,18 +669,18 @@ export default function Home({
             )}
 
             {reviewsLoading ? (
-              <div className="mt-5 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+              <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
                 {Array.from({ length: 4 }).map((_, i) => (
                   <div
                     key={i}
-                    className="aspect-[16/10] animate-pulse rounded-md bg-hb-warm"
+                    className="aspect-[16/10] animate-pulse rounded-2xl bg-hb-warm"
                   />
                 ))}
               </div>
             ) : reviews.length === 0 ? (
-              <div className="mt-6 flex flex-col items-start gap-4 rounded-md border border-hb-border bg-white px-5 py-6 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mt-6 flex flex-col items-start gap-4 rounded-2xl bg-hb-canvas/70 ring-1 ring-hb-ink/5 px-5 py-6 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-hb-base font-bold text-hb-ink">
+                  <p className="text-hb-base font-semibold text-hb-ink">
                     현장 사진을 정리하고 있습니다.
                   </p>
                   <p className="mt-1 text-hb-sm text-hb-text-secondary">
@@ -698,19 +698,19 @@ export default function Home({
               </div>
             ) : (
               <>
-                <ul className="hb-hscroll-fade mt-5 flex gap-3 overflow-x-auto pb-3 pt-1 snap-x snap-mandatory scrollbar-none sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-4">
+                <ul className="hb-hscroll-fade mt-5 flex gap-3.5 overflow-x-auto pb-3 pt-1 snap-x snap-mandatory scrollbar-none sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:pb-0 lg:grid-cols-4">
                   {shownReviews.map((r) => {
                     const imgs = splitImages(r.image_url);
                     const bridge = getReviewBridgeMeta(r.title);
                     return (
                       <li
                         key={r.id}
-                        className="group relative flex w-[68vw] max-w-[260px] shrink-0 snap-start flex-col overflow-hidden rounded-md border border-hb-border bg-white hover:border-hb-border-strong hover:shadow-card-hover hover:-translate-y-0.5 transition-[border-color,box-shadow,transform] duration-200 sm:w-auto sm:max-w-none sm:shrink"
+                        className="group relative flex w-[70vw] max-w-[264px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-hb-ink/5 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-[box-shadow,transform] duration-200 sm:w-auto sm:max-w-none sm:shrink"
                       >
                         <button
                           type="button"
                           onClick={() => setLightbox({ review: r, index: 0 })}
-                          className="relative block aspect-[16/10] w-full overflow-hidden bg-hb-warm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-orange [touch-action:manipulation]"
+                          className="relative block aspect-[16/10] w-full overflow-hidden bg-hb-warm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-ink [touch-action:manipulation]"
                           aria-label={`${r.title ?? "배송·설치"} 사진 크게 보기`}
                         >
                           <SafeImg
@@ -719,19 +719,19 @@ export default function Home({
                             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                           />
                           {imgs.length > 1 && (
-                            <span className="absolute right-2 top-2 z-10 rounded bg-hb-ink/85 px-1.5 py-0.5 font-mono text-hb-xs font-semibold text-white tabular-nums">
+                            <span className="absolute right-2.5 top-2.5 z-10 rounded-md bg-hb-ink/80 backdrop-blur-sm px-2 py-0.5 text-hb-xs font-medium text-white tabular-nums">
                               +{imgs.length - 1}
                             </span>
                           )}
                         </button>
-                        <div className="bg-white px-3 py-2.5 border-t border-hb-border flex items-center justify-between gap-2">
-                          <p className="line-clamp-1 text-hb-xs font-bold text-hb-ink group-hover:text-hb-brand-text transition-colors min-w-0">
+                        <div className="bg-white px-4 py-3.5 flex items-center justify-between gap-2.5">
+                          <p className="line-clamp-1 text-hb-sm font-semibold text-hb-ink group-hover:text-hb-brand-text transition-colors min-w-0">
                             {r.title || "배송 및 설치 완료"}
                           </p>
                           <Link
                             href={bridge.href}
                             prefetch={false}
-                            className="shrink-0 inline-flex items-center gap-0.5 rounded text-hb-xs font-semibold text-hb-brand-text hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-orange focus-visible:ring-offset-1 whitespace-nowrap [touch-action:manipulation]"
+                            className="shrink-0 inline-flex items-center gap-0.5 rounded-md text-hb-xs font-medium text-hb-brand-text hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 whitespace-nowrap [touch-action:manipulation]"
                           >
                             <span>{bridge.label}</span>
                             <Icon d={ICON.right} className="w-3 h-3" />
@@ -741,7 +741,7 @@ export default function Home({
                           <button
                             type="button"
                             onClick={() => handleDeleteReview(r.id)}
-                            className="absolute left-2 top-2 z-20 rounded bg-white/95 px-2 py-0.5 text-hb-xs font-bold text-red-600 shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 [touch-action:manipulation]"
+                            className="absolute left-2.5 top-2.5 z-20 rounded-lg bg-white/95 px-2.5 py-1 text-hb-xs font-semibold text-red-600 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 [touch-action:manipulation]"
                           >
                             삭제
                           </button>
@@ -750,13 +750,11 @@ export default function Home({
                     );
                   })}
                 </ul>
-                <div className="mt-1.5 flex sm:hidden items-center justify-center gap-1.5 text-hb-xs text-hb-text-secondary">
-                  <Icon d={ICON.left} className="w-3.5 h-3.5 text-hb-orange" />
-                  <span>좌우로 밀어서 현장 사진을 확인하세요 ({shownReviews.length}건)</span>
-                  <Icon d={ICON.right} className="w-3.5 h-3.5 text-hb-orange" />
-                </div>
+                <p className="mt-2 sm:hidden text-center text-hb-xs text-hb-text-muted tabular-nums">
+                  좌우로 밀어서 현장 사진을 확인하세요 ({shownReviews.length}건)
+                </p>
                 {filteredReviews.length > 4 && (
-                  <div className="mt-5 text-center">
+                  <div className="mt-6 text-center">
                     <button
                       type="button"
                       onClick={() => setShowAllReviews((v) => !v)}
@@ -817,13 +815,13 @@ export default function Home({
           label="배송·설치 사진 확대 보기"
           panelClassName="max-w-4xl"
         >
-          <div className="relative flex w-full flex-col rounded-lg bg-hb-ink p-4 sm:p-5 text-white shadow-floating border border-white/15">
-            <div className="mb-3 flex items-center justify-between gap-3">
+          <div className="relative flex w-full flex-col rounded-2xl bg-hb-ink p-4 sm:p-6 text-white shadow-floating ring-1 ring-white/15">
+            <div className="mb-3.5 flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <span className="text-hb-xs font-bold text-hb-orange-light">
+                <span className="text-hb-xs font-medium text-hb-orange-light">
                   배송 · 설치 현장 기록
                 </span>
-                <p className="truncate text-hb-base font-bold">
+                <p className="truncate text-hb-base font-semibold">
                   {lightbox.review.title}
                 </p>
               </div>
@@ -831,17 +829,17 @@ export default function Home({
                 type="button"
                 onClick={() => setLightbox(null)}
                 aria-label="닫기"
-                className="grid h-9 w-9 shrink-0 place-items-center rounded bg-white/10 text-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:scale-[0.96] transition-[background-color,transform] [touch-action:manipulation]"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white/10 text-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:scale-[0.96] transition-[background-color,transform] [touch-action:manipulation]"
               >
                 <Icon d={ICON.close} />
               </button>
             </div>
-            <div className="relative flex items-center justify-center bg-black/60 rounded-md p-2">
+            <div className="relative flex items-center justify-center bg-black/60 rounded-xl p-2">
               <SafeImg
                 src={lbImages[lightbox.index]}
                 alt={lightbox.review.title || "현장 사진"}
                 eager
-                className="max-h-[70vh] w-auto max-w-full rounded object-contain"
+                className="max-h-[70vh] w-auto max-w-full rounded-lg object-contain"
               />
               {lbImages.length > 1 && (
                 <>
@@ -849,7 +847,7 @@ export default function Home({
                     type="button"
                     onClick={() => moveLightbox(-1)}
                     aria-label="이전 사진"
-                    className="absolute left-3 grid h-10 w-10 place-items-center rounded bg-black/65 text-white hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:scale-[0.96] transition-[background-color,transform] [touch-action:manipulation]"
+                    className="absolute left-3 grid h-10 w-10 place-items-center rounded-lg bg-black/65 text-white hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:scale-[0.96] transition-[background-color,transform] [touch-action:manipulation]"
                   >
                     <Icon d={ICON.left} />
                   </button>
@@ -857,7 +855,7 @@ export default function Home({
                     type="button"
                     onClick={() => moveLightbox(1)}
                     aria-label="다음 사진"
-                    className="absolute right-3 grid h-10 w-10 place-items-center rounded bg-black/65 text-white hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:scale-[0.96] transition-[background-color,transform] [touch-action:manipulation]"
+                    className="absolute right-3 grid h-10 w-10 place-items-center rounded-lg bg-black/65 text-white hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:scale-[0.96] transition-[background-color,transform] [touch-action:manipulation]"
                   >
                     <Icon d={ICON.right} />
                   </button>
@@ -875,10 +873,10 @@ export default function Home({
                         prev ? { ...prev, index: idx } : prev
                       )
                     }
-                    className={`h-12 w-12 shrink-0 overflow-hidden rounded border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation] ${
+                    className={`h-12 w-12 shrink-0 overflow-hidden rounded-lg transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation] ${
                       lightbox.index === idx
-                        ? "border-hb-orange-light"
-                        : "border-transparent opacity-50 hover:opacity-100"
+                        ? "ring-2 ring-hb-orange-light opacity-100"
+                        : "ring-1 ring-white/15 opacity-55 hover:opacity-100"
                     }`}
                   >
                     <SafeImg
@@ -900,7 +898,7 @@ export default function Home({
                 <Link
                   href="/gallery"
                   onClick={() => setLightbox(null)}
-                  className="rounded-lg border border-white/25 bg-white/10 px-3.5 py-2 text-hb-xs font-bold text-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 transition-colors [touch-action:manipulation]"
+                  className="rounded-lg border border-white/25 bg-white/10 px-3.5 py-2 text-hb-xs font-medium text-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 transition-colors [touch-action:manipulation]"
                 >
                   판매 중인 실매물 보기
                 </Link>
@@ -940,17 +938,17 @@ export default function Home({
         >
           <form
             onSubmit={handleReviewUpload}
-            className="w-full rounded-2xl bg-white p-6 sm:p-8 shadow-floating border border-hb-border-warm"
+            className="w-full rounded-2xl bg-white p-6 sm:p-8 shadow-floating ring-1 ring-hb-ink/5"
           >
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-hb-lg font-bold text-hb-ink">
+              <h2 className="text-hb-lg font-semibold text-hb-ink">
                 배송·설치 인증사진 등록
               </h2>
               <button
                 type="button"
                 onClick={closeReviewModal}
                 aria-label="닫기"
-                className="grid h-9 w-9 place-items-center rounded-full hover:bg-hb-warm text-hb-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink active:scale-[0.96] transition-[background-color,transform] [touch-action:manipulation]"
+                className="grid h-9 w-9 place-items-center rounded-lg hover:bg-hb-canvas text-hb-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink active:scale-[0.96] transition-[background-color,transform] [touch-action:manipulation]"
               >
                 <Icon d={ICON.close} />
               </button>
@@ -960,7 +958,7 @@ export default function Home({
                 제목
               </label>
               {isAnalyzingReview && (
-                <span className="text-hb-xs font-semibold text-hb-brand-text">
+                <span className="text-hb-xs font-medium text-hb-brand-text">
                   AI 제목 초안 생성 중...
                 </span>
               )}
@@ -998,14 +996,14 @@ export default function Home({
                       );
                     }}
                     aria-label="사진 제거"
-                    className="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-black/75 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white active:scale-[0.96] transition-transform [touch-action:manipulation]"
+                    className="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-lg bg-black/75 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white active:scale-[0.96] transition-transform [touch-action:manipulation]"
                   >
                     <Icon d={ICON.close} className="w-3.5 h-3.5" />
                   </button>
                 </div>
               ))}
               {reviewFiles.length < MAX_REVIEW_PHOTOS && (
-                <label className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-hb-border-strong bg-hb-canvas text-hb-xs font-semibold text-hb-text-muted hover:border-hb-orange hover:text-hb-brand-text focus-within:ring-2 focus-within:ring-hb-orange active:scale-[0.96] transition-[border-color,color,transform] duration-150 [touch-action:manipulation]">
+                <label className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-hb-border-strong bg-hb-canvas text-hb-xs font-medium text-hb-text-muted hover:border-hb-ink hover:text-hb-ink focus-within:ring-2 focus-within:ring-hb-ink active:scale-[0.96] transition-[border-color,color,transform] duration-150 [touch-action:manipulation]">
                   <Icon d={ICON.plus} className="w-5 h-5" />
                   <span className="mt-1">추가</span>
                   <input

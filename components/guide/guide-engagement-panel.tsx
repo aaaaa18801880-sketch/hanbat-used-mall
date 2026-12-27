@@ -96,9 +96,9 @@ export function GuideEngagementHeaderMeta({
   if (!topRank && !showViews && !showHelpful) return null;
 
   return (
-    <div className="inline-flex flex-wrap items-center gap-3 text-hb-xs text-hb-text-muted">
+    <div className="inline-flex flex-wrap items-center gap-2.5 text-hb-xs text-hb-text-muted">
       {topRank && (
-        <span className="font-bold text-hb-brand-text">인기 {topRank}위</span>
+        <span className="font-semibold text-hb-brand-text">인기 {topRank}위</span>
       )}
       {showViews && (
         <span className="tabular-nums font-medium">
@@ -106,7 +106,7 @@ export function GuideEngagementHeaderMeta({
         </span>
       )}
       {showHelpful && (
-        <span className="tabular-nums font-semibold text-hb-brand-text">
+        <span className="tabular-nums font-medium text-hb-brand-text">
           도움됨 {stat.helpfulCount.toLocaleString("ko-KR")}
         </span>
       )}
@@ -305,7 +305,7 @@ export function GuideEngagementPanel({
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <h2 className="text-hb-base font-bold text-hb-ink">
+          <h2 className="text-hb-base font-semibold text-hb-ink">
             이 안내 글이 도움이 되셨나요?
           </h2>
           <p className="text-hb-xs sm:text-hb-sm text-hb-text-secondary">
@@ -320,7 +320,7 @@ export function GuideEngagementPanel({
           onClick={handleToggleHelpful}
           disabled={submitting}
           aria-pressed={hasVoted}
-          className={`inline-flex items-center justify-center gap-2 rounded border px-4 py-2.5 text-hb-sm font-bold transition-colors min-h-[44px] shrink-0 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
+          className={`inline-flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-hb-sm font-semibold transition-colors min-h-[44px] shrink-0 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
             hasVoted
               ? "border-hb-orange bg-hb-orange-subtle text-hb-brand-text"
               : "border-hb-border-strong bg-white text-hb-ink hover:border-hb-ink"

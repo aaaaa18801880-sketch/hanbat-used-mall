@@ -772,14 +772,12 @@ export function ChristmasSubnavCharms() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none hidden lg:flex items-center gap-1.5 xl:gap-2 shrink-0 select-none opacity-95"
+      className="pointer-events-none hidden 2xl:flex items-center gap-2 shrink-0 select-none opacity-95"
     >
       {CHRISTMAS_SUBNAV_CHARMS.map((kind, idx) => (
         <span
           key={`xmas-sub-${kind}-${idx}`}
-          className={`hb-subnav-charm items-center justify-center drop-shadow-sm ${
-            idx >= 4 ? "hidden xl:inline-flex" : "inline-flex"
-          }`}
+          className="hb-subnav-charm inline-flex items-center justify-center drop-shadow-sm"
           style={{ animationDelay: `${idx * 0.35}s` }}
         >
           <ChristmasCharmSvg kind={kind} size={19} />

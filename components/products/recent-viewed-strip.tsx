@@ -9,12 +9,14 @@ import {
   EMPTY_RECENT_VIEWED,
   formatProductPrice,
   getRecentViewedProducts,
+  hasProductPrice,
   isProductSold,
   MAX_QUOTE_BASKET_ITEMS,
   removeRecentViewedProduct,
   subscribeRecentViewed,
   toggleQuoteBasketItem,
 } from "../../lib/site";
+import { splitCardPriceDisplay } from "../../lib/product-card-meta";
 import { Icon, ICON } from "../../lib/icons";
 import { SafeImg, useQuoteBasket } from "../../lib/ui";
 
@@ -23,7 +25,7 @@ const getServerRecentSnapshot = () => EMPTY_RECENT_VIEWED;
 /**
  * 비로그인 최근 본 매물 가로 스트립 컴포넌트
  * - compact 모드: /gallery 상단 배치용 슬림 원라인 카드 + 원클릭 비교·견적함 담기
- * - 기본 모드: /[id] 하단 배치용 카드 스트립
+ * - 기본 모드: /[id] 하단 배치용 elevated 카드 스트립 (ProductCard와 동일 비율·조형)
  */
 export function RecentViewedStrip({
   excludeId,
@@ -55,7 +57,7 @@ export function RecentViewedStrip({
       >
         <div className="flex items-center justify-between gap-2 mb-2.5">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="text-hb-xs font-bold text-hb-ink tabular-nums">
+            <span className="text-hb-xs font-semibold text-hb-ink tabular-nums">
               최근 본 매물 ({items.length})
             </span>
             <span className="hidden sm:inline text-hb-xs text-hb-text-muted truncate">
@@ -65,7 +67,7 @@ export function RecentViewedStrip({
           <button
             type="button"
             onClick={() => clearRecentViewedProducts()}
-            className="shrink-0 text-hb-xs font-medium text-hb-text-secondary hover:text-hb-ink underline underline-offset-2 cursor-pointer"
+            className="shrink-0 min-h-[32px] inline-flex items-center text-hb-xs font-medium text-hb-text-muted hover:text-hb-ink underline underline-offset-4 cursor-pointer"
           >
             기록 비우기
           </button>
@@ -78,33 +80,33 @@ export function RecentViewedStrip({
             return (
               <div
                 key={item.id}
-                className="group flex w-[235px] sm:w-[255px] shrink-0 items-center gap-2.5 rounded-md border border-hb-border bg-hb-canvas p-2 hover:border-hb-border-strong transition-colors"
+                className="group flex w-[248px] sm:w-[272px] shrink-0 items-center gap-2.5 rounded-xl border border-hb-border/80 bg-hb-canvas/60 px-2.5 py-2 hover:bg-white hover:border-hb-border-strong transition-colors"
               >
                 <Link
                   href={`/${item.id}`}
                   prefetch={false}
                   className="flex min-w-0 flex-1 items-center gap-2.5"
                 >
-                  <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded border border-hb-border bg-white p-1">
+                  <div className="hb-product-photo-stage relative h-11 w-11 shrink-0 overflow-hidden rounded-lg">
                     <SafeImg
                       src={item.imageUrl}
                       alt={item.title}
-                      className={`h-full w-full object-contain ${
+                      className={`h-full w-full object-cover object-center ${
                         sold ? "grayscale opacity-65" : ""
                       }`}
                     />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <span className="block text-hb-xs font-semibold text-hb-text-muted truncate">
+                    <span className="block text-hb-xs font-medium text-hb-text-muted truncate">
                       {item.category}
                     </span>
-                    <p className="truncate text-hb-xs font-semibold text-hb-ink group-hover:underline underline-offset-2">
+                    <p className="truncate text-hb-xs font-semibold text-hb-ink group-hover:text-hb-brand-text transition-colors">
                       {item.title}
                     </p>
                   </div>
                 </Link>
 
-                <div className="flex shrink-0 flex-col items-end gap-1">
+                <div className="flex shrink-0 items-center gap-1">
                   <button
                     type="button"
                     onClick={() => {
@@ -126,9 +128,9 @@ export function RecentViewedStrip({
                         toast("비교·견적함에서 뺐습니다.");
                       }
                     }}
-                    className={`rounded px-2 py-0.5 text-hb-xs font-bold transition-colors cursor-pointer ${
+                    className={`inline-flex min-h-[32px] items-center rounded-lg px-2.5 text-hb-xs font-medium transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
                       inBasket
-                        ? "bg-hb-orange text-white"
+                        ? "bg-hb-ink text-white"
                         : "border border-hb-border-strong bg-white text-hb-ink hover:border-hb-ink"
                     }`}
                     aria-label={
@@ -143,9 +145,9 @@ export function RecentViewedStrip({
                     type="button"
                     onClick={() => removeRecentViewedProduct(item.id)}
                     aria-label={`${item.title} 최근 본 목록에서 삭제`}
-                    className="text-hb-xs text-hb-text-muted hover:text-hb-ink cursor-pointer"
+                    className="grid h-8 w-8 place-items-center rounded-lg text-hb-text-muted hover:bg-hb-warm hover:text-hb-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                   >
-                    삭제
+                    <Icon d={ICON.close} className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
@@ -159,33 +161,43 @@ export function RecentViewedStrip({
   return (
     <section
       aria-label="최근 본 매물"
-      className={`rounded-md border border-hb-border bg-white p-4 sm:p-5 ${className}`}
+      className={`pt-8 border-t border-hb-border ${className}`}
     >
-      <div className="flex items-center justify-between gap-2 mb-3">
-        <div className="flex items-center gap-2">
-          <h2 className="text-hb-base font-bold text-hb-ink">
-            최근 본 매물 ({items.length})
+      <div className="flex items-center justify-between gap-2 mb-4">
+        <div className="flex flex-wrap items-baseline gap-2">
+          <h2 className="text-hb-lg sm:text-hb-xl font-semibold tracking-[-0.025em] text-hb-ink">
+            최근 본 매물{" "}
+            <span className="font-medium text-hb-text-muted tabular-nums">
+              ({items.length})
+            </span>
           </h2>
           <span className="hidden sm:inline text-hb-xs text-hb-text-muted">
-            로그인 없이 현재 기기에만 안전하게 저장됩니다
+            현재 기기에만 안전하게 보관됩니다
           </span>
         </div>
         <button
           type="button"
           onClick={() => clearRecentViewedProducts()}
-          className="inline-flex min-h-6 items-center text-hb-xs font-semibold text-hb-text-secondary hover:text-hb-ink underline underline-offset-2 cursor-pointer"
+          className="inline-flex min-h-[32px] items-center text-hb-xs font-medium text-hb-text-muted hover:text-hb-ink underline underline-offset-4 cursor-pointer"
         >
           기록 비우기
         </button>
       </div>
 
-      <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-none">
+      <div className="flex gap-4 overflow-x-auto pb-2 pt-0.5 scrollbar-none">
         {items.map((item) => {
           const sold = isProductSold(item.status);
+          const priceDisplay =
+            !sold && hasProductPrice(item.price)
+              ? splitCardPriceDisplay(
+                  formatProductPrice(item.price, item.category)
+                )
+              : null;
+
           return (
             <div
               key={item.id}
-              className="group relative flex w-[168px] sm:w-[186px] shrink-0 flex-col overflow-hidden rounded-md border border-hb-border bg-hb-canvas hover:border-hb-ink transition-colors"
+              className="group relative flex w-[176px] sm:w-[204px] shrink-0 flex-col overflow-hidden rounded-2xl bg-white hb-card-elevated transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5"
             >
               <button
                 type="button"
@@ -194,40 +206,61 @@ export function RecentViewedStrip({
                   removeRecentViewedProduct(item.id);
                 }}
                 aria-label={`${item.title} 최근 본 목록에서 삭제`}
-                className="absolute right-1.5 top-1.5 z-10 grid h-6 w-6 place-items-center rounded bg-hb-ink/75 text-white hover:bg-red-600 cursor-pointer"
+                className="absolute right-2 top-2 z-20 grid h-7 w-7 place-items-center rounded-full bg-white/90 text-hb-text-secondary shadow-xs backdrop-blur-sm transition-[opacity,background-color,color] duration-150 hover:bg-hb-ink hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
               >
-                <Icon d={ICON.close} className="w-3 h-3" />
+                <Icon d={ICON.close} className="w-3.5 h-3.5" />
               </button>
 
-              <Link href={`/${item.id}`} prefetch={false} className="flex flex-1 flex-col">
-                <div className="relative aspect-square w-full overflow-hidden bg-white p-2 border-b border-hb-border">
+              <Link
+                href={`/${item.id}`}
+                prefetch={false}
+                className="flex flex-1 flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-ink"
+              >
+                <div className="hb-product-photo-stage relative aspect-[4/5] w-full overflow-hidden border-b border-hb-border/60">
                   <SafeImg
                     src={item.imageUrl}
                     alt={item.title}
-                    className={`h-full w-full object-contain ${
-                      sold ? "grayscale opacity-70" : ""
+                    className={`h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02] ${
+                      sold ? "grayscale opacity-60" : ""
                     }`}
                   />
                   {sold && (
-                    <span className="absolute bottom-1.5 left-1.5 rounded bg-hb-ink/90 px-1.5 py-0.5 text-hb-xs font-bold text-white">
-                      판매완료
-                    </span>
+                    <div className="absolute inset-0 z-10 flex items-center justify-center bg-hb-ink/45">
+                      <span className="rounded-md bg-hb-ink/90 px-2.5 py-1 text-hb-xs font-semibold tracking-[0.02em] text-white">
+                        판매완료
+                      </span>
+                    </div>
                   )}
                 </div>
-                <div className="p-2.5 flex flex-1 flex-col justify-between bg-white">
+                <div className="p-3.5 flex flex-1 flex-col justify-between gap-2.5 bg-white">
                   <div>
-                    <span className="block text-hb-xs font-semibold text-hb-text-muted truncate">
+                    <span className="block text-hb-xs font-medium text-hb-text-muted truncate">
                       {item.category}
                     </span>
-                    <p className="mt-0.5 line-clamp-1 text-hb-xs font-bold text-hb-ink group-hover:text-hb-brand-text">
+                    <p className="mt-1 line-clamp-2 text-hb-sm font-semibold leading-[1.4] text-hb-ink group-hover:text-hb-brand-text transition-colors break-keep">
                       {item.title}
                     </p>
                   </div>
-                  <strong className="mt-1.5 block font-mono text-hb-sm font-bold text-hb-ink tabular-nums">
-                    {sold
-                      ? "판매완료"
-                      : formatProductPrice(item.price, item.category)}
-                  </strong>
+                  {sold ? (
+                    <span className="text-hb-xs font-medium text-hb-text-muted">
+                      판매완료
+                    </span>
+                  ) : priceDisplay ? (
+                    <span className="inline-flex items-baseline gap-0.5 text-hb-ink tabular-nums whitespace-nowrap">
+                      <span className="text-hb-base font-bold tracking-[-0.02em]">
+                        {priceDisplay.amount}
+                      </span>
+                      {priceDisplay.suffix && (
+                        <span className="text-hb-xs font-medium text-hb-text-secondary">
+                          {priceDisplay.suffix}
+                        </span>
+                      )}
+                    </span>
+                  ) : (
+                    <span className="text-hb-xs font-medium text-hb-text-secondary">
+                      가격 상담
+                    </span>
+                  )}
                 </div>
               </Link>
             </div>

@@ -680,30 +680,30 @@ export function UnifiedInquiryForm({
         aria-live="polite"
         className="rounded-2xl border border-hb-border bg-hb-canvas p-6 sm:p-8 text-center"
       >
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-hb-ink text-white">
-          <Icon d={ICON.check} className="h-6 w-6 text-hb-orange-light" />
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-hb-trust/25 bg-hb-trust-soft text-hb-trust">
+          <Icon d={ICON.check} className="h-6 w-6" />
         </div>
-        <h3 className="text-hb-xl font-bold text-hb-ink">
+        <h3 className="text-hb-xl font-semibold text-hb-ink">
           {isSell
             ? "매입 견적 신청이 정상 접수되었습니다."
             : "상담 문의가 정상 접수되었습니다."}
         </h3>
         <p className="mt-2 text-hb-sm leading-relaxed text-hb-text-secondary">
           남겨주신 내용은 담당자가 확인 후 연락드립니다. 설정하신 비밀번호로{" "}
-          <strong className="text-hb-ink">문의게시판</strong>에서 진행 상태와 답변을 언제든 조회하실 수 있습니다.
+          <strong className="font-semibold text-hb-ink">문의게시판</strong>에서 진행 상태와 답변을 언제든 조회하실 수 있습니다.
         </p>
 
         <div className="mt-5 rounded-xl border border-hb-border bg-white p-4 text-left text-hb-sm text-hb-text-secondary shadow-2xs max-w-md mx-auto space-y-1">
           <p>
             • 접수 구분:{" "}
-            <strong className="text-hb-ink">{inquiryType}</strong>
+            <strong className="font-semibold text-hb-ink">{inquiryType}</strong>
           </p>
           <p>
             • 접수 품목/제목:{" "}
-            <strong className="text-hb-ink">{title}</strong>
+            <strong className="font-semibold text-hb-ink">{title}</strong>
           </p>
           {createdInquiryId && (
-            <p className="text-hb-xs text-hb-text-muted font-mono tabular-nums">
+            <p className="text-hb-xs text-hb-text-muted tabular-nums">
               • 접수 번호: #{String(createdInquiryId).slice(0, 8)}
             </p>
           )}
@@ -738,12 +738,12 @@ export function UnifiedInquiryForm({
       className="space-y-6"
     >
       {isAdmin && allowNoticeToggle && (
-        <label className="flex cursor-pointer items-center justify-between rounded-xl border border-hb-orange/25 bg-hb-orange/5 px-4 py-3.5">
+        <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-hb-orange-border bg-hb-orange-subtle px-4 py-3.5">
           <div>
-            <span className="block text-hb-base font-bold text-hb-brand-text">
+            <span className="block text-hb-base font-semibold text-hb-brand-text">
               최상단 고정 공지사항으로 등록
             </span>
-            <span className="mt-0.5 block text-hb-xs text-hb-brand-text">
+            <span className="mt-0.5 block text-hb-xs text-hb-text-secondary">
               체크 시 모든 방문자가 비밀번호 없이 열람할 수 있는 공지로 게시됩니다.
             </span>
           </div>
@@ -759,8 +759,8 @@ export function UnifiedInquiryForm({
       {/* 1. 최상단 4대 상담 유형 대형 탭 (hideTypeSelector 또는 fixedType인 경우 4개 탭을 숨기고 간결한 안심 배너 표시) */}
       {!isNotice && !hideTypeSelector && !fixedType ? (
         <div>
-          <div className="flex items-center justify-between gap-2 mb-2.5">
-            <span className="text-hb-sm sm:text-hb-base font-bold text-hb-ink">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span className="text-hb-sm sm:text-hb-base font-semibold text-hb-ink">
               1. 원하시는 상담 유형을 선택해 주세요
             </span>
             <a
@@ -771,10 +771,10 @@ export function UnifiedInquiryForm({
                   inquiry_type: inquiryType,
                 })
               }
-              className="inline-flex items-center gap-1.5 rounded-xl border border-hb-orange/35 bg-hb-orange/5 px-3 py-1.5 text-hb-xs sm:text-hb-sm font-bold text-hb-brand-text hover:bg-hb-orange hover:text-white hover:border-hb-orange transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-hb-border-strong bg-white px-3 py-1.5 text-hb-xs sm:text-hb-sm font-medium text-hb-ink hover:border-hb-ink hover:bg-hb-canvas transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
               title={`직통 휴대폰(${STORE.mobile}) 문자로 사진 바로 보내기`}
             >
-              <Icon d={ICON.chat} className="h-3.5 w-3.5" />
+              <Icon d={ICON.chat} className="h-3.5 w-3.5 text-hb-brand-text" />
               <span>문자({STORE.mobile}) 바로 전송</span>
             </a>
           </div>
@@ -812,12 +812,10 @@ export function UnifiedInquiryForm({
                       );
                     }
                   }}
-                  className={`h-11 sm:h-12 rounded-xl px-3 text-hb-xs sm:text-hb-sm font-bold tracking-[-0.01em] transition-[color,background-color,border-color,box-shadow] duration-150 flex items-center justify-center text-center leading-tight cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation] ${
+                  className={`h-11 sm:h-12 rounded-lg border px-3 text-hb-xs sm:text-hb-sm font-semibold tracking-[-0.01em] transition-[color,background-color,border-color] duration-150 flex items-center justify-center text-center leading-tight cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation] ${
                     active
-                      ? t === "내 물건 팔기"
-                        ? "bg-hb-orange text-white shadow-xs"
-                        : "bg-hb-ink text-white shadow-xs"
-                      : "bg-hb-warm text-hb-text-secondary hover:bg-hb-border hover:text-hb-ink"
+                      ? "border-hb-ink bg-hb-ink text-white"
+                      : "border-hb-border bg-white text-hb-text-secondary hover:border-hb-border-strong hover:text-hb-ink"
                   }`}
                 >
                   {tabLabel}
@@ -827,13 +825,13 @@ export function UnifiedInquiryForm({
           </div>
         </div>
       ) : !isNotice && (isSell || fixedType === "내 물건 팔기") ? (
-        <div className="rounded-2xl border border-hb-orange/25 bg-hb-orange/5 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-hb-orange text-white">
+        <div className="rounded-2xl border border-hb-border bg-hb-canvas p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-hb-orange-subtle text-hb-brand-text">
               <Icon d={ICON.camera} className="w-4 h-4" />
             </span>
             <div className="text-hb-sm leading-snug">
-              <strong className="text-hb-ink font-bold">
+              <strong className="text-hb-ink font-semibold">
                 사진과 수거 지역만 남겨주시면
               </strong>{" "}
               <span className="text-hb-text-secondary">
@@ -849,10 +847,10 @@ export function UnifiedInquiryForm({
                 inquiry_type: inquiryType,
               })
             }
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-hb-orange/35 bg-white px-3 py-1.5 text-hb-xs font-bold text-hb-brand-text hover:bg-hb-orange hover:text-white hover:border-hb-orange transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-hb-border-strong bg-white px-3 py-1.5 text-hb-xs font-medium text-hb-ink hover:border-hb-ink transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
             title={`직통 휴대폰(${STORE.mobile}) 문자로 사진 바로 보내기`}
           >
-            <Icon d={ICON.chat} className="h-3.5 w-3.5" />
+            <Icon d={ICON.chat} className="h-3.5 w-3.5 text-hb-brand-text" />
             <span>문자({STORE.mobile}) 바로 전송</span>
           </a>
         </div>
@@ -860,16 +858,14 @@ export function UnifiedInquiryForm({
 
       {/* 관심 매물 견적함(묶음 문의) 자동 불러오기 배너 */}
       {!isNotice && basketItems.length > 0 && (
-        <div className="rounded-xl border border-hb-border-strong bg-hb-canvas p-4">
+        <div className="rounded-2xl border border-hb-border bg-hb-canvas p-4 sm:p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-hb-orange text-hb-xs font-bold text-white tabular-nums">
-                {basketItems.length}
+            <strong className="text-hb-sm sm:text-hb-base font-semibold text-hb-ink">
+              견적함에 담아둔 관심 상품{" "}
+              <span className="text-hb-brand-text tabular-nums">
+                {basketItems.length}건
               </span>
-              <strong className="text-hb-base font-bold text-hb-ink">
-                견적함에 담아둔 관심 상품 {basketItems.length}건
-              </strong>
-            </div>
+            </strong>
             <button
               type="button"
               onClick={() => {
@@ -878,65 +874,68 @@ export function UnifiedInquiryForm({
                   `견적함 상품 ${basketItems.length}건이 문의 내용에 자동 입력되었습니다.`
                 );
               }}
-              className="hb-btn-primary h-9 px-3.5 text-hb-sm [touch-action:manipulation]"
+              className="hb-btn-primary h-9 px-3.5 text-hb-xs sm:text-hb-sm [touch-action:manipulation]"
             >
               {bundleApplied ? "목록 다시 반영" : "묶음 견적으로 자동 입력"}
             </button>
           </div>
 
-          <ul className="mt-2.5 flex flex-wrap gap-2">
+          <ul className="divide-y divide-hb-border rounded-xl bg-white border border-hb-border">
             {basketItems.map((item) => {
               const qty = item.quantity || 1;
               return (
                 <li
                   key={item.id}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-hb-border bg-white px-2.5 py-1 text-hb-sm"
+                  className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-hb-sm"
                 >
-                  <span className="font-bold text-hb-ink">
-                    {item.title}
-                  </span>
-                  <span className="text-hb-brand-text font-bold">
-                    ({formatProductPrice(item.price, item.category)})
-                  </span>
-                  {/* 수량 조절 버튼 */}
-                  <div className="inline-flex items-center rounded-md border border-hb-border-warm bg-hb-canvas text-hb-xs font-bold">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
+                    <span className="font-semibold text-hb-ink">
+                      {item.title}
+                    </span>
+                    <span className="text-hb-xs font-medium text-hb-brand-text tabular-nums">
+                      {formatProductPrice(item.price, item.category)}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <div className="inline-flex items-center rounded-lg bg-hb-canvas text-hb-xs font-semibold">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = updateQuoteBasketItemQuantity(item.id, qty - 1);
+                          if (bundleApplied && next.length > 0) applyBasketToForm(next);
+                        }}
+                        className="px-2 py-1 hover:bg-hb-warm rounded-l-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                        aria-label={`${item.title} 수량 감소`}
+                      >
+                        -
+                      </button>
+                      <span className="px-1.5 tabular-nums">{qty}대</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = updateQuoteBasketItemQuantity(item.id, qty + 1);
+                          if (bundleApplied && next.length > 0) applyBasketToForm(next);
+                        }}
+                        className="px-2 py-1 hover:bg-hb-warm rounded-r-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                        aria-label={`${item.title} 수량 증가`}
+                      >
+                        +
+                      </button>
+                    </div>
                     <button
                       type="button"
                       onClick={() => {
-                        const next = updateQuoteBasketItemQuantity(item.id, qty - 1);
-                        if (bundleApplied && next.length > 0) applyBasketToForm(next);
+                        const next = removeQuoteBasketItem(item.id);
+                        if (bundleApplied && next.length > 0) {
+                          applyBasketToForm(next);
+                        }
                       }}
-                      className="px-1.5 py-0.5 hover:bg-white rounded-l focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
-                      aria-label={`${item.title} 수량 감소`}
+                      aria-label={`${item.title} 제외`}
+                      className="text-hb-text-muted hover:text-hb-brand-text font-medium px-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                     >
-                      -
-                    </button>
-                    <span className="px-1 tabular-nums">{qty}대</span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const next = updateQuoteBasketItemQuantity(item.id, qty + 1);
-                        if (bundleApplied && next.length > 0) applyBasketToForm(next);
-                      }}
-                      className="px-1.5 py-0.5 hover:bg-white rounded-r focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
-                      aria-label={`${item.title} 수량 증가`}
-                    >
-                      +
+                      ×
                     </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const next = removeQuoteBasketItem(item.id);
-                      if (bundleApplied && next.length > 0) {
-                        applyBasketToForm(next);
-                      }
-                    }}
-                    aria-label={`${item.title} 제외`}
-                    className="text-hb-text-muted hover:text-red-600 font-bold px-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
-                  >
-                    ×
-                  </button>
                 </li>
               );
             })}
@@ -964,15 +963,15 @@ export function UnifiedInquiryForm({
                   setFieldErrors((p) => ({ ...p, name: "" }));
               }}
               placeholder="홍길동 / 한밭식당"
-              className={`hb-input mt-1.5 h-12 text-hb-base font-medium rounded-xl ${
-                fieldErrors.name ? "border-red-500 ring-1 ring-red-500" : ""
+              className={`hb-input mt-1.5 h-12 text-hb-base font-medium ${
+                fieldErrors.name ? "border-hb-brand ring-1 ring-hb-brand/30" : ""
               }`}
             />
             {fieldErrors.name && (
               <p
                 id="uf-name-error"
                 role="alert"
-                className="mt-1 text-hb-xs font-semibold text-red-600"
+                className="mt-1 text-hb-xs font-medium text-hb-brand-text"
               >
                 {fieldErrors.name}
               </p>
@@ -997,15 +996,15 @@ export function UnifiedInquiryForm({
                   setFieldErrors((p) => ({ ...p, phone: "" }));
               }}
               placeholder="010-0000-0000"
-              className={`hb-input mt-1.5 h-12 text-hb-base font-semibold tabular-nums rounded-xl ${
-                fieldErrors.phone ? "border-red-500 ring-1 ring-red-500" : ""
+              className={`hb-input mt-1.5 h-12 text-hb-base font-medium tabular-nums ${
+                fieldErrors.phone ? "border-hb-brand ring-1 ring-hb-brand/30" : ""
               }`}
             />
             {fieldErrors.phone && (
               <p
                 id="uf-phone-error"
                 role="alert"
-                className="mt-1 text-hb-xs font-semibold text-red-600"
+                className="mt-1 text-hb-xs font-medium text-hb-brand-text"
               >
                 {fieldErrors.phone}
               </p>
@@ -1020,7 +1019,7 @@ export function UnifiedInquiryForm({
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="text-hb-xs font-bold text-hb-text-muted hover:text-hb-ink rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                className="text-hb-xs font-medium text-hb-text-muted hover:text-hb-ink rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
               >
                 {showPassword ? "숨기기" : "표시"}
               </button>
@@ -1040,9 +1039,9 @@ export function UnifiedInquiryForm({
                   setFieldErrors((p) => ({ ...p, password: "" }));
               }}
               placeholder="숫자 4자리 (휴대폰 뒷자리 추천)"
-              className={`hb-input mt-1.5 h-12 text-hb-base rounded-xl ${
+              className={`hb-input mt-1.5 h-12 text-hb-base ${
                 fieldErrors.password
-                  ? "border-red-500 ring-1 ring-red-500"
+                  ? "border-hb-brand ring-1 ring-hb-brand/30"
                   : ""
               }`}
             />
@@ -1050,7 +1049,7 @@ export function UnifiedInquiryForm({
               <p
                 id="uf-pw-error"
                 role="alert"
-                className="mt-1 text-hb-xs font-semibold text-red-600"
+                className="mt-1 text-hb-xs font-medium text-hb-brand-text"
               >
                 {fieldErrors.password}
               </p>
@@ -1069,7 +1068,7 @@ export function UnifiedInquiryForm({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={STORE.name}
-              className="hb-input mt-1.5 h-12 text-hb-base rounded-xl"
+              className="hb-input mt-1.5 h-12 text-hb-base"
             />
           </div>
           <div>
@@ -1082,29 +1081,29 @@ export function UnifiedInquiryForm({
               value={phone}
               onChange={(e) => setPhone(formatPhone(e.target.value))}
               placeholder={STORE.tel}
-              className="hb-input mt-1.5 h-12 text-hb-base rounded-xl"
+              className="hb-input mt-1.5 h-12 text-hb-base tabular-nums"
             />
           </div>
         </div>
       )}
 
       {/* 4. 사진 첨부(최대 10장, 선택) 및 사진 판독 자동입력 */}
-      <div className="rounded-2xl border border-hb-border bg-hb-canvas p-4 sm:p-5 space-y-3.5">
+      <div className="rounded-2xl border border-hb-border bg-hb-canvas p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-hb-ink px-2.5 py-1 text-hb-xs font-bold text-white tabular-nums">
-              사진 첨부 ({selectedFiles.length}/{MAX_INQUIRY_PHOTOS}장 · 선택)
+          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+            <span className="text-hb-sm font-semibold text-hb-ink">
+              사진 첨부{" "}
+              <span className="font-normal text-hb-text-muted tabular-nums">
+                ({selectedFiles.length}/{MAX_INQUIRY_PHOTOS}장 · 선택)
+              </span>
             </span>
             {!isNotice && !isOther && (
               <button
                 type="button"
                 onClick={() => setShowPhotoGuide((v) => !v)}
-                className="text-hb-xs font-bold text-hb-brand-text hover:underline underline-offset-2 inline-flex items-center gap-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                className="text-hb-xs font-medium text-hb-brand-text hover:underline underline-offset-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
               >
-                <span>{showPhotoGuide ? "촬영 가이드 접기" : "권장 촬영 가이드 보기"}</span>
-                <span className="rounded-md bg-hb-orange/10 border border-hb-orange/25 px-1.5 py-0.5 text-hb-xs font-bold text-hb-brand-text">
-                  AI 가이드
-                </span>
+                {showPhotoGuide ? "촬영 가이드 접기" : "권장 촬영 가이드"}
               </button>
             )}
           </div>
@@ -1114,9 +1113,9 @@ export function UnifiedInquiryForm({
               type="button"
               onClick={handleRunGeminiAnalysis}
               disabled={selectedFiles.length === 0 || isAnalyzingPhotos}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-hb-xs sm:text-hb-sm font-bold transition-[background-color,color,transform] active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-hb-xs sm:text-hb-sm font-semibold transition-[background-color,color,transform] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
                 selectedFiles.length > 0
-                  ? "bg-hb-orange text-white hover:bg-hb-orange-hover"
+                  ? "bg-hb-ink text-white hover:bg-hb-navy-hover cursor-pointer"
                   : "bg-hb-warm text-hb-text-muted cursor-not-allowed"
               }`}
             >
@@ -1136,7 +1135,7 @@ export function UnifiedInquiryForm({
           {filePreviews.map((preview, idx) => (
             <div
               key={preview}
-              className="relative h-16 w-16 overflow-hidden rounded-xl border border-hb-border bg-white shrink-0"
+              className="relative h-16 w-16 overflow-hidden rounded-lg border border-hb-border bg-white shrink-0"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -1144,14 +1143,14 @@ export function UnifiedInquiryForm({
                 alt={`첨부 사진 ${idx + 1}`}
                 className="h-full w-full object-cover"
               />
-              <span className="absolute left-1 bottom-1 rounded bg-black/70 px-1.5 text-hb-xs font-bold text-white tabular-nums">
+              <span className="absolute left-1 bottom-1 rounded bg-hb-ink/75 px-1.5 text-hb-xs font-semibold text-white tabular-nums">
                 #{idx + 1}
               </span>
               <button
                 type="button"
                 onClick={() => handleRemoveFile(idx)}
                 aria-label="첨부 사진 삭제"
-                className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-black/75 text-white hover:bg-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
+                className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-md bg-hb-ink/80 text-white hover:bg-hb-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [touch-action:manipulation]"
               >
                 <Icon d={ICON.close} className="h-3 w-3" />
               </button>
@@ -1159,7 +1158,7 @@ export function UnifiedInquiryForm({
           ))}
 
           {selectedFiles.length < MAX_INQUIRY_PHOTOS && (
-            <label className="flex h-16 w-28 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-hb-border-strong bg-white text-hb-xs font-bold text-hb-ink hover:border-hb-ink hover:bg-hb-warm transition-colors shrink-0 focus-within:ring-2 focus-within:ring-hb-ink [touch-action:manipulation]">
+            <label className="flex h-16 w-28 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-hb-border-strong bg-white text-hb-xs font-semibold text-hb-ink hover:border-hb-ink hover:bg-hb-warm transition-colors shrink-0 focus-within:ring-2 focus-within:ring-hb-ink [touch-action:manipulation]">
               <Icon d={ICON.camera} className="h-4 w-4 text-hb-brand-text" />
               <span>+ 사진 추가</span>
               <input
@@ -1181,7 +1180,7 @@ export function UnifiedInquiryForm({
 
         {/* 권장 촬영 가이드 (이미지 단독 노출) */}
         {!isNotice && !isOther && showPhotoGuide && (
-          <div className="overflow-hidden rounded-2xl border border-hb-border bg-white shadow-2xs">
+          <div className="overflow-hidden rounded-xl bg-white">
             <SafeImg
               src={photoGuide.image}
               alt={`${inquiryType} 권장 촬영 가이드`}
@@ -1190,11 +1189,11 @@ export function UnifiedInquiryForm({
           </div>
         )}
 
-        {/* 사진 판독 결과 요약, 기존 입력값 충돌 시 선택 반영 패널, 후속 질문 칩 */}
+        {/* 사진 판독 결과 요약, 기존 입력값 충돌 시 선택 반영 패널, 후속 질문 칩 (중첩 보더 평탄화) */}
         {aiResult && (
-          <div className="rounded-xl border border-hb-ink/20 bg-white p-3.5 space-y-3 text-hb-sm shadow-2xs">
+          <div className="border-t border-hb-border pt-4 space-y-3.5 text-hb-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-bold text-hb-ink">
+              <span className="font-semibold text-hb-ink">
                 판독 요약: {aiResult.summaryNote}
               </span>
               <span className="text-hb-xs text-hb-text-muted">
@@ -1203,24 +1202,27 @@ export function UnifiedInquiryForm({
             </div>
 
             {pendingConflicts && (
-              <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 space-y-2 text-amber-950">
-                <div className="flex items-center justify-between">
-                  <strong className="text-hb-xs">
+              <div className="rounded-xl border border-hb-orange-border bg-hb-orange-subtle p-3.5 space-y-2.5 text-hb-ink">
+                <div className="flex items-center justify-between gap-2">
+                  <strong className="text-hb-xs font-semibold text-hb-brand-text">
                     기존 입력 내용을 유지했습니다. 필요한 항목만 선택해 반영하세요.
                   </strong>
                   <button
                     type="button"
                     onClick={() => setPendingConflicts(null)}
-                    className="text-hb-xs font-bold underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                    className="text-hb-xs font-medium text-hb-text-secondary hover:text-hb-ink underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                   >
                     닫기
                   </button>
                 </div>
 
                 {pendingConflicts.title && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded bg-white px-3 py-2 border border-amber-200">
-                    <span className="truncate">
-                      판독된 제목: <strong>{pendingConflicts.title}</strong>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hb-orange-border/60 pt-2.5 text-hb-xs sm:text-hb-sm">
+                    <span className="truncate text-hb-text-secondary">
+                      판독된 제목:{" "}
+                      <strong className="font-semibold text-hb-ink">
+                        {pendingConflicts.title}
+                      </strong>
                     </span>
                     <button
                       type="button"
@@ -1230,7 +1232,7 @@ export function UnifiedInquiryForm({
                           prev ? { ...prev, title: undefined } : null
                         );
                       }}
-                      className="rounded bg-hb-ink px-2.5 py-1 text-hb-xs font-bold text-white [touch-action:manipulation]"
+                      className="rounded-lg bg-hb-ink px-2.5 py-1 text-hb-xs font-semibold text-white hover:bg-hb-navy-hover [touch-action:manipulation]"
                     >
                       이 제목 적용
                     </button>
@@ -1238,10 +1240,10 @@ export function UnifiedInquiryForm({
                 )}
 
                 {pendingConflicts.model && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded bg-white px-3 py-2 border border-amber-200">
-                    <span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hb-orange-border/60 pt-2.5 text-hb-xs sm:text-hb-sm">
+                    <span className="text-hb-text-secondary">
                       판독된 모델명:{" "}
-                      <strong className="font-mono">
+                      <strong className="font-semibold text-hb-ink tabular-nums">
                         {pendingConflicts.model}
                       </strong>
                     </span>
@@ -1253,7 +1255,7 @@ export function UnifiedInquiryForm({
                           prev ? { ...prev, model: undefined } : null
                         );
                       }}
-                      className="rounded bg-hb-ink px-2.5 py-1 text-hb-xs font-bold text-white [touch-action:manipulation]"
+                      className="rounded-lg bg-hb-ink px-2.5 py-1 text-hb-xs font-semibold text-white hover:bg-hb-navy-hover [touch-action:manipulation]"
                     >
                       이 모델명 적용
                     </button>
@@ -1261,9 +1263,11 @@ export function UnifiedInquiryForm({
                 )}
 
                 {pendingConflicts.description && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded bg-white px-3 py-2 border border-amber-200">
-                    <span>사진에서 확인된 품목 요약 내용이 있습니다.</span>
-                    <div className="flex gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hb-orange-border/60 pt-2.5 text-hb-xs sm:text-hb-sm">
+                    <span className="text-hb-text-secondary">
+                      사진에서 확인된 품목 요약 내용이 있습니다.
+                    </span>
+                    <div className="flex gap-1.5">
                       <button
                         type="button"
                         onClick={() => {
@@ -1275,7 +1279,7 @@ export function UnifiedInquiryForm({
                             prev ? { ...prev, description: undefined } : null
                           );
                         }}
-                        className="rounded border border-hb-ink bg-white px-2.5 py-1 text-hb-xs font-bold text-hb-ink [touch-action:manipulation]"
+                        className="rounded-lg border border-hb-border-strong bg-white px-2.5 py-1 text-hb-xs font-semibold text-hb-ink hover:border-hb-ink [touch-action:manipulation]"
                       >
                         내 글 아래에 추가
                       </button>
@@ -1287,7 +1291,7 @@ export function UnifiedInquiryForm({
                             prev ? { ...prev, description: undefined } : null
                           );
                         }}
-                        className="rounded bg-hb-ink px-2.5 py-1 text-hb-xs font-bold text-white [touch-action:manipulation]"
+                        className="rounded-lg bg-hb-ink px-2.5 py-1 text-hb-xs font-semibold text-white hover:bg-hb-navy-hover [touch-action:manipulation]"
                       >
                         이 내용으로 교체
                       </button>
@@ -1298,23 +1302,23 @@ export function UnifiedInquiryForm({
             )}
 
             {aiResult.extractedFacts.length > 0 && (
-              <div className="flex flex-wrap gap-2">
+              <dl className="flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-xl bg-white px-3.5 py-2.5 text-hb-xs">
                 {aiResult.extractedFacts.map((fact, idx) => (
-                  <span
+                  <div
                     key={fact.label + idx}
-                    className="inline-flex items-center gap-1 rounded-lg border border-hb-border bg-hb-canvas px-2.5 py-1 text-hb-xs"
+                    className="inline-flex items-center gap-1"
                   >
-                    <strong className="text-hb-ink">{fact.label}:</strong>
-                    <span className="text-hb-text-secondary">{fact.value}</span>
-                  </span>
+                    <dt className="font-medium text-hb-text-muted">{fact.label}</dt>
+                    <dd className="font-semibold text-hb-ink">{fact.value}</dd>
+                  </div>
                 ))}
-              </div>
+              </dl>
             )}
 
             {aiResult.followUpQuestions.length > 0 && (
-              <div className="space-y-1.5 pt-1">
-                <span className="block text-hb-xs font-bold text-hb-brand-text">
-                  추가 확인 항목 (클릭 시 본문에 입력 줄 추가):
+              <div className="space-y-2 border-t border-hb-border pt-3">
+                <span className="block text-hb-xs font-medium text-hb-text-secondary">
+                  추가 확인 항목 (클릭 시 본문에 입력 줄 추가)
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {aiResult.followUpQuestions.map((q, idx) => (
@@ -1322,7 +1326,7 @@ export function UnifiedInquiryForm({
                       key={idx}
                       type="button"
                       onClick={() => appendFollowUpQuestionLine(q)}
-                      className="rounded-lg border border-hb-orange/25 bg-hb-orange/5 px-2.5 py-1 text-left text-hb-xs font-bold text-hb-brand-text hover:bg-hb-orange/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                      className="rounded-lg border border-hb-border bg-white px-2.5 py-1 text-left text-hb-xs font-medium text-hb-ink hover:border-hb-brand-text hover:text-hb-brand-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                     >
                       + {q}
                     </button>
@@ -1340,7 +1344,7 @@ export function UnifiedInquiryForm({
         {!isNotice && isBulk && (
           <div className="rounded-2xl bg-hb-canvas border border-hb-border p-4 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-1">
-              <strong className="text-hb-base font-bold text-hb-ink">
+              <strong className="text-hb-base font-semibold text-hb-ink">
                 업소용 · 창업 설비 체크 사항 (선택 입력)
               </strong>
             </div>
@@ -1365,7 +1369,7 @@ export function UnifiedInquiryForm({
                 <select
                   value={electricalPhase}
                   onChange={(e) => setElectricalPhase(e.target.value)}
-                  className="hb-input mt-1.5 h-11 sm:h-12 text-hb-base font-semibold"
+                  className="hb-input mt-1.5 h-11 sm:h-12 text-hb-base font-medium"
                 >
                   <option value="모름/미확인">모름 (상담/현장 확인)</option>
                   <option value="단상 220V">단상 220V (일반 상가)</option>
@@ -1379,7 +1383,7 @@ export function UnifiedInquiryForm({
                 <select
                   value={voltageUpgrade}
                   onChange={(e) => setVoltageUpgrade(e.target.value)}
-                  className="hb-input mt-1.5 h-11 sm:h-12 text-hb-base font-semibold"
+                  className="hb-input mt-1.5 h-11 sm:h-12 text-hb-base font-medium"
                 >
                   <option value="모름·현장 확인 필요">
                     모름 (현장 확인 필요)
@@ -1390,7 +1394,7 @@ export function UnifiedInquiryForm({
               </div>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="space-y-2.5 border-t border-hb-border pt-4">
               <div className="flex items-center justify-between">
                 <span className="hb-label">
                   필요 장비 종류 및 희망 수량
@@ -1398,7 +1402,7 @@ export function UnifiedInquiryForm({
                 <button
                   type="button"
                   onClick={() => addBulkEquipmentRow("")}
-                  className="text-hb-sm font-bold text-hb-brand-text underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                  className="text-hb-xs sm:text-hb-sm font-semibold text-hb-brand-text hover:underline underline-offset-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 >
                   + 장비 줄 추가
                 </button>
@@ -1423,18 +1427,18 @@ export function UnifiedInquiryForm({
                         addBulkEquipmentRow(preset);
                       }
                     }}
-                    className="rounded-lg border border-hb-border bg-white px-3 py-1.5 text-hb-sm font-bold text-hb-ink hover:border-hb-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                    className="rounded-lg border border-hb-border bg-white px-2.5 py-1.5 text-hb-xs sm:text-hb-sm font-medium text-hb-ink hover:border-hb-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                   >
                     + {preset}
                   </button>
                 ))}
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-2.5 pt-1">
                 {bulkItems.map((item, idx) => (
                   <div
                     key={item.id}
-                    className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2.5 rounded-xl border border-hb-border shadow-2xs"
+                    className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center"
                   >
                     <div className="sm:col-span-5">
                       <input
@@ -1444,7 +1448,7 @@ export function UnifiedInquiryForm({
                           updateBulkItem(item.id, "category", e.target.value)
                         }
                         placeholder={`품목 ${idx + 1} (예: 45박스 냉장고, 제빙기)`}
-                        className="hb-input h-[46px] text-hb-base"
+                        className="hb-input h-11 text-hb-base"
                       />
                     </div>
                     <div className="sm:col-span-3">
@@ -1459,7 +1463,7 @@ export function UnifiedInquiryForm({
                           )
                         }
                         placeholder="희망 수량 (예: 1대)"
-                        className="hb-input h-[46px] text-hb-base"
+                        className="hb-input h-11 text-hb-base"
                       />
                     </div>
                     <div className="sm:col-span-3">
@@ -1470,14 +1474,14 @@ export function UnifiedInquiryForm({
                           updateBulkItem(item.id, "modelNumber", e.target.value)
                         }
                         placeholder="모델·규격 (선택)"
-                        className="hb-input h-11 text-hb-base sm:text-hb-sm font-mono"
+                        className="hb-input h-11 text-hb-base sm:text-hb-sm tabular-nums"
                       />
                     </div>
                     <div className="sm:col-span-1 text-right">
                       <button
                         type="button"
                         onClick={() => removeBulkItem(item.id)}
-                        className="text-hb-sm font-bold text-red-600 px-2 py-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                        className="text-hb-xs sm:text-hb-sm font-medium text-hb-text-muted hover:text-hb-brand-text px-2 py-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                       >
                         삭제
                       </button>
@@ -1487,7 +1491,7 @@ export function UnifiedInquiryForm({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 border-t border-hb-border pt-4">
               <div>
                 <label className="hb-label">
                   설치 공간 · 급배수 · 가스 메모 (선택)
@@ -1529,7 +1533,7 @@ export function UnifiedInquiryForm({
                   id="uf-cat"
                   value={applianceCategory}
                   onChange={(e) => setApplianceCategory(e.target.value)}
-                  className="hb-input mt-1.5 h-11 sm:h-12 text-hb-base font-semibold"
+                  className="hb-input mt-1.5 h-11 sm:h-12 text-hb-base font-medium"
                 >
                   {PRODUCT_CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
@@ -1557,15 +1561,15 @@ export function UnifiedInquiryForm({
                       setFieldErrors((p) => ({ ...p, title: "" }));
                   }}
                   placeholder="예: 삼성 지펠 4도어 냉장고 / LG 트롬 드럼세탁기"
-                  className={`hb-input mt-1.5 h-11 sm:h-12 text-hb-base font-semibold ${
-                    fieldErrors.title ? "border-red-500 ring-1 ring-red-500" : ""
+                  className={`hb-input mt-1.5 h-11 sm:h-12 text-hb-base font-medium ${
+                    fieldErrors.title ? "border-hb-brand ring-1 ring-hb-brand/30" : ""
                   }`}
                 />
                 {fieldErrors.title && (
                   <p
                     id="uf-title-error"
                     role="alert"
-                    className="mt-1 text-hb-xs font-semibold text-red-600"
+                    className="mt-1 text-hb-xs font-medium text-hb-brand-text"
                   >
                     {fieldErrors.title}
                   </p>
@@ -1601,14 +1605,14 @@ export function UnifiedInquiryForm({
                   }}
                   placeholder="예: 대전 중구 중촌동 / 유성구 봉명동"
                   className={`hb-input mt-1.5 h-11 sm:h-12 text-hb-base ${
-                    fieldErrors.region ? "border-red-500 ring-1 ring-red-500" : ""
+                    fieldErrors.region ? "border-hb-brand ring-1 ring-hb-brand/30" : ""
                   }`}
                 />
                 {fieldErrors.region && (
                   <p
                     id="uf-region-error"
                     role="alert"
-                    className="mt-1 text-hb-xs font-semibold text-red-600"
+                    className="mt-1 text-hb-xs font-medium text-hb-brand-text"
                   >
                     {fieldErrors.region}
                   </p>
@@ -1631,13 +1635,13 @@ export function UnifiedInquiryForm({
             </div>
 
             {/* 3. 상태 및 연식 (중첩 보더 제거 + 모바일 iOS 16px 자동 줌 방지) */}
-            <div className="rounded-2xl bg-hb-canvas border border-hb-border p-4">
-              <span className="text-hb-sm font-bold text-hb-ink block mb-2.5">
+            <div className="rounded-2xl bg-hb-canvas border border-hb-border p-4 sm:p-5">
+              <span className="text-hb-sm font-semibold text-hb-ink block mb-3">
                 제품 상태 및 연식 <span className="font-normal text-hb-text-muted">(선택 사항 · 잘 모르시면 비워두셔도 됩니다)</span>
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label htmlFor="uf-op" className="text-hb-xs font-bold text-hb-text-muted block mb-1">
+                  <label htmlFor="uf-op" className="text-hb-xs font-medium text-hb-text-muted block mb-1">
                     작동 상태
                   </label>
                   <select
@@ -1653,7 +1657,7 @@ export function UnifiedInquiryForm({
                 </div>
 
                 <div>
-                  <label htmlFor="uf-mfg" className="text-hb-xs font-bold text-hb-text-muted block mb-1">
+                  <label htmlFor="uf-mfg" className="text-hb-xs font-medium text-hb-text-muted block mb-1">
                     제조년월 / 연식
                   </label>
                   <input
@@ -1667,7 +1671,7 @@ export function UnifiedInquiryForm({
                 </div>
 
                 <div>
-                  <label htmlFor="uf-model" className="text-hb-xs font-bold text-hb-text-muted block mb-1">
+                  <label htmlFor="uf-model" className="text-hb-xs font-medium text-hb-text-muted block mb-1">
                     상세 모델 코드
                   </label>
                   <input
@@ -1676,7 +1680,7 @@ export function UnifiedInquiryForm({
                     value={model}
                     onChange={(e) => setModel(e.target.value)}
                     placeholder="명판 스티커 코드 (선택)"
-                    className="hb-input h-11 font-mono text-hb-base sm:text-hb-sm bg-white"
+                    className="hb-input h-11 text-hb-base sm:text-hb-sm bg-white tabular-nums"
                   />
                 </div>
               </div>
@@ -1697,7 +1701,7 @@ export function UnifiedInquiryForm({
                     setFieldErrors((p) => ({ ...p, description: "" }));
                 }}
                 placeholder="흠집 여부, 이전 설치 여부, 사다리차 필요 여부 등 전하고 싶으신 말씀을 편하게 남겨주세요. (비워두셔도 정상 접수됩니다)"
-                className="hb-input mt-1.5 py-3 text-hb-base resize-y leading-relaxed"
+                className="hb-input mt-1.5 h-auto py-3 text-hb-base resize-y leading-relaxed"
               />
             </div>
           </div>
@@ -1714,7 +1718,7 @@ export function UnifiedInquiryForm({
                     id="uf-cat"
                     value={applianceCategory}
                     onChange={(e) => setApplianceCategory(e.target.value)}
-                    className="hb-input mt-1.5 h-11 sm:h-12 text-hb-base font-semibold"
+                    className="hb-input mt-1.5 h-11 sm:h-12 text-hb-base font-medium"
                   >
                     {PRODUCT_CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
@@ -1799,15 +1803,15 @@ export function UnifiedInquiryForm({
                       ? "문의하실 제목을 입력해 주세요"
                       : "예: 캐리어 벽걸이 냉난방기 9평형 재고·설치 문의"
                   }
-                  className={`hb-input mt-1.5 h-11 sm:h-12 text-hb-base font-semibold ${
-                    fieldErrors.title ? "border-red-500 ring-1 ring-red-500" : ""
+                  className={`hb-input mt-1.5 h-11 sm:h-12 text-hb-base font-medium ${
+                    fieldErrors.title ? "border-hb-brand ring-1 ring-hb-brand/30" : ""
                   }`}
                 />
                 {fieldErrors.title && (
                   <p
                     id="uf-title-error"
                     role="alert"
-                    className="mt-1 text-hb-xs font-semibold text-red-600"
+                    className="mt-1 text-hb-xs font-medium text-hb-brand-text"
                   >
                     {fieldErrors.title}
                   </p>
@@ -1826,7 +1830,7 @@ export function UnifiedInquiryForm({
                     value={model}
                     onChange={(e) => setModel(e.target.value)}
                     placeholder="스티커 모델명 확인 시 입력"
-                    className="hb-input mt-1.5 h-11 sm:h-12 font-mono text-hb-base"
+                    className="hb-input mt-1.5 h-11 sm:h-12 text-hb-base tabular-nums"
                   />
                 </div>
               )}
@@ -1854,9 +1858,9 @@ export function UnifiedInquiryForm({
                     ? "예: 대전 서구 둔산동 1층 식당 오픈 준비 중입니다. 중고 업소용 냉장고와 제빙기 세트 견적 부탁드립니다."
                     : "예: 대전 서구 둔산동 1층 상가입니다. 배송 및 기본 설치 포함 견적이 궁금합니다."
                 }
-                className={`hb-input mt-1.5 py-3.5 text-hb-base resize-y leading-relaxed ${
+                className={`hb-input mt-1.5 h-auto py-3.5 text-hb-base resize-y leading-relaxed ${
                   fieldErrors.description
-                    ? "border-red-500 ring-1 ring-red-500"
+                    ? "border-hb-brand ring-1 ring-hb-brand/30"
                     : ""
                 }`}
               />
@@ -1864,7 +1868,7 @@ export function UnifiedInquiryForm({
                 <p
                   id="uf-desc-error"
                   role="alert"
-                  className="mt-1 text-hb-xs font-semibold text-red-600"
+                  className="mt-1 text-hb-xs font-medium text-hb-brand-text"
                 >
                   {fieldErrors.description}
                 </p>
@@ -1874,11 +1878,11 @@ export function UnifiedInquiryForm({
         )}
       </div>
 
-      {/* 6. 하단 개인정보 동의 및 대형 제출 버튼 (높이 56px~60px, 글자 17px~18px) */}
+      {/* 6. 하단 개인정보 동의 및 대형 제출 버튼 */}
       <div className="pt-4 border-t border-hb-border space-y-4">
         {!isNotice && (
           <div>
-            <label className="flex cursor-pointer items-center gap-2.5 text-hb-base text-hb-text-secondary">
+            <label className="flex cursor-pointer items-center gap-2.5 text-hb-sm sm:text-hb-base text-hb-text-secondary">
               <input
                 type="checkbox"
                 checked={agreed}
@@ -1898,7 +1902,7 @@ export function UnifiedInquiryForm({
                 <Link
                   href="/privacy"
                   target="_blank"
-                  className="font-bold text-hb-ink underline underline-offset-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                  className="font-semibold text-hb-ink underline underline-offset-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                 >
                   개인정보 수집·이용
                 </Link>
@@ -1909,7 +1913,7 @@ export function UnifiedInquiryForm({
               <p
                 id="uf-agreed-error"
                 role="alert"
-                className="mt-1 text-hb-xs font-semibold text-red-600"
+                className="mt-1 text-hb-xs font-medium text-hb-brand-text"
               >
                 {fieldErrors.agreed}
               </p>
@@ -1927,7 +1931,7 @@ export function UnifiedInquiryForm({
                   inquiry_type: inquiryType,
                 })
               }
-              className="hb-btn-outline h-12 sm:h-[52px] px-5 text-hb-base font-bold sm:col-span-5 whitespace-nowrap [touch-action:manipulation]"
+              className="hb-btn-outline h-12 sm:h-[52px] px-5 text-hb-base sm:col-span-5 whitespace-nowrap [touch-action:manipulation]"
             >
               <Icon d={ICON.chat} className="h-4 w-4 text-hb-brand-text" />
               <span>문자로 사진 보내기</span>
@@ -1938,7 +1942,7 @@ export function UnifiedInquiryForm({
               type="button"
               onClick={onCancel}
               disabled={isBusy}
-              className="hb-btn-outline h-12 sm:h-[52px] px-6 text-hb-base font-bold sm:col-span-3 [touch-action:manipulation]"
+              className="hb-btn-outline h-12 sm:h-[52px] px-6 text-hb-base sm:col-span-3 [touch-action:manipulation]"
             >
               취소
             </button>
@@ -1948,7 +1952,7 @@ export function UnifiedInquiryForm({
             disabled={isBusy}
             className={`${
               isSell || isNotice ? "hb-btn-accent" : "hb-btn-primary"
-            } h-12 sm:h-[52px] px-7 text-hb-base font-bold shadow-card whitespace-nowrap cursor-pointer [touch-action:manipulation] ${
+            } h-12 sm:h-[52px] px-7 text-hb-base shadow-card whitespace-nowrap cursor-pointer [touch-action:manipulation] ${
               isNotice
                 ? onCancel
                   ? "sm:col-span-9"
@@ -1980,20 +1984,20 @@ export function UnifiedInquiryForm({
       {phase === "error" && submitErrorMsg && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-4 text-hb-sm text-red-800 flex flex-wrap items-center justify-between gap-2"
+          className="rounded-xl border border-hb-orange-border bg-hb-orange-subtle p-4 text-hb-sm text-hb-ink flex flex-wrap items-center justify-between gap-2.5"
         >
-          <span className="font-bold">{submitErrorMsg}</span>
+          <span className="font-semibold text-hb-brand-text">{submitErrorMsg}</span>
           <div className="flex gap-2">
             <button
               type="button"
               onClick={() => executeSubmit(true)}
-              className="rounded-lg bg-red-600 px-3.5 py-2 text-hb-sm font-bold text-white hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 [touch-action:manipulation]"
+              className="hb-btn-accent h-9 px-3.5 text-hb-xs sm:text-hb-sm [touch-action:manipulation]"
             >
               그대로 재시도
             </button>
             <a
               href={smsHref(STORE.mobile, smsBodyDraft)}
-              className="rounded-lg border border-red-300 bg-white px-3.5 py-2 text-hb-sm font-bold text-red-700 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 [touch-action:manipulation]"
+              className="hb-btn-outline h-9 px-3.5 text-hb-xs sm:text-hb-sm [touch-action:manipulation]"
             >
               문자({STORE.mobile}) 문의
             </a>

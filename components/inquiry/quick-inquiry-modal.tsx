@@ -100,7 +100,7 @@ export function QuickInquiryModal() {
               <button
                 type="button"
                 onClick={closeModal}
-                className="inline-flex h-10 items-center justify-center rounded-full bg-hb-ink hover:bg-hb-navy-hover text-white px-5 text-hb-sm font-semibold cursor-pointer [touch-action:manipulation]"
+                className="hb-btn-primary h-10 px-5 text-hb-sm cursor-pointer [touch-action:manipulation]"
               >
                 확인 · 창 닫기
               </button>

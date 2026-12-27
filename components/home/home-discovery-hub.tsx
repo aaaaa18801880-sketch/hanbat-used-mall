@@ -291,24 +291,22 @@ export function HomeDiscoveryHub({
                 {/* 좌측 텍스트 영역 (상단 가변 콘텐츠 + 하단 고정 컨트롤로 버튼 위치 흔들림 제로) */}
                 <div className="min-w-0 flex-1 flex flex-col justify-between min-h-[216px] sm:min-h-[236px]">
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center rounded-full bg-hb-ink px-3 py-1 text-hb-xs font-semibold text-white shadow-2xs whitespace-nowrap">
-                        최근 입고
-                      </span>
-                    </div>
+                    <p className="text-hb-xs font-semibold text-hb-brand-text tracking-[-0.01em] whitespace-nowrap">
+                      최근 입고
+                    </p>
 
                     <div
                       key={currentProduct.id}
                       className="hb-spotlight-swap min-w-0"
                     >
-                      <p className="mt-3 text-hb-xs font-semibold text-hb-text-muted truncate">
+                      <p className="mt-2 text-hb-xs font-medium text-hb-text-muted truncate">
                         {currentDisplay.brandLabel}
                       </p>
 
                       <Link
                         href={`/${currentProduct.id}`}
                         prefetch={false}
-                        className="mt-1 block font-display text-hb-lg sm:text-hb-xl font-bold text-hb-ink hover:text-hb-brand-text leading-snug line-clamp-2 break-keep transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink rounded"
+                        className="mt-1 block font-display text-hb-lg sm:text-hb-xl font-semibold text-hb-ink hover:text-hb-brand-text leading-[1.36] tracking-[-0.02em] line-clamp-2 break-keep transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink rounded"
                       >
                         {currentDisplay.title}
                       </Link>
@@ -332,7 +330,7 @@ export function HomeDiscoveryHub({
                       )}
 
                       {hasProductPrice(currentProduct.price) && (
-                        <p className="mt-2.5 font-display text-hb-2xl font-bold text-hb-ink tabular-nums tracking-[-0.03em]">
+                        <p className="mt-2.5 font-display text-hb-2xl font-semibold text-hb-ink tabular-nums tracking-[-0.03em]">
                           {formatProductPrice(
                             currentProduct.price,
                             currentDisplay.categoryLabel
@@ -342,21 +340,21 @@ export function HomeDiscoveryHub({
                     </div>
                   </div>
 
-                  {/* 하단 고정 원형 페이징 + 정지/재생 + 캡슐 상세 버튼 */}
+                  {/* 하단 고정 페이징 + 정지/재생 + 상세 링크 */}
                   <div className="mt-auto pt-4 flex flex-wrap items-center gap-2">
                     {spotlightItems.length > 1 && (
-                      <div className="inline-flex items-center gap-1 rounded-full border border-hb-border bg-hb-canvas p-0.5 shadow-2xs">
+                      <div className="inline-flex items-center gap-0.5">
                         <button
                           type="button"
                           onClick={() => moveSpotlight(-1)}
                           aria-label="이전 최근 입고 매물"
-                          className="grid h-7 w-7 place-items-center rounded-full bg-white text-hb-ink shadow-2xs hover:bg-hb-ink hover:text-white active:scale-[0.94] transition-[background-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                          className="grid h-8 w-8 place-items-center rounded-full text-hb-text-secondary hover:bg-hb-canvas hover:text-hb-ink active:scale-[0.94] transition-[background-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                         >
                           <Icon d={ICON.left} className="w-3.5 h-3.5" />
                         </button>
-                        <span className="w-12 text-center font-mono text-hb-xs font-bold text-hb-ink tabular-nums select-none">
+                        <span className="min-w-[2.75rem] text-center text-hb-xs font-medium text-hb-ink tabular-nums select-none">
                           {safeIndex + 1}
-                          <span className="font-normal text-hb-text-muted">
+                          <span className="text-hb-text-muted">
                             {" "}
                             / {spotlightItems.length}
                           </span>
@@ -365,7 +363,7 @@ export function HomeDiscoveryHub({
                           type="button"
                           onClick={() => moveSpotlight(1)}
                           aria-label="다음 최근 입고 매물"
-                          className="grid h-7 w-7 place-items-center rounded-full bg-white text-hb-ink shadow-2xs hover:bg-hb-ink hover:text-white active:scale-[0.94] transition-[background-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                          className="grid h-8 w-8 place-items-center rounded-full text-hb-text-secondary hover:bg-hb-canvas hover:text-hb-ink active:scale-[0.94] transition-[background-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                         >
                           <Icon d={ICON.right} className="w-3.5 h-3.5" />
                         </button>
@@ -379,7 +377,7 @@ export function HomeDiscoveryHub({
                               : "최근 입고 자동 전환 일시정지"
                           }
                           title={spotlightPaused ? "자동 전환 재생" : "자동 전환 정지"}
-                          className="grid h-7 w-7 place-items-center rounded-full bg-white text-hb-text-secondary shadow-2xs hover:bg-hb-ink hover:text-white active:scale-[0.94] transition-[background-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                          className="grid h-8 w-8 place-items-center rounded-full text-hb-text-secondary hover:bg-hb-canvas hover:text-hb-ink active:scale-[0.94] transition-[background-color,color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                         >
                           {spotlightPaused ? (
                             <svg
@@ -408,7 +406,7 @@ export function HomeDiscoveryHub({
                     <Link
                       href={`/${currentProduct.id}`}
                       prefetch={false}
-                      className="inline-flex h-8 items-center gap-1 rounded-full border border-hb-border-strong bg-white px-3.5 text-hb-xs font-semibold text-hb-ink shadow-2xs hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.97] transition-[background-color,color,border-color,transform] duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                      className="inline-flex h-8 items-center gap-1 rounded-lg border border-hb-border-strong bg-white px-3 text-hb-xs font-medium text-hb-ink hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.97] transition-[background-color,color,border-color,transform] duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                     >
                       <span>상세 보기</span>
                       <Icon d={ICON.right} className="w-3.5 h-3.5" />
@@ -416,51 +414,40 @@ export function HomeDiscoveryHub({
                   </div>
                 </div>
 
-                {/* 우측 세로형 갤러리 액자 프레임 + 뒷장 스택 레이어 */}
+                {/* 우측 단일 풀블리드 포토 프레임 */}
                 <Link
                   href={`/${currentProduct.id}`}
                   prefetch={false}
                   aria-label={`${currentProduct.title} 상세 보기`}
-                  className="group relative w-[160px] h-[196px] sm:w-[192px] sm:h-[232px] xl:w-[204px] xl:h-[244px] shrink-0 mr-2 mb-2 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2"
+                  className="group relative w-[160px] h-[196px] sm:w-[192px] sm:h-[232px] xl:w-[204px] xl:h-[244px] shrink-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2"
                 >
-                  {/* 뒷장 매물 카드 스택 암시 레이어 */}
-                  {spotlightItems.length > 1 && (
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 translate-x-2 translate-y-2 rounded-2xl border border-hb-border bg-hb-surface-muted transition-transform duration-300 ease-out group-hover:translate-x-2.5 group-hover:translate-y-2.5"
-                    />
-                  )}
-
-                  {/* 전면 갤러리 매트 액자 카드 */}
-                  <div className="relative h-full w-full rounded-2xl border border-hb-border bg-white p-1.5 shadow-card transition-[transform,box-shadow,border-color] duration-200 ease-out group-hover:-translate-y-0.5 group-hover:border-hb-border-strong group-hover:shadow-card-hover">
-                    <div
-                      key={currentProduct.id}
-                      className="hb-product-photo-stage hb-spotlight-swap relative h-full w-full overflow-hidden rounded-xl border border-hb-border/70"
-                    >
-                      {currentDisplay.primaryImage &&
-                      canUseNextImageUrl(currentDisplay.primaryImage) &&
-                      failedSrc !== currentDisplay.primaryImage ? (
-                        <Image
-                          key={currentDisplay.primaryImage}
-                          src={currentDisplay.primaryImage}
-                          alt={currentProduct.title}
-                          fill
-                          sizes="(max-width: 640px) 160px, 204px"
-                          loading="eager"
-                          quality={85}
-                          referrerPolicy="no-referrer"
-                          onError={() => setFailedSrc(currentDisplay.primaryImage)}
-                          className="object-cover object-center"
-                        />
-                      ) : (
-                        <SafeImg
-                          src={currentDisplay.primaryImage}
-                          alt={currentProduct.title}
-                          eager
-                          className="h-full w-full object-cover object-center"
-                        />
-                      )}
-                    </div>
+                  <div
+                    key={currentProduct.id}
+                    className="hb-product-photo-stage hb-spotlight-swap relative h-full w-full overflow-hidden rounded-2xl ring-1 ring-hb-ink/5 shadow-card group-hover:shadow-card-hover transition-shadow duration-200"
+                  >
+                    {currentDisplay.primaryImage &&
+                    canUseNextImageUrl(currentDisplay.primaryImage) &&
+                    failedSrc !== currentDisplay.primaryImage ? (
+                      <Image
+                        key={currentDisplay.primaryImage}
+                        src={currentDisplay.primaryImage}
+                        alt={currentProduct.title}
+                        fill
+                        sizes="(max-width: 640px) 160px, 204px"
+                        loading="eager"
+                        quality={85}
+                        referrerPolicy="no-referrer"
+                        onError={() => setFailedSrc(currentDisplay.primaryImage)}
+                        className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <SafeImg
+                        src={currentDisplay.primaryImage}
+                        alt={currentProduct.title}
+                        eager
+                        className="h-full w-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                      />
+                    )}
                   </div>
                 </Link>
               </div>
@@ -480,14 +467,14 @@ export function HomeDiscoveryHub({
             )}
           </div>
 
-          {/* 우측 7열: 1행 3D 입체 원형 서비스 6종 + 2행 세로 캡슐형 리치 실사 품목 8종 */}
-          <div className="lg:col-span-7 flex flex-col gap-6">
-            {/* 1행: 3D 입체 스튜디오 서비스 버튼 6종 */}
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-x-3 gap-y-4">
+          {/* 우측 7열: 1행 서비스 바로가기 6종 + 2행 스튜디오 품목 타일 8종 */}
+          <div className="lg:col-span-7 flex flex-col gap-5">
+            {/* 1행: 서비스 바로가기 타일 6종 */}
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 sm:gap-3">
               {serviceShortcuts.map((item) => {
                 const body = (
                   <>
-                    <span className="relative block h-16 w-16 sm:h-[74px] sm:w-[74px] overflow-hidden rounded-full border border-hb-orange-border/70 bg-hb-orange-subtle shadow-card group-hover:shadow-card-hover group-hover:-translate-y-1 group-hover:border-hb-border-strong group-active:scale-[0.96] transition-[transform,box-shadow,border-color] duration-200">
+                    <span className="relative block h-12 w-12 sm:h-14 sm:w-14 overflow-hidden rounded-xl bg-white ring-1 ring-hb-ink/5 transition-transform duration-200 group-hover:-translate-y-0.5 group-active:scale-[0.96]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={item.imageSrc}
@@ -500,14 +487,14 @@ export function HomeDiscoveryHub({
                         className="h-full w-full object-cover object-center"
                       />
                     </span>
-                    <span className="text-hb-xs sm:text-hb-sm font-semibold text-hb-ink group-hover:text-hb-brand-text transition-colors whitespace-nowrap">
+                    <span className="text-hb-xs sm:text-hb-sm font-medium text-hb-ink group-hover:text-hb-brand-text transition-colors whitespace-nowrap">
                       {item.label}
                     </span>
                   </>
                 );
 
                 const tileClass =
-                  "group flex flex-col items-center gap-2 rounded-md py-0.5 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]";
+                  "group flex flex-col items-center justify-center gap-2 rounded-xl bg-hb-canvas/70 hover:bg-hb-canvas px-2 py-3 text-center transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]";
 
                 if (item.kind === "link") {
                   return (
@@ -550,9 +537,9 @@ export function HomeDiscoveryHub({
               })}
             </div>
 
-            {/* 2행: 세로 캡슐형(3:4 rounded-full) 실사 인테리어 품목 8종 */}
+            {/* 2행: 스튜디오 실사 품목 타일 8종 */}
             <div className="pt-5 border-t border-hb-border">
-              <div className="grid grid-cols-4 sm:grid-cols-8 gap-x-2 sm:gap-x-2.5 gap-y-4">
+              <div className="grid grid-cols-4 sm:grid-cols-8 gap-x-2.5 gap-y-4">
                 {SHOWROOM_CATEGORIES.map((item) => {
                   const isSelected = selectedCategoryKey === item.key;
                   return (
@@ -562,13 +549,13 @@ export function HomeDiscoveryHub({
                       aria-pressed={isSelected}
                       aria-label={item.label}
                       onClick={() => handleCategoryPick(item)}
-                      className="group flex flex-col items-center gap-2 rounded-md py-0.5 text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                      className="group flex flex-col items-center gap-2 rounded-xl py-0.5 text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                     >
                       <span
-                        className={`relative block w-[66px] h-[88px] sm:w-[74px] sm:h-[98px] xl:w-[80px] xl:h-[104px] overflow-hidden rounded-full bg-hb-surface-muted border shadow-2xs group-hover:shadow-card-hover group-hover:-translate-y-1 group-active:scale-[0.96] transition-[transform,box-shadow,border-color] duration-200 ${
+                        className={`relative block aspect-square w-full overflow-hidden rounded-xl bg-hb-surface-muted transition-[transform,box-shadow] duration-200 group-hover:-translate-y-0.5 group-active:scale-[0.96] ${
                           isSelected
-                            ? "border-transparent ring-2 ring-hb-ink ring-offset-2 shadow-card"
-                            : "border-hb-border/60 group-hover:border-hb-border-strong"
+                            ? "ring-2 ring-hb-ink ring-offset-2 shadow-card"
+                            : "ring-1 ring-hb-ink/5 group-hover:ring-hb-ink/15 group-hover:shadow-card"
                         }`}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -576,18 +563,18 @@ export function HomeDiscoveryHub({
                           src={QUICK_CATEGORY_IMAGES[item.key]}
                           alt={item.imageAlt}
                           width={160}
-                          height={213}
+                          height={160}
                           loading="eager"
                           decoding="async"
                           referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover object-center"
+                          className="h-full w-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.04]"
                         />
                       </span>
                       <span
                         className={`block text-hb-xs leading-tight whitespace-nowrap transition-colors ${
                           isSelected
-                            ? "font-bold text-hb-ink"
-                            : "font-semibold text-hb-text-secondary group-hover:text-hb-ink"
+                            ? "font-semibold text-hb-ink"
+                            : "font-medium text-hb-text-secondary group-hover:text-hb-ink"
                         }`}
                       >
                         {COMPACT_CATEGORY_LABELS[item.key]}

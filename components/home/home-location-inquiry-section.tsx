@@ -156,14 +156,14 @@ export function HomeLocationInquirySection({
           <div
             id="location-section"
             aria-labelledby="location-title"
-            className="scroll-mt-24 lg:col-span-7 min-w-0 flex flex-col overflow-hidden rounded-xl border border-hb-border bg-white shadow-2xs"
+            className="hb-card-elevated scroll-mt-24 lg:col-span-7 min-w-0 flex flex-col overflow-hidden rounded-2xl bg-white"
           >
             {/* 상단 단일 뷰 전환 헤더 */}
-            <div className="flex items-center justify-between gap-2 border-b border-hb-border bg-white px-4 py-3 sm:px-5">
+            <div className="flex items-center justify-between gap-2 border-b border-hb-border/80 bg-white px-4 py-3 sm:px-5">
               <div
                 role="tablist"
                 aria-label="매장 안내 보기 방식"
-                className="grid w-full grid-cols-2 sm:inline-flex sm:w-auto items-center gap-0.5 rounded bg-hb-canvas p-0.5 border border-hb-border"
+                className="grid w-full grid-cols-2 sm:inline-flex sm:w-auto items-center gap-1 rounded-lg bg-hb-canvas p-1"
               >
                 {(
                   [
@@ -179,10 +179,10 @@ export function HomeLocationInquirySection({
                       role="tab"
                       aria-selected={active}
                       onClick={() => setMapMode(tab.id)}
-                      className={`min-h-[34px] sm:min-h-0 rounded px-3 py-1.5 text-hb-xs font-bold whitespace-nowrap transition-colors cursor-pointer text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
+                      className={`min-h-[34px] sm:min-h-0 rounded-md px-3 py-1.5 text-hb-xs whitespace-nowrap transition-colors cursor-pointer text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
                         active
-                          ? "bg-hb-ink text-white"
-                          : "text-hb-text-secondary hover:text-hb-ink"
+                          ? "bg-hb-ink text-white font-semibold"
+                          : "text-hb-text-secondary font-medium hover:text-hb-ink"
                       }`}
                     >
                       {tab.label}
@@ -215,12 +215,12 @@ export function HomeLocationInquirySection({
               </div>
             )}
 
-            <div className="px-4 sm:px-5 py-4 flex-1 flex flex-col justify-between border-t border-hb-border bg-white space-y-3.5">
+            <div className="px-4 sm:px-5 py-4 flex-1 flex flex-col justify-between border-t border-hb-border/80 bg-white space-y-3.5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="min-w-0 space-y-0.5">
                   <p
                     id="location-title"
-                    className="text-hb-base font-bold text-hb-ink tracking-tight break-keep"
+                    className="text-hb-base font-semibold text-hb-ink tracking-tight break-keep"
                   >
                     {STORE.roadAddress}
                   </p>
@@ -232,7 +232,7 @@ export function HomeLocationInquirySection({
                 <button
                   type="button"
                   onClick={handleCopyAddress}
-                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded border border-hb-border-strong bg-white px-3.5 text-hb-xs font-semibold text-hb-ink transition-[border-color,background-color,color,transform] duration-150 hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.98] cursor-pointer w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-hb-border-strong bg-white px-3.5 text-hb-xs font-medium text-hb-ink transition-[border-color,background-color,color,transform] duration-150 hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.98] cursor-pointer w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 >
                   <Icon d={ICON.copy} className="w-3.5 h-3.5 shrink-0" />
                   <span>주소 복사</span>
@@ -244,7 +244,7 @@ export function HomeLocationInquirySection({
                   href={STORE_NAVIGATION.naverTo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center justify-center gap-1 rounded border border-hb-border bg-hb-canvas px-3 text-hb-xs font-semibold text-hb-ink whitespace-nowrap transition-[border-color,background-color,color,transform] duration-150 hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                  className="inline-flex h-10 items-center justify-center gap-1 rounded-lg bg-hb-canvas px-3 text-hb-xs font-medium text-hb-ink whitespace-nowrap transition-[background-color,color,transform] duration-150 hover:bg-hb-ink hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 >
                   <span>네이버 지도</span>
                   <Icon d={ICON.external} className="w-3 h-3 shrink-0 opacity-55" />
@@ -253,7 +253,7 @@ export function HomeLocationInquirySection({
                   href={STORE_NAVIGATION.kakaoTo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center justify-center gap-1 rounded border border-hb-border bg-hb-canvas px-3 text-hb-xs font-semibold text-hb-ink whitespace-nowrap transition-[border-color,background-color,color,transform] duration-150 hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                  className="inline-flex h-10 items-center justify-center gap-1 rounded-lg bg-hb-canvas px-3 text-hb-xs font-medium text-hb-ink whitespace-nowrap transition-[background-color,color,transform] duration-150 hover:bg-hb-ink hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 >
                   <span>카카오맵</span>
                   <Icon d={ICON.external} className="w-3 h-3 shrink-0 opacity-55" />
@@ -261,7 +261,7 @@ export function HomeLocationInquirySection({
                 <a
                   href={STORE_NAVIGATION.tmapUrl}
                   onClick={handleTmapClick}
-                  className="inline-flex h-10 items-center justify-center gap-1 rounded border border-hb-border bg-hb-canvas px-3 text-hb-xs font-semibold text-hb-ink whitespace-nowrap transition-[border-color,background-color,color,transform] duration-150 hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                  className="inline-flex h-10 items-center justify-center gap-1 rounded-lg bg-hb-canvas px-3 text-hb-xs font-medium text-hb-ink whitespace-nowrap transition-[background-color,color,transform] duration-150 hover:bg-hb-ink hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 >
                   <span>티맵 길안내</span>
                   <Icon d={ICON.external} className="w-3 h-3 shrink-0 opacity-55" />
@@ -270,7 +270,7 @@ export function HomeLocationInquirySection({
                   href={STORE.daangnLocalProfile}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center justify-center gap-1 rounded border border-hb-border bg-hb-canvas px-3 text-hb-xs font-semibold text-hb-ink whitespace-nowrap transition-[border-color,background-color,color,transform] duration-150 hover:border-hb-ink hover:bg-hb-ink hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                  className="inline-flex h-10 items-center justify-center gap-1 rounded-lg bg-hb-canvas px-3 text-hb-xs font-medium text-hb-ink whitespace-nowrap transition-[background-color,color,transform] duration-150 hover:bg-hb-ink hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 >
                   <span>당근 비즈</span>
                   <Icon d={ICON.external} className="w-3 h-3 shrink-0 opacity-55" />
@@ -284,14 +284,14 @@ export function HomeLocationInquirySection({
             id="faq-section"
             className="scroll-mt-24 lg:col-span-5 min-w-0 flex flex-col justify-between"
           >
-            <div className="rounded-xl border border-hb-border bg-white shadow-2xs overflow-hidden flex-1 flex flex-col justify-between">
+            <div className="hb-card-elevated rounded-2xl bg-white overflow-hidden flex-1 flex flex-col justify-between">
               <div>
-                <div className="bg-white border-b border-hb-border px-4 py-3 sm:px-5">
+                <div className="bg-white border-b border-hb-border/80 px-4 py-3 sm:px-5">
                   <div className="flex items-center justify-between gap-2">
                     <div
                       role="tablist"
                       aria-label="문의 현황 및 자주 묻는 질문"
-                      className="inline-flex items-center gap-0.5 rounded bg-hb-canvas p-0.5 border border-hb-border"
+                      className="inline-flex items-center gap-1 rounded-lg bg-hb-canvas p-1"
                     >
                       {(
                         [
@@ -307,10 +307,10 @@ export function HomeLocationInquirySection({
                             role="tab"
                             aria-selected={active}
                             onClick={() => setRightTab(tab.id)}
-                            className={`min-h-[34px] sm:min-h-0 rounded px-3 py-1.5 text-hb-xs font-bold whitespace-nowrap transition-colors cursor-pointer text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
+                            className={`min-h-[34px] sm:min-h-0 rounded-md px-3 py-1.5 text-hb-xs whitespace-nowrap transition-colors cursor-pointer text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
                               active
-                                ? "bg-hb-ink text-white"
-                                : "text-hb-text-secondary hover:text-hb-ink"
+                                ? "bg-hb-ink text-white font-semibold"
+                                : "text-hb-text-secondary font-medium hover:text-hb-ink"
                             }`}
                           >
                             {tab.label}
@@ -320,7 +320,7 @@ export function HomeLocationInquirySection({
                     </div>
                     <Link
                       href="/inquiry"
-                      className="inline-flex items-center gap-0.5 rounded text-hb-xs font-bold text-hb-brand-text hover:underline shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                      className="inline-flex items-center gap-0.5 rounded-md text-hb-xs font-medium text-hb-brand-text hover:underline shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                     >
                       <span>전체 게시판</span>
                       <Icon d={ICON.right} className="h-3.5 w-3.5" />
@@ -330,7 +330,7 @@ export function HomeLocationInquirySection({
 
                 {/* 탭 콘텐츠: 실시간 문의 리스트 vs 자주 묻는 질문 4선 */}
                 {rightTab === "faq" ? (
-                  <div className="divide-y divide-hb-border px-4 sm:px-5">
+                  <div className="divide-y divide-hb-border/80 px-4 sm:px-5">
                     {QUICK_FAQS.map((item, idx) => {
                       const open = openFaqIdx === idx;
                       return (
@@ -340,20 +340,16 @@ export function HomeLocationInquirySection({
                             aria-expanded={open}
                             aria-controls={`quick-faq-panel-${idx}`}
                             onClick={() => setOpenFaqIdx(open ? null : idx)}
-                            className="flex w-full items-center justify-between gap-3 py-3 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink rounded [touch-action:manipulation]"
+                            className="flex w-full items-center justify-between gap-3 py-3 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink rounded-lg [touch-action:manipulation]"
                           >
-                            <span className="flex items-center gap-2.5 min-w-0">
+                            <span className="flex items-baseline gap-2.5 min-w-0">
                               <span
-                                className={`grid h-5 w-5 shrink-0 place-items-center rounded font-mono text-hb-xs font-bold ${
-                                  open
-                                    ? "bg-hb-ink text-white"
-                                    : "bg-hb-canvas text-hb-text-muted border border-hb-border"
-                                }`}
+                                className="shrink-0 text-hb-sm font-semibold text-hb-brand-text"
                                 aria-hidden="true"
                               >
                                 Q
                               </span>
-                              <span className="text-hb-xs sm:text-hb-sm font-bold text-hb-ink leading-snug break-keep">
+                              <span className="text-hb-xs sm:text-hb-sm font-medium text-hb-ink leading-snug break-keep">
                                 {item.q}
                               </span>
                             </span>
@@ -372,7 +368,7 @@ export function HomeLocationInquirySection({
                             className="hb-faq-panel"
                           >
                             <div className="hb-faq-panel-inner">
-                              <p className="pb-3.5 pl-7 pr-2 text-hb-xs sm:text-hb-sm leading-relaxed text-hb-text-secondary break-keep">
+                              <p className="pb-3.5 pl-6 pr-2 text-hb-xs sm:text-hb-sm leading-relaxed text-hb-text-secondary break-keep">
                                 {item.a.includes(STORE.tel)
                                   ? item.a.split(STORE.tel).map((part, pIdx, arr) => (
                                       <React.Fragment key={pIdx}>
@@ -380,7 +376,7 @@ export function HomeLocationInquirySection({
                                         {pIdx < arr.length - 1 && (
                                           <a
                                             href={telHref(STORE.tel)}
-                                            className="font-bold text-hb-brand-text hover:underline tabular-nums"
+                                            className="font-semibold text-hb-brand-text hover:underline tabular-nums"
                                           >
                                             {STORE.tel}
                                           </a>
@@ -399,7 +395,7 @@ export function HomeLocationInquirySection({
                 <div className="px-4 sm:px-5">
                   {recent.length === 0 ? (
                     <div className="py-6 text-hb-xs text-hb-text-secondary space-y-1.5">
-                      <p className="font-bold text-hb-ink">
+                      <p className="font-semibold text-hb-ink">
                         비밀번호로 보호되는 1:1 비공개 견적 게시판입니다.
                       </p>
                       <p className="text-hb-text-secondary leading-relaxed break-keep">
@@ -408,7 +404,7 @@ export function HomeLocationInquirySection({
                     </div>
                   ) : (
                     <>
-                      <ul className="divide-y divide-hb-border">
+                      <ul className="divide-y divide-hb-border/80">
                         {(showAllRecent
                           ? recent
                           : recent.slice(0, INITIAL_RECENT_COUNT)
@@ -440,7 +436,7 @@ export function HomeLocationInquirySection({
                             >
                               <div className="flex min-w-0 flex-1 items-center gap-1.5">
                                 <span
-                                  className={`shrink-0 text-hb-xs font-bold whitespace-nowrap ${typeTextClass}`}
+                                  className={`shrink-0 text-hb-xs font-medium whitespace-nowrap ${typeTextClass}`}
                                 >
                                   {getInquiryTypeLabel(r.inquiry_type)}
                                 </span>
@@ -450,16 +446,16 @@ export function HomeLocationInquirySection({
                                 >
                                   ·
                                 </span>
-                                <span className="min-w-0 flex-1 truncate text-hb-xs sm:text-hb-sm font-semibold text-hb-ink">
+                                <span className="min-w-0 flex-1 truncate text-hb-xs sm:text-hb-sm font-medium text-hb-ink">
                                   {cleanCategory || "상담 문의"}
                                 </span>
                               </div>
                               <div className="flex shrink-0 items-center gap-1.5 text-hb-xs">
-                                <span className="text-hb-text-secondary font-medium">
+                                <span className="text-hb-text-secondary">
                                   {r.masked_name || maskName(r.name)}
                                 </span>
                                 {relDate && (
-                                  <span className="hidden sm:inline font-mono text-hb-xs text-hb-text-muted tabular-nums">
+                                  <span className="hidden sm:inline text-hb-xs text-hb-text-muted tabular-nums">
                                     {relDate}
                                   </span>
                                 )}
@@ -470,7 +466,7 @@ export function HomeLocationInquirySection({
                                   ·
                                 </span>
                                 <span
-                                  className={`text-hb-xs font-bold whitespace-nowrap ${
+                                  className={`text-hb-xs font-medium whitespace-nowrap ${
                                     isDone
                                       ? "text-hb-trust"
                                       : "text-hb-brand-text"
@@ -485,8 +481,8 @@ export function HomeLocationInquirySection({
                       </ul>
 
                       {recent.length < 3 && (
-                        <div className="my-3 rounded-lg border border-hb-border bg-hb-canvas/80 p-3.5 text-hb-xs text-hb-text-secondary space-y-1.5">
-                          <p className="font-bold text-hb-ink">
+                        <div className="my-3 rounded-xl bg-hb-canvas/80 p-3.5 text-hb-xs text-hb-text-secondary space-y-1.5">
+                          <p className="font-semibold text-hb-ink">
                             비밀번호로 보호되는 1:1 비공개 상담
                           </p>
                           <p className="leading-relaxed break-keep">
@@ -500,7 +496,7 @@ export function HomeLocationInquirySection({
                           <button
                             type="button"
                             onClick={() => setShowAllRecent((v) => !v)}
-                            className="inline-flex min-h-[32px] items-center gap-1 rounded px-2 text-hb-xs font-bold text-hb-text-secondary hover:text-hb-ink cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
+                            className="inline-flex min-h-[32px] items-center gap-1 rounded-lg px-2 text-hb-xs font-medium text-hb-text-secondary hover:text-hb-ink cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-navy [touch-action:manipulation]"
                           >
                             <span>
                               {showAllRecent
@@ -523,19 +519,19 @@ export function HomeLocationInquirySection({
               </div>
 
               {/* 하단 즉시 견적 접수 영역 */}
-              <div className="mt-2 border-t border-hb-border bg-hb-canvas px-4 py-3.5 sm:px-5 space-y-2.5">
+              <div className="mt-2 border-t border-hb-border/80 bg-hb-canvas/70 px-4 py-3.5 sm:px-5 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-hb-xs text-hb-text-secondary">
-                  <span className="font-mono font-semibold tabular-nums">
+                  <span className="font-medium text-hb-ink tabular-nums">
                     {STORE.tel} · {STORE.mobile}
                   </span>
-                  <span className="font-semibold text-hb-trust">
+                  <span className="font-medium text-hb-trust">
                     비공개 비밀글 · 사진 첨부 가능
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => onOpenInquiry("구매 문의")}
-                  className="hb-btn-accent w-full min-h-[42px] h-10 rounded-full px-4 text-hb-xs sm:text-hb-sm font-bold cursor-pointer active:scale-[0.96] [touch-action:manipulation]"
+                  className="hb-btn-accent w-full min-h-[42px] h-10 rounded-lg px-4 text-hb-xs sm:text-hb-sm font-semibold cursor-pointer active:scale-[0.98] [touch-action:manipulation]"
                 >
                   <Icon d={ICON.pen} className="w-3.5 h-3.5" />
                   <span>1:1 문의 남기기</span>

@@ -82,36 +82,41 @@ export default function PurchasePage() {
   };
 
   return (
-    <div className="min-h-screen bg-hb-canvas font-sans text-hb-ink flex flex-col">
+    <div className="min-h-screen bg-white font-sans text-hb-ink flex flex-col">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqJsonLd) }}
       />
       <SiteHeader />
 
-      {/* 상단 슬림 마스트헤드 */}
-      <section className="bg-white border-b border-hb-border">
-        <div className="hb-container py-5 sm:py-6">
+      {/* 상단 에디토리얼 마스트헤드 (/quote·/inquiry·/guide와 톤 통일) */}
+      <section className="bg-hb-canvas border-b border-hb-border pt-7 pb-7 sm:pt-10 sm:pb-9">
+        <div className="hb-container">
           <nav
             aria-label="페이지 경로"
-            className="flex items-center gap-1.5 text-hb-xs font-medium text-hb-text-muted mb-2.5"
+            className="flex items-center gap-1.5 text-hb-xs text-hb-text-muted mb-3"
           >
             <Link
               href="/"
-              className="hover:text-hb-ink transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+              className="hover:text-hb-ink transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
             >
               홈
             </Link>
-            <Icon d={ICON.right} className="w-3.5 h-3.5 text-hb-border-strong" />
-            <span className="font-bold text-hb-ink">가전 매입</span>
+            <span aria-hidden="true">/</span>
+            <span
+              className="font-medium text-hb-text-secondary"
+              aria-current="page"
+            >
+              가전 매입
+            </span>
           </nav>
 
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3">
-            <div className="space-y-1 max-w-2xl">
+            <div className="space-y-1.5 max-w-2xl">
               <span className="hb-eyebrow text-hb-brand-text">
                 대전 · 세종 · 충청권 방문 매입
               </span>
-              <h1 className="text-hb-2xl sm:text-hb-3xl font-bold tracking-[-0.03em] leading-[1.2] text-hb-ink break-keep [text-wrap:balance]">
+              <h1 className="text-hb-2xl sm:text-hb-3xl font-semibold tracking-[-0.03em] leading-[1.2] text-hb-ink break-keep [text-wrap:balance]">
                 중고 가전 · 업소용 기기 방문 매입
               </h1>
               <p className="text-hb-sm sm:text-hb-base text-hb-text-secondary leading-relaxed break-keep">
@@ -123,7 +128,7 @@ export default function PurchasePage() {
               href="/guide/appliance-buyback-no-deduction-guide"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-hb-xs sm:text-hb-sm font-semibold text-hb-brand-text hover:text-hb-ink transition-colors whitespace-nowrap shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+              className="inline-flex items-center gap-1 text-hb-xs sm:text-hb-sm font-medium text-hb-brand-text hover:text-hb-ink transition-colors whitespace-nowrap shrink-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
             >
               <span>감가 없이 잘 받는 촬영 요령</span>
               <Icon d={ICON.right} className="w-3.5 h-3.5" />
@@ -133,7 +138,7 @@ export default function PurchasePage() {
           {/* 경량 3단계 진행 절차 */}
           <ol
             aria-label="방문 매입 진행 절차"
-            className="mt-4 pt-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-0 sm:divide-x divide-hb-border border-t border-hb-border"
+            className="mt-5 pt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-0 sm:divide-x divide-hb-border border-t border-hb-border"
           >
             {BUYBACK_STEPS.map((item, idx) => (
               <li
@@ -146,11 +151,11 @@ export default function PurchasePage() {
                     : "sm:pl-5 min-w-0 flex items-baseline gap-2.5"
                 }
               >
-                <span className="font-mono text-hb-xs font-bold text-hb-brand-text tabular-nums shrink-0">
+                <span className="text-hb-xs font-semibold text-hb-brand-text tabular-nums shrink-0">
                   {item.num}
                 </span>
                 <div className="min-w-0 flex flex-wrap items-baseline gap-x-2">
-                  <strong className="text-hb-sm font-bold text-hb-ink whitespace-nowrap">
+                  <strong className="text-hb-sm font-semibold text-hb-ink whitespace-nowrap">
                     {item.title}
                   </strong>
                   <span className="text-hb-xs text-hb-text-muted break-keep">
@@ -166,220 +171,233 @@ export default function PurchasePage() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="hb-container py-6 sm:py-8 flex-1 space-y-6 sm:space-y-8 focus:outline-none"
+        className="flex-1 focus:outline-none"
       >
-        {/* 1순위: 온라인 매입 신청 폼 + 바로 문의 사이드바 */}
-        <div className="grid gap-6 lg:gap-7 lg:grid-cols-12 items-start">
-          {/* 좌측 8컬럼: 통합 매입 신청 폼 */}
-          <section
-            id="purchase-form"
-            aria-labelledby="purchase-form-heading"
-            className="scroll-mt-24 rounded-md border border-hb-border bg-white p-5 sm:p-7 lg:col-span-8"
-          >
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-hb-border">
-              <h2
-                id="purchase-form-heading"
-                className="text-hb-base sm:text-hb-lg font-bold text-hb-ink"
+        {/* 1순위: 온라인 매입 신청 폼 + 바로 문의 사이드바 (Surface A: Pure White) */}
+        <section className="bg-white border-b border-hb-border py-8 sm:py-12">
+          <div className="hb-container">
+            <div className="grid gap-6 lg:gap-8 lg:grid-cols-12 items-start">
+              {/* 좌측 8컬럼: 통합 매입 신청 폼 */}
+              <div
+                id="purchase-form"
+                aria-labelledby="purchase-form-heading"
+                className="scroll-mt-24 hb-card-elevated rounded-2xl bg-white p-5 sm:p-8 lg:col-span-8"
               >
-                매입 견적 신청
-              </h2>
-              <span className="text-hb-xs font-semibold text-hb-trust">
-                비밀글 자동 보호
-              </span>
-            </div>
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-hb-border">
+                  <h2
+                    id="purchase-form-heading"
+                    className="text-hb-base sm:text-hb-lg font-semibold text-hb-ink"
+                  >
+                    매입 견적 신청
+                  </h2>
+                  <span className="text-hb-xs font-medium text-hb-trust">
+                    비밀글 자동 보호
+                  </span>
+                </div>
 
-            <V2InquirySectionWithWizard
-              defaultType="내 물건 팔기"
-              fixedType="내 물건 팔기"
-              hideTypeSelector={true}
-              variant="embedded"
-            />
-          </section>
+                <V2InquirySectionWithWizard
+                  defaultType="내 물건 팔기"
+                  fixedType="내 물건 팔기"
+                  hideTypeSelector={true}
+                  variant="embedded"
+                />
+              </div>
 
-          {/* 우측 4컬럼: 카톡·전화 바로 문의 + 공식 매입 안내문 */}
-          <aside className="space-y-5 lg:col-span-4 lg:sticky lg:top-20">
-            <div className="rounded-md border border-hb-border bg-white p-5 sm:p-6">
-              <h2 className="text-hb-base sm:text-hb-lg font-bold text-hb-ink break-keep">
-                카톡 · 전화로 바로 문의하기
-              </h2>
-              <p className="mt-1.5 text-hb-sm text-hb-text-muted leading-relaxed break-keep">
-                입력이 번거롭거나 품목이 많다면 카톡으로 사진만 보내주셔도 됩니다.
-              </p>
+              {/* 우측 4컬럼: 카톡·전화 바로 문의 + 공식 매입 안내문 */}
+              <aside className="space-y-5 lg:col-span-4 lg:sticky lg:top-20">
+                <div className="hb-card-elevated rounded-2xl bg-white p-5 sm:p-6">
+                  <h2 className="text-hb-base sm:text-hb-lg font-semibold text-hb-ink break-keep">
+                    카톡 · 전화로 바로 문의하기
+                  </h2>
+                  <p className="mt-1.5 text-hb-sm text-hb-text-muted leading-relaxed break-keep">
+                    입력이 번거롭거나 품목이 많다면 카톡으로 사진만 보내주셔도 됩니다.
+                  </p>
 
-              <dl className="mt-4 border-y border-hb-border divide-y divide-hb-border text-hb-xs sm:text-hb-sm">
-                <div className="flex items-center justify-between py-2.5">
-                  <dt className="font-medium text-hb-text-muted">대표전화</dt>
-                  <dd>
+                  <dl className="mt-4 border-y border-hb-border divide-y divide-hb-border text-hb-xs sm:text-hb-sm">
+                    <div className="flex items-center justify-between py-2.5">
+                      <dt className="font-medium text-hb-text-muted">대표전화</dt>
+                      <dd>
+                        <a
+                          href={telHref(STORE.tel)}
+                          className="font-semibold text-hb-ink hover:text-hb-brand-text transition-colors tabular-nums rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                        >
+                          {STORE.tel}
+                        </a>
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between py-2.5">
+                      <dt className="font-medium text-hb-text-muted">매입 직통</dt>
+                      <dd>
+                        <a
+                          href={telHref(STORE.mobile)}
+                          className="font-semibold text-hb-brand-text hover:underline tabular-nums rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                        >
+                          {STORE.mobile}
+                        </a>
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between py-2.5">
+                      <dt className="font-medium text-hb-text-muted">영업시간</dt>
+                      <dd className="font-medium text-hb-text-secondary tabular-nums">
+                        {STORE.hours}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  <div className="mt-4 space-y-2.5">
+                    <a
+                      href={STORE.kakaoChat}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hb-btn-kakao h-11 w-full px-4 text-hb-sm whitespace-nowrap"
+                    >
+                      <Icon d={ICON.chat} className="h-4 w-4 shrink-0" />
+                      <span>카톡으로 사진 보내기</span>
+                    </a>
                     <a
                       href={telHref(STORE.tel)}
-                      className="font-mono font-bold text-hb-ink hover:text-hb-brand-text transition-colors tabular-nums rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                      className="hb-btn-outline h-11 w-full px-4 text-hb-sm whitespace-nowrap tabular-nums"
                     >
-                      {STORE.tel}
+                      <Icon d={ICON.phone} className="h-4 w-4 text-hb-brand-text shrink-0" />
+                      <span>전화 상담 ({STORE.tel})</span>
                     </a>
-                  </dd>
+                  </div>
                 </div>
-                <div className="flex items-center justify-between py-2.5">
-                  <dt className="font-medium text-hb-text-muted">매입 직통</dt>
-                  <dd>
-                    <a
-                      href={telHref(STORE.mobile)}
-                      className="font-mono font-bold text-hb-brand-text hover:underline tabular-nums rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
-                    >
-                      {STORE.mobile}
-                    </a>
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between py-2.5">
-                  <dt className="font-medium text-hb-text-muted">영업시간</dt>
-                  <dd className="font-medium text-hb-text-secondary tabular-nums">
-                    {STORE.hours}
-                  </dd>
-                </div>
-              </dl>
 
-              <div className="mt-4 space-y-2">
-                <a
-                  href={STORE.kakaoChat}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hb-btn-kakao h-11 w-full px-4 text-hb-sm whitespace-nowrap"
-                >
-                  <Icon d={ICON.chat} className="h-4 w-4 shrink-0" />
-                  <span>카톡으로 사진 보내기</span>
-                </a>
-                <a
-                  href={telHref(STORE.tel)}
-                  className="hb-btn-outline h-11 w-full px-4 text-hb-sm whitespace-nowrap tabular-nums"
-                >
-                  <Icon d={ICON.phone} className="h-4 w-4 text-hb-brand-text shrink-0" />
-                  <span>전화 상담 ({STORE.tel})</span>
-                </a>
-              </div>
-            </div>
-
-            <PurchaseGuideLightbox />
-          </aside>
-        </div>
-
-        {/* 2순위: 매입 가능 / 어려운 경우 비주얼 비교 */}
-        <section
-          aria-label="매입 가능 및 제외 기준"
-          className="overflow-hidden rounded-md border border-hb-border bg-white grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-hb-border"
-        >
-          <div className="flex flex-col">
-            <div className="relative aspect-[16/9] w-full overflow-hidden bg-hb-warm border-b border-hb-border">
-              <Image
-                src="/images/purchase/eligible-appliances.jpg"
-                alt="깨끗하게 관리된 최신형 냉장고, 드럼세탁기, 스탠드 에어컨"
-                fill
-                sizes="(max-width: 768px) 100vw, 50vw"
-                referrerPolicy="no-referrer"
-                className="object-cover"
-              />
-            </div>
-            <div className="p-5 sm:p-7 flex-1">
-              <div className="flex items-baseline justify-between gap-2 pb-3 border-b border-hb-border">
-                <h2 className="text-hb-base sm:text-hb-lg font-bold text-hb-ink">
-                  매입 가능한 가전
-                </h2>
-                <span className="text-hb-xs font-semibold text-hb-trust shrink-0">
-                  우선 매입
-                </span>
-              </div>
-              <ul className="mt-1 divide-y divide-hb-border text-hb-sm text-hb-text-secondary leading-relaxed">
-                {SELL_ELIGIBLE_CRITERIA.map((line, idx) => (
-                  <li
-                    key={line}
-                    className="flex items-baseline gap-3 py-3 first:pt-3.5 last:pb-0 break-keep"
-                  >
-                    <span className="font-mono text-hb-xs font-semibold text-hb-trust tabular-nums shrink-0">
-                      0{idx + 1}
-                    </span>
-                    <span>{line}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          <div className="flex flex-col">
-            <div className="relative aspect-[16/9] w-full overflow-hidden bg-hb-warm border-b border-hb-border">
-              <Image
-                src="/images/purchase/excluded-appliances.jpg"
-                alt="부식되고 외관이 파손된 노후 냉장고와 세탁기"
-                fill
-                sizes="(max-width: 768px) 100vw, 50vw"
-                referrerPolicy="no-referrer"
-                className="object-cover"
-              />
-            </div>
-            <div className="p-5 sm:p-7 flex-1">
-              <div className="flex items-baseline justify-between gap-2 pb-3 border-b border-hb-border">
-                <h2 className="text-hb-base sm:text-hb-lg font-bold text-hb-ink">
-                  매입이 어려운 경우
-                </h2>
-                <span className="text-hb-xs font-semibold text-hb-brand-text shrink-0">
-                  제외 · 협의
-                </span>
-              </div>
-              <ul className="mt-1 divide-y divide-hb-border text-hb-sm text-hb-text-secondary leading-relaxed">
-                {SELL_EXCLUDED_CRITERIA.map((line, idx) => (
-                  <li
-                    key={line}
-                    className="flex items-baseline gap-3 py-3 first:pt-3.5 last:pb-0 break-keep"
-                  >
-                    <span className="font-mono text-hb-xs font-semibold text-hb-text-muted tabular-nums shrink-0">
-                      0{idx + 1}
-                    </span>
-                    <span>{line}</span>
-                  </li>
-                ))}
-              </ul>
+                <PurchaseGuideLightbox />
+              </aside>
             </div>
           </div>
         </section>
 
-        {/* 3순위: 자주 묻는 질문 (비주얼 가이드 3열) */}
+        {/* 2순위: 매입 가능 / 어려운 경우 비주얼 비교 (Surface B: Warm Canvas) */}
         <section
-          aria-labelledby="purchase-faq-title"
-          className="rounded-md border border-hb-border bg-white p-5 sm:p-7"
+          aria-label="매입 가능 및 제외 기준"
+          className="bg-hb-canvas border-b border-hb-border py-12 sm:py-16"
         >
-          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-4 border-b border-hb-border">
-            <h2
-              id="purchase-faq-title"
-              className="text-hb-lg sm:text-hb-xl font-bold text-hb-ink"
-            >
-              자주 묻는 질문
-            </h2>
-            <span className="text-hb-xs font-medium text-hb-text-muted">
-              대전 · 세종 · 계룡 · 공주 · 논산 · 옥천 · 청주 출장 수거
-            </span>
-          </div>
-
-          <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-6">
-            {BUYBACK_FAQS.map((item, idx) => (
-              <article key={item.q} className="flex flex-col">
-                <div className="relative aspect-[16/9] w-full overflow-hidden rounded-md border border-hb-border bg-hb-warm">
+          <div className="hb-container">
+            <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-hb-border">
+              <div className="flex flex-col pb-10 md:pb-0 md:pr-10">
+                <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-hb-surface-muted">
                   <Image
-                    src={item.image}
-                    alt={item.imageAlt}
+                    src="/images/purchase/eligible-appliances.jpg"
+                    alt="깨끗하게 관리된 최신형 냉장고, 드럼세탁기, 스탠드 에어컨"
                     fill
-                    sizes="(max-width: 768px) 100vw, 33vw"
+                    sizes="(max-width: 768px) 100vw, 50vw"
                     referrerPolicy="no-referrer"
                     className="object-cover"
                   />
                 </div>
-                <span className="mt-3.5 block font-mono text-hb-xs font-bold text-hb-brand-text tabular-nums">
-                  Q{idx + 1}
-                </span>
-                <h3 className="mt-1 text-hb-sm font-bold text-hb-ink break-keep leading-snug">
-                  {item.q}
-                </h3>
-                <p className="mt-1.5 text-hb-xs sm:text-hb-sm text-hb-text-secondary leading-relaxed break-keep">
-                  {item.a}
-                </p>
-              </article>
-            ))}
+                <div className="mt-5 flex-1">
+                  <div className="flex items-baseline justify-between gap-2 pb-3 border-b border-hb-border">
+                    <h2 className="text-hb-base sm:text-hb-lg font-semibold text-hb-ink">
+                      매입 가능한 가전
+                    </h2>
+                    <span className="text-hb-xs font-medium text-hb-trust shrink-0">
+                      우선 매입
+                    </span>
+                  </div>
+                  <ul className="divide-y divide-hb-border text-hb-sm text-hb-text-secondary leading-relaxed">
+                    {SELL_ELIGIBLE_CRITERIA.map((line, idx) => (
+                      <li
+                        key={line}
+                        className="flex items-baseline gap-3 py-3.5 last:pb-0 break-keep"
+                      >
+                        <span className="text-hb-xs font-medium text-hb-trust tabular-nums shrink-0">
+                          0{idx + 1}
+                        </span>
+                        <span>{line}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <div className="flex flex-col pt-10 md:pt-0 md:pl-10">
+                <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-hb-surface-muted">
+                  <Image
+                    src="/images/purchase/excluded-appliances.jpg"
+                    alt="부식되고 외관이 파손된 노후 냉장고와 세탁기"
+                    fill
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    referrerPolicy="no-referrer"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="mt-5 flex-1">
+                  <div className="flex items-baseline justify-between gap-2 pb-3 border-b border-hb-border">
+                    <h2 className="text-hb-base sm:text-hb-lg font-semibold text-hb-ink">
+                      매입이 어려운 경우
+                    </h2>
+                    <span className="text-hb-xs font-medium text-hb-brand-text shrink-0">
+                      제외 · 협의
+                    </span>
+                  </div>
+                  <ul className="divide-y divide-hb-border text-hb-sm text-hb-text-secondary leading-relaxed">
+                    {SELL_EXCLUDED_CRITERIA.map((line, idx) => (
+                      <li
+                        key={line}
+                        className="flex items-baseline gap-3 py-3.5 last:pb-0 break-keep"
+                      >
+                        <span className="text-hb-xs font-medium text-hb-text-muted tabular-nums shrink-0">
+                          0{idx + 1}
+                        </span>
+                        <span>{line}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 3순위: 자주 묻는 질문 (Surface A: Pure White, 플랫 에디토리얼 3열) */}
+        <section
+          aria-labelledby="purchase-faq-title"
+          className="bg-white py-12 sm:py-16 pb-16 sm:pb-24"
+        >
+          <div className="hb-container">
+            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-4 border-b border-hb-border">
+              <h2
+                id="purchase-faq-title"
+                className="text-hb-lg sm:text-hb-xl font-semibold text-hb-ink"
+              >
+                자주 묻는 질문
+              </h2>
+              <span className="text-hb-xs font-medium text-hb-text-muted">
+                대전 · 세종 · 계룡 · 공주 · 논산 · 옥천 · 청주 출장 수거
+              </span>
+            </div>
+
+            <div className="mt-6 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 divide-hb-border md:gap-8">
+              {BUYBACK_FAQS.map((item, idx) => (
+                <article
+                  key={item.q}
+                  className="flex flex-col py-6 first:pt-0 last:pb-0 md:py-0"
+                >
+                  <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-hb-canvas">
+                    <Image
+                      src={item.image}
+                      alt={item.imageAlt}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      referrerPolicy="no-referrer"
+                      className="object-cover"
+                    />
+                  </div>
+                  <span className="mt-4 block text-hb-xs font-semibold text-hb-brand-text tabular-nums">
+                    Q{idx + 1}
+                  </span>
+                  <h3 className="mt-1 text-hb-sm sm:text-hb-base font-semibold text-hb-ink break-keep leading-snug">
+                    {item.q}
+                  </h3>
+                  <p className="mt-1.5 text-hb-xs sm:text-hb-sm text-hb-text-secondary leading-relaxed break-keep">
+                    {item.a}
+                  </p>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
       </main>

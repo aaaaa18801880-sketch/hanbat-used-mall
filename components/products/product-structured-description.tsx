@@ -19,16 +19,16 @@ interface ProductStructuredDescriptionProps {
 const BOILERPLATE_SLOP_RE =
   /(?:최대\s*8개월|최대\s*4개월|무상\s*보증|무상\s*A\/S|출고\s*확인\s*기준|1:1\s*정품\s*세트|실외기\s*세트\s*구성\s*여부)/i;
 
-function formatCompactFeaturePill(item: SpecMatrixItem): string {
+function formatCompactFeatureItem(item: SpecMatrixItem): string {
   const val = item.value.trim();
   if (!val || val === "O" || val === "○" || val === "예") {
     return item.label;
   }
   const parenMatch = val.match(/^O\s*\(([^)]+)\)$/);
   if (parenMatch?.[1]) {
-    return `${item.label} · ${parenMatch[1].trim()}`;
+    return `${item.label} (${parenMatch[1].trim()})`;
   }
-  return `${item.label} · ${val}`;
+  return `${item.label} ${val}`;
 }
 
 /**
@@ -87,23 +87,30 @@ export function ProductStructuredDescription({
       <section aria-label="제품 주요 제원" className={`pt-2 ${className}`.trim()}>
         <div className="divide-y divide-hb-border">
           {sections.map((section) => (
-            <div key={section.id} className="py-4 space-y-3">
-              <h3 className="text-hb-xs font-bold text-hb-text-muted">
+            <div key={section.id} className="py-4 space-y-2.5">
+              <h3 className="text-hb-xs font-semibold text-hb-text-muted">
                 {section.title}
               </h3>
               {section.id === "features" ? (
-                <div className="flex flex-wrap gap-1.5">
+                <p className="text-hb-xs sm:text-hb-sm leading-relaxed text-hb-ink break-keep">
                   {section.items.map((item, idx) => (
-                    <span
-                      key={`${section.id}-${item.label}-${idx}`}
-                      className="inline-flex items-center rounded-full border border-hb-border bg-hb-canvas px-3 py-1 text-hb-xs font-semibold text-hb-ink"
-                    >
-                      {formatCompactFeaturePill(item)}
-                    </span>
+                    <React.Fragment key={`${section.id}-${item.label}-${idx}`}>
+                      {idx > 0 && (
+                        <span
+                          aria-hidden="true"
+                          className="mx-1.5 text-hb-border-strong"
+                        >
+                          ·
+                        </span>
+                      )}
+                      <span className="font-medium">
+                        {formatCompactFeatureItem(item)}
+                      </span>
+                    </React.Fragment>
                   ))}
-                </div>
+                </p>
               ) : (
-                <dl className="divide-y divide-hb-border border-y border-hb-border">
+                <dl className="divide-y divide-hb-border border-t border-hb-border">
                   {section.items.map((item, idx) => (
                     <div
                       key={`${section.id}-${item.label}-${idx}`}

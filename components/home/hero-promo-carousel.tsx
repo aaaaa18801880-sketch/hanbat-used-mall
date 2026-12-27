@@ -14,6 +14,7 @@ import {
   clampBannerDragOffset,
   getWrappedBannerIndex,
   resolveBannerSwipeDelta,
+  splitHeroHighlight,
   type HeroBannerSlide,
 } from "../../lib/hero-banners";
 import { Icon, ICON } from "../../lib/icons";
@@ -177,6 +178,10 @@ export function HeroPromoCarousel({
   const activeIndex = controlledIndex ?? uncontrolledIndex;
   const activeSlide = HERO_BANNER_SLIDES[activeIndex] ?? HERO_BANNER_SLIDES[0];
   const scrims = getSlideScrims(activeSlide.theme);
+  const subtitleParts = splitHeroHighlight(
+    activeSlide.subtitle,
+    activeSlide.subtitleHighlight
+  );
 
   const isDocumentHidden = useSyncExternalStore(
     subscribeDocumentVisibility,
@@ -527,20 +532,27 @@ export function HeroPromoCarousel({
                   : "transition-[opacity,transform] duration-300 ease-out"
               }`}
             >
-              <div
-                key={`headline-${activeSlide.id}`}
-                className="hb-hero-enter"
-              >
+              <div key={`headline-${activeSlide.id}`}>
                 <h1 id="hero-title" className="hb-banner-h1">
-                  <span className="block sm:whitespace-nowrap">
+                  <span className="hb-banner-h1-lead hb-hero-enter block sm:whitespace-nowrap">
                     {activeSlide.headlineTop}
                   </span>
-                  <span className="hb-banner-h1-accent block mt-1 sm:whitespace-nowrap">
+                  <span className="hb-banner-h1-accent hb-hero-enter-2 block mt-1 sm:mt-1.5 sm:whitespace-nowrap">
                     {activeSlide.headlineBottom.replace(/ · /g, "\u00A0· ")}
                   </span>
                 </h1>
-                <p className="hb-banner-subtitle mt-3 sm:mt-4 max-w-[40ch]">
-                  {activeSlide.subtitle}
+                <p className="hb-banner-subtitle hb-hero-enter-3 mt-3.5 sm:mt-4 max-w-[38ch]">
+                  {subtitleParts ? (
+                    <>
+                      {subtitleParts.before}
+                      <strong className="hb-banner-subtitle-accent">
+                        {subtitleParts.match}
+                      </strong>
+                      {subtitleParts.after}
+                    </>
+                  ) : (
+                    activeSlide.subtitle
+                  )}
                 </p>
               </div>
 
@@ -563,7 +575,7 @@ export function HeroPromoCarousel({
                         }
                       )
                     }
-                    className="hb-banner-cta group/cta inline-flex min-h-[44px] sm:min-h-[50px] items-center gap-3 rounded-full pl-5 pr-2.5 sm:pl-6 sm:pr-3 py-1.5 text-hb-sm sm:text-hb-base font-semibold tracking-[-0.015em] shadow-floating transition-[background-color,color,border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
+                    className="hb-banner-cta group/cta inline-flex min-h-[44px] sm:min-h-[50px] items-center gap-3 rounded-full pl-5 pr-2.5 sm:pl-6 sm:pr-3 py-1.5 text-hb-sm sm:text-hb-base font-bold tracking-[-0.015em] shadow-floating transition-[background-color,color,border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
                   >
                     <span>{activeSlide.ctaLabel}</span>
                     <span
@@ -586,7 +598,7 @@ export function HeroPromoCarousel({
                       });
                       onOpenVisitModal();
                     }}
-                    className="hb-banner-cta group/cta inline-flex min-h-[44px] sm:min-h-[50px] items-center gap-3 rounded-full pl-5 pr-2.5 sm:pl-6 sm:pr-3 py-1.5 text-hb-sm sm:text-hb-base font-semibold tracking-[-0.015em] shadow-floating transition-[background-color,color,border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
+                    className="hb-banner-cta group/cta inline-flex min-h-[44px] sm:min-h-[50px] items-center gap-3 rounded-full pl-5 pr-2.5 sm:pl-6 sm:pr-3 py-1.5 text-hb-sm sm:text-hb-base font-bold tracking-[-0.015em] shadow-floating transition-[background-color,color,border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
                   >
                     <span>{activeSlide.ctaLabel}</span>
                     <span
@@ -667,7 +679,7 @@ export function HeroPromoCarousel({
 
                 {/* 우측 컨트롤 */}
                 <div className="pointer-events-auto inline-flex items-center gap-1.5 sm:gap-2 shrink-0">
-                  <span className="hb-banner-nav-counter font-mono text-hb-xs font-semibold tracking-[-0.01em] tabular-nums select-none mr-1">
+                  <span className="hb-banner-nav-counter text-hb-xs font-medium tracking-[-0.01em] tabular-nums select-none mr-1">
                     {String(activeIndex + 1).padStart(2, "0")}
                     <span className="hb-banner-nav-counter-muted">
                       {" "}
@@ -681,7 +693,7 @@ export function HeroPromoCarousel({
                     aria-label={
                       isPaused ? "배너 자동 재생" : "배너 자동 재생 일시정지"
                     }
-                    className="hb-banner-nav-ghost h-8 px-3 rounded-full border border-current/25 text-hb-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                    className="hb-banner-nav-ghost h-8 px-3 rounded-full border hb-banner-divider text-hb-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                   >
                     {isPaused ? "재생" : "정지"}
                   </button>
@@ -690,7 +702,7 @@ export function HeroPromoCarousel({
                     type="button"
                     onClick={() => goStep(-1)}
                     aria-label="이전 배너 보기"
-                    className="hb-banner-nav-ghost grid h-8 w-8 place-items-center rounded-full border border-current/25 transition-colors cursor-pointer active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                    className="hb-banner-nav-ghost grid h-8 w-8 place-items-center rounded-full border hb-banner-divider transition-colors cursor-pointer active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                   >
                     <Icon
                       d={ICON.arrow}
@@ -702,7 +714,7 @@ export function HeroPromoCarousel({
                     type="button"
                     onClick={() => goStep(1)}
                     aria-label="다음 배너 보기"
-                    className="hb-banner-nav-ghost grid h-8 w-8 place-items-center rounded-full border border-current/25 transition-colors cursor-pointer active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                    className="hb-banner-nav-ghost grid h-8 w-8 place-items-center rounded-full border hb-banner-divider transition-colors cursor-pointer active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                   >
                     <Icon
                       d={ICON.arrow}

@@ -14,7 +14,7 @@ import {
   splitTextWithLinks,
   type InquiryBasketProductItem,
 } from "../../lib/site/structured-inquiry";
-import { SafeImg } from "../../lib/ui";
+import { Modal, SafeImg } from "../../lib/ui";
 
 export const INQUIRY_REPLY_TEMPLATES = [
   {
@@ -261,17 +261,17 @@ async function buildBasketSheetPngBlob(
   const fontStack =
     '"Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 
-  // Background
-  ctx.fillStyle = "#FAF9F6";
+  // Background (DESIGN.md tokens)
+  ctx.fillStyle = "#f7f7f5";
   ctx.fillRect(0, 0, canvasW, canvasH);
 
   // Header bar
-  ctx.fillStyle = "#141A23";
+  ctx.fillStyle = "#17212d";
   ctx.fillRect(0, 0, canvasW, headerH);
-  ctx.fillStyle = "#FFFFFF";
-  ctx.font = `700 20px ${fontStack}`;
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `600 20px ${fontStack}`;
   ctx.fillText(summaryTitle, pad, 34);
-  ctx.fillStyle = "#CBD5E1";
+  ctx.fillStyle = "#cbd2d9";
   ctx.font = `500 13px ${fontStack}`;
   ctx.fillText(
     `${STORE.name} · 전화 ${STORE.tel} · ${STORE.url}`,
@@ -287,9 +287,9 @@ async function buildBasketSheetPngBlob(
 
     // Card surface
     drawRoundedRect(ctx, x, y, cardW, cardH, 12);
-    ctx.fillStyle = "#FFFFFF";
+    ctx.fillStyle = "#ffffff";
     ctx.fill();
-    ctx.strokeStyle = "#E5DFD3";
+    ctx.strokeStyle = "#e5e7eb";
     ctx.lineWidth = 1.25;
     ctx.stroke();
 
@@ -298,9 +298,9 @@ async function buildBasketSheetPngBlob(
     const thumbX = x + 15;
     const thumbY = y + 15;
     drawRoundedRect(ctx, thumbX, thumbY, thumbSize, thumbSize, 10);
-    ctx.fillStyle = "#F8F6F1";
+    ctx.fillStyle = "#f2f2ee";
     ctx.fill();
-    ctx.strokeStyle = "#ECE7DC";
+    ctx.strokeStyle = "#e5e7eb";
     ctx.lineWidth = 1;
     ctx.stroke();
 
@@ -322,7 +322,7 @@ async function buildBasketSheetPngBlob(
         img.close();
       }
     } else {
-      ctx.fillStyle = "#94A3B8";
+      ctx.fillStyle = "#64707d";
       ctx.font = `600 12px ${fontStack}`;
       ctx.textAlign = "center";
       ctx.fillText("이미지 없음", thumbX + thumbSize / 2, thumbY + thumbSize / 2 + 4);
@@ -331,10 +331,10 @@ async function buildBasketSheetPngBlob(
 
     // Number badge overlaid at top-left of thumb
     drawRoundedRect(ctx, thumbX + 6, thumbY + 6, 26, 22, 6);
-    ctx.fillStyle = "#141A23";
+    ctx.fillStyle = "#17212d";
     ctx.fill();
-    ctx.fillStyle = "#FFFFFF";
-    ctx.font = `700 12px ${fontStack}`;
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `600 12px ${fontStack}`;
     ctx.textAlign = "center";
     ctx.fillText(String(item.index), thumbX + 19, thumbY + 21);
     ctx.textAlign = "left";
@@ -348,25 +348,25 @@ async function buildBasketSheetPngBlob(
     const badgeY = y + 18;
     const badges: Array<{ text: string; bg: string; fg: string }> = [];
     if (item.category) {
-      badges.push({ text: item.category, bg: "#F4F1EA", fg: "#4B5260" });
+      badges.push({ text: item.category, bg: "#f2f2ee", fg: "#384454" });
     }
     if (item.quantity) {
       badges.push({
         text: `희망 ${item.quantity}`,
-        bg: "#FDF3EC",
-        fg: "#C84312",
+        bg: "#fdf4f0",
+        fg: "#c24112",
       });
     }
     if (preview?.status) {
       const isSold = preview.status === "판매완료";
       badges.push({
         text: preview.status,
-        bg: isSold ? "#F1F5F9" : "#ECFDF5",
-        fg: isSold ? "#64748B" : "#047857",
+        bg: isSold ? "#f7f7f5" : "#f0fdfa",
+        fg: isSold ? "#64707d" : "#0f766e",
       });
     }
 
-    ctx.font = `700 11px ${fontStack}`;
+    ctx.font = `600 11px ${fontStack}`;
     for (const b of badges) {
       const bw = ctx.measureText(b.text).width + 14;
       if (badgeX + bw > x + cardW - 14) break;
@@ -379,8 +379,8 @@ async function buildBasketSheetPngBlob(
     }
 
     // Title (up to 2 lines)
-    ctx.fillStyle = "#141A23";
-    ctx.font = `700 15px ${fontStack}`;
+    ctx.fillStyle = "#17212d";
+    ctx.font = `600 15px ${fontStack}`;
     const titleLines = wrapCanvasText(ctx, item.title, maxTextW, 2);
     titleLines.forEach((line, li) => {
       ctx.fillText(line, tx, y + 64 + li * 21);
@@ -389,7 +389,7 @@ async function buildBasketSheetPngBlob(
     // Model & Code
     const metaStartY = y + 64 + titleLines.length * 21 + 10;
     if (item.modelName) {
-      ctx.fillStyle = "#4B5260";
+      ctx.fillStyle = "#384454";
       ctx.font = `600 12px ${fontStack}`;
       const modelLines = wrapCanvasText(
         ctx,
@@ -404,7 +404,7 @@ async function buildBasketSheetPngBlob(
       .filter(Boolean)
       .join(" · ");
     if (codeText) {
-      ctx.fillStyle = "#64748B";
+      ctx.fillStyle = "#64707d";
       ctx.font = `500 11.5px ${fontStack}`;
       const bottomLines = wrapCanvasText(ctx, codeText, maxTextW, 1);
       ctx.fillText(
@@ -416,7 +416,7 @@ async function buildBasketSheetPngBlob(
   });
 
   // Footer note
-  ctx.fillStyle = "#64748B";
+  ctx.fillStyle = "#64707d";
   ctx.font = `500 12px ${fontStack}`;
   ctx.fillText(
     "실물 확인 및 설치·배송 상담은 전화 또는 카카오톡으로 편하게 문의해 주세요.",
@@ -532,7 +532,7 @@ function LinkifiedText({ text }: { text: string }) {
             href={seg.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-0.5 font-semibold text-[#C84312] underline decoration-[#C84312]/40 underline-offset-2 hover:text-[#A8360D] break-all"
+            className="inline-flex items-center gap-0.5 font-medium text-hb-brand-text underline decoration-hb-brand-text/40 underline-offset-2 hover:text-hb-orange-hover break-all"
           >
             <span>{seg.isInternalProduct ? "상품 상세 바로가기" : seg.value}</span>
             <ExternalArrowIcon className="h-3 w-3 shrink-0" />
@@ -551,7 +551,7 @@ function StructuredValueCell({ value }: { value: string }) {
         href={normalized.href}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1 rounded-md border border-[#F0D5C6] bg-[#FDF8F4] px-2 py-0.5 text-hb-xs font-bold text-[#C84312] hover:bg-[#C84312] hover:text-white transition-colors"
+        className="inline-flex items-center gap-1 rounded-lg border border-hb-orange-border bg-hb-orange-subtle px-2 py-0.5 text-hb-xs font-semibold text-hb-brand-text hover:bg-hb-brand hover:text-white transition-colors"
       >
         <span>{normalized.isInternalProduct ? "상품 상세 열기" : "링크 열기"}</span>
         <ExternalArrowIcon className="h-3 w-3 shrink-0" />
@@ -561,7 +561,7 @@ function StructuredValueCell({ value }: { value: string }) {
   return <LinkifiedText text={value} />;
 }
 
-function getStockBadgeStyle(status?: string | null): {
+function getStockStatusTone(status?: string | null): {
   label: string;
   className: string;
 } | null {
@@ -569,18 +569,18 @@ function getStockBadgeStyle(status?: string | null): {
   if (status === "판매완료") {
     return {
       label: "판매완료",
-      className: "bg-[#F4F1EA] text-[#64748B] border border-[#ECE7DC]",
+      className: "text-hb-text-muted",
     };
   }
   if (status === "예약중") {
     return {
       label: "예약중",
-      className: "bg-[#FEF7E6] text-[#9A6300] border border-[#F2DEB0]",
+      className: "text-hb-warning",
     };
   }
   return {
     label: status,
-    className: "bg-[#EEF7F1] text-[#17663D] border border-[#CBE7D5]",
+    className: "text-hb-trust",
   };
 }
 
@@ -612,8 +612,8 @@ function InquiryCustomerContentView({
       );
     }
     return (
-      <div className="rounded-xl bg-[#FAF9F6] p-4 text-hb-sm text-[#141A23] whitespace-pre-wrap leading-relaxed border border-[#ECE7DC]">
-        <span className="block text-hb-xs font-semibold text-[#64748B] mb-1.5">
+      <div className="rounded-2xl bg-hb-canvas p-4 text-hb-sm text-hb-ink whitespace-pre-wrap leading-relaxed border border-hb-border">
+        <span className="block text-hb-xs font-medium text-hb-text-muted mb-1.5">
           문의 내용
         </span>
         <LinkifiedText text={content} />
@@ -719,31 +719,31 @@ function InquiryCustomerContentView({
   };
 
   return (
-    <div className="rounded-xl bg-[#FAF9F6] p-4 border border-[#ECE7DC] space-y-3.5">
+    <div className="rounded-2xl border border-hb-border bg-white overflow-hidden">
       {parsedContent.headerMetaLines.length > 0 && (
-        <dl className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pb-2.5 border-b border-[#ECE7DC] text-hb-xs">
+        <dl className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-3 border-b border-hb-border bg-hb-canvas/60 text-hb-xs">
           {parsedContent.headerMetaLines.map((row, idx) => (
             <div key={row.label + idx} className="inline-flex items-center gap-1.5">
-              <dt className="font-semibold text-[#64748B]">{row.label}</dt>
-              <dd className="font-bold text-[#141A23]">{row.value}</dd>
+              <dt className="font-medium text-hb-text-muted">{row.label}</dt>
+              <dd className="font-semibold text-hb-ink">{row.value}</dd>
             </div>
           ))}
         </dl>
       )}
 
       {parsedContent.plainText && (
-        <p className="text-hb-sm text-[#141A23] whitespace-pre-wrap leading-relaxed">
+        <p className="px-4 pt-3.5 text-hb-sm text-hb-ink whitespace-pre-wrap leading-relaxed">
           <LinkifiedText text={parsedContent.plainText} />
         </p>
       )}
 
-      <div className="space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-2.5 px-4 py-3.5 border-b border-hb-border bg-hb-canvas/50">
           <div className="space-y-0.5">
-            <span className="block text-hb-xs font-bold text-[#141A23]">
+            <span className="block text-hb-sm font-semibold text-hb-ink">
               {parsedContent.basketSummaryTitle}
             </span>
-            <span className="block text-[11px] font-medium text-[#64748B]">
+            <span className="block text-hb-xs text-hb-text-muted">
               {hasAnyPreviewPhoto
                 ? "썸네일 클릭 시 크게 보기 · 모음 이미지 복사 후 카톡·문자에 바로 Ctrl+V"
                 : "제품명 또는 버튼 클릭 시 새 탭에서 바로 확인"}
@@ -757,7 +757,7 @@ function InquiryCustomerContentView({
                   type="button"
                   disabled={busyKey !== null}
                   onClick={() => void handleCopyCompositeSheet("copy")}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#141A23] px-3 py-1.5 text-hb-xs font-bold text-white hover:bg-[#C84312] disabled:opacity-50 transition-colors cursor-pointer"
+                  className="hb-btn-primary h-8 px-3 text-hb-xs cursor-pointer"
                   title="모든 제품 사진과 스펙을 1장 이미지로 합쳐 클립보드에 복사"
                 >
                   <CopyIcon className="h-3.5 w-3.5" />
@@ -771,7 +771,7 @@ function InquiryCustomerContentView({
                   type="button"
                   disabled={busyKey !== null}
                   onClick={() => void handleCopyCompositeSheet("download")}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#ECE7DC] bg-white px-2.5 py-1.5 text-hb-xs font-bold text-[#4B5260] hover:border-[#141A23] hover:text-[#141A23] disabled:opacity-50 transition-colors cursor-pointer"
+                  className="hb-btn-outline h-8 px-2.5 text-hb-xs cursor-pointer"
                   title="모음 이미지를 PNG 파일로 저장"
                 >
                   <DownloadIcon className="h-3.5 w-3.5" />
@@ -782,7 +782,7 @@ function InquiryCustomerContentView({
             <button
               type="button"
               onClick={() => void handleCopyTextSummary()}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#ECE7DC] bg-white px-2.5 py-1.5 text-hb-xs font-bold text-[#4B5260] hover:border-[#141A23] hover:text-[#141A23] transition-colors cursor-pointer"
+              className="hb-btn-outline h-8 px-2.5 text-hb-xs cursor-pointer"
               title="제품명·모델명·링크 텍스트 한 번에 복사"
             >
               <CopyIcon className="h-3.5 w-3.5" />
@@ -791,18 +791,57 @@ function InquiryCustomerContentView({
           </div>
         </div>
 
-        <ol className="space-y-2.5">
+        <ol className="divide-y divide-hb-border">
           {parsedContent.basketItems.map((item) => {
             const preview = resolveProductPreview(item, productPreviewMap);
-            const stockBadge = getStockBadgeStyle(preview?.status);
+            const stockTone = getStockStatusTone(preview?.status);
             const photoBusy = busyKey === `photo-${item.index}`;
+            const metaSegments: Array<{
+              key: string;
+              text: string;
+              className: string;
+            }> = [
+              {
+                key: "index",
+                text: String(item.index).padStart(2, "0"),
+                className: "font-semibold text-hb-ink tabular-nums",
+              },
+            ];
+            if (item.category) {
+              metaSegments.push({
+                key: "category",
+                text: item.category,
+                className: "text-hb-text-secondary",
+              });
+            }
+            if (item.quantity) {
+              metaSegments.push({
+                key: "quantity",
+                text: `희망 ${item.quantity}`,
+                className: "font-semibold text-hb-brand-text",
+              });
+            }
+            if (stockTone) {
+              metaSegments.push({
+                key: "status",
+                text: stockTone.label,
+                className: stockTone.className,
+              });
+            }
+            if (item.productCode) {
+              metaSegments.push({
+                key: "code",
+                text: item.productCode,
+                className: "text-hb-text-muted tabular-nums",
+              });
+            }
 
             return (
               <li
                 key={`${item.index}-${item.productCode ?? item.title}`}
-                className="rounded-lg border border-[#ECE7DC] bg-white px-3.5 py-3 shadow-[0_1px_2px_rgba(20,26,35,0.03)]"
+                className="px-4 py-3.5"
               >
-                <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3.5">
                   {preview?.imageUrl && (
                     <button
                       type="button"
@@ -813,7 +852,7 @@ function InquiryCustomerContentView({
                           productHref: item.productHref,
                         })
                       }
-                      className="relative h-20 w-20 sm:h-[76px] sm:w-[76px] shrink-0 overflow-hidden rounded-lg border border-[#ECE7DC] bg-[#FAF9F6] hover:border-[#C84312] transition-colors cursor-pointer group"
+                      className="relative h-20 w-20 sm:h-[76px] sm:w-[76px] shrink-0 overflow-hidden rounded-xl border border-hb-border bg-hb-canvas hover:border-hb-border-strong transition-colors cursor-pointer group"
                       title="클릭하여 원본 사진 크게 보기"
                     >
                       <SafeImg
@@ -824,33 +863,21 @@ function InquiryCustomerContentView({
                     </button>
                   )}
 
-                  <div className="min-w-0 flex-1 space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded bg-[#141A23] px-1.5 text-[11px] font-bold text-white tabular-nums">
-                        {item.index}
-                      </span>
-                      {item.category && (
-                        <span className="inline-flex items-center rounded bg-[#F4F1EA] px-2 py-0.5 text-[11px] font-semibold text-[#4B5260]">
-                          {item.category}
-                        </span>
-                      )}
-                      {item.quantity && (
-                        <span className="inline-flex items-center rounded bg-[#FDF8F4] border border-[#F0D5C6] px-2 py-0.5 text-[11px] font-bold text-[#C84312]">
-                          희망 {item.quantity}
-                        </span>
-                      )}
-                      {stockBadge && (
-                        <span
-                          className={`inline-flex items-center rounded px-2 py-0.5 text-[11px] font-bold ${stockBadge.className}`}
-                        >
-                          {stockBadge.label}
-                        </span>
-                      )}
-                      {item.productCode && (
-                        <span className="text-[11px] font-medium text-[#64748B] tabular-nums">
-                          {item.productCode}
-                        </span>
-                      )}
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-hb-xs font-medium">
+                      {metaSegments.map((seg, segIdx) => (
+                        <React.Fragment key={seg.key}>
+                          {segIdx > 0 && (
+                            <span
+                              className="text-hb-border-strong"
+                              aria-hidden="true"
+                            >
+                              ·
+                            </span>
+                          )}
+                          <span className={seg.className}>{seg.text}</span>
+                        </React.Fragment>
+                      ))}
                     </div>
 
                     {item.productHref ? (
@@ -858,28 +885,28 @@ function InquiryCustomerContentView({
                         href={item.productHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="block text-hb-sm font-bold text-[#141A23] hover:text-[#C84312] leading-snug break-keep transition-colors"
+                        className="block text-hb-sm font-semibold text-hb-ink hover:text-hb-brand-text leading-snug break-keep transition-colors"
                       >
                         {item.title}
                       </a>
                     ) : (
-                      <p className="text-hb-sm font-bold text-[#141A23] leading-snug break-keep">
+                      <p className="text-hb-sm font-semibold text-hb-ink leading-snug break-keep">
                         {item.title}
                       </p>
                     )}
 
                     {(item.modelName || item.priceNote) && (
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-hb-xs text-[#4B5260]">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-hb-xs text-hb-text-secondary">
                         {item.modelName && (
                           <span>
-                            <span className="text-[#64748B] font-medium">모델명 </span>
-                            <span className="font-semibold text-[#141A23]">
+                            <span className="text-hb-text-muted">모델명 </span>
+                            <span className="font-medium text-hb-ink tabular-nums">
                               {item.modelName}
                             </span>
                           </span>
                         )}
                         {item.priceNote && (
-                          <span className="text-[#64748B]">{item.priceNote}</span>
+                          <span className="text-hb-text-muted">{item.priceNote}</span>
                         )}
                       </div>
                     )}
@@ -893,7 +920,7 @@ function InquiryCustomerContentView({
                         onClick={() =>
                           void handleCopySinglePhoto(item, preview.imageUrl!)
                         }
-                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-[#F0D5C6] bg-[#FDF8F4] px-2.5 py-1.5 text-hb-xs font-bold text-[#C84312] hover:bg-[#C84312] hover:text-white disabled:opacity-50 transition-colors cursor-pointer"
+                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-hb-border-strong bg-white px-2.5 py-1.5 text-hb-xs font-medium text-hb-ink hover:border-hb-ink hover:bg-hb-canvas disabled:opacity-50 transition-colors cursor-pointer"
                         title="이 제품 사진 1장을 클립보드에 복사"
                       >
                         <CopyIcon className="h-3.5 w-3.5" />
@@ -905,7 +932,7 @@ function InquiryCustomerContentView({
                         href={item.productHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-[#141A23]/20 bg-[#FAF9F6] px-2.5 py-1.5 text-hb-xs font-bold text-[#141A23] hover:border-[#C84312] hover:bg-[#C84312] hover:text-white transition-colors"
+                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-hb-border-strong bg-white px-2.5 py-1.5 text-hb-xs font-medium text-hb-ink hover:border-hb-brand-text hover:text-hb-brand-text transition-colors"
                       >
                         <span>상품 보기</span>
                         <ExternalArrowIcon className="h-3.5 w-3.5" />
@@ -919,7 +946,7 @@ function InquiryCustomerContentView({
         </ol>
 
         {parsedContent.basketFooterNotes.length > 0 && (
-          <div className="space-y-1 pt-1 text-hb-xs text-[#4B5260]">
+          <div className="border-t border-hb-border bg-hb-canvas/40 px-4 py-3 space-y-1 text-hb-xs text-hb-text-secondary">
             {parsedContent.basketFooterNotes.map((note, idx) => (
               <p key={idx} className="leading-relaxed">
                 <LinkifiedText text={note} />
@@ -930,11 +957,11 @@ function InquiryCustomerContentView({
       </div>
 
       {parsedContent.additionalNoteLines.length > 0 && (
-        <div className="rounded-lg border border-[#ECE7DC] bg-white px-3.5 py-3 space-y-1">
-          <span className="block text-hb-xs font-bold text-[#64748B]">
+        <div className="border-t border-hb-border px-4 py-3.5 space-y-1">
+          <span className="block text-hb-xs font-medium text-hb-text-muted">
             추가 문의 사항
           </span>
-          <div className="text-hb-sm text-[#141A23] space-y-1 leading-relaxed">
+          <div className="text-hb-sm text-hb-ink space-y-1 leading-relaxed">
             {parsedContent.additionalNoteLines.map((line, idx) => (
               <p key={idx}>
                 <LinkifiedText text={line} />
@@ -944,38 +971,34 @@ function InquiryCustomerContentView({
         </div>
       )}
 
-      {lightboxPhoto && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="제품 원본 사진 미리보기"
-          onClick={() => setLightboxPhoto(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl rounded-2xl bg-white p-4 shadow-2xl border border-[#ECE7DC] space-y-3"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <p className="text-hb-sm font-bold text-[#141A23] leading-snug">
+      <Modal
+        open={Boolean(lightboxPhoto)}
+        onClose={() => setLightboxPhoto(null)}
+        label="제품 원본 사진 미리보기"
+        panelClassName="max-w-xl w-full"
+      >
+        {lightboxPhoto && (
+          <div className="w-full rounded-2xl bg-white border border-hb-border shadow-floating overflow-hidden">
+            <div className="flex items-center justify-between gap-3 border-b border-hb-border bg-white px-5 py-3.5">
+              <p className="text-hb-sm font-semibold text-hb-ink leading-snug truncate">
                 {lightboxPhoto.title}
               </p>
               <button
                 type="button"
                 onClick={() => setLightboxPhoto(null)}
-                className="rounded-lg border border-[#ECE7DC] px-2.5 py-1 text-hb-xs font-bold text-[#4B5260] hover:bg-[#FAF9F6] cursor-pointer shrink-0"
+                className="hb-btn-outline h-8 px-3 text-hb-xs cursor-pointer shrink-0"
               >
                 닫기
               </button>
             </div>
-            <div className="flex items-center justify-center rounded-xl bg-[#FAF9F6] border border-[#ECE7DC] p-2 max-h-[68vh] overflow-hidden">
+            <div className="flex items-center justify-center bg-hb-canvas p-4 max-h-[68vh] overflow-hidden">
               <SafeImg
                 src={lightboxPhoto.imageUrl}
                 alt={lightboxPhoto.title}
-                className="max-h-[62vh] w-auto object-contain rounded-lg"
+                className="max-h-[60vh] w-auto object-contain rounded-xl"
               />
             </div>
-            <div className="flex flex-wrap items-center justify-end gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-hb-border bg-white px-5 py-3">
               <button
                 type="button"
                 onClick={() =>
@@ -994,7 +1017,7 @@ function InquiryCustomerContentView({
                     lightboxPhoto.imageUrl
                   )
                 }
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#141A23] px-3 py-1.5 text-hb-xs font-bold text-white hover:bg-[#C84312] cursor-pointer"
+                className="hb-btn-primary h-9 px-3.5 text-hb-xs cursor-pointer"
               >
                 <CopyIcon className="h-3.5 w-3.5" />
                 <span>사진 복사</span>
@@ -1004,7 +1027,7 @@ function InquiryCustomerContentView({
                   href={lightboxPhoto.productHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#ECE7DC] bg-[#FAF9F6] px-3 py-1.5 text-hb-xs font-bold text-[#141A23] hover:border-[#C84312] hover:text-[#C84312]"
+                  className="hb-btn-outline h-9 px-3.5 text-hb-xs"
                 >
                   <span>상품 상세 열기</span>
                   <ExternalArrowIcon className="h-3.5 w-3.5" />
@@ -1012,8 +1035,8 @@ function InquiryCustomerContentView({
               )}
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </div>
   );
 }
@@ -1026,7 +1049,7 @@ export function StructuredInquiryCard({
   inquiryType,
   isAdmin,
   conditionHeading,
-  plainClassName = "text-hb-sm text-[#4B5260] whitespace-pre-wrap leading-relaxed",
+  plainClassName = "text-hb-sm text-hb-text-secondary whitespace-pre-wrap leading-relaxed",
   productPreviewMap,
 }: StructuredInquiryCardProps) {
   const parsed = parseStructuredInquiryDescription(description);
@@ -1050,8 +1073,8 @@ export function StructuredInquiryCard({
   return (
     <div className="space-y-3 mt-2">
       {(parsed.structuredLines.length > 0 || parsed.bulkItems.length > 0) && (
-        <div className="rounded-xl border border-[#ECE7DC] bg-[#FAF9F6] p-4 space-y-2.5">
-          <div className="text-hb-xs font-bold text-[#141A23]">
+        <div className="rounded-2xl border border-hb-border bg-hb-canvas p-4 sm:p-5 space-y-3">
+          <div className="text-hb-xs font-semibold text-hb-ink">
             {resolvedHeading}
           </div>
 
@@ -1059,10 +1082,10 @@ export function StructuredInquiryCard({
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-hb-xs">
               {parsed.structuredLines.map((row, idx) => (
                 <div key={row.label + idx} className="flex items-start gap-2">
-                  <dt className="font-semibold text-[#64748B] shrink-0 pt-0.5">
+                  <dt className="font-medium text-hb-text-muted shrink-0 pt-0.5">
                     {row.label}
                   </dt>
-                  <dd className="font-semibold text-[#141A23] min-w-0 break-words">
+                  <dd className="font-medium text-hb-ink min-w-0 break-words">
                     <StructuredValueCell value={row.value} />
                   </dd>
                 </div>
@@ -1071,16 +1094,13 @@ export function StructuredInquiryCard({
           )}
 
           {parsed.bulkItems.length > 0 && (
-            <div className="pt-2 border-t border-[#ECE7DC]">
-              <span className="text-hb-xs font-bold text-[#C84312] block mb-1.5">
+            <div className="pt-3 border-t border-hb-border">
+              <span className="text-hb-xs font-semibold text-hb-brand-text block mb-2">
                 요청 품목 및 수량
               </span>
-              <ul className="space-y-1.5 text-hb-xs font-medium text-[#141A23]">
+              <ul className="divide-y divide-hb-border rounded-xl border border-hb-border bg-white text-hb-xs font-medium text-hb-ink">
                 {parsed.bulkItems.map((item, idx) => (
-                  <li
-                    key={idx}
-                    className="bg-white px-2.5 py-2 rounded-lg border border-[#ECE7DC]"
-                  >
+                  <li key={idx} className="px-3 py-2">
                     <LinkifiedText text={item} />
                   </li>
                 ))}
@@ -1102,15 +1122,15 @@ export function StructuredInquiryCard({
       {isAdmin &&
         (parsed.aiSummaryLines.length > 0 ||
           parsed.missingAndQuestions.length > 0) && (
-          <div className="rounded-xl border border-[#F0D5C6] bg-[#FDF8F4] p-3.5 text-hb-xs text-[#334155] space-y-1">
-            <strong className="block text-[#141A23]">
+          <div className="rounded-2xl border border-hb-orange-border bg-hb-orange-subtle p-4 text-hb-xs text-hb-text-secondary space-y-1">
+            <strong className="block font-semibold text-hb-ink">
               사진 판독 참고 요약
             </strong>
             {parsed.aiSummaryLines.map((line, idx) => (
               <p key={idx}>{line}</p>
             ))}
             {parsed.missingAndQuestions.map((question, idx) => (
-              <p key={idx} className="font-semibold text-[#C84312]">
+              <p key={idx} className="font-medium text-hb-brand-text">
                 {question}
               </p>
             ))}
