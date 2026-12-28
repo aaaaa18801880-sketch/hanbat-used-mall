@@ -16,8 +16,11 @@ import {
 import { isEligibleForSelfQuoteList } from "../../lib/product-card-meta";
 import { serializeJsonLd } from "../../lib/json-ld";
 import { buildBreadcrumbJsonLd } from "../../lib/seo-schema";
-import { SiteHeader, SiteFooter, MobileCtaBar } from "../../lib/ui";
-import { SelfQuoteClient } from "../../components/quote/self-quote-client";
+import { SiteHeader, SiteFooter } from "../../lib/ui";
+import {
+  QuoteMobileCtaBar,
+  SelfQuoteClient,
+} from "../../components/quote/self-quote-client";
 
 // 관리자 상품 변경 시 온디맨드 재검증이 수행되므로 시간 기반 ISR은 2시간 주기로 완화
 export const revalidate = 7200;
@@ -113,7 +116,7 @@ export default async function QuotePage() {
         <SelfQuoteClient initialProducts={initialProducts} />
       </main>
       <SiteFooter />
-      <MobileCtaBar />
+      <QuoteMobileCtaBar />
     </div>
   );
 }

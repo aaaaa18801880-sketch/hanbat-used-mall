@@ -180,13 +180,16 @@ export default async function GuideBoardPage() {
       <SiteHeader />
 
       {/* 상단 에디토리얼 헤더 밴드 (갤러리·셀프견적·문의와 톤 통일) */}
-      <section className="border-b border-hb-border bg-hb-canvas pt-7 pb-7 sm:pt-10 sm:pb-9">
+      <section className="border-b border-hb-border bg-hb-canvas pt-4 pb-4 sm:pt-5 sm:pb-5">
         <div className="hb-container">
           <nav
             aria-label="페이지 경로"
-            className="flex items-center gap-1.5 text-hb-xs text-hb-text-muted mb-3"
+            className="flex items-center gap-1.5 text-hb-xs text-hb-text-muted mb-1.5"
           >
-            <Link href="/" className="hover:text-hb-ink transition-colors">
+            <Link
+              href="/"
+              className="hover:text-hb-ink transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+            >
               홈
             </Link>
             <span aria-hidden="true">/</span>
@@ -198,14 +201,14 @@ export default async function GuideBoardPage() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div className="min-w-0 max-w-2xl">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h1 className="text-hb-2xl sm:text-hb-3xl font-semibold text-hb-ink tracking-[-0.025em] leading-[1.2] break-keep [text-wrap:balance]">
+                <h1 className="text-hb-xl sm:text-hb-2xl font-semibold text-hb-ink tracking-[-0.025em] leading-[1.2] break-keep [text-wrap:balance]">
                   정보 게시판
                 </h1>
                 <span className="text-hb-sm text-hb-text-muted tabular-nums">
                   전체 {INFO_GUIDE_ARTICLES.length}편
                 </span>
               </div>
-              <p className="mt-1.5 text-hb-sm sm:text-hb-base text-hb-text-secondary leading-relaxed break-keep">
+              <p className="mt-1 text-hb-xs sm:text-hb-sm text-hb-text-secondary leading-relaxed break-keep [text-wrap:pretty]">
                 에어컨·냉장고·세탁기·업소용 설비 설치와 관리에 필요한 현장 정보를 정리했습니다.
               </p>
             </div>
@@ -216,7 +219,7 @@ export default async function GuideBoardPage() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="hb-container py-7 sm:py-10 pb-16 sm:pb-20 flex-1 w-full focus:outline-none"
+        className="hb-container py-5 sm:py-7 pb-16 sm:pb-20 flex-1 w-full focus:outline-none"
       >
         <script
           type="application/ld+json"

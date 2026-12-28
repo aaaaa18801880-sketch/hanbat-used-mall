@@ -37,7 +37,7 @@ import {
   computeCategorySubcategoryTabs,
   getSubcategoryLabel,
 } from "../../lib/product-subcategories";
-import { SafeImg, useQuoteBasket } from "../layout/ui-primitives";
+import { MobileCtaBar, SafeImg, useQuoteBasket } from "../../lib/ui";
 import { UNIFIED_CATEGORY_THUMBNAILS } from "../../lib/showroom-categories";
 
 const QuoteDocumentModal = dynamic(
@@ -271,33 +271,48 @@ export function SelfQuoteClient({
     });
   };
 
+  const handleScrollToBasket = () => {
+    const el = document.getElementById("quote-basket-panel");
+    if (!el) return;
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    el.scrollIntoView({
+      behavior: reducedMotion ? "auto" : "smooth",
+      block: "start",
+    });
+  };
+
   return (
     <>
       {/* 상단 에디토리얼 헤더 밴드 (갤러리·매입 페이지와 톤 통일) */}
-      <section className="bg-hb-canvas border-b border-hb-border pt-7 pb-7 sm:pt-10 sm:pb-9">
+      <section className="bg-hb-canvas border-b border-hb-border pt-4 pb-4 sm:pt-5 sm:pb-5">
         <div className="hb-container max-w-[1320px]">
           <nav
             aria-label="페이지 경로"
-            className="flex items-center gap-1.5 text-hb-xs text-hb-text-muted mb-3"
+            className="flex items-center gap-1.5 text-hb-xs text-hb-text-muted mb-1.5"
           >
-            <Link href="/" className="hover:text-hb-ink transition-colors">
+            <Link
+              href="/"
+              className="hover:text-hb-ink transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+            >
               홈
             </Link>
             <span aria-hidden="true">/</span>
             <span className="text-hb-text-secondary font-medium">셀프견적</span>
           </nav>
 
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-col gap-2.5 lg:flex-row lg:items-end lg:justify-between">
             <div className="min-w-0">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h1 className="text-hb-2xl sm:text-hb-3xl font-semibold tracking-[-0.025em] text-hb-ink">
+                <h1 className="text-hb-xl sm:text-hb-2xl font-semibold tracking-[-0.025em] leading-[1.2] text-hb-ink [text-wrap:balance]">
                   셀프견적
                 </h1>
                 <span className="text-hb-sm text-hb-text-muted tabular-nums">
                   견적 가능 {eligibleProducts.length}건
                 </span>
               </div>
-              <p className="mt-1.5 text-hb-sm sm:text-hb-base text-hb-text-secondary break-keep">
+              <p className="mt-1 text-hb-xs sm:text-hb-sm text-hb-text-secondary break-keep [text-wrap:pretty]">
                 필요한 제품을 담고 수량을 조정하면 PDF 견적서 출력과 카톡·문자 발송까지 한 번에 완료됩니다.
               </p>
             </div>
@@ -330,18 +345,32 @@ export function SelfQuoteClient({
       </section>
 
       {/* 메인 2컬럼 셀프견적 워크스페이스 */}
-      <section className="bg-hb-canvas/45 py-8 sm:py-12 pb-16 sm:pb-24">
+      <section className="bg-hb-canvas/45 py-5 sm:py-7 pb-20 sm:pb-24">
         <div className="hb-container max-w-[1320px]">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10 lg:items-start">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8 lg:items-start">
             {/* 좌측 7컬럼: 제품 선택 */}
             <div className="lg:col-span-7">
-              <div className="flex items-baseline justify-between gap-2 mb-3.5">
-                <h2 className="text-hb-lg sm:text-hb-xl font-semibold tracking-[-0.02em] text-hb-ink">
-                  제품선택
-                </h2>
-                <span className="text-hb-xs sm:text-hb-sm text-hb-text-muted tabular-nums">
-                  {filteredProducts.length}건
-                </span>
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <div className="flex items-baseline gap-2 min-w-0">
+                  <h2 className="text-hb-lg sm:text-hb-xl font-semibold tracking-[-0.02em] text-hb-ink">
+                    제품선택
+                  </h2>
+                  <span className="text-hb-xs sm:text-hb-sm text-hb-text-muted tabular-nums">
+                    {filteredProducts.length}건
+                  </span>
+                </div>
+                {basketItems.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleScrollToBasket}
+                    className="lg:hidden inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border border-hb-orange-border bg-hb-orange-subtle px-2.5 text-hb-xs font-semibold text-hb-brand-text tabular-nums cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                  >
+                    <span>
+                      견적함 {summary.totalKindCount}종 · {summary.totalUnits}대
+                    </span>
+                    <Icon d={ICON.right} className="w-3.5 h-3.5 shrink-0" />
+                  </button>
+                )}
               </div>
 
               <div className="hb-card-elevated rounded-2xl bg-white overflow-hidden">
@@ -349,9 +378,9 @@ export function SelfQuoteClient({
                 <div
                   role="tablist"
                   aria-label="제품 품목 필터"
-                  className="bg-hb-canvas/70 border-b border-hb-border px-3 py-4 sm:px-5 sm:py-5"
+                  className="bg-hb-canvas/70 border-b border-hb-border px-3 py-3 sm:px-5 sm:py-4"
                 >
-                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-x-2.5 gap-y-4 sm:gap-3">
+                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-x-2 gap-y-3 sm:gap-3">
                     {categoryTabs.map((tab) => {
                       const active = selectedCategory === tab.key;
                       const thumb = UNIFIED_CATEGORY_THUMBNAILS[tab.key];
@@ -365,7 +394,7 @@ export function SelfQuoteClient({
                           className="group relative flex flex-col items-center text-center cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 rounded-xl py-1"
                         >
                           <span
-                            className={`relative block aspect-[4/5] w-16 sm:w-[72px] rounded-xl overflow-hidden bg-hb-surface-muted transition-[transform,box-shadow] duration-200 ${
+                            className={`relative block aspect-[4/5] w-14 sm:w-16 rounded-xl overflow-hidden bg-hb-surface-muted transition-[transform,box-shadow] duration-200 ${
                               active
                                 ? "ring-2 ring-hb-ink ring-offset-2 shadow-card"
                                 : "ring-1 ring-hb-ink/5 group-hover:-translate-y-0.5 group-hover:shadow-card"
@@ -386,7 +415,7 @@ export function SelfQuoteClient({
                             )}
                           </span>
                           <span
-                            className={`mt-2.5 text-hb-xs sm:text-hb-sm tracking-[-0.015em] whitespace-nowrap leading-tight transition-colors ${
+                            className={`mt-1.5 text-hb-xs sm:text-hb-sm tracking-[-0.015em] whitespace-nowrap leading-tight transition-colors ${
                               active
                                 ? "font-semibold text-hb-ink"
                                 : "font-medium text-hb-text-secondary group-hover:text-hb-ink"
@@ -537,7 +566,7 @@ export function SelfQuoteClient({
                       return (
                         <div
                           key={product.id}
-                          className={`flex items-center gap-4 sm:gap-5 py-4 sm:py-5 px-4 sm:px-6 transition-colors ${
+                          className={`flex items-center gap-3.5 sm:gap-4 py-3.5 sm:py-4 px-4 sm:px-5 transition-colors ${
                             inBasket
                               ? "bg-hb-orange-subtle/45 hover:bg-hb-orange-subtle/70"
                               : "hover:bg-hb-canvas/70"
@@ -546,7 +575,7 @@ export function SelfQuoteClient({
                           <Link
                             href={`/${product.id}`}
                             prefetch={false}
-                            className="group h-[88px] w-[88px] sm:h-[104px] sm:w-[104px] shrink-0 overflow-hidden rounded-xl bg-hb-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                            className="group h-[76px] w-[76px] sm:h-[88px] sm:w-[88px] shrink-0 overflow-hidden rounded-xl bg-hb-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                           >
                             <SafeImg
                               src={firstImg}
@@ -566,11 +595,11 @@ export function SelfQuoteClient({
                                 {shortCatLabel}
                               </span>
                             )}
-                            <span className="block line-clamp-2 text-hb-base sm:text-hb-lg font-semibold text-hb-ink leading-snug tracking-[-0.015em] group-hover:text-hb-brand-text transition-colors break-keep">
+                            <span className="block line-clamp-2 text-hb-sm sm:text-hb-base font-semibold text-hb-ink leading-snug tracking-[-0.015em] group-hover:text-hb-brand-text transition-colors break-keep">
                               {display.shortTitle}
                             </span>
                             {display.modelCode && (
-                              <span className="mt-1.5 block truncate text-hb-xs sm:text-hb-sm text-hb-text-muted tabular-nums">
+                              <span className="mt-1 block truncate text-hb-xs text-hb-text-muted tabular-nums">
                                 {display.modelCode}
                               </span>
                             )}
@@ -621,7 +650,10 @@ export function SelfQuoteClient({
             </div>
 
             {/* 우측 5컬럼: 통합 스티키 견적함 카드 */}
-            <aside className="lg:col-span-5 lg:sticky lg:top-20">
+            <aside
+              id="quote-basket-panel"
+              className="scroll-mt-24 lg:col-span-5 lg:sticky lg:top-20"
+            >
               <div className="flex items-baseline justify-between gap-2 mb-3.5">
                 <h2 className="text-hb-lg sm:text-hb-xl font-semibold tracking-[-0.02em] text-hb-ink">
                   견적제품
@@ -844,4 +876,24 @@ export function SelfQuoteClient({
       )}
     </>
   );
+}
+
+export function QuoteMobileCtaBar() {
+  const basketItems = useQuoteBasket();
+  const summary = useMemo(
+    () => buildQuoteDocumentSummary(basketItems),
+    [basketItems]
+  );
+
+  if (basketItems.length > 0) {
+    return (
+      <MobileCtaBar
+        primaryActionLabel={`견적함 보기 (${summary.totalKindCount}종·${summary.totalUnits}대)`}
+        primaryActionHref="#quote-basket-panel"
+        accentPrimary
+      />
+    );
+  }
+
+  return <MobileCtaBar />;
 }

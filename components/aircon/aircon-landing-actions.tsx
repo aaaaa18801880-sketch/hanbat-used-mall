@@ -33,16 +33,16 @@ function buildAirconTemplateMessage(intent: AirconQuickIntent): string {
 
 export function AirconHeroCtas() {
   return (
-    <div className="mt-7 flex flex-wrap items-center gap-3">
+    <div className="mt-5 flex flex-wrap items-center gap-2.5">
       <a
         href={telHref(STORE.tel)}
         onClick={() =>
           trackEvent("click_tel_consult", { location: "aircon_hero" })
         }
-        className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-hb-brand hover:bg-hb-orange-hover px-6 py-3 text-hb-sm sm:text-hb-base font-semibold text-white transition-colors tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation]"
+        className="hb-btn-accent h-11 sm:h-12 px-5 sm:px-6 text-hb-sm sm:text-hb-base tabular-nums whitespace-nowrap focus-visible:ring-white/80 focus-visible:ring-offset-hb-ink [touch-action:manipulation]"
       >
         <Icon d={ICON.phone} className="w-4 h-4 shrink-0" />
-        전화 상담 {STORE.tel}
+        <span>전화 상담 {STORE.tel}</span>
       </a>
       <button
         type="button"
@@ -54,10 +54,10 @@ export function AirconHeroCtas() {
             "10초 문의 문구가 복사되었습니다! 카톡창에 붙여넣기 후 지역·평수만 적어주세요."
           );
         }}
-        className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-hb-kakao hover:bg-hb-kakao-hover px-6 py-3 text-hb-sm sm:text-hb-base font-semibold text-hb-kakao-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation]"
+        className="hb-btn-kakao h-11 sm:h-12 px-5 sm:px-6 text-hb-sm sm:text-hb-base whitespace-nowrap focus-visible:ring-white/80 focus-visible:ring-offset-hb-ink [touch-action:manipulation]"
       >
         <Icon d={ICON.chat} className="w-4 h-4 shrink-0" />
-        카톡 10초 문의
+        <span>카톡 10초 문의</span>
       </button>
       <button
         type="button"
@@ -69,10 +69,10 @@ export function AirconHeroCtas() {
             productTitle: "에어컨·냉난방기 구매/렌탈 상담",
           });
         }}
-        className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/30 bg-white/10 hover:bg-white/20 px-5 py-3 text-hb-sm sm:text-hb-base font-medium text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 [touch-action:manipulation]"
+        className="hb-btn h-11 sm:h-12 border border-white/30 bg-white/10 hover:bg-white/20 px-5 text-hb-sm sm:text-hb-base font-medium text-white whitespace-nowrap focus-visible:ring-white/80 focus-visible:ring-offset-hb-ink [touch-action:manipulation]"
       >
         <Icon d={ICON.pen} className="w-4 h-4 shrink-0" />
-        간편 견적 남기기
+        <span>간편 견적 남기기</span>
       </button>
     </div>
   );
@@ -109,8 +109,8 @@ export function AirconQuickTemplatePanel() {
                 onClick={() => setSelectedIntent(intent)}
                 className={
                   active
-                    ? "rounded-md px-3 py-1.5 text-hb-xs font-semibold bg-hb-ink text-white transition-colors [touch-action:manipulation]"
-                    : "rounded-md px-3 py-1.5 text-hb-xs font-medium text-hb-text-secondary hover:text-hb-ink transition-colors [touch-action:manipulation]"
+                    ? "min-h-[36px] rounded-md px-3 py-1.5 text-hb-xs font-semibold bg-hb-ink text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                    : "min-h-[36px] rounded-md px-3 py-1.5 text-hb-xs font-medium text-hb-text-secondary hover:text-hb-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                 }
               >
                 {intent}
@@ -135,10 +135,10 @@ export function AirconQuickTemplatePanel() {
               "양식이 복사되었습니다! 카톡 대화창에 붙여넣기(Ctrl+V) 후 보내주세요."
             );
           }}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-hb-kakao hover:bg-hb-kakao-hover px-5 py-2.5 text-hb-sm font-semibold text-hb-kakao-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+          className="hb-btn-kakao h-11 px-5 text-hb-sm [touch-action:manipulation]"
         >
           <Icon d={ICON.chat} className="w-4 h-4 shrink-0" />
-          복사 후 카톡으로 보내기
+          <span>복사 후 카톡으로 보내기</span>
         </button>
         <a
           href={smsHref(STORE.mobile, templateText)}
@@ -148,10 +148,10 @@ export function AirconQuickTemplatePanel() {
               intent: selectedIntent,
             })
           }
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-hb-border-strong bg-white hover:border-hb-ink hover:bg-hb-canvas px-5 py-2.5 text-hb-sm font-semibold text-hb-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+          className="hb-btn-outline h-11 px-5 text-hb-sm [touch-action:manipulation]"
         >
           <Icon d={ICON.copy} className="w-4 h-4 shrink-0" />
-          문자 앱으로 바로 열기
+          <span>문자 앱으로 바로 열기</span>
         </a>
       </div>
     </div>
@@ -190,11 +190,11 @@ export function AirconInquiryButton({
       }}
       className={
         isPrimary
-          ? "inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-hb-navy hover:bg-hb-navy-hover px-5 py-2.5 text-hb-sm font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
-          : "inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-hb-border-strong bg-white hover:border-hb-ink hover:bg-hb-canvas px-5 py-2.5 text-hb-sm font-semibold text-hb-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+          ? "hb-btn-primary h-11 w-full px-5 text-hb-sm [touch-action:manipulation]"
+          : "hb-btn-outline h-11 w-full px-5 text-hb-sm [touch-action:manipulation]"
       }
     >
-      {label}
+      <span>{label}</span>
       <Icon d={ICON.arrow} className="w-4 h-4 shrink-0" />
     </button>
   );
@@ -202,16 +202,16 @@ export function AirconInquiryButton({
 
 export function AirconBottomCtas() {
   return (
-    <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+    <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
       <a
         href={telHref(STORE.tel)}
         onClick={() =>
           trackEvent("click_tel_consult", { location: "aircon_bottom" })
         }
-        className="inline-flex min-h-[46px] items-center gap-2 rounded-lg bg-hb-brand hover:bg-hb-orange-hover px-6 py-2.5 text-hb-sm sm:text-hb-base font-semibold text-white transition-colors tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+        className="hb-btn-accent h-11 px-6 text-hb-sm sm:text-hb-base tabular-nums [touch-action:manipulation]"
       >
         <Icon d={ICON.phone} className="w-4 h-4 shrink-0" />
-        전화 상담 {STORE.tel}
+        <span>전화 상담 {STORE.tel}</span>
       </a>
       <button
         type="button"
@@ -223,20 +223,20 @@ export function AirconBottomCtas() {
             "10초 문의 문구가 복사되었습니다! 카톡창에 붙여넣기 후 보내주세요."
           );
         }}
-        className="inline-flex min-h-[46px] items-center gap-2 rounded-lg bg-hb-kakao hover:bg-hb-kakao-hover px-5 py-2.5 text-hb-sm sm:text-hb-base font-semibold text-hb-kakao-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+        className="hb-btn-kakao h-11 px-5 text-hb-sm sm:text-hb-base [touch-action:manipulation]"
       >
         <Icon d={ICON.chat} className="w-4 h-4 shrink-0" />
-        카카오톡 1:1 상담
+        <span>카카오톡 1:1 상담</span>
       </button>
       <a
         href={telHref(STORE.mobile)}
         onClick={() =>
           trackEvent("click_tel_consult", { location: "aircon_bottom_mobile" })
         }
-        className="inline-flex min-h-[46px] items-center gap-2 rounded-lg border border-hb-border-strong bg-white hover:border-hb-ink hover:bg-hb-canvas px-5 py-2.5 text-hb-sm sm:text-hb-base font-medium text-hb-ink transition-colors tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+        className="hb-btn-outline h-11 px-5 text-hb-sm sm:text-hb-base font-medium tabular-nums [touch-action:manipulation]"
       >
         <Icon d={ICON.phone} className="w-4 h-4 shrink-0 text-hb-text-muted" />
-        직통 {STORE.mobile}
+        <span>직통 {STORE.mobile}</span>
       </a>
     </div>
   );
