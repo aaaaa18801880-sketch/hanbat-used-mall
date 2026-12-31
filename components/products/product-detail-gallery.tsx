@@ -85,7 +85,6 @@ export function ProductDetailGallery({
 }) {
   const displayImages = images.length > 0 ? images : [""];
   const [idx, setIdx] = useState(0);
-  const [secondaryIdx, setSecondaryIdx] = useState(1);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
   const [lightboxZoomed, setLightboxZoomed] = useState(false);
   const [failedUrls, setFailedUrls] = useState<Record<string, true>>({});
@@ -236,7 +235,7 @@ export function ProductDetailGallery({
     return () => window.removeEventListener("keydown", onKey);
   }, [displayImages.length, go, isZoomOpen, selectIndex]);
 
-  const renderAmbientPhoto = (
+  const renderCleanPhoto = (
     src: string,
     photoIndex: number,
     options: {
@@ -245,35 +244,15 @@ export function ProductDetailGallery({
       aspectClass: string;
       showCounter?: boolean;
       showStatus?: boolean;
+      showNavArrows?: boolean;
     }
   ) => {
     const useNextImg = canUseNextImageUrl(src) && !failedUrls[src];
     return (
       <div
-        className={`group relative w-full overflow-hidden rounded-2xl bg-hb-canvas shadow-card ring-1 ring-hb-ink/5 select-none ${options.aspectClass}`}
+        className={`group relative w-full overflow-hidden rounded-xl border border-hb-border/70 bg-hb-canvas/70 select-none ${options.aspectClass}`}
       >
-        {/* 부드러운 앰비언트 블러 배경 (세로/가로 실사 비율 차이로 생기는 여백 해소) */}
-        {src && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={src}
-            alt=""
-            aria-hidden="true"
-            decoding="async"
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            className={`pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover object-center blur-2xl opacity-30 saturate-125 ${
-              sold ? "grayscale" : ""
-            }`}
-          />
-        )}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-hb-canvas/45"
-        />
-
-        {/* 원본 비율 그대로 보존한 선명한 전경 실물 사진 */}
-        <div className="relative z-0 flex h-full w-full items-center justify-center p-2.5 sm:p-3">
+        <div className="relative z-0 flex h-full w-full items-center justify-center p-2 sm:p-3">
           <div className="relative h-full w-full">
             {useNextImg ? (
               <Image
@@ -287,7 +266,7 @@ export function ProductDetailGallery({
                 quality={85}
                 referrerPolicy="no-referrer"
                 onError={() => markFailedUrl(src)}
-                className={`object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-[1.015] ${
+                className={`object-contain transition-transform duration-300 group-hover:scale-[1.015] ${
                   sold ? "grayscale opacity-75" : ""
                 }`}
               />
@@ -297,7 +276,7 @@ export function ProductDetailGallery({
                 src={src}
                 alt={`${title} - 사진 ${photoIndex + 1}`}
                 eager={options.priorityLoad}
-                className={`h-full w-full object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-[1.015] ${
+                className={`h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.015] ${
                   sold ? "grayscale opacity-75" : ""
                 }`}
               />
@@ -305,7 +284,6 @@ export function ProductDetailGallery({
           </div>
         </div>
 
-        {/* 클릭 시 원본 라이트박스 확대 */}
         {src && (
           <button
             type="button"
@@ -319,7 +297,33 @@ export function ProductDetailGallery({
           </button>
         )}
 
-        {/* 좌상단 예약중 상태만 최소 표시 */}
+        {options.showNavArrows && displayImages.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                go(-1);
+              }}
+              aria-label="이전 사진"
+              className="absolute left-3 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg border border-hb-border bg-white/95 text-hb-ink shadow-card hover:border-hb-ink transition-opacity duration-200 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+            >
+              <Icon d={ICON.left} className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                go(1);
+              }}
+              aria-label="다음 사진"
+              className="absolute right-3 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg border border-hb-border bg-white/95 text-hb-ink shadow-card hover:border-hb-ink transition-opacity duration-200 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+            >
+              <Icon d={ICON.right} className="h-4 w-4" />
+            </button>
+          </>
+        )}
+
         {options.showStatus && status === "예약중" && (
           <div className="pointer-events-none absolute left-3 top-3 z-20">
             <span className="inline-flex h-6 items-center rounded-md bg-hb-brand-text/90 px-2.5 text-hb-xs font-medium text-white backdrop-blur-sm">
@@ -336,7 +340,6 @@ export function ProductDetailGallery({
           </div>
         )}
 
-        {/* 우하단 미니멀 확대 컨트롤 (데스크톱 호버 시 노출) */}
         {src && (
           <div className="pointer-events-none absolute bottom-3 right-3 z-20 flex items-center gap-1.5">
             {options.showCounter && displayImages.length > 1 && (
@@ -346,7 +349,7 @@ export function ProductDetailGallery({
             )}
             <span
               aria-hidden="true"
-              className="grid h-8 w-8 place-items-center rounded-lg bg-white/90 text-hb-ink shadow-xs backdrop-blur-sm transition-opacity duration-200 lg:opacity-0 lg:group-hover:opacity-100"
+              className="grid h-8 w-8 place-items-center rounded-lg bg-white/90 text-hb-ink shadow-xs transition-opacity duration-200 lg:opacity-0 lg:group-hover:opacity-100"
             >
               <Icon d={ICON.search} className="h-4 w-4" />
             </span>
@@ -356,54 +359,23 @@ export function ProductDetailGallery({
     );
   };
 
-  const safeSecondaryIdx =
-    displayImages.length > 1
-      ? Math.min(Math.max(secondaryIdx, 1), displayImages.length - 1)
-      : 0;
-
   return (
     <>
-      <div className="h-full flex flex-col">
-        {/* 모바일 (< md): 스와이프 가능한 4:5 단일 앰비언트 쇼룸 뷰 */}
+      <div className="flex flex-col">
+        {/* 모바일 (< md): 스와이프 가능한 단일 사진 + 하단 썸네일 스트립 */}
         <div
           onTouchStart={handleTouchStart}
           onTouchEnd={(e) => handleTouchEnd(e, false)}
           className="relative md:hidden touch-pan-y"
         >
-          {renderAmbientPhoto(displayImages[idx], idx, {
+          {renderCleanPhoto(displayImages[idx], idx, {
             priorityLoad: idx === 0,
             sizes: "100vw",
             aspectClass: "aspect-[4/5]",
             showCounter: true,
             showStatus: true,
+            showNavArrows: true,
           })}
-
-          {displayImages.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  go(-1);
-                }}
-                aria-label="이전 사진"
-                className="absolute left-3 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg border border-hb-border bg-white/95 text-hb-ink shadow-card hover:border-hb-ink cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
-              >
-                <Icon d={ICON.left} className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  go(1);
-                }}
-                aria-label="다음 사진"
-                className="absolute right-3 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg border border-hb-border bg-white/95 text-hb-ink shadow-card hover:border-hb-ink cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
-              >
-                <Icon d={ICON.right} className="h-4 w-4" />
-              </button>
-            </>
-          )}
 
           {displayImages.length > 1 && (
             <div className="mt-2.5 flex gap-2 overflow-x-auto pb-0.5 p-0.5">
@@ -414,10 +386,10 @@ export function ProductDetailGallery({
                   onClick={() => selectIndex(i)}
                   aria-label={`${i + 1}번 사진 선택`}
                   aria-current={i === idx ? "true" : undefined}
-                  className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-hb-canvas transition-[box-shadow,opacity] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
+                  className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-hb-canvas/70 transition-[box-shadow,opacity] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
                     i === idx
                       ? "ring-2 ring-hb-ink opacity-100"
-                      : "ring-1 ring-hb-border opacity-60 hover:opacity-100"
+                      : "ring-1 ring-hb-border opacity-65 hover:opacity-100"
                   }`}
                 >
                   <SafeImg
@@ -431,100 +403,60 @@ export function ProductDetailGallery({
           )}
         </div>
 
-        {/* 데스크톱 (md+): 2장 이상이면 2-Up 나란히 쇼룸 그리드 (세로 실사 여백 제로), 1장이면 와이드 앰비언트 스테이지 */}
-        <div className="hidden md:flex md:flex-1 md:flex-col space-y-3">
-          {displayImages.length >= 2 ? (
-            <>
-              <div className="grid flex-1 grid-cols-2 gap-3.5">
-                {renderAmbientPhoto(displayImages[0], 0, {
-                  priorityLoad: true,
-                  sizes: "(max-width: 1024px) 50vw, 30vw",
-                  aspectClass: "aspect-[5/6] lg:aspect-auto lg:h-full lg:min-h-[380px]",
-                  showStatus: true,
-                })}
-                {renderAmbientPhoto(
-                  displayImages[safeSecondaryIdx],
-                  safeSecondaryIdx,
-                  {
-                    priorityLoad: true,
-                    sizes: "(max-width: 1024px) 50vw, 30vw",
-                    aspectClass: "aspect-[5/6] lg:aspect-auto lg:h-full lg:min-h-[380px]",
-                  }
-                )}
-              </div>
-
-              {displayImages.length > 2 && (
-                <div className="flex items-center justify-between gap-3 pt-0.5">
-                  <div className="flex items-center gap-2 overflow-x-auto p-0.5">
-                    {displayImages.map((img, i) => {
-                      const isActive = i === 0 || i === safeSecondaryIdx;
-                      return (
-                        <button
-                          key={`d-${img}-${i}`}
-                          type="button"
-                          onClick={() => {
-                            if (i === 0) {
-                              openLightboxAt(0);
-                            } else {
-                              setSecondaryIdx(i);
-                            }
-                          }}
-                          aria-label={
-                            i === 0
-                              ? "대표 실물 사진 크게 보기"
-                              : `${i + 1}번 사진 오른쪽에 미리보기`
-                          }
-                          aria-current={isActive ? "true" : undefined}
-                          className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-hb-canvas transition-[box-shadow,opacity] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
-                            i === safeSecondaryIdx
-                              ? "ring-2 ring-hb-ink opacity-100"
-                              : i === 0
-                              ? "ring-1 ring-hb-ink/40 opacity-95 hover:opacity-100"
-                              : "ring-1 ring-hb-border opacity-60 hover:opacity-100"
-                          }`}
-                        >
-                          {canUseNextImageUrl(img) && !failedUrls[img] ? (
-                            <Image
-                              src={img}
-                              alt=""
-                              width={56}
-                              height={56}
-                              sizes="56px"
-                              quality={75}
-                              referrerPolicy="no-referrer"
-                              onError={() => markFailedUrl(img)}
-                              className="h-full w-full object-cover"
-                            />
-                          ) : (
-                            <SafeImg
-                              src={img}
-                              alt=""
-                              className="h-full w-full object-cover"
-                            />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => openLightboxAt(0)}
-                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-hb-border-strong bg-white px-3 text-hb-xs font-medium text-hb-ink hover:border-hb-ink transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
-                  >
-                    <Icon d={ICON.search} className="h-3.5 w-3.5 text-hb-text-muted" />
-                    <span>전체 {displayImages.length}장 보기</span>
-                  </button>
-                </div>
-              )}
-            </>
-          ) : (
-            renderAmbientPhoto(displayImages[0], 0, {
-              priorityLoad: true,
-              sizes: "(max-width: 1024px) 100vw, 58vw",
-              aspectClass: "aspect-[16/11] lg:aspect-auto lg:h-full lg:min-h-[380px]",
-              showStatus: true,
-            })
+        {/* 데스크톱 (md+): 좌측 세로 썸네일 레일 + 우측 단일 대형 메인 사진 */}
+        <div className="hidden md:flex items-start gap-3">
+          {displayImages.length >= 2 && (
+            <div
+              aria-label="상품 사진 썸네일 목록"
+              className="w-[68px] xl:w-[76px] shrink-0 flex flex-col gap-2.5 max-h-[650px] overflow-y-auto p-0.5"
+            >
+              {displayImages.map((img, i) => (
+                <button
+                  key={`d-${img}-${i}`}
+                  type="button"
+                  onClick={() => selectIndex(i)}
+                  aria-label={`${i + 1}번 사진 보기`}
+                  aria-current={i === idx ? "true" : undefined}
+                  className={`relative aspect-square w-full shrink-0 overflow-hidden rounded-lg bg-hb-canvas/70 transition-[box-shadow,opacity] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
+                    i === idx
+                      ? "ring-2 ring-hb-ink opacity-100"
+                      : "ring-1 ring-hb-border opacity-65 hover:opacity-100"
+                  }`}
+                >
+                  {canUseNextImageUrl(img) && !failedUrls[img] ? (
+                    <Image
+                      src={img}
+                      alt=""
+                      width={76}
+                      height={76}
+                      sizes="76px"
+                      quality={75}
+                      referrerPolicy="no-referrer"
+                      onError={() => markFailedUrl(img)}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <SafeImg
+                      src={img}
+                      alt=""
+                      className="h-full w-full object-cover"
+                    />
+                  )}
+                </button>
+              ))}
+            </div>
           )}
+
+          <div className="flex-1 min-w-0">
+            {renderCleanPhoto(displayImages[idx], idx, {
+              priorityLoad: idx === 0,
+              sizes: "(max-width: 1024px) 88vw, 52vw",
+              aspectClass: "aspect-[4/3] max-h-[540px] lg:aspect-auto lg:max-h-none lg:h-[min(70vh,650px)] lg:min-h-[560px]",
+              showCounter: true,
+              showStatus: true,
+              showNavArrows: true,
+            })}
+          </div>
         </div>
       </div>
 
@@ -776,11 +708,15 @@ export function QuoteBasketButton({
   className = "",
   compact = false,
   pill = false,
+  slim = false,
+  primary = false,
 }: {
   item: QuoteBasketItem;
   className?: string;
   compact?: boolean;
   pill?: boolean;
+  slim?: boolean;
+  primary?: boolean;
 }) {
   const basketItems = useQuoteBasket();
   const inBasket = basketItems.some((x) => x.id === item.id);
@@ -809,7 +745,17 @@ export function QuoteBasketButton({
     }
   };
 
-  const defaultClasses = pill
+  const defaultClasses = primary
+    ? inBasket
+      ? "inline-flex items-center justify-center gap-1.5 rounded-lg border border-hb-orange bg-hb-orange-soft text-hb-brand-text hover:bg-hb-orange-subtle px-4 h-12 text-hb-sm font-semibold transition-[background-color,border-color,color,transform] active:scale-[0.98] w-full whitespace-nowrap cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+      : "hb-btn-accent h-12 w-full px-4 text-hb-sm font-semibold whitespace-nowrap cursor-pointer [touch-action:manipulation]"
+    : slim
+    ? `inline-flex items-center justify-center gap-1 rounded-lg border px-2 h-10 text-hb-xs sm:text-hb-sm font-semibold transition-[background-color,border-color,color,transform] active:scale-[0.98] w-full whitespace-nowrap cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
+        inBasket
+          ? "border-hb-orange bg-hb-orange-soft text-hb-brand-text"
+          : "border-hb-border-strong bg-white text-hb-ink hover:border-hb-ink"
+      }`
+    : pill
     ? `inline-flex items-center justify-center gap-2 rounded-full border px-5 h-11 text-hb-sm font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.98] w-full cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
         inBasket
           ? "border-hb-orange bg-hb-orange-subtle text-hb-brand-text"
@@ -958,51 +904,16 @@ export function InteractiveChecklistAndCta({
   const galleryCategoryHref = `/gallery?category=${encodeURIComponent(categoryLabel)}`;
 
   return (
-    <div className="mt-6 space-y-2.5">
+    <div className="space-y-2">
       {sold && (
         <div className="rounded-xl bg-hb-orange-soft px-3.5 py-2.5 text-hb-xs font-medium text-hb-brand-text leading-relaxed">
           판매가 완료된 매물입니다. 매장에 비슷한 규격의 다른 매물이 있는지 문의해 주세요.
         </div>
       )}
 
-      {/* 주 상담 CTA (풀폭 전화 문의) + 보조 2열 (카카오톡 · 문자) */}
-      <a
-        href={telHref(STORE.tel)}
-        aria-label={`${STORE.name} 전화 문의 (${STORE.tel})`}
-        className="hb-btn-primary h-11 w-full px-4 text-hb-sm font-semibold tabular-nums whitespace-nowrap [touch-action:manipulation]"
-      >
-        <Icon d={ICON.phone} className="w-4 h-4 text-hb-orange-light shrink-0" />
-        <span>{sold ? `유사매물 전화 문의 · ${STORE.tel}` : `전화 문의 · ${STORE.tel}`}</span>
-      </a>
-
-      <div className="grid grid-cols-2 gap-2.5">
-        <button
-          type="button"
-          onClick={() =>
-            void copyTextAndOpenKakao(smsBody, "click_kakao_consult", {
-              location: "product_detail_cta",
-              product_id: product.id,
-            })
-          }
-          aria-label={`${STORE.name} 카카오톡 1:1 상담창 열기`}
-          className="hb-btn-kakao h-11 px-3 text-hb-sm font-semibold whitespace-nowrap cursor-pointer [touch-action:manipulation]"
-        >
-          <Icon d={ICON.chat} className="w-4 h-4 shrink-0" />
-          <span>카카오톡 상담</span>
-        </button>
-
-        <a
-          href={smsHref(STORE.mobile, smsBody)}
-          className="hb-btn-outline h-11 px-3 text-hb-sm font-semibold whitespace-nowrap [touch-action:manipulation]"
-        >
-          <Icon d={ICON.chat} className="w-4 h-4 text-hb-text-muted shrink-0" />
-          <span>문자 문의</span>
-        </a>
-      </div>
-
-      {/* 견적함 담기 풀폭 버튼 */}
       <QuoteBasketButton
         compact
+        primary
         item={{
           id: String(product.id),
           title: product.title,
@@ -1016,6 +927,44 @@ export function InteractiveChecklistAndCta({
           quantity: 1,
         }}
       />
+
+      <div className="grid grid-cols-3 gap-2">
+        <a
+          href={telHref(STORE.tel)}
+          aria-label={`${STORE.name} 전화 문의 (${STORE.tel})`}
+          className="hb-btn-outline h-11 px-2 text-hb-xs sm:text-hb-sm font-semibold whitespace-nowrap [touch-action:manipulation]"
+        >
+          <Icon d={ICON.phone} className="w-4 h-4 text-hb-trust shrink-0" />
+          <span>전화 문의</span>
+        </a>
+
+        <button
+          type="button"
+          onClick={() =>
+            void copyTextAndOpenKakao(smsBody, "click_kakao_consult", {
+              location: "product_detail_cta",
+              product_id: product.id,
+            })
+          }
+          aria-label={`${STORE.name} 카카오톡 1:1 상담창 열기`}
+          className="hb-btn-outline h-11 px-2 text-hb-xs sm:text-hb-sm font-semibold whitespace-nowrap cursor-pointer [touch-action:manipulation]"
+        >
+          <Icon
+            d={ICON.chat}
+            strokeWidth={1.6}
+            className="w-4 h-4 fill-hb-kakao text-hb-warning shrink-0"
+          />
+          <span>카카오톡</span>
+        </button>
+
+        <a
+          href={smsHref(STORE.mobile, smsBody)}
+          className="hb-btn-outline h-11 px-2 text-hb-xs sm:text-hb-sm font-semibold whitespace-nowrap [touch-action:manipulation]"
+        >
+          <Icon d={ICON.sms} className="w-4 h-4 text-hb-cyan shrink-0" />
+          <span>문자 문의</span>
+        </a>
+      </div>
 
       {sold && (
         <Link

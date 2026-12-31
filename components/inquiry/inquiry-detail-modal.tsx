@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   STORE,
   telHref,
@@ -19,6 +20,7 @@ import {
   type BoardInquiryItem,
 } from "../../lib/inquiry-board";
 import { Icon, ICON, Modal, SafeImg } from "../../lib/ui";
+import { BuybackGuideContent } from "../purchase/buyback-guide-content";
 import {
   INQUIRY_REPLY_TEMPLATES,
   StructuredInquiryCard,
@@ -141,6 +143,13 @@ export function InquiryDetailModal({
 
   const authorLabel =
     isAdmin || item.is_notice ? item.name : item.masked_name || maskName(item.name);
+  const isBuybackNotice = Boolean(
+    item.is_notice && /매입/.test(item.category || "")
+  );
+  const showStructuredBuybackNotice =
+    isBuybackNotice && (!item.images || item.images.length === 0);
+  const displayImages =
+    item.images && item.images.length > 0 ? item.images : [];
 
   return (
     <Modal
@@ -209,30 +218,56 @@ export function InquiryDetailModal({
             </div>
           </div>
 
-          <StructuredInquiryCard
-            description={item.description}
-            isAdmin={isAdmin}
-            conditionHeading={`접수 내용 (${getInquiryTypeLabel(item.inquiry_type)})`}
-            plainClassName="bg-hb-canvas p-4 rounded-xl text-hb-sm sm:text-hb-base text-hb-ink whitespace-pre-wrap leading-relaxed"
-          />
+          {showStructuredBuybackNotice ? (
+            <BuybackGuideContent variant="notice" onZoomImage={onEnlargeImage} />
+          ) : (
+            <>
+              <StructuredInquiryCard
+                description={item.description}
+                isAdmin={isAdmin}
+                conditionHeading={`접수 내용 (${getInquiryTypeLabel(item.inquiry_type)})`}
+                plainClassName="bg-hb-canvas p-4 rounded-xl text-hb-sm sm:text-hb-base text-hb-ink whitespace-pre-wrap leading-relaxed"
+              />
 
-          {item.images && item.images.length > 0 && (
-            <div className="grid grid-cols-3 gap-2.5">
-              {item.images.map((imgUrl, idx) => (
-                <button
-                  key={imgUrl + idx}
-                  type="button"
-                  onClick={() => onEnlargeImage(imgUrl)}
-                  className="aspect-square rounded-xl overflow-hidden border border-hb-border bg-hb-canvas hover:border-hb-border-strong transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
-                >
-                  <SafeImg
-                    src={imgUrl}
-                    alt={`첨부사진 ${idx + 1}`}
-                    className="w-full h-full object-cover"
-                  />
-                </button>
-              ))}
-            </div>
+              {displayImages.length > 0 && (
+                item.is_notice && displayImages.length === 1 ? (
+                  <div className="space-y-1.5">
+                    <button
+                      type="button"
+                      onClick={() => onEnlargeImage(displayImages[0])}
+                      aria-label="공지 안내 이미지 크게 보기"
+                      className="group relative block w-full overflow-hidden rounded-xl border border-hb-border bg-hb-canvas hover:border-hb-border-strong transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                    >
+                      <SafeImg
+                        src={displayImages[0]}
+                        alt={`${item.category || "공지사항"} 안내 이미지`}
+                        className="w-full h-auto max-h-[68vh] object-contain mx-auto transition-transform duration-200 group-hover:scale-[1.01]"
+                      />
+                    </button>
+                    <p className="text-right text-hb-xs text-hb-text-muted">
+                      이미지를 눌러서 크게 보기
+                    </p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-3 gap-2.5">
+                    {displayImages.map((imgUrl, idx) => (
+                      <button
+                        key={imgUrl + idx}
+                        type="button"
+                        onClick={() => onEnlargeImage(imgUrl)}
+                        className="aspect-square rounded-xl overflow-hidden border border-hb-border bg-hb-canvas hover:border-hb-border-strong transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                      >
+                        <SafeImg
+                          src={imgUrl}
+                          alt={`첨부사진 ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                )
+              )}
+            </>
           )}
 
           {item.admin_reply && (
@@ -371,7 +406,7 @@ export function InquiryDetailModal({
             </div>
           )}
 
-          <div className="flex items-center justify-between pt-4 border-t border-hb-border">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-hb-border">
             <div className="flex gap-2">
               {canManage && (
                 <>
@@ -392,13 +427,25 @@ export function InquiryDetailModal({
                 </>
               )}
             </div>
-            <button
-              type="button"
-              onClick={onClose}
-              className="hb-btn-primary h-10 px-6 text-hb-sm"
-            >
-              닫기
-            </button>
+            <div className="flex items-center gap-2">
+              {isBuybackNotice && (
+                <Link
+                  href="/purchase#purchase-form"
+                  onClick={onClose}
+                  className="hb-btn-accent h-10 px-5 text-hb-sm whitespace-nowrap"
+                >
+                  <span>가전 매입 바로 신청</span>
+                  <Icon d={ICON.right} className="w-4 h-4" />
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={onClose}
+                className="hb-btn-primary h-10 px-6 text-hb-sm"
+              >
+                닫기
+              </button>
+            </div>
           </div>
         </div>
       </div>

@@ -75,6 +75,7 @@ export function UnifiedInquiryForm({
   linkedProduct,
   isAdmin = false,
   allowNoticeToggle = false,
+  defaultIsNotice = false,
   onSuccess,
   onCancel,
 }: {
@@ -84,6 +85,7 @@ export function UnifiedInquiryForm({
   linkedProduct?: LinkedProductContext | null;
   isAdmin?: boolean;
   allowNoticeToggle?: boolean;
+  defaultIsNotice?: boolean;
   onSuccess?: (inquiryId?: string | null) => void;
   onCancel?: () => void;
 }) {
@@ -95,7 +97,7 @@ export function UnifiedInquiryForm({
     setPrevInitialType(initialType);
     setInquiryType(initialType);
   }
-  const [isNotice, setIsNotice] = useState(false);
+  const [isNotice, setIsNotice] = useState(Boolean(isAdmin && defaultIsNotice));
 
   const [name, setName] = useState(isAdmin && isNotice ? STORE.name : "");
   const [phone, setPhone] = useState(isAdmin && isNotice ? STORE.tel : "");

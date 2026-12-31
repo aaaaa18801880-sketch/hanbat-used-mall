@@ -1,5 +1,6 @@
 // 파일 경로: components/products/product-structured-description.tsx
 import React from "react";
+import Link from "next/link";
 import {
   buildProductSpecMatrix,
   type SpecMatrixItem,
@@ -12,7 +13,7 @@ interface ProductStructuredDescriptionProps {
   title?: string | null;
   category?: string | null;
   className?: string;
-  variant?: "full" | "compact";
+  variant?: "full" | "compact" | "bosch";
   sectionId?: string;
 }
 
@@ -61,6 +62,91 @@ export function ProductStructuredDescription({
       return { ...sec, items: filtered };
     })
     .filter((sec) => sec.items.length > 0);
+
+  if (variant === "bosch") {
+    const dedupedRows: SpecMatrixItem[] = [];
+    const seenKeys = new Set<string>();
+    const pushRow = (item: SpecMatrixItem) => {
+      const key = item.label.replace(/\s+/g, "").toLowerCase();
+      if (!key || seenKeys.has(key)) return;
+      seenKeys.add(key);
+      dedupedRows.push(item);
+    };
+
+    for (const sec of sections) {
+      if (sec.id === "features") continue;
+      for (const item of sec.items) {
+        pushRow(item);
+      }
+    }
+
+    if (dedupedRows.length === 0 && !fallbackMemo) {
+      return (
+        <div
+          id={sectionId}
+          className={`text-hb-sm leading-relaxed text-hb-text-muted break-keep ${className}`.trim()}
+        >
+          상세 규격은 전화 또는 카카오톡으로 문의해 주시면 매장 실물을 확인해 안내해 드립니다.
+        </div>
+      );
+    }
+
+    if (dedupedRows.length === 0 && fallbackMemo) {
+      return (
+        <div id={sectionId} className={className.trim()}>
+          <p className="text-hb-sm leading-[1.75] text-hb-text-secondary whitespace-pre-line break-keep">
+            {fallbackMemo}
+          </p>
+        </div>
+      );
+    }
+
+    return (
+      <section
+        id={sectionId}
+        aria-label="제품 주요 제원"
+        className={className.trim()}
+      >
+        <dl className="divide-y divide-hb-border/50">
+          {dedupedRows.map((item, idx) => {
+            const specGuideHref =
+              item.label === "소비전력"
+                ? "/guide/appliance-watt-amp-kwh-spec-guide"
+                : item.label === "전원 규격"
+                ? "/guide/voltage-220v-vs-380v"
+                : null;
+            return (
+              <div
+                key={`bosch-${item.label}-${idx}`}
+                className="grid grid-cols-[minmax(112px,42%)_1fr] gap-4 px-3 py-3 odd:bg-white even:bg-hb-canvas/85 text-hb-xs sm:text-hb-sm"
+              >
+                <dt className="font-medium text-hb-text-secondary break-keep">
+                  {item.label}
+                </dt>
+                <dd className="min-w-0 font-semibold text-hb-ink tabular-nums break-keep">
+                  <span>{item.value}</span>
+                  {item.note && (
+                    <span className="ml-1 text-hb-xs font-normal text-hb-text-muted">
+                      ({item.note})
+                    </span>
+                  )}
+                  {specGuideHref && (
+                    <Link
+                      href={specGuideHref}
+                      prefetch={false}
+                      className="ml-2 inline-flex items-center text-hb-xs font-medium text-hb-text-muted underline decoration-hb-border-strong underline-offset-4 hover:text-hb-brand-text hover:decoration-hb-brand-text transition-colors"
+                    >
+                      읽는 법
+                    </Link>
+                  )}
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      </section>
+    );
+  }
 
   if (isCompact) {
     if (sections.length === 0 && !fallbackMemo) {

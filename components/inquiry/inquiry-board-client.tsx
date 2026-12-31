@@ -189,6 +189,7 @@ export function InquiryBoardClient({
 
   /* 글쓰기 모달 및 상품 연동 프리필 상태 */
   const [isWriteOpen, setIsWriteOpen] = useState(false);
+  const [isNoticeWriteMode, setIsNoticeWriteMode] = useState(false);
   const [writeDefaultType, setWriteDefaultType] =
     useState<InquiryTypeValue>("구매 문의");
   const [linkedProduct, setLinkedProduct] =
@@ -370,6 +371,13 @@ export function InquiryBoardClient({
   const handleOpenWriteWithType = (type?: InquiryTypeValue) => {
     setLinkedProduct(null);
     setWriteDefaultType(type ?? "구매 문의");
+    setIsNoticeWriteMode(false);
+    setIsWriteOpen(true);
+  };
+
+  const handleOpenNoticeWrite = () => {
+    setLinkedProduct(null);
+    setIsNoticeWriteMode(true);
     setIsWriteOpen(true);
   };
 
@@ -656,14 +664,25 @@ export function InquiryBoardClient({
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={handleOpenWrite}
-              className="hb-btn-accent hidden sm:inline-flex h-10 px-5 text-hb-sm shrink-0 whitespace-nowrap [touch-action:manipulation]"
-            >
-              <Icon d={ICON.plus} className="w-4 h-4" />
-              <span>문의하기</span>
-            </button>
+            <div className="hidden sm:flex items-center gap-2 shrink-0">
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={handleOpenNoticeWrite}
+                  className="hb-btn-outline h-10 px-4 text-hb-sm whitespace-nowrap [touch-action:manipulation]"
+                >
+                  공지 작성
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleOpenWrite}
+                className="hb-btn-accent inline-flex h-10 px-5 text-hb-sm whitespace-nowrap [touch-action:manipulation]"
+              >
+                <Icon d={ICON.plus} className="w-4 h-4" />
+                <span>문의하기</span>
+              </button>
+            </div>
           </div>
 
           {/* 슬림 3열 원클릭 상담 시작 카드 */}
@@ -1190,50 +1209,70 @@ export function InquiryBoardClient({
         accentPrimary
       />
 
-      {/* 문의 작성 모달 */}
+      {/* 문의 / 공지 작성 모달 */}
       {isWriteOpen && (
         <Modal
-          label="문의 작성"
-          onClose={() => setIsWriteOpen(false)}
+          label={isNoticeWriteMode && isAdmin ? "공지 작성" : "문의 작성"}
+          onClose={() => {
+            setIsWriteOpen(false);
+            setIsNoticeWriteMode(false);
+          }}
           panelClassName="max-w-2xl"
           closeOnOverlayClick={false}
           closeOnEsc={false}
         >
           <div className="bg-white max-h-[92vh] overflow-y-auto rounded-2xl border border-hb-border w-full">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-hb-border sticky top-0 bg-white z-10">
-              <h2 className="text-hb-lg font-semibold text-hb-ink">문의 작성</h2>
-              <button
-                type="button"
-                onClick={() => setIsWriteOpen(false)}
-                className="grid h-9 w-9 -mr-1.5 place-items-center rounded-lg text-hb-text-muted hover:bg-hb-canvas hover:text-hb-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
-                aria-label="작성 창 닫기"
-              >
-                <Icon d={ICON.close} className="h-5 w-5" />
-              </button>
-            </div>
-            <div className="p-5 sm:p-6">
-              {!isAdmin && writeDefaultType !== "대량·업소용 상담" ? (
+            {isNoticeWriteMode && isAdmin ? (
+              <>
+                <div className="flex items-center justify-between px-6 py-4 border-b border-hb-border sticky top-0 bg-white z-10">
+                  <h2 className="text-hb-lg font-semibold text-hb-ink">
+                    공지 작성
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsWriteOpen(false);
+                      setIsNoticeWriteMode(false);
+                    }}
+                    className="grid h-9 w-9 -mr-1.5 place-items-center rounded-lg text-hb-text-muted hover:bg-hb-canvas hover:text-hb-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                    aria-label="작성 창 닫기"
+                  >
+                    <Icon d={ICON.close} className="h-5 w-5" />
+                  </button>
+                </div>
+                <div className="p-5 sm:p-6">
+                  <UnifiedInquiryForm
+                    defaultType={writeDefaultType}
+                    linkedProduct={linkedProduct}
+                    isAdmin={isAdmin}
+                    allowNoticeToggle={isAdmin}
+                    defaultIsNotice
+                    onSuccess={() => {
+                      void loadData();
+                    }}
+                    onCancel={() => {
+                      setIsWriteOpen(false);
+                      setIsNoticeWriteMode(false);
+                    }}
+                  />
+                </div>
+              </>
+            ) : (
+              <div className="p-5 sm:p-6">
                 <V2InquirySectionWithWizard
                   defaultType={writeDefaultType}
                   linkedProduct={linkedProduct}
                   variant="embedded"
+                  onClose={() => {
+                    setIsWriteOpen(false);
+                    setIsNoticeWriteMode(false);
+                  }}
                   onSuccess={() => {
                     void loadData();
                   }}
                 />
-              ) : (
-                <UnifiedInquiryForm
-                  defaultType={writeDefaultType}
-                  linkedProduct={linkedProduct}
-                  isAdmin={isAdmin}
-                  allowNoticeToggle={isAdmin}
-                  onSuccess={() => {
-                    void loadData();
-                  }}
-                  onCancel={() => setIsWriteOpen(false)}
-                />
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </Modal>
       )}
