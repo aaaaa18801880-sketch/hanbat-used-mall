@@ -19,6 +19,7 @@ import {
   ChristmasGarlandLights,
   ChristmasHeaderOrnaments,
   ChristmasSnowfall,
+  ChristmasSparkleIcon,
   ChristmasSubnavCharms,
 } from "../home/christmas-holiday-decor";
 
@@ -399,6 +400,9 @@ export function SiteHeader({
                   height={20}
                   className="hb-christmas-cta-hat"
                 />
+              )}
+              {isSeasonalHomeCta && isNewYearTheme && (
+                <ChristmasSparkleIcon className="h-3.5 w-3.5 shrink-0" />
               )}
               <span>간편 견적</span>
             </button>

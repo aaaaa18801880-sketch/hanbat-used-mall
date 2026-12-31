@@ -39,6 +39,21 @@ const NEW_YEAR_HERO_MOTES: readonly DriftParticleSpec[] = [
   { left: "93%", size: 9, duration: "16.5s", delay: "-1.5s", opacity: 0.5, kind: "crystal" },
 ];
 
+const NEW_YEAR_HEADER_MOTES: readonly DriftParticleSpec[] = [
+  { left: "3%", size: 9, duration: "5.6s", delay: "-0.7s", opacity: 0.88, kind: "crystal" },
+  { left: "11%", size: 4, duration: "4.6s", delay: "-2.2s", opacity: 0.76, kind: "dot" },
+  { left: "19%", size: 8, duration: "6.2s", delay: "-3.1s", opacity: 0.84, kind: "crystal" },
+  { left: "27%", size: 3.5, duration: "4.9s", delay: "-1.4s", opacity: 0.72, kind: "dot" },
+  { left: "36%", size: 10, duration: "5.9s", delay: "-4.0s", opacity: 0.86, kind: "crystal" },
+  { left: "45%", size: 4, duration: "5.2s", delay: "-2.6s", opacity: 0.74, kind: "dot" },
+  { left: "54%", size: 8.5, duration: "6.4s", delay: "-0.5s", opacity: 0.82, kind: "crystal" },
+  { left: "63%", size: 4, duration: "4.7s", delay: "-3.2s", opacity: 0.76, kind: "dot" },
+  { left: "71%", size: 9.5, duration: "5.8s", delay: "-1.8s", opacity: 0.88, kind: "crystal" },
+  { left: "79%", size: 3.5, duration: "5.0s", delay: "-4.4s", opacity: 0.72, kind: "dot" },
+  { left: "87%", size: 10, duration: "6.1s", delay: "-2.3s", opacity: 0.84, kind: "crystal" },
+  { left: "95%", size: 4.5, duration: "4.8s", delay: "-1.0s", opacity: 0.8, kind: "dot" },
+];
+
 const AMBIENT_PARTICLES: readonly DriftParticleSpec[] = [
   { left: "3%", size: 10, duration: "17s", delay: "-2s", opacity: 0.42, kind: "crystal" },
   { left: "9%", size: 5, duration: "14s", delay: "-6s", opacity: 0.35, kind: "dot" },
@@ -105,10 +120,28 @@ function PlumPetalSvg({ size }: { size: number }) {
   );
 }
 
+function GoldSparkleMoteSvg({ size }: { size: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <path
+        d="M8 1L9.6 6.4L15 8L9.6 9.6L8 15L6.4 9.6L1 8L6.4 6.4L8 1Z"
+        fill="#FDE047"
+      />
+    </svg>
+  );
+}
+
 /**
  * 시즌별 부유 입자 레이어
  * - 크리스마스: 헤더·히어로·배경 눈꽃 결정
- * - 2027 붉은 양의 해 신년: 히어로 위로만 은은하게 흐르는 소량의 홍매화 꽃잎 & 금빛 먼지 (헤더·배경은 정갈하게 비움)
+ * - 2027 붉은 양의 해 신년: 헤더·히어로에 화사한 금빛 별빛 & 홍매화 꽃잎 (전체 본문 ambient는 깔끔하게 비움)
  */
 export function ChristmasSnowfall({
   variant = "hero",
@@ -119,11 +152,12 @@ export function ChristmasSnowfall({
   if (theme === "none") return null;
 
   const isNewYear = theme === "new-year";
-  // 신년 고급화: 헤더와 전체 화면에는 산만한 눈/입자를 띄우지 않고 히어로에만 극소량의 홍매화·금빛 먼지 연출
-  if (isNewYear && variant !== "hero") return null;
+  if (isNewYear && variant === "ambient") return null;
 
   const flakes = isNewYear
-    ? NEW_YEAR_HERO_MOTES
+    ? variant === "header"
+      ? NEW_YEAR_HEADER_MOTES
+      : NEW_YEAR_HERO_MOTES
     : variant === "header"
     ? HEADER_PARTICLES
     : variant === "hero"
@@ -138,7 +172,9 @@ export function ChristmasSnowfall({
       : "hb-snow-stage pointer-events-none fixed inset-0 z-30 overflow-hidden";
 
   const flakeClass = isNewYear
-    ? "hb-snowflake hb-newyear-petal-hero"
+    ? variant === "header"
+      ? "hb-snowflake hb-newyear-mote-header"
+      : "hb-snowflake hb-newyear-petal-hero"
     : variant === "header"
     ? "hb-snowflake hb-snowflake-header"
     : variant === "hero"
@@ -160,7 +196,11 @@ export function ChristmasSnowfall({
         >
           {flake.kind === "crystal" ? (
             isNewYear ? (
-              <PlumPetalSvg size={flake.size} />
+              idx % 2 === 0 ? (
+                <GoldSparkleMoteSvg size={flake.size} />
+              ) : (
+                <PlumPetalSvg size={flake.size} />
+              )
             ) : (
               <SnowflakeCrystalSvg size={flake.size} />
             )
@@ -201,10 +241,31 @@ const CHRISTMAS_GARLAND_BULBS = [
   { color: "#FDE047", delay: "1.5s" },
 ] as const;
 
+const NEW_YEAR_GARLAND_BULBS = [
+  { color: "#FDE047", delay: "0s" },
+  { color: "#FFFBEB", delay: "0.5s" },
+  { color: "#FB7185", delay: "1.0s" },
+  { color: "#F59E0B", delay: "1.5s" },
+  { color: "#FDE68A", delay: "2.0s" },
+  { color: "#FDE047", delay: "0.3s" },
+  { color: "#FB7185", delay: "0.8s" },
+  { color: "#FFFBEB", delay: "1.3s" },
+  { color: "#F59E0B", delay: "1.8s" },
+  { color: "#FDE68A", delay: "2.3s" },
+  { color: "#FDE047", delay: "0.6s" },
+  { color: "#FB7185", delay: "1.1s" },
+  { color: "#FFFBEB", delay: "1.6s" },
+  { color: "#F59E0B", delay: "2.1s" },
+  { color: "#FDE68A", delay: "0.4s" },
+  { color: "#FDE047", delay: "0.9s" },
+  { color: "#FB7185", delay: "1.4s" },
+  { color: "#FFFBEB", delay: "1.9s" },
+] as const;
+
 /**
  * 헤더 하단 마감 라인
  * - 크리스마스: 반짝임 전구 스트립
- * - 2027 붉은 양의 해: 크리스마스 전구 없이 3px 샴페인 골드·다홍 옻칠 레일 마감
+ * - 2027 붉은 양의 해: 청사초롱 금빛·다홍 등롱 가랜드 라인
  */
 export function ChristmasGarlandLights() {
   const theme = useHolidaySeasonTheme();
@@ -214,8 +275,22 @@ export function ChristmasGarlandLights() {
     return (
       <div
         aria-hidden="true"
-        className="hb-newyear-gold-rail pointer-events-none w-full"
-      />
+        className="hb-newyear-garland pointer-events-none w-full overflow-hidden"
+      >
+        <div className="hb-container flex items-center justify-between px-4 sm:px-6 lg:px-8 xl:px-10">
+          {NEW_YEAR_GARLAND_BULBS.map((bulb, i) => (
+            <span
+              key={`ny-bulb-${i}`}
+              className={`hb-newyear-bulb ${i % 2 === 1 ? "hidden sm:inline-block" : "inline-block"}`}
+              style={{
+                backgroundColor: bulb.color,
+                color: bulb.color,
+                animationDelay: bulb.delay,
+              }}
+            />
+          ))}
+        </div>
+      </div>
     );
   }
 
@@ -451,18 +526,187 @@ export function NewYearStampSeal({ size = 20 }: { size?: number }) {
   );
 }
 
+type NewYearCharmKey =
+  | "bokjumeoni"
+  | "lantern"
+  | "sunrise"
+  | "plum"
+  | "kite"
+  | "coin"
+  | "firework"
+  | "fan";
+
+function NewYearCharmSvg({
+  kind,
+  size = 22,
+}: {
+  kind: NewYearCharmKey;
+  size?: number;
+}) {
+  switch (kind) {
+    case "bokjumeoni":
+      return (
+        <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M9.5 7.5L14 9.5L18.5 7.5L16.5 4.8H11.5L9.5 7.5Z" fill="#B91C1C" stroke="#FDE68A" strokeWidth="0.8" />
+          <path d="M8.2 10.2C5.2 13 4.8 18.8 7.5 22C9.4 24.2 18.6 24.2 20.5 22C23.2 18.8 22.8 13 19.8 10.2H8.2Z" fill="#DC2626" stroke="#FDE047" strokeWidth="1" />
+          <path d="M8.6 9.8H19.4" stroke="#FACC15" strokeWidth="2" strokeLinecap="round" />
+          <path d="M10.2 10.4L8.2 13.4M17.8 10.4L19.8 13.4" stroke="#FDE68A" strokeWidth="1" strokeLinecap="round" />
+          <circle cx="14" cy="17.2" r="3.4" stroke="#FDE047" strokeWidth="1" fill="#991B1B" />
+          <path d="M14 15.2V19.2M12.2 17.2H15.8" stroke="#FEF08A" strokeWidth="1.1" strokeLinecap="round" />
+          <path d="M14 23.6V26.2" stroke="#FACC15" strokeWidth="1.4" strokeLinecap="round" />
+        </svg>
+      );
+    case "lantern":
+      return (
+        <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M14 2.5V5.2" stroke="#FDE047" strokeWidth="1.3" strokeLinecap="round" />
+          <rect x="9.5" y="5.2" width="9" height="2.4" rx="0.8" fill="#FACC15" />
+          <rect x="8.2" y="7.6" width="11.6" height="6.8" rx="1.6" fill="#DC2626" />
+          <rect x="8.2" y="14.4" width="11.6" height="6.8" rx="1.6" fill="#1D4ED8" />
+          <rect x="8.2" y="7.6" width="11.6" height="13.6" rx="1.8" stroke="#FDE68A" strokeWidth="0.9" />
+          <circle cx="14" cy="14.4" r="2.6" fill="#FEF08A" fillOpacity="0.65" />
+          <rect x="9.5" y="21.2" width="9" height="2.2" rx="0.8" fill="#FACC15" />
+          <path d="M14 23.4V26.5" stroke="#FB7185" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      );
+    case "sunrise":
+      return (
+        <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M14 3.5V6.2M6.2 6.8L8.1 8.7M21.8 6.8L19.9 8.7M3.5 14H6.2M21.8 14H24.5" stroke="#FDE047" strokeWidth="1.5" strokeLinecap="round" />
+          <circle cx="14" cy="14.5" r="6.2" fill="#EF4444" stroke="#FDE68A" strokeWidth="1" />
+          <circle cx="14" cy="14.5" r="4.2" fill="#F97316" fillOpacity="0.65" />
+          <path d="M4 20.5C5.6 18.2 8.4 17.8 10.6 19.2C12.2 17 15.8 17 17.4 19.2C19.6 17.8 22.4 18.2 24 20.5C24.8 21.8 23.6 23.5 21.8 23.5H6.2C4.4 23.5 3.2 21.8 4 20.5Z" fill="#FEF3C7" stroke="#F59E0B" strokeWidth="0.9" />
+        </svg>
+      );
+    case "plum":
+      return (
+        <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <circle cx="14" cy="8.2" r="4.1" fill="#FB7185" />
+          <circle cx="19.5" cy="12.2" r="4.1" fill="#F43F5E" />
+          <circle cx="17.4" cy="18.7" r="4.1" fill="#FB7185" />
+          <circle cx="10.6" cy="18.7" r="4.1" fill="#F43F5E" />
+          <circle cx="8.5" cy="12.2" r="4.1" fill="#FB7185" />
+          <circle cx="14" cy="14" r="3" fill="#FDE047" />
+          <circle cx="12.6" cy="12.7" r="0.7" fill="#B45309" />
+          <circle cx="15.4" cy="12.7" r="0.7" fill="#B45309" />
+          <circle cx="14" cy="15.5" r="0.7" fill="#B45309" />
+        </svg>
+      );
+    case "kite":
+      return (
+        <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect x="6.5" y="4.5" width="15" height="15" rx="1" fill="#FFFBEB" stroke="#F59E0B" strokeWidth="0.9" />
+          <path d="M6.5 4.5H21.5V9.5L14 7.5L6.5 9.5V4.5Z" fill="#DC2626" />
+          <path d="M6.5 19.5L14 13.5L21.5 19.5H6.5Z" fill="#2563EB" />
+          <circle cx="14" cy="11.5" r="3" fill="#FACC15" stroke="#B91C1C" strokeWidth="0.9" />
+          <path d="M9 19.5L7.6 25M14 19.5V25.5M19 19.5L20.4 25" stroke="#FDE68A" strokeWidth="1.2" strokeLinecap="round" />
+        </svg>
+      );
+    case "coin":
+      return (
+        <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M11 4.2L14 7.5L17 4.2" stroke="#EF4444" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="14" cy="15.2" r="8.2" fill="#FACC15" stroke="#B45309" strokeWidth="1" />
+          <circle cx="14" cy="15.2" r="6.2" stroke="#FEF9C3" strokeWidth="0.8" />
+          <rect x="11.6" y="12.8" width="4.8" height="4.8" rx="0.6" fill="#991B1B" stroke="#FEF08A" strokeWidth="0.8" />
+        </svg>
+      );
+    case "firework":
+      return (
+        <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M14 3.5V9M14 19V24.5M3.5 14H9M19 14H24.5" stroke="#FDE047" strokeWidth="1.7" strokeLinecap="round" />
+          <path d="M6.6 6.6L10.4 10.4M17.6 17.6L21.4 21.4M21.4 6.6L17.6 10.4M10.4 17.6L6.6 21.4" stroke="#FB7185" strokeWidth="1.6" strokeLinecap="round" />
+          <circle cx="14" cy="14" r="2.8" fill="#FEF08A" />
+          <circle cx="14" cy="3.5" r="1.2" fill="#FFFFFF" />
+          <circle cx="24.5" cy="14" r="1.2" fill="#FFFFFF" />
+          <circle cx="14" cy="24.5" r="1.2" fill="#FACC15" />
+          <circle cx="3.5" cy="14" r="1.2" fill="#FACC15" />
+        </svg>
+      );
+    case "fan":
+    default:
+      return (
+        <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M4.2 18.8A11.5 11.5 0 0 1 23.8 18.8L14 23.2L4.2 18.8Z" fill="#DC2626" stroke="#FDE047" strokeWidth="1" />
+          <path d="M8.5 12.2L14 23.2M14 8.5V23.2M19.5 12.2L14 23.2" stroke="#FDE68A" strokeWidth="0.9" strokeLinecap="round" />
+          <circle cx="14" cy="23.2" r="1.4" fill="#FACC15" />
+        </svg>
+      );
+  }
+}
+
+const NEW_YEAR_LEFT_HANGING: ReadonlyArray<{
+  kind: NewYearCharmKey;
+  cordPx: number;
+  delay: string;
+}> = [
+  { kind: "lantern", cordPx: 10, delay: "0s" },
+  { kind: "bokjumeoni", cordPx: 16, delay: "0.8s" },
+  { kind: "plum", cordPx: 8, delay: "1.5s" },
+  { kind: "sunrise", cordPx: 14, delay: "0.3s" },
+];
+
+const NEW_YEAR_RIGHT_HANGING: ReadonlyArray<{
+  kind: NewYearCharmKey;
+  cordPx: number;
+  delay: string;
+}> = [
+  { kind: "kite", cordPx: 12, delay: "0.6s" },
+  { kind: "coin", cordPx: 7, delay: "1.3s" },
+  { kind: "firework", cordPx: 15, delay: "2.0s" },
+  { kind: "lantern", cordPx: 9, delay: "0.2s" },
+];
+
+const NEW_YEAR_SUBNAV_LEFT: readonly NewYearCharmKey[] = [
+  "bokjumeoni",
+  "lantern",
+  "plum",
+];
+
+const NEW_YEAR_SUBNAV_RIGHT: readonly NewYearCharmKey[] = [
+  "sunrise",
+  "kite",
+  "coin",
+];
+
 /**
- * 2행 서브 내비 중앙: 한국 백화점·갤러리 스타일의 정갈한 신년 인장 바
+ * 2행 서브 내비 중앙: 한국 전통 참 + '[丁未] 2027 붉은 양의 해' 화려한 인장 배너
  */
 export function NewYearHeaderSeal() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none hidden lg:inline-flex items-center gap-2 shrink-0 select-none"
+      className="pointer-events-none hidden lg:inline-flex items-center gap-2.5 shrink-0 select-none"
     >
-      <NewYearStampSeal size={21} />
-      <span className="hb-newyear-gold-text text-hb-xs font-semibold tracking-[0.08em] whitespace-nowrap">
-        2027 붉은 양의 해
+      <span className="hidden 2xl:inline-flex items-center gap-1.5">
+        {NEW_YEAR_SUBNAV_LEFT.map((kind, idx) => (
+          <span
+            key={`ny-sub-l-${kind}`}
+            className="hb-subnav-charm inline-flex items-center justify-center drop-shadow-sm"
+            style={{ animationDelay: `${idx * 0.3}s` }}
+          >
+            <NewYearCharmSvg kind={kind} size={18} />
+          </span>
+        ))}
+      </span>
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 backdrop-blur-sm">
+        <ChristmasSparkleIcon className="h-3 w-3 shrink-0" />
+        <NewYearStampSeal size={21} />
+        <span className="hb-newyear-gold-text text-hb-xs font-semibold tracking-[0.08em] whitespace-nowrap">
+          2027 붉은 양의 해
+        </span>
+        <ChristmasSparkleIcon className="h-3 w-3 shrink-0" />
+      </span>
+      <span className="hidden 2xl:inline-flex items-center gap-1.5">
+        {NEW_YEAR_SUBNAV_RIGHT.map((kind, idx) => (
+          <span
+            key={`ny-sub-r-${kind}`}
+            className="hb-subnav-charm inline-flex items-center justify-center drop-shadow-sm"
+            style={{ animationDelay: `${(idx + 3) * 0.3}s` }}
+          >
+            <NewYearCharmSvg kind={kind} size={18} />
+          </span>
+        ))}
       </span>
     </div>
   );
@@ -719,7 +963,7 @@ const CHRISTMAS_SUBNAV_CHARMS: readonly ChristmasCharmKey[] = [
 ];
 
 /**
- * 1행 매달린 오너먼트는 크리스마스 전용으로만 렌더링 (신년 테마에서는 크리스마스 느낌 배제)
+ * 1행 매달린 오너먼트: 크리스마스 참 또는 2027 신년 한국 전통 오너먼트 렌더링
  */
 export function ChristmasHeaderOrnaments({
   side,
@@ -727,7 +971,36 @@ export function ChristmasHeaderOrnaments({
   side: "left" | "right";
 }) {
   const theme = useHolidaySeasonTheme();
-  if (theme !== "christmas") return null;
+  if (theme === "none") return null;
+
+  if (theme === "new-year") {
+    const nyList =
+      side === "left" ? NEW_YEAR_LEFT_HANGING : NEW_YEAR_RIGHT_HANGING;
+    return (
+      <div
+        aria-hidden="true"
+        className="pointer-events-none hidden lg:flex self-start items-start gap-2.5 xl:gap-3.5 shrink-0 select-none"
+      >
+        {nyList.map((item, idx) => (
+          <span
+            key={`ny-${side}-${item.kind}-${idx}`}
+            className={`hb-ornament-drop flex-col items-center ${
+              idx >= 2 ? "hidden xl:flex" : "flex"
+            }`}
+            style={{ animationDelay: item.delay }}
+          >
+            <span
+              className="hb-newyear-cord block w-px"
+              style={{ height: item.cordPx }}
+            />
+            <span className="-mt-0.5 block drop-shadow-sm">
+              <NewYearCharmSvg kind={item.kind} size={23} />
+            </span>
+          </span>
+        ))}
+      </div>
+    );
+  }
 
   const list =
     side === "left" ? CHRISTMAS_LEFT_HANGING : CHRISTMAS_RIGHT_HANGING;
