@@ -112,7 +112,7 @@ export function showUndoToast(
    1. 브랜드 로고 시스템
    ════════════════════════════════════════════════════════════ */
 
-// 2027년 1월 1일 23:59:59 (KST)까지 자동 유지 (lib/holiday-season.ts에서 제어)
+// 2027년 1월 10일 23:59:59 (KST)까지 자동 유지 (lib/holiday-season.ts에서 제어)
 export const CHRISTMAS_SEASON_ENABLED = isChristmasHolidaySeason();
 
 export function SantaHatSvg({
