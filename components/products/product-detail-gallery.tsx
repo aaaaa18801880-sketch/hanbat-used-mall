@@ -17,7 +17,6 @@ import {
 import { getOptionalAdminAuthHeaders } from "../../lib/admin-auth";
 import { useIsAdminSession } from "../../lib/use-admin-session";
 import {
-  addRecentViewedProduct,
   buildProductInquirySmsBody,
   canUseNextImageUrl,
   generatePromoPostText,
@@ -104,16 +103,6 @@ export function ProductDetailGallery({
       category: category || "기타",
       model: modelName || undefined,
       price: price ?? undefined,
-    });
-    addRecentViewedProduct({
-      id,
-      title,
-      category: category || "기타",
-      price: price ?? null,
-      status,
-      conditionGrade: conditionGrade ?? null,
-      modelName: modelName ?? null,
-      imageUrl: images[0] || null,
     });
 
     // 상세 페이지 직접 유입 및 조회수 집계 (sessionStorage "viewed_products" JSON 배열 기준 1회 집계)

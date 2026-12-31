@@ -2,6 +2,7 @@
 // 판매 제품 갤러리 필터·정렬·카운트·URL 쿼리 동기화 순수 도메인 헬퍼
 
 import {
+  extractManufacturerBrand,
   extractModelName,
   extractWidthMmFromText,
   hasProductPrice,
@@ -15,6 +16,7 @@ import {
   type ProductCardSummaryItem,
   type ProductCardSummarySource,
 } from "./site";
+import { matchProductBrandLabel } from "./product-card-meta";
 
 export type PriceRangeOption =
   | "all"
@@ -32,10 +34,27 @@ export type SortOption =
   | "priceDesc";
 export type StatusFilter = "all" | "selling" | "reserved" | "sold";
 export type VoltageFilter = "all" | "220v" | "380v";
+export type PyeongRangeOption =
+  | "all"
+  | "under10"
+  | "11to20"
+  | "21to35"
+  | "over36";
 export type GalleryViewMode = "card" | "table";
 
 export const CATEGORIES_WITH_ALL = ["전체", ...PRODUCT_CATEGORIES] as const;
 export const PAGE_STEP = 24;
+
+export const PYEONG_RANGE_OPTIONS: ReadonlyArray<{
+  value: PyeongRangeOption;
+  label: string;
+}> = [
+  { value: "all", label: "전체 평수" },
+  { value: "under10", label: "10평 이하" },
+  { value: "11to20", label: "11~20평" },
+  { value: "21to35", label: "21~35평" },
+  { value: "over36", label: "36평 이상" },
+] as const;
 
 export const VOLTAGE_FILTER_OPTIONS: ReadonlyArray<{
   value: VoltageFilter;
@@ -79,6 +98,9 @@ export const PRICE_RANGE_OPTIONS: ReadonlyArray<{
 export type ActiveGalleryFilterChipKey =
   | "category"
   | "subType"
+  | "pyeong"
+  | "box"
+  | "brand"
   | "search"
   | "status"
   | "voltage"
@@ -234,6 +256,9 @@ export function matchesApplianceSubType(
 export function buildActiveGalleryFilterChips(state: {
   activeCategory: string;
   subType?: string;
+  pyeongRange?: PyeongRangeOption;
+  boxSize?: string;
+  brandFilter?: string;
   search: string;
   statusFilter: StatusFilter;
   voltageFilter: VoltageFilter;
@@ -260,6 +285,44 @@ export function buildActiveGalleryFilterChips(state: {
         ariaLabel: `세부 유형 필터 '${subLabel}' 해제`,
       });
     }
+
+    if (
+      state.activeCategory === "에어컨/냉난방기" &&
+      state.pyeongRange &&
+      state.pyeongRange !== "all"
+    ) {
+      const label =
+        PYEONG_RANGE_OPTIONS.find((opt) => opt.value === state.pyeongRange)
+          ?.label ?? state.pyeongRange;
+      chips.push({
+        key: "pyeong",
+        label,
+        ariaLabel: `평수 필터 '${label}' 해제`,
+      });
+    }
+
+    const trimmedBox = (state.boxSize ?? "").trim();
+    if (
+      state.activeCategory === "업소용기기" &&
+      trimmedBox !== "" &&
+      trimmedBox !== "all"
+    ) {
+      const label = `${trimmedBox}박스`;
+      chips.push({
+        key: "box",
+        label,
+        ariaLabel: `박스 규격 필터 '${label}' 해제`,
+      });
+    }
+  }
+
+  const trimmedBrand = (state.brandFilter ?? "").trim();
+  if (trimmedBrand !== "" && trimmedBrand !== "all") {
+    chips.push({
+      key: "brand",
+      label: trimmedBrand,
+      ariaLabel: `브랜드 필터 '${trimmedBrand}' 해제`,
+    });
   }
 
   const trimmedSearch = state.search.trim();
@@ -336,10 +399,13 @@ export interface FilterableGalleryProduct {
   title: string;
   category: string | null;
   description?: string | null;
+  brand?: string | null;
   model_name?: string | null;
   spec_capsules?: string[] | null;
   width_mm?: number | null;
   voltage?: "220v" | "380v" | null;
+  pyeong?: number | null;
+  box_size?: number | null;
   manufacture_ym?: number | null;
   capacity_metric?: ProductCapacityMetric | null;
   sub_types?: string[] | null;
@@ -351,11 +417,27 @@ export interface FilterableGalleryProduct {
 }
 
 export interface GalleryListSummaryItem extends ProductCardSummaryItem {
+  brand: string | null;
   voltage: "220v" | "380v" | null;
+  pyeong: number | null;
+  box_size: number | null;
   manufacture_ym: number | null;
   capacity_metric: ProductCapacityMetric | null;
   sub_types: string[];
   search_text: string | null;
+}
+
+export interface BrandFacetOption {
+  value: string;
+  label: string;
+  count: number;
+}
+
+export interface BoxFacetOption {
+  value: string;
+  label: string;
+  box: number;
+  count: number;
 }
 
 const BOILERPLATE_SEARCH_LINE_RE =
@@ -421,7 +503,10 @@ export function toGalleryListSummary(
 
   return {
     ...base,
+    brand: extractManufacturerBrand(item.title, item.description),
     voltage: extractProductVoltage(item.title, item.description),
+    pyeong: extractProductPyeong(item.title, item.description, item.category),
+    box_size: extractProductBoxSize(item.title, item.description),
     manufacture_ym: extractProductManufactureDateValue(
       item.title,
       item.description
@@ -439,6 +524,9 @@ export function toGalleryListSummary(
 export interface GalleryFilterState {
   activeCategory: string;
   subType?: string;
+  pyeongRange?: PyeongRangeOption;
+  boxSize?: string;
+  brandFilter?: string;
   search: string;
   sort: SortOption;
   statusFilter: StatusFilter;
@@ -463,6 +551,13 @@ const VALID_STATUSES = new Set<StatusFilter>([
   "sold",
 ]);
 const VALID_VOLTAGES = new Set<VoltageFilter>(["all", "220v", "380v"]);
+const VALID_PYEONG_RANGES = new Set<PyeongRangeOption>([
+  "all",
+  "under10",
+  "11to20",
+  "21to35",
+  "over36",
+]);
 const VALID_PRICE_RANGES = new Set<PriceRangeOption>([
   "all",
   "under30",
@@ -603,6 +698,76 @@ export function extractProductCapacityMetric(
 }
 
 /**
+ * 제목과 상세 설명에서 평수(에어컨/냉난방기 한정 kW → 평 환산 포함)를 추출합니다.
+ */
+export function extractProductPyeong(
+  title?: string | null,
+  description?: string | null,
+  category?: string | null
+): number | null {
+  const combined = `${title ?? ""}\n${description ?? ""}`;
+  if (!combined.trim()) return null;
+
+  const pyeongMatch = combined.match(
+    /(?<![A-Za-z0-9])(\d{1,3}(?:\.\d+)?)\s*평형?/
+  );
+  if (pyeongMatch) {
+    const val = Number(pyeongMatch[1]);
+    if (Number.isFinite(val) && val > 0 && val <= 300) {
+      return val;
+    }
+  }
+
+  if (normalizeProductCategory(category) === "에어컨/냉난방기") {
+    const kwMatch = combined.match(
+      /(?<![A-Za-z0-9])(\d{1,2}(?:\.\d+)?)\s*kW\b/i
+    );
+    if (kwMatch) {
+      const kw = Number(kwMatch[1]);
+      if (Number.isFinite(kw) && kw > 0 && kw <= 100) {
+        return Math.round((kw / 0.4) * 10) / 10;
+      }
+    }
+  }
+
+  return null;
+}
+
+/**
+ * 제목과 상세 설명에서 업소용 박스 규격(예: 15, 25, 30, 35, 45, 65박스)을 추출합니다.
+ */
+export function extractProductBoxSize(
+  title?: string | null,
+  description?: string | null
+): number | null {
+  const combined = `${title ?? ""}\n${description ?? ""}`;
+  if (!combined.trim()) return null;
+
+  const boxMatch = combined.match(/(?<![A-Za-z0-9])(\d{2,3})\s*박스/);
+  if (boxMatch) {
+    const val = Number(boxMatch[1]);
+    if (Number.isFinite(val) && val >= 10 && val <= 120) {
+      return val;
+    }
+  }
+
+  return null;
+}
+
+export function matchesPyeongRange(
+  pyeong: number | null,
+  range: PyeongRangeOption
+): boolean {
+  if (range === "all") return true;
+  if (pyeong === null || !Number.isFinite(pyeong)) return false;
+  if (range === "under10") return pyeong <= 10;
+  if (range === "11to20") return pyeong > 10 && pyeong <= 20;
+  if (range === "21to35") return pyeong > 20 && pyeong <= 35;
+  if (range === "over36") return pyeong > 35;
+  return true;
+}
+
+/**
  * 제목과 상세 설명에서 전원 규격(단상 220V / 삼상 380V)을 추출합니다.
  */
 export function extractProductVoltage(
@@ -639,6 +804,33 @@ export function parseGalleryQueryParams(
     if (validSubs.some((opt) => opt.value === subParam && opt.value !== "all")) {
       next.subType = subParam;
     }
+  }
+
+  const pyeongParam = params.get("pyeong") as PyeongRangeOption | null;
+  if (
+    pyeongParam &&
+    next.activeCategory === "에어컨/냉난방기" &&
+    VALID_PYEONG_RANGES.has(pyeongParam) &&
+    pyeongParam !== "all"
+  ) {
+    next.pyeongRange = pyeongParam;
+  }
+
+  const boxParam = params.get("box")?.trim();
+  if (
+    boxParam &&
+    next.activeCategory === "업소용기기" &&
+    /^\d{2,3}$/.test(boxParam)
+  ) {
+    const boxNum = Number(boxParam);
+    if (boxNum >= 10 && boxNum <= 120) {
+      next.boxSize = String(boxNum);
+    }
+  }
+
+  const brandParam = params.get("brand")?.trim().slice(0, 40);
+  if (brandParam && brandParam !== "all") {
+    next.brandFilter = matchProductBrandLabel(brandParam) ?? brandParam;
   }
 
   const qParam = params.get("q");
@@ -695,9 +887,38 @@ export function buildGalleryQueryUrl(
     } else {
       url.searchParams.delete("sub");
     }
+
+    if (
+      state.activeCategory === "에어컨/냉난방기" &&
+      state.pyeongRange &&
+      state.pyeongRange !== "all"
+    ) {
+      url.searchParams.set("pyeong", state.pyeongRange);
+    } else {
+      url.searchParams.delete("pyeong");
+    }
+
+    const trimmedBox = (state.boxSize ?? "").trim();
+    if (
+      state.activeCategory === "업소용기기" &&
+      trimmedBox !== "" &&
+      trimmedBox !== "all"
+    ) {
+      url.searchParams.set("box", trimmedBox);
+    } else {
+      url.searchParams.delete("box");
+    }
   } else {
     url.searchParams.delete("category");
     url.searchParams.delete("sub");
+    url.searchParams.delete("pyeong");
+    url.searchParams.delete("box");
+  }
+
+  if (state.brandFilter && state.brandFilter !== "all") {
+    url.searchParams.set("brand", state.brandFilter);
+  } else {
+    url.searchParams.delete("brand");
   }
 
   if (state.search.trim()) {
@@ -757,10 +978,31 @@ export function computeCategoryCounts<
 interface ProductMatchCriteria {
   activeCategory: string;
   subType?: string;
+  pyeongRange?: PyeongRangeOption;
+  boxSize?: string;
+  brandFilter?: string;
   statusFilter: StatusFilter;
   voltageFilter?: VoltageFilter;
   effectivePriceRange: PriceRangeOption;
   search: string;
+}
+
+function resolveProductBrand(p: FilterableGalleryProduct): string | null {
+  return p.brand !== undefined
+    ? p.brand
+    : extractManufacturerBrand(p.title, p.description);
+}
+
+function resolveProductPyeong(p: FilterableGalleryProduct): number | null {
+  return p.pyeong !== undefined
+    ? p.pyeong
+    : extractProductPyeong(p.title, p.description, p.category);
+}
+
+function resolveProductBoxSize(p: FilterableGalleryProduct): number | null {
+  return p.box_size !== undefined
+    ? p.box_size
+    : extractProductBoxSize(p.title, p.description);
 }
 
 function matchesProductCriteria<T extends FilterableGalleryProduct>(
@@ -768,6 +1010,9 @@ function matchesProductCriteria<T extends FilterableGalleryProduct>(
   {
     activeCategory,
     subType = "all",
+    pyeongRange = "all",
+    boxSize = "all",
+    brandFilter = "all",
     statusFilter,
     voltageFilter = "all",
     effectivePriceRange,
@@ -785,6 +1030,28 @@ function matchesProductCriteria<T extends FilterableGalleryProduct>(
     !matchesApplianceSubType(p, activeCategory, subType)
   ) {
     return false;
+  }
+
+  if (activeCategory === "에어컨/냉난방기" && pyeongRange !== "all") {
+    if (!matchesPyeongRange(resolveProductPyeong(p), pyeongRange)) {
+      return false;
+    }
+  }
+
+  const trimmedBox = boxSize.trim();
+  if (
+    activeCategory === "업소용기기" &&
+    trimmedBox !== "" &&
+    trimmedBox !== "all"
+  ) {
+    const productBox = resolveProductBoxSize(p);
+    if (productBox === null || String(productBox) !== trimmedBox) {
+      return false;
+    }
+  }
+
+  if (brandFilter && brandFilter !== "all") {
+    if (resolveProductBrand(p) !== brandFilter) return false;
   }
 
   const sold = isProductSold(p.status);
@@ -835,6 +1102,87 @@ function matchesProductCriteria<T extends FilterableGalleryProduct>(
   }
 
   return true;
+}
+
+/**
+ * 에어컨/냉난방기 평수 구간별 일치 매물 수를 교차 집계합니다.
+ */
+export function computePyeongFacetCounts<T extends FilterableGalleryProduct>(
+  products: readonly T[],
+  criteria: Omit<ProductMatchCriteria, "pyeongRange">
+): Record<PyeongRangeOption, number> {
+  const base = products.filter((p) =>
+    matchesProductCriteria(p, { ...criteria, pyeongRange: "all" })
+  );
+  const counts: Record<PyeongRangeOption, number> = {
+    all: base.length,
+    under10: 0,
+    "11to20": 0,
+    "21to35": 0,
+    over36: 0,
+  };
+  for (const p of base) {
+    const pyeong = resolveProductPyeong(p);
+    if (matchesPyeongRange(pyeong, "under10")) counts.under10 += 1;
+    else if (matchesPyeongRange(pyeong, "11to20")) counts["11to20"] += 1;
+    else if (matchesPyeongRange(pyeong, "21to35")) counts["21to35"] += 1;
+    else if (matchesPyeongRange(pyeong, "over36")) counts.over36 += 1;
+  }
+  return counts;
+}
+
+/**
+ * 업소용기기 박스 규격(15·25·30·35·45·65박스 등)별 일치 매물 수를 오름차순으로 교차 집계합니다.
+ */
+export function computeBoxFacetCounts<T extends FilterableGalleryProduct>(
+  products: readonly T[],
+  criteria: Omit<ProductMatchCriteria, "boxSize">
+): { total: number; items: BoxFacetOption[] } {
+  const base = products.filter((p) =>
+    matchesProductCriteria(p, { ...criteria, boxSize: "all" })
+  );
+  const map = new Map<number, number>();
+  for (const p of base) {
+    const box = resolveProductBoxSize(p);
+    if (box === null) continue;
+    map.set(box, (map.get(box) || 0) + 1);
+  }
+  const items = Array.from(map.entries())
+    .sort((a, b) => a[0] - b[0])
+    .map(([box, count]) => ({
+      value: String(box),
+      label: `${box}박스`,
+      box,
+      count,
+    }));
+  return { total: base.length, items };
+}
+
+/**
+ * 브랜드별 일치 매물 수를 교차 집계하여 상위 maxBrands개와 전체 건수를 반환합니다.
+ */
+export function computeBrandFacetCounts<T extends FilterableGalleryProduct>(
+  products: readonly T[],
+  criteria: Omit<ProductMatchCriteria, "brandFilter">,
+  maxBrands = 8
+): { total: number; items: BrandFacetOption[] } {
+  const base = products.filter((p) =>
+    matchesProductCriteria(p, { ...criteria, brandFilter: "all" })
+  );
+  const map = new Map<string, number>();
+  for (const p of base) {
+    const brand = resolveProductBrand(p);
+    if (!brand) continue;
+    map.set(brand, (map.get(brand) || 0) + 1);
+  }
+  const items = Array.from(map.entries())
+    .sort((a, b) => {
+      if (b[1] !== a[1]) return b[1] - a[1];
+      return a[0].localeCompare(b[0], "ko");
+    })
+    .slice(0, maxBrands)
+    .map(([brand, count]) => ({ value: brand, label: brand, count }));
+  return { total: base.length, items };
 }
 
 /**
@@ -945,6 +1293,9 @@ export function filterAndSortGalleryProducts<
   {
     activeCategory,
     subType = "all",
+    pyeongRange = "all",
+    boxSize = "all",
+    brandFilter = "all",
     statusFilter,
     voltageFilter = "all",
     effectivePriceRange,
@@ -958,6 +1309,9 @@ export function filterAndSortGalleryProducts<
     matchesProductCriteria(p, {
       activeCategory,
       subType,
+      pyeongRange,
+      boxSize,
+      brandFilter,
       statusFilter,
       voltageFilter,
       effectivePriceRange,

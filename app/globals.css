@@ -237,10 +237,10 @@ h3 {
 
 @layer components {
   .hb-container {
-    @apply mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8 xl:px-10;
+    @apply mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8;
   }
 
-  @media (min-width: 1024px) and (max-width: 1535px) {
+  @media (min-width: 1024px) and (max-width: 1680px) {
     .hb-footer-bottom-row {
       padding-right: 3.75rem;
     }
@@ -1018,8 +1018,8 @@ h3 {
 
   @media (min-width: 1024px) {
     .hb-product-grid-minimal {
-      column-gap: 1.5rem;
-      row-gap: 2rem;
+      column-gap: 1.25rem;
+      row-gap: 1.75rem;
     }
   }
 

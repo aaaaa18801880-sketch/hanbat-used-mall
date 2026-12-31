@@ -39,11 +39,14 @@ export interface ProductItem {
   title: string;
   category: string | null;
   description?: string | null;
+  brand?: string | null;
   model_name?: string | null;
   spec_capsules?: string[] | null;
   width_mm?: number | null;
   commercial_hint?: "showcase" | "bizFridge" | "kitchen" | null;
   voltage?: "220v" | "380v" | null;
+  pyeong?: number | null;
+  box_size?: number | null;
   manufacture_ym?: number | null;
   capacity_metric?: {
     value: number;
@@ -263,7 +266,7 @@ export function ProductCard({
             src={primaryImage}
             alt={product.title}
             fill
-            sizes="(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 310px"
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             loading={eager ? "eager" : "lazy"}
             quality={80}
             referrerPolicy="no-referrer"
@@ -294,7 +297,7 @@ export function ProductCard({
                 src={secondaryImage}
                 alt=""
                 fill
-                sizes="(max-width: 1280px) 33vw, 310px"
+                sizes="(max-width: 1024px) 33vw, 25vw"
                 loading="lazy"
                 quality={75}
                 referrerPolicy="no-referrer"
@@ -394,7 +397,7 @@ export function ProductCard({
       {/* 2. 브랜드 · 제품명 · 핵심 스펙 (CSS Subgrid 2번 트랙) */}
       <div
         className={`hb-product-info min-w-0 ${
-          isMinimal ? "px-3.5 pt-3.5 sm:px-5 sm:pt-4" : "pt-3.5 px-0.5"
+          isMinimal ? "px-3 pt-2.5 sm:px-4 sm:pt-3" : "pt-3.5 px-0.5"
         }`}
       >
         <div className="flex items-center justify-between gap-2 min-w-0">
@@ -437,7 +440,7 @@ export function ProductCard({
           )}
         </h3>
 
-        <p className="mt-1.5 truncate text-hb-xs leading-[1.45] text-hb-text-muted">
+        <p className="mt-1 truncate text-hb-xs leading-[1.45] text-hb-text-muted">
           {highlightSpecs.length > 0 ? (
             highlightSpecs.map((spec, idx) => (
               <React.Fragment key={spec}>
@@ -462,7 +465,7 @@ export function ProductCard({
       <div
         className={`hb-product-footer mt-auto self-end w-full min-w-0 ${
           isMinimal
-            ? "px-3.5 pt-3.5 pb-3.5 sm:px-5 sm:pt-4 sm:pb-4"
+            ? "px-3 pt-2 pb-3 sm:px-4 sm:pt-2.5 sm:pb-3.5"
             : "pt-3 px-0.5"
         }`}
       >
@@ -500,9 +503,9 @@ export function ProductCard({
               {isMinimal && !isSelectMode && (
                 <span
                   aria-hidden="true"
-                  className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-hb-canvas text-hb-text-secondary transition-[background-color,color,transform] duration-200 group-hover:bg-hb-ink group-hover:text-white group-hover:translate-x-0.5"
+                  className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-hb-canvas text-hb-text-secondary transition-[background-color,color,transform] duration-200 group-hover:bg-hb-ink group-hover:text-white group-hover:translate-x-0.5"
                 >
-                  <Icon d={ICON.right} className="h-3.5 w-3.5" />
+                  <Icon d={ICON.right} className="h-3 w-3" />
                 </span>
               )}
             </>

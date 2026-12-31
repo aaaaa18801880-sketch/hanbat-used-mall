@@ -78,6 +78,39 @@ test("extractProductBrand detects real appliance & commercial manufacturers and 
     ),
     "에어컨/냉난방기"
   );
+  // 대우·위니아 통합 브랜드(대우위니아) 추출 검증
+  assert.equal(
+    extractProductBrand(
+      "위니아 딤채 4도어 스탠드형 김치냉장고 467L (WDQ48EPRJST)",
+      "냉장고"
+    ),
+    "대우위니아"
+  );
+  assert.equal(
+    extractProductBrand(
+      "딤채 330L 스탠드형 3룸 김치냉장고 (LDT33BERMT)",
+      "냉장고"
+    ),
+    "대우위니아"
+  );
+  assert.equal(
+    extractProductBrand(
+      "대우 243L 일반형 2도어 냉장고 (FR-G244PDW)",
+      "냉장고"
+    ),
+    "대우위니아"
+  );
+  assert.equal(
+    extractProductBrand(
+      "대우전자 9평형 인버터 벽걸이형 냉난방기 (DARQ-0091CAWS)",
+      "에어컨/냉난방기"
+    ),
+    "대우위니아"
+  );
+  assert.equal(
+    extractProductBrand("클라쎄 통돌이 세탁기 15kg", "세탁기/건조기"),
+    "대우위니아"
+  );
 });
 
 test("sanitizeCardModelCode filters placeholder phrases and normalizes dual indoor/outdoor codes", () => {
@@ -133,6 +166,16 @@ test("buildProductCardDisplay removes duplicated brand prefix & model parenthese
   assert.equal(daeshin.modelCode, "DSH-406");
   assert.equal(daeshin.specSummary, "업소용 주방·냉장설비");
   assert.equal(daeshin.subMetaLine, "DSH-406");
+
+  // 대우위니아 통합 브랜드에서도 딤채 등 라인명은 유지하고 선두 위니아/대우 표기만 제거
+  const winia = buildProductCardDisplay({
+    title: "위니아 딤채 4도어 스탠드형 김치냉장고 467L (WDQ48EPRJST)",
+    categoryLabel: "냉장고",
+    modelName: "WDQ48EPRJST",
+    specCapsules: ["467L"],
+  });
+  assert.equal(winia.brandLabel, "대우위니아");
+  assert.equal(winia.displayTitle, "딤채 4도어 스탠드형 김치냉장고 467L");
 
   // 제품 라인명(휘센/디오스)은 유지하고 선두 LG만 깔끔하게 제거
   const lg = buildProductCardDisplay({

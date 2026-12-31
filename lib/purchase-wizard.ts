@@ -63,8 +63,8 @@ export const WIZARD_CATEGORY_META: Record<
     hint: "45박스 · 쇼케이스 · 제빙기 · 테이블",
   },
   기타: {
-    label: "기타 가전",
-    hint: "TV · 전자레인지 · 소형가전 등",
+    label: "TV · 소형가전 · 기타",
+    hint: "TV · 전자레인지 · 소형가전 · 생활용품 등",
   },
 };
 

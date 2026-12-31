@@ -144,7 +144,7 @@ export const SHOWROOM_CATEGORIES: ShowroomCategoryItem[] = [
   },
   {
     key: "small",
-    label: "TV·소형가전",
+    label: "TV·소형가전·기타",
     subLabel: "TV·전자레인지·기타",
     tagline: "화면·단자·전원 정상 작동 확인 후 실매물 출고",
     specPoint: "화면 · 단자 · 전원 작동 확인",

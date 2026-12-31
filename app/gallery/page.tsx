@@ -26,7 +26,6 @@ import { useIsAdminSession } from "../../lib/use-admin-session";
 import {
   STORE,
   telHref,
-  splitImages,
   isProductPendingReview,
   isProductSold,
   PRODUCT_STATUS,
@@ -34,16 +33,16 @@ import {
   normalizeProductStatus,
   normalizeProductCategory,
   hasProductPrice,
-  extractModelName,
   trackEvent,
-  addRecentViewedProduct,
   type ProductCardSummarySource,
 } from "../../lib/site";
 import {
-  buildActiveGalleryFilterChips,
   buildGalleryQueryUrl,
   CATEGORIES_WITH_ALL,
+  computeBoxFacetCounts,
+  computeBrandFacetCounts,
   computeCategoryCounts,
+  computePyeongFacetCounts,
   computeStatusFacetCounts,
   computeSubTypeFacetCounts,
   computeVoltageFacetCounts,
@@ -53,12 +52,13 @@ import {
   PAGE_STEP,
   parseGalleryQueryParams,
   PRICE_RANGE_OPTIONS,
+  PYEONG_RANGE_OPTIONS,
   SORT_OPTION_LABELS,
   toGalleryListSummary,
   VOLTAGE_FILTER_OPTIONS,
-  type ActiveGalleryFilterChipKey,
   type GalleryViewMode,
   type PriceRangeOption,
+  type PyeongRangeOption,
   type SortOption,
   type StatusFilter,
   type VoltageFilter,
@@ -75,7 +75,6 @@ import {
   ProductCard,
   type ProductItem,
 } from "../../components/products/product-card";
-import { RecentViewedStrip } from "../../components/products/recent-viewed-strip";
 import { CategoryNoticeGuideBanner } from "../../components/products/notice-guide-banner";
 import { useGalleryInitialProducts } from "../../components/gallery/gallery-initial-data";
 import { ApplianceCategoryTiles } from "../../components/gallery/appliance-category-tiles";
@@ -129,7 +128,7 @@ const GALLERY_CATEGORY_LABELS: Record<string, string> = {
   냉장고: "냉장고",
   "세탁기/건조기": "세탁기/건조기",
   업소용기기: "업소용기기",
-  기타: "TV·소형가전",
+  기타: "TV·소형가전·기타",
 };
 
 function getGalleryCategoryLabel(category: string): string {
@@ -184,6 +183,9 @@ function GalleryPageContent() {
   /* 검색·필터·정렬·페이지네이션 상태 */
   const [activeCategory, setActiveCategory] = useState<string>("전체");
   const [subTypeFilter, setSubTypeFilter] = useState<string>("all");
+  const [pyeongFilter, setPyeongFilter] = useState<PyeongRangeOption>("all");
+  const [boxFilter, setBoxFilter] = useState<string>("all");
+  const [brandFilter, setBrandFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
   const lastTrackedSearchRef = useRef("");
   const catalogTopRef = useRef<HTMLDivElement | null>(null);
@@ -218,6 +220,9 @@ function GalleryPageContent() {
     );
     setActiveCategory(nextParsed.activeCategory ?? "전체");
     setSubTypeFilter(nextParsed.subType ?? "all");
+    setPyeongFilter(nextParsed.pyeongRange ?? "all");
+    setBoxFilter(nextParsed.boxSize ?? "all");
+    setBrandFilter(nextParsed.brandFilter ?? "all");
     const nextSearch = nextParsed.search ?? "";
     setSearch((prev) =>
       prev.trim() === nextSearch.trim() ? prev : nextSearch
@@ -229,6 +234,7 @@ function GalleryPageContent() {
     setViewMode(nextParsed.viewMode ?? "card");
   }, []);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [showAllBrands, setShowAllBrands] = useState(false);
   const [visibleLimit, setVisibleLimit] = useState(PAGE_STEP);
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(
     null
@@ -299,6 +305,9 @@ function GalleryPageContent() {
     const nextUrl = buildGalleryQueryUrl(window.location.href, {
       activeCategory,
       subType: subTypeFilter,
+      pyeongRange: pyeongFilter,
+      boxSize: boxFilter,
+      brandFilter,
       search,
       sort: effectiveSort,
       statusFilter,
@@ -313,6 +322,9 @@ function GalleryPageContent() {
   }, [
     activeCategory,
     subTypeFilter,
+    pyeongFilter,
+    boxFilter,
+    brandFilter,
     search,
     effectiveSort,
     statusFilter,
@@ -332,6 +344,9 @@ function GalleryPageContent() {
     () =>
       computeSubTypeFacetCounts(products, {
         activeCategory,
+        pyeongRange: pyeongFilter,
+        boxSize: boxFilter,
+        brandFilter,
         statusFilter,
         voltageFilter,
         effectivePriceRange,
@@ -340,6 +355,62 @@ function GalleryPageContent() {
     [
       products,
       activeCategory,
+      pyeongFilter,
+      boxFilter,
+      brandFilter,
+      statusFilter,
+      voltageFilter,
+      effectivePriceRange,
+      search,
+    ]
+  );
+
+  const pyeongCounts = useMemo(
+    () =>
+      activeCategory === "에어컨/냉난방기"
+        ? computePyeongFacetCounts(products, {
+            activeCategory,
+            subType: subTypeFilter,
+            brandFilter,
+            statusFilter,
+            voltageFilter,
+            effectivePriceRange,
+            search,
+          })
+        : ({ all: 0, under10: 0, "11to20": 0, "21to35": 0, over36: 0 } as Record<
+            PyeongRangeOption,
+            number
+          >),
+    [
+      products,
+      activeCategory,
+      subTypeFilter,
+      brandFilter,
+      statusFilter,
+      voltageFilter,
+      effectivePriceRange,
+      search,
+    ]
+  );
+
+  const boxFacets = useMemo(
+    () =>
+      activeCategory === "업소용기기"
+        ? computeBoxFacetCounts(products, {
+            activeCategory,
+            subType: subTypeFilter,
+            brandFilter,
+            statusFilter,
+            voltageFilter,
+            effectivePriceRange,
+            search,
+          })
+        : { total: 0, items: [] },
+    [
+      products,
+      activeCategory,
+      subTypeFilter,
+      brandFilter,
       statusFilter,
       voltageFilter,
       effectivePriceRange,
@@ -352,6 +423,9 @@ function GalleryPageContent() {
       computeStatusFacetCounts(products, {
         activeCategory,
         subType: subTypeFilter,
+        pyeongRange: pyeongFilter,
+        boxSize: boxFilter,
+        brandFilter,
         voltageFilter,
         effectivePriceRange,
         search,
@@ -360,6 +434,38 @@ function GalleryPageContent() {
       products,
       activeCategory,
       subTypeFilter,
+      pyeongFilter,
+      boxFilter,
+      brandFilter,
+      voltageFilter,
+      effectivePriceRange,
+      search,
+    ]
+  );
+
+  const brandFacets = useMemo(
+    () =>
+      computeBrandFacetCounts(
+        products,
+        {
+          activeCategory,
+          subType: subTypeFilter,
+          pyeongRange: pyeongFilter,
+          boxSize: boxFilter,
+          statusFilter,
+          voltageFilter,
+          effectivePriceRange,
+          search,
+        },
+        7
+      ),
+    [
+      products,
+      activeCategory,
+      subTypeFilter,
+      pyeongFilter,
+      boxFilter,
+      statusFilter,
       voltageFilter,
       effectivePriceRange,
       search,
@@ -371,6 +477,9 @@ function GalleryPageContent() {
       computeVoltageFacetCounts(products, {
         activeCategory,
         subType: subTypeFilter,
+        pyeongRange: pyeongFilter,
+        boxSize: boxFilter,
+        brandFilter,
         statusFilter,
         effectivePriceRange,
         search,
@@ -379,6 +488,9 @@ function GalleryPageContent() {
       products,
       activeCategory,
       subTypeFilter,
+      pyeongFilter,
+      boxFilter,
+      brandFilter,
       statusFilter,
       effectivePriceRange,
       search,
@@ -392,29 +504,51 @@ function GalleryPageContent() {
 
   const activeCategoryLabel = getGalleryCategoryLabel(activeCategory);
 
+  const showVoltageFilter =
+    activeCategory === "전체" ||
+    activeCategory === "에어컨/냉난방기" ||
+    activeCategory === "업소용기기" ||
+    voltageCounts["380v"] > 0 ||
+    voltageFilter !== "all";
+
   const desktopSubTypeOptions = useMemo(
     () => getApplianceSubTypeOptions(activeCategory),
     [activeCategory]
   );
 
-  const visibleStatusOptions = useMemo(
-    () =>
-      (
-        [
-          { value: "all", label: "전체 상태", count: statusCounts.all },
-          { value: "selling", label: "판매중만", count: statusCounts.selling },
-          { value: "reserved", label: "예약중", count: statusCounts.reserved },
-          { value: "sold", label: "판매완료", count: statusCounts.sold },
-        ] as const
-      ).filter(
-        (opt) =>
-          isLoading ||
-          opt.value === "all" ||
-          opt.count > 0 ||
-          statusFilter === opt.value
-      ),
-    [isLoading, statusCounts, statusFilter]
-  );
+  const visibleBrandOptions = useMemo(() => {
+    const items = [...brandFacets.items];
+    if (
+      brandFilter !== "all" &&
+      !items.some((item) => item.value === brandFilter)
+    ) {
+      items.unshift({ value: brandFilter, label: brandFilter, count: 0 });
+    }
+    return [
+      { value: "all", label: "전체 브랜드", count: brandFacets.total },
+      ...items,
+    ];
+  }, [brandFacets, brandFilter]);
+
+  const visibleBoxOptions = useMemo(() => {
+    const items = [...boxFacets.items];
+    if (
+      activeCategory === "업소용기기" &&
+      boxFilter !== "all" &&
+      !items.some((item) => item.value === boxFilter)
+    ) {
+      items.unshift({
+        value: boxFilter,
+        label: `${boxFilter}박스`,
+        box: Number(boxFilter) || 0,
+        count: 0,
+      });
+    }
+    return [
+      { value: "all", label: "전체 규격", box: 0, count: boxFacets.total },
+      ...items,
+    ];
+  }, [activeCategory, boxFacets, boxFilter]);
 
   /* 필터링 및 정렬된 상품 목록 (제품명 + 모델명 통합 검색) */
   const filteredProducts = useMemo(
@@ -422,6 +556,9 @@ function GalleryPageContent() {
       filterAndSortGalleryProducts(products, {
         activeCategory,
         subType: subTypeFilter,
+        pyeongRange: pyeongFilter,
+        boxSize: boxFilter,
+        brandFilter,
         statusFilter,
         voltageFilter,
         effectivePriceRange,
@@ -432,6 +569,9 @@ function GalleryPageContent() {
       products,
       activeCategory,
       subTypeFilter,
+      pyeongFilter,
+      boxFilter,
+      brandFilter,
       statusFilter,
       voltageFilter,
       effectivePriceRange,
@@ -447,32 +587,13 @@ function GalleryPageContent() {
 
   const activeFilterCount =
     (subTypeFilter !== "all" ? 1 : 0) +
+    (activeCategory === "에어컨/냉난방기" && pyeongFilter !== "all" ? 1 : 0) +
+    (activeCategory === "업소용기기" && boxFilter !== "all" ? 1 : 0) +
+    (brandFilter !== "all" ? 1 : 0) +
     (statusFilter !== "all" ? 1 : 0) +
     (voltageFilter !== "all" ? 1 : 0) +
     (hasPricedProducts && priceRange !== "all" ? 1 : 0) +
     (effectiveSort !== "latest" ? 1 : 0);
-
-  const activeFilterChips = useMemo(
-    () =>
-      buildActiveGalleryFilterChips({
-        activeCategory,
-        subType: subTypeFilter,
-        search,
-        statusFilter,
-        voltageFilter,
-        priceRange,
-        hasPricedProducts,
-      }),
-    [
-      activeCategory,
-      subTypeFilter,
-      search,
-      statusFilter,
-      voltageFilter,
-      priceRange,
-      hasPricedProducts,
-    ]
-  );
 
   const scrollCatalogToTop = useCallback(() => {
     if (typeof window === "undefined") return;
@@ -494,6 +615,9 @@ function GalleryPageContent() {
   const announceGalleryUpdate = (override: {
     activeCategory?: string;
     subType?: string;
+    pyeongRange?: PyeongRangeOption;
+    boxSize?: string;
+    brandFilter?: string;
     statusFilter?: StatusFilter;
     voltageFilter?: VoltageFilter;
     effectivePriceRange?: PriceRangeOption;
@@ -506,6 +630,9 @@ function GalleryPageContent() {
     const count = filterAndSortGalleryProducts(products, {
       activeCategory: override.activeCategory ?? activeCategory,
       subType: override.subType ?? subTypeFilter,
+      pyeongRange: override.pyeongRange ?? pyeongFilter,
+      boxSize: override.boxSize ?? boxFilter,
+      brandFilter: override.brandFilter ?? brandFilter,
       statusFilter: override.statusFilter ?? statusFilter,
       voltageFilter: override.voltageFilter ?? voltageFilter,
       effectivePriceRange: override.effectivePriceRange ?? effectivePriceRange,
@@ -519,15 +646,28 @@ function GalleryPageContent() {
     }
   };
 
-  const handleSelectCategory = (cat: string) => {
+  const handleSelectCategory = (cat: string, scrollToTop = false) => {
     setActiveCategory(cat);
     setSubTypeFilter("all");
+    setPyeongFilter("all");
+    setBoxFilter("all");
+    setBrandFilter("all");
+    setShowAllBrands(false);
+    setVoltageFilter("all");
+    setStatusFilter("all");
+    setPriceRange("all");
     setVisibleLimit(PAGE_STEP);
     announceGalleryUpdate({
       activeCategory: cat,
       subType: "all",
-      prefix: `카테고리: ${cat}`,
-      scrollToTop: false,
+      pyeongRange: "all",
+      boxSize: "all",
+      brandFilter: "all",
+      statusFilter: "all",
+      voltageFilter: "all",
+      effectivePriceRange: "all",
+      prefix: `카테고리: ${getGalleryCategoryLabel(cat)}`,
+      scrollToTop,
     });
   };
 
@@ -542,58 +682,13 @@ function GalleryPageContent() {
     });
   };
 
-  const removeActiveFilterChip = (key: ActiveGalleryFilterChipKey) => {
-    setVisibleLimit(PAGE_STEP);
-    if (key === "category") {
-      setActiveCategory("전체");
-      setSubTypeFilter("all");
-      announceGalleryUpdate({
-        activeCategory: "전체",
-        subType: "all",
-        prefix: "카테고리 필터 해제",
-        scrollToTop: false,
-      });
-    } else if (key === "subType") {
-      setSubTypeFilter("all");
-      announceGalleryUpdate({
-        subType: "all",
-        prefix: "세부 유형 필터 해제",
-        scrollToTop: false,
-      });
-    } else if (key === "search") {
-      setSearch("");
-      announceGalleryUpdate({
-        search: "",
-        prefix: "검색어 필터 해제",
-        scrollToTop: false,
-      });
-    } else if (key === "status") {
-      setStatusFilter("all");
-      announceGalleryUpdate({
-        statusFilter: "all",
-        prefix: "판매 상태 필터 해제",
-        scrollToTop: false,
-      });
-    } else if (key === "voltage") {
-      setVoltageFilter("all");
-      announceGalleryUpdate({
-        voltageFilter: "all",
-        prefix: "전원 규격 필터 해제",
-        scrollToTop: false,
-      });
-    } else if (key === "price") {
-      setPriceRange("all");
-      announceGalleryUpdate({
-        effectivePriceRange: "all",
-        prefix: "가격대 필터 해제",
-        scrollToTop: false,
-      });
-    }
-  };
-
   const resetFilters = () => {
     setActiveCategory("전체");
     setSubTypeFilter("all");
+    setPyeongFilter("all");
+    setBoxFilter("all");
+    setBrandFilter("all");
+    setShowAllBrands(false);
     setSearch("");
     setStatusFilter("all");
     setVoltageFilter("all");
@@ -603,6 +698,9 @@ function GalleryPageContent() {
     announceGalleryUpdate({
       activeCategory: "전체",
       subType: "all",
+      pyeongRange: "all",
+      boxSize: "all",
+      brandFilter: "all",
       statusFilter: "all",
       voltageFilter: "all",
       effectivePriceRange: "all",
@@ -620,17 +718,6 @@ function GalleryPageContent() {
     }
 
     setSelectedProduct(product);
-    const prodImages = splitImages(product.image_url);
-    addRecentViewedProduct({
-      id: product.id,
-      title: product.title,
-      category: product.category || "기타",
-      price: product.price ?? null,
-      status: product.status,
-      conditionGrade: product.condition_grade ?? null,
-      modelName: extractModelName(product.description, product.title) ?? null,
-      imageUrl: prodImages[0] || null,
-    });
     trackEvent("view_item", {
       category: normalizeProductCategory(product.category),
       status: normalizeProductStatus(product.status),
@@ -862,9 +949,9 @@ function GalleryPageContent() {
         )}
       </SiteHeader>
 
-      {/* 상단 컴팩트 갤러리 헤더 (SiteHeader/Footer와 동일한 1440px 축 정렬) */}
+      {/* 상단 컴팩트 갤러리 헤더 (SiteHeader/Footer와 동일한 1600px 축 정렬) */}
       <section className="bg-white border-b border-hb-border">
-        <div className="hb-container py-5 sm:py-7">
+        <div className="hb-container py-4 sm:py-5">
           <nav
             aria-label="페이지 경로"
             className="flex items-center gap-1.5 text-hb-xs font-medium text-hb-text-muted mb-2.5"
@@ -983,11 +1070,11 @@ function GalleryPageContent() {
         </div>
       </section>
 
-      {/* 메인 2컬럼 카탈로그 (모바일/태블릿은 단일 카테고리 타일, 데스크톱은 좌측 고정 사이드바 + 우측 엘리베이티드 카드 그리드) */}
+      {/* 메인 카탈로그 (확장 1600px 컨테이너 + 슬림 좌측 필터 사이드바 + 사진 중심 4열 그리드) */}
       <main
         id="main-content"
         tabIndex={-1}
-        className="hb-container py-5 sm:py-7 lg:py-8 flex-1 focus:outline-none"
+        className="hb-container py-5 sm:py-6 flex-1 focus:outline-none"
       >
         <ApplianceCategoryTiles
           activeCategory={activeCategory}
@@ -999,11 +1086,11 @@ function GalleryPageContent() {
           className="lg:hidden"
         />
 
-        <div className="lg:grid lg:grid-cols-[224px_minmax(0,1fr)] xl:grid-cols-[248px_minmax(0,1fr)] lg:gap-8 xl:gap-12 items-start">
+        <div className="lg:grid lg:grid-cols-[224px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)] lg:gap-8 xl:gap-10 items-start">
           {/* 데스크톱 좌측 필터 사이드바 */}
           <aside
             aria-label="상품 필터 사이드바"
-            className="hidden lg:block sticky top-[88px] self-start space-y-6 pr-1"
+            className="hidden lg:block sticky top-[88px] self-start space-y-6 pr-1 lg:max-h-[calc(100vh-104px)] lg:overflow-y-auto scrollbar-none"
           >
             {/* 1. 품목 카테고리 */}
             <div>
@@ -1023,16 +1110,7 @@ function GalleryPageContent() {
                         type="button"
                         role="tab"
                         aria-selected={active}
-                        onClick={() => {
-                          setActiveCategory(cat);
-                          setSubTypeFilter("all");
-                          setVisibleLimit(PAGE_STEP);
-                          announceGalleryUpdate({
-                            activeCategory: cat,
-                            subType: "all",
-                            prefix: `카테고리: ${getGalleryCategoryLabel(cat)}`,
-                          });
-                        }}
+                        onClick={() => handleSelectCategory(cat, true)}
                         className={`flex w-full items-center justify-between px-2.5 py-2 text-left text-hb-sm rounded-lg transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
                           active
                             ? "bg-hb-surface-muted font-semibold text-hb-ink"
@@ -1043,7 +1121,7 @@ function GalleryPageContent() {
                           {getGalleryCategoryLabel(cat)}
                         </span>
                         <span
-                          className={`text-hb-xs tabular-nums ${
+                          className={`text-hb-xs tabular-nums shrink-0 ${
                             active
                               ? "font-semibold text-hb-ink"
                               : "text-hb-text-muted"
@@ -1058,109 +1136,245 @@ function GalleryPageContent() {
               </ul>
             </div>
 
-            {/* 2. 판매 상태 */}
-            <div>
-              <h2 className="text-hb-xs font-semibold tracking-[0.02em] text-hb-text-muted pb-2.5 border-b border-hb-border">
-                판매 상태
-              </h2>
-              <div className="mt-2 space-y-0.5" role="radiogroup" aria-label="판매 상태 필터">
-                {visibleStatusOptions.map((opt) => {
-                  const active = statusFilter === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      onClick={() => {
-                        setStatusFilter(opt.value);
-                        setVisibleLimit(PAGE_STEP);
-                        announceGalleryUpdate({
-                          statusFilter: opt.value,
-                          prefix: "판매 상태 필터 적용",
-                        });
-                      }}
-                      className={`flex w-full items-center justify-between px-2.5 py-1.5 rounded-lg text-hb-sm transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
-                        active
-                          ? "bg-hb-surface-muted font-semibold text-hb-ink"
-                          : "font-medium text-hb-text-secondary hover:bg-white/70 hover:text-hb-ink"
-                      }`}
-                    >
-                      <span className="flex items-center gap-2.5">
-                        <span
-                          className={`grid h-4 w-4 place-items-center rounded-full border transition-colors ${
-                            active
-                              ? "border-hb-ink bg-hb-ink"
-                              : "border-hb-border-strong bg-white"
-                          }`}
-                          aria-hidden="true"
-                        >
-                          {active && (
-                            <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                          )}
+            {/* 1-1. 품목별 맞춤 규격 (에어컨: 평수 / 업소용: 박스 규격) */}
+            {activeCategory === "에어컨/냉난방기" && (
+              <div>
+                <h2 className="text-hb-xs font-semibold tracking-[0.02em] text-hb-text-muted pb-2.5 border-b border-hb-border">
+                  평수
+                </h2>
+                <div className="mt-2 space-y-0.5" role="radiogroup" aria-label="평수 필터">
+                  {PYEONG_RANGE_OPTIONS.map((opt) => {
+                    const active = pyeongFilter === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => {
+                          setPyeongFilter(opt.value);
+                          setVisibleLimit(PAGE_STEP);
+                          announceGalleryUpdate({
+                            pyeongRange: opt.value,
+                            prefix: `평수: ${opt.label}`,
+                          });
+                        }}
+                        className={`flex w-full items-center justify-between px-2.5 py-1.5 rounded-lg text-hb-sm transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
+                          active
+                            ? "bg-hb-surface-muted font-semibold text-hb-ink"
+                            : "font-medium text-hb-text-secondary hover:bg-white/70 hover:text-hb-ink"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          <span
+                            className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border transition-colors ${
+                              active
+                                ? "border-hb-ink bg-hb-ink"
+                                : "border-hb-border-strong bg-white"
+                            }`}
+                            aria-hidden="true"
+                          >
+                            {active && (
+                              <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                            )}
+                          </span>
+                          <span className="truncate">{opt.label}</span>
                         </span>
-                        <span>{opt.label}</span>
-                      </span>
-                      <span className="text-hb-xs text-hb-text-muted tabular-nums">
-                        {opt.count}
-                      </span>
-                    </button>
-                  );
-                })}
+                        <span className="text-hb-xs text-hb-text-muted tabular-nums shrink-0">
+                          {pyeongCounts[opt.value]}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            )}
+
+            {activeCategory === "업소용기기" && visibleBoxOptions.length > 1 && (
+              <div>
+                <h2 className="text-hb-xs font-semibold tracking-[0.02em] text-hb-text-muted pb-2.5 border-b border-hb-border">
+                  박스 규격
+                </h2>
+                <div className="mt-2 space-y-0.5" role="radiogroup" aria-label="박스 규격 필터">
+                  {visibleBoxOptions.map((opt) => {
+                    const active = boxFilter === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => {
+                          setBoxFilter(opt.value);
+                          setVisibleLimit(PAGE_STEP);
+                          announceGalleryUpdate({
+                            boxSize: opt.value,
+                            prefix: `박스 규격: ${opt.label}`,
+                          });
+                        }}
+                        className={`flex w-full items-center justify-between px-2.5 py-1.5 rounded-lg text-hb-sm transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
+                          active
+                            ? "bg-hb-surface-muted font-semibold text-hb-ink"
+                            : "font-medium text-hb-text-secondary hover:bg-white/70 hover:text-hb-ink"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          <span
+                            className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border transition-colors ${
+                              active
+                                ? "border-hb-ink bg-hb-ink"
+                                : "border-hb-border-strong bg-white"
+                            }`}
+                            aria-hidden="true"
+                          >
+                            {active && (
+                              <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                            )}
+                          </span>
+                          <span className="truncate">{opt.label}</span>
+                        </span>
+                        <span className="text-hb-xs text-hb-text-muted tabular-nums shrink-0">
+                          {opt.count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* 2. 브랜드 (대우위니아 통합 · 기본 상위 4개 노출) */}
+            {(() => {
+              const selectedBrandIndex = visibleBrandOptions.findIndex(
+                (opt) => opt.value === brandFilter
+              );
+              const isExpanded =
+                showAllBrands ||
+                (selectedBrandIndex >= 5 && brandFilter !== "all");
+              const renderedBrandOptions = isExpanded
+                ? visibleBrandOptions
+                : visibleBrandOptions.slice(0, 5);
+              const hiddenBrandCount = Math.max(0, visibleBrandOptions.length - 5);
+              const canToggleBrands =
+                hiddenBrandCount > 0 &&
+                !(selectedBrandIndex >= 5 && brandFilter !== "all");
+
+              return (
+                <div>
+                  <h2 className="text-hb-xs font-semibold tracking-[0.02em] text-hb-text-muted pb-2.5 border-b border-hb-border">
+                    브랜드
+                  </h2>
+                  <div className="mt-2 space-y-0.5" role="radiogroup" aria-label="브랜드 필터">
+                    {renderedBrandOptions.map((opt) => {
+                      const active = brandFilter === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => {
+                            setBrandFilter(opt.value);
+                            setVisibleLimit(PAGE_STEP);
+                            announceGalleryUpdate({
+                              brandFilter: opt.value,
+                              prefix: `브랜드: ${opt.label}`,
+                            });
+                          }}
+                          className={`flex w-full items-center justify-between px-2.5 py-1.5 rounded-lg text-hb-sm transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
+                            active
+                              ? "bg-hb-surface-muted font-semibold text-hb-ink"
+                              : "font-medium text-hb-text-secondary hover:bg-white/70 hover:text-hb-ink"
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <span
+                              className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border transition-colors ${
+                                active
+                                  ? "border-hb-ink bg-hb-ink"
+                                  : "border-hb-border-strong bg-white"
+                              }`}
+                              aria-hidden="true"
+                            >
+                              {active && (
+                                <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                              )}
+                            </span>
+                            <span className="truncate">{opt.label}</span>
+                          </span>
+                          <span className="text-hb-xs text-hb-text-muted tabular-nums shrink-0">
+                            {opt.count}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {canToggleBrands && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAllBrands((prev) => !prev)}
+                      className="mt-1.5 px-2.5 text-hb-xs font-medium text-hb-text-muted hover:text-hb-ink transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink rounded-sm"
+                    >
+                      {showAllBrands ? "접기" : `더보기 (+${hiddenBrandCount})`}
+                    </button>
+                  )}
+                </div>
+              );
+            })()}
 
             {/* 3. 전원 규격 */}
-            <div>
-              <h2 className="text-hb-xs font-semibold tracking-[0.02em] text-hb-text-muted pb-2.5 border-b border-hb-border">
-                전원 규격
-              </h2>
-              <div className="mt-2 space-y-0.5" role="radiogroup" aria-label="전원 규격 필터">
-                {VOLTAGE_FILTER_OPTIONS.map((opt) => {
-                  const active = voltageFilter === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      onClick={() => {
-                        setVoltageFilter(opt.value);
-                        setVisibleLimit(PAGE_STEP);
-                        announceGalleryUpdate({
-                          voltageFilter: opt.value,
-                          prefix: `전원 규격: ${opt.label}`,
-                        });
-                      }}
-                      className={`flex w-full items-center justify-between px-2.5 py-1.5 rounded-lg text-hb-sm transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
-                        active
-                          ? "bg-hb-surface-muted font-semibold text-hb-ink"
-                          : "font-medium text-hb-text-secondary hover:bg-white/70 hover:text-hb-ink"
-                      }`}
-                    >
-                      <span className="flex items-center gap-2.5">
-                        <span
-                          className={`grid h-4 w-4 place-items-center rounded-full border transition-colors ${
-                            active
-                              ? "border-hb-ink bg-hb-ink"
-                              : "border-hb-border-strong bg-white"
-                          }`}
-                          aria-hidden="true"
-                        >
-                          {active && (
-                            <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                          )}
+            {showVoltageFilter && (
+              <div>
+                <h2 className="text-hb-xs font-semibold tracking-[0.02em] text-hb-text-muted pb-2.5 border-b border-hb-border">
+                  전원 규격
+                </h2>
+                <div className="mt-2 space-y-0.5" role="radiogroup" aria-label="전원 규격 필터">
+                  {VOLTAGE_FILTER_OPTIONS.map((opt) => {
+                    const active = voltageFilter === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => {
+                          setVoltageFilter(opt.value);
+                          setVisibleLimit(PAGE_STEP);
+                          announceGalleryUpdate({
+                            voltageFilter: opt.value,
+                            prefix: `전원 규격: ${opt.label}`,
+                          });
+                        }}
+                        className={`flex w-full items-center justify-between px-2.5 py-1.5 rounded-lg text-hb-sm transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
+                          active
+                            ? "bg-hb-surface-muted font-semibold text-hb-ink"
+                            : "font-medium text-hb-text-secondary hover:bg-white/70 hover:text-hb-ink"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          <span
+                            className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border transition-colors ${
+                              active
+                                ? "border-hb-ink bg-hb-ink"
+                                : "border-hb-border-strong bg-white"
+                            }`}
+                            aria-hidden="true"
+                          >
+                            {active && (
+                              <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                            )}
+                          </span>
+                          <span className="truncate">{opt.label}</span>
                         </span>
-                        <span>{opt.label}</span>
-                      </span>
-                      <span className="text-hb-xs text-hb-text-muted tabular-nums">
-                        {voltageCounts[opt.value]}
-                      </span>
-                    </button>
-                  );
-                })}
+                        <span className="text-hb-xs text-hb-text-muted tabular-nums shrink-0">
+                          {voltageCounts[opt.value]}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* 4. 가격대 (가격 표기 상품 존재 시 노출) */}
             {hasPricedProducts && (
@@ -1189,7 +1403,7 @@ function GalleryPageContent() {
                             : "font-medium text-hb-text-secondary hover:bg-white/70 hover:text-hb-ink"
                         }`}
                       >
-                        <span>{opt.label}</span>
+                        <span className="truncate">{opt.label}</span>
                       </button>
                     );
                   })}
@@ -1199,6 +1413,9 @@ function GalleryPageContent() {
 
             {/* 필터 초기화 */}
             {(activeCategory !== "전체" ||
+              pyeongFilter !== "all" ||
+              boxFilter !== "all" ||
+              brandFilter !== "all" ||
               search.trim() !== "" ||
               statusFilter !== "all" ||
               voltageFilter !== "all" ||
@@ -1208,7 +1425,7 @@ function GalleryPageContent() {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="inline-flex items-center gap-1.5 px-2.5 text-hb-xs font-medium text-hb-text-muted hover:text-hb-ink underline underline-offset-4 rounded-sm cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                  className="inline-flex items-center gap-1.5 px-2 text-hb-xs font-medium text-hb-text-muted hover:text-hb-ink underline underline-offset-4 rounded-sm cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-hb-ink/40"
                 >
                   <span>전체 필터 초기화</span>
                 </button>
@@ -1218,7 +1435,7 @@ function GalleryPageContent() {
 
           {/* 우측 메인 카탈로그 영역 */}
           <div ref={catalogTopRef} className="min-w-0">
-            {/* 단일 미니멀 툴바 (총 수량 + 활성 필터 칩 + 정렬 + 카드/스펙표 전환) */}
+            {/* 단일 미니멀 툴바 (총 수량 + 정렬 + 카드/스펙표 전환) */}
             <div className="flex items-center justify-between gap-2 sm:gap-3 pb-3.5 border-b border-hb-border">
               <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
                 <p className="text-hb-xs sm:text-hb-sm text-hb-text-secondary whitespace-nowrap mr-0.5 tabular-nums">
@@ -1234,33 +1451,6 @@ function GalleryPageContent() {
                     </>
                   )}
                 </p>
-
-                {activeFilterChips.map((chip) => (
-                  <button
-                    key={chip.key}
-                    type="button"
-                    onClick={() => removeActiveFilterChip(chip.key)}
-                    aria-label={chip.ariaLabel}
-                    className="inline-flex items-center gap-1 rounded-full border border-hb-border bg-white px-2.5 py-0.5 sm:py-1 text-hb-xs font-medium text-hb-ink hover:border-hb-ink transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
-                  >
-                    <span className="max-w-[110px] truncate">
-                      {chip.key === "category"
-                        ? getGalleryCategoryLabel(chip.label)
-                        : chip.label}
-                    </span>
-                    <Icon d={ICON.close} className="w-3 h-3 text-hb-text-muted shrink-0" />
-                  </button>
-                ))}
-
-                {(activeFilterChips.length > 0 || sort !== "latest") && (
-                  <button
-                    type="button"
-                    onClick={resetFilters}
-                    className="text-hb-xs font-medium text-hb-text-muted hover:text-hb-ink underline underline-offset-4 cursor-pointer [touch-action:manipulation] whitespace-nowrap px-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
-                  >
-                    초기화
-                  </button>
-                )}
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
@@ -1359,13 +1549,13 @@ function GalleryPageContent() {
               </div>
             </div>
 
-            <div className="mt-5">
+            <div className="mt-4">
               {/* 데스크톱 카테고리 세부 유형 캡슐 필터 */}
               {desktopSubTypeOptions.length > 0 && (
                 <div
                   role="tablist"
                   aria-label={`${activeCategoryLabel} 세부 유형 선택`}
-                  className="hidden lg:flex flex-wrap items-center gap-1.5 mb-5"
+                  className="hidden lg:flex flex-wrap items-center gap-1.5 mb-4"
                 >
                   {desktopSubTypeOptions.map((opt) => {
                     const isSelected = subTypeFilter === opt.value;
@@ -1401,11 +1591,8 @@ function GalleryPageContent() {
               <CategoryNoticeGuideBanner
                 category={activeCategory}
                 variant="banner"
-                className="mb-5"
+                className="mb-4"
               />
-
-              {/* 비로그인 최근 본 매물 슬림 스트립 */}
-              <RecentViewedStrip compact className="mb-5" />
 
               <p role="status" className="sr-only">
                 {sortStatusMessage}
@@ -1422,7 +1609,7 @@ function GalleryPageContent() {
                       className="animate-pulse overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-hb-ink/5"
                     >
                       <div className="aspect-[4/5] w-full bg-hb-warm" />
-                      <div className="px-3.5 pt-3.5 pb-3.5 sm:px-5 sm:pt-4 sm:pb-4">
+                      <div className="px-3 pt-2.5 pb-3 sm:px-4 sm:pt-3 sm:pb-3.5">
                         <div className="h-3 w-14 rounded bg-hb-surface-muted" />
                         <div className="mt-2 h-4 w-4/5 rounded bg-hb-surface-muted" />
                         <div className="mt-2 h-3 w-3/5 rounded bg-hb-surface-muted" />
@@ -1657,29 +1844,102 @@ function GalleryPageContent() {
           </div>
 
           <div className="space-y-4">
+            {activeCategory === "에어컨/냉난방기" && (
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="gallery-pyeong-mobile"
+                  className="block text-hb-xs font-medium text-hb-text-muted"
+                >
+                  평수
+                </label>
+                <select
+                  id="gallery-pyeong-mobile"
+                  name="gallery-pyeong-mobile"
+                  value={pyeongFilter}
+                  onChange={(e) => {
+                    const nextPyeong = e.target.value as PyeongRangeOption;
+                    setPyeongFilter(nextPyeong);
+                    setVisibleLimit(PAGE_STEP);
+                    const pyeongLabel =
+                      PYEONG_RANGE_OPTIONS.find((opt) => opt.value === nextPyeong)
+                        ?.label ?? "전체 평수";
+                    announceGalleryUpdate({
+                      pyeongRange: nextPyeong,
+                      prefix: `평수: ${pyeongLabel}`,
+                    });
+                  }}
+                  className="w-full h-11 px-3.5 rounded-lg border border-hb-border bg-hb-canvas text-hb-sm font-medium text-hb-ink focus:border-hb-ink focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink/10 tabular-nums"
+                >
+                  {PYEONG_RANGE_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label} ({pyeongCounts[opt.value]})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {activeCategory === "업소용기기" && visibleBoxOptions.length > 1 && (
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="gallery-box-mobile"
+                  className="block text-hb-xs font-medium text-hb-text-muted"
+                >
+                  박스 규격
+                </label>
+                <select
+                  id="gallery-box-mobile"
+                  name="gallery-box-mobile"
+                  value={boxFilter}
+                  onChange={(e) => {
+                    const nextBox = e.target.value;
+                    setBoxFilter(nextBox);
+                    setVisibleLimit(PAGE_STEP);
+                    announceGalleryUpdate({
+                      boxSize: nextBox,
+                      prefix:
+                        nextBox === "all"
+                          ? "전체 규격"
+                          : `박스 규격: ${nextBox}박스`,
+                    });
+                  }}
+                  className="w-full h-11 px-3.5 rounded-lg border border-hb-border bg-hb-canvas text-hb-sm font-medium text-hb-ink focus:border-hb-ink focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink/10 tabular-nums"
+                >
+                  {visibleBoxOptions.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label} ({opt.count})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
             <div className="space-y-1.5">
               <label
-                htmlFor="gallery-status-mobile"
+                htmlFor="gallery-brand-mobile"
                 className="block text-hb-xs font-medium text-hb-text-muted"
               >
-                판매 상태
+                브랜드
               </label>
               <select
-                id="gallery-status-mobile"
-                name="gallery-status-mobile"
-                value={statusFilter}
+                id="gallery-brand-mobile"
+                name="gallery-brand-mobile"
+                value={brandFilter}
                 onChange={(e) => {
-                  const nextStatus = e.target.value as StatusFilter;
-                  setStatusFilter(nextStatus);
+                  const nextBrand = e.target.value;
+                  setBrandFilter(nextBrand);
                   setVisibleLimit(PAGE_STEP);
                   announceGalleryUpdate({
-                    statusFilter: nextStatus,
-                    prefix: `판매 상태 필터 적용`,
+                    brandFilter: nextBrand,
+                    prefix:
+                      nextBrand === "all"
+                        ? "전체 브랜드"
+                        : `브랜드: ${nextBrand}`,
                   });
                 }}
                 className="w-full h-11 px-3.5 rounded-lg border border-hb-border bg-hb-canvas text-hb-sm font-medium text-hb-ink focus:border-hb-ink focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink/10 tabular-nums"
               >
-                {visibleStatusOptions.map((opt) => (
+                {visibleBrandOptions.map((opt) => (
                   <option key={opt.value} value={opt.value}>
                     {opt.label} ({opt.count})
                   </option>
@@ -1687,38 +1947,40 @@ function GalleryPageContent() {
               </select>
             </div>
 
-            <div className="space-y-1.5">
-              <label
-                htmlFor="gallery-voltage-mobile"
-                className="block text-hb-xs font-medium text-hb-text-muted"
-              >
-                전원 규격
-              </label>
-              <select
-                id="gallery-voltage-mobile"
-                name="gallery-voltage-mobile"
-                value={voltageFilter}
-                onChange={(e) => {
-                  const nextVoltage = e.target.value as VoltageFilter;
-                  setVoltageFilter(nextVoltage);
-                  setVisibleLimit(PAGE_STEP);
-                  const voltageLabel =
-                    VOLTAGE_FILTER_OPTIONS.find((v) => v.value === nextVoltage)
-                      ?.label || "전체 전압";
-                  announceGalleryUpdate({
-                    voltageFilter: nextVoltage,
-                    prefix: `전원 규격: ${voltageLabel}`,
-                  });
-                }}
-                className="w-full h-11 px-3.5 rounded-lg border border-hb-border bg-hb-canvas text-hb-sm font-medium text-hb-ink focus:border-hb-ink focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink/10 tabular-nums"
-              >
-                {VOLTAGE_FILTER_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label} ({voltageCounts[opt.value]})
-                  </option>
-                ))}
-              </select>
-            </div>
+            {showVoltageFilter && (
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="gallery-voltage-mobile"
+                  className="block text-hb-xs font-medium text-hb-text-muted"
+                >
+                  전원 규격
+                </label>
+                <select
+                  id="gallery-voltage-mobile"
+                  name="gallery-voltage-mobile"
+                  value={voltageFilter}
+                  onChange={(e) => {
+                    const nextVoltage = e.target.value as VoltageFilter;
+                    setVoltageFilter(nextVoltage);
+                    setVisibleLimit(PAGE_STEP);
+                    const voltageLabel =
+                      VOLTAGE_FILTER_OPTIONS.find((v) => v.value === nextVoltage)
+                        ?.label || "전체 전압";
+                    announceGalleryUpdate({
+                      voltageFilter: nextVoltage,
+                      prefix: `전원 규격: ${voltageLabel}`,
+                    });
+                  }}
+                  className="w-full h-11 px-3.5 rounded-lg border border-hb-border bg-hb-canvas text-hb-sm font-medium text-hb-ink focus:border-hb-ink focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink/10 tabular-nums"
+                >
+                  {VOLTAGE_FILTER_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label} ({voltageCounts[opt.value]})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             {hasPricedProducts && (
               <div className="space-y-1.5">

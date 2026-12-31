@@ -32,9 +32,9 @@ const BRAND_RULES: readonly BrandRule[] = [
     stripPrefix: /^(?:\[?\s*(?:캐리어\s*에어컨|캐리어|CARRIER)\s*\]?\s*)+/i,
   },
   {
-    pattern: /위니아|딤채|WINIA/i,
-    label: "위니아",
-    stripPrefix: /^(?:\[?\s*(?:위니아전자|위니아|WINIA)\s*\]?\s*)+/i,
+    pattern: /대우위니아|대유위니아|위니아|딤채|WINIA|대우전자|대우(?=\s|$)|클라쎄|KLASSE/i,
+    label: "대우위니아",
+    stripPrefix: /^(?:\[?\s*(?:대우위니아|대유위니아|위니아전자|위니아|WINIA|대우전자|대우)\s*\]?\s*)+/i,
   },
   {
     pattern: /우성|WOOSUNG/i,
@@ -187,11 +187,6 @@ const BRAND_RULES: readonly BrandRule[] = [
     stripPrefix: /^(?:\[?\s*(?:신일전자|신일|SHINIL)\s*\]?\s*)+/i,
   },
   {
-    pattern: /대우전자|대우(?=\s|$)|클라쎄|KLASSE/i,
-    label: "대우",
-    stripPrefix: /^(?:\[?\s*(?:대우전자|대우)\s*\]?\s*)+/i,
-  },
-  {
     pattern: /하이메이드|HIMADE/i,
     label: "하이메이드",
     stripPrefix: /^(?:\[?\s*(?:하이메이드|HIMADE)\s*\]?\s*)+/i,
@@ -258,7 +253,7 @@ const CATEGORY_SPEC_FALLBACK: Record<string, string> = {
   냉장고: "가정용 냉장·김치냉장고",
   "세탁기/건조기": "드럼·통돌이·건조기 실매물",
   업소용기기: "업소용 주방·냉장설비",
-  기타: "TV·주방·생활 소형가전",
+  기타: "TV·소형가전·기타 실매물",
 };
 
 function findBrandRule(title: string | null | undefined): BrandRule | null {

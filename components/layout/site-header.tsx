@@ -35,7 +35,7 @@ const DRAWER_QUICK_CATEGORIES = [
   { label: "냉장고·김치냉장고", href: "/gallery?category=냉장고" },
   { label: "세탁기·건조기", href: "/gallery?category=세탁기/건조기" },
   { label: "업소용 냉장·주방", href: "/gallery?category=업소용기기" },
-  { label: "주방·소형가전", href: "/gallery?category=기타" },
+  { label: "TV·소형가전·기타", href: "/gallery?category=기타" },
   { label: "폐업·대량 매입", href: "/purchase#purchase-form" },
 ] as const;
 

@@ -1,13 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  buildActiveGalleryFilterChips,
   buildGalleryQueryUrl,
+  computeBoxFacetCounts,
+  computeBrandFacetCounts,
   computeCategoryCounts,
+  computePyeongFacetCounts,
   computeSituationPresetCounts,
   computeStatusFacetCounts,
   computeVoltageFacetCounts,
+  extractProductBoxSize,
   extractProductCapacityMetric,
   extractProductManufactureDateValue,
+  extractProductPyeong,
   extractProductVoltage,
   filterAndSortGalleryProducts,
   parseGalleryQueryParams,
@@ -479,5 +485,344 @@ test("toGalleryListSummary strips raw description, trims image_url to 2, and pre
   });
   assert.equal(matched.length, 1);
   assert.equal(matched[0].id, "sum-1");
+});
+
+test("brand facet counting, filtering, active chips, and URL query roundtrip work consistently", () => {
+  const facets = computeBrandFacetCounts(
+    SAMPLE_PRODUCTS,
+    {
+      activeCategory: "전체",
+      statusFilter: "all",
+      voltageFilter: "all",
+      effectivePriceRange: "all",
+      search: "",
+    },
+    8
+  );
+  assert.equal(facets.total, 4);
+  assert.ok(facets.items.some((item) => item.value === "캐리어" && item.count === 1));
+  assert.ok(facets.items.some((item) => item.value === "삼성전자" && item.count === 1));
+
+  const carrierOnly = filterAndSortGalleryProducts(SAMPLE_PRODUCTS, {
+    activeCategory: "전체",
+    brandFilter: "캐리어",
+    statusFilter: "all",
+    effectivePriceRange: "all",
+    search: "",
+    sort: "latest",
+  });
+  assert.deepEqual(
+    carrierOnly.map((p) => p.id),
+    ["p1"]
+  );
+
+  const parsedBrand = parseGalleryQueryParams(new URLSearchParams("brand=캐리어"));
+  assert.deepEqual(parsedBrand, { brandFilter: "캐리어" });
+
+  const builtBrandUrl = buildGalleryQueryUrl("https://hanbatmall.com/gallery", {
+    activeCategory: "전체",
+    brandFilter: "캐리어",
+    search: "",
+    sort: "latest",
+    statusFilter: "all",
+    priceRange: "all",
+    viewMode: "card",
+    hasPricedProducts: false,
+  });
+  assert.equal(
+    builtBrandUrl,
+    "https://hanbatmall.com/gallery?brand=%EC%BA%90%EB%A6%AC%EC%96%B4"
+  );
+
+  const brandChips = buildActiveGalleryFilterChips({
+    activeCategory: "전체",
+    brandFilter: "캐리어",
+    search: "",
+    statusFilter: "all",
+    voltageFilter: "all",
+    priceRange: "all",
+    hasPricedProducts: false,
+  });
+  assert.deepEqual(brandChips, [
+    {
+      key: "brand",
+      label: "캐리어",
+      ariaLabel: "브랜드 필터 '캐리어' 해제",
+    },
+  ]);
+
+  const summary = toGalleryListSummary({
+    id: "brand-sum-1",
+    title: "스타리온 45박스 냉장고",
+    category: "업소용기기",
+    description: "",
+    image_url: null,
+    price: null,
+    status: "판매중",
+    condition_grade: null,
+    created_at: "2026-11-20T10:00:00Z",
+    views: 1,
+  });
+  assert.equal(summary.brand, "스타리온");
+});
+
+test("merged Daewoo+Winia brand facets, URL normalization, pyeong range, and commercial box size filters work end-to-end", () => {
+  const mergedProducts: (FilterableGalleryProduct & { id: string })[] = [
+    {
+      id: "dw1",
+      title: "위니아 7평형 인버터 벽걸이 에어컨 (WRV07CHW)",
+      category: "에어컨/냉난방기",
+      price: null,
+      status: "판매중",
+      created_at: "2026-11-20T10:00:00Z",
+    },
+    {
+      id: "dw2",
+      title: "대우 9평형 인버터 벽걸이형 냉난방기 (DARQ-0091CAWS)",
+      category: "에어컨/냉난방기",
+      price: null,
+      status: "판매중",
+      created_at: "2026-11-20T11:00:00Z",
+    },
+    {
+      id: "ac18",
+      title: "LG 휘센 18평형 스탠드 에어컨",
+      category: "에어컨/냉난방기",
+      price: null,
+      status: "판매중",
+      created_at: "2026-11-20T12:00:00Z",
+    },
+    {
+      id: "ac30",
+      title: "캐리어 30평형 4way 천장형 냉난방기 (12kW)",
+      category: "에어컨/냉난방기",
+      price: null,
+      status: "판매중",
+      created_at: "2026-11-20T13:00:00Z",
+    },
+    {
+      id: "ac40",
+      title: "삼성 40평형 스탠드 냉난방기",
+      category: "에어컨/냉난방기",
+      price: null,
+      status: "판매중",
+      created_at: "2026-11-20T14:00:00Z",
+    },
+    {
+      id: "acKw",
+      title: "캐리어 인버터 냉난방기 (정격냉방 10kW)",
+      category: "에어컨/냉난방기",
+      price: null,
+      status: "판매중",
+      created_at: "2026-11-20T14:30:00Z",
+    },
+    {
+      id: "bx25",
+      title: "우성 25박스 업소용 2도어 냉장고",
+      category: "업소용기기",
+      price: null,
+      status: "판매중",
+      created_at: "2026-11-20T15:00:00Z",
+    },
+    {
+      id: "bx45a",
+      title: "스타리온 45박스 업소용 4도어 냉장냉동고",
+      category: "업소용기기",
+      price: null,
+      status: "판매중",
+      created_at: "2026-11-20T16:00:00Z",
+    },
+    {
+      id: "bx45b",
+      title: "유니크 45박스 스텐 냉동고",
+      category: "업소용기기",
+      price: null,
+      status: "판매중",
+      created_at: "2026-11-20T17:00:00Z",
+    },
+  ];
+
+  // 대우 + 위니아 -> 대우위니아 합산 및 레거시 brand 쿼리 정규화
+  const acBrands = computeBrandFacetCounts(mergedProducts, {
+    activeCategory: "에어컨/냉난방기",
+    statusFilter: "all",
+    effectivePriceRange: "all",
+    search: "",
+  });
+  assert.ok(acBrands.items.some((item) => item.value === "대우위니아" && item.count === 2));
+  assert.deepEqual(parseGalleryQueryParams(new URLSearchParams("brand=위니아")), {
+    brandFilter: "대우위니아",
+  });
+  assert.deepEqual(parseGalleryQueryParams(new URLSearchParams("brand=대우")), {
+    brandFilter: "대우위니아",
+  });
+
+  // 평수 추출 (kW -> 평 환산 포함) 및 구간 교차집계
+  assert.equal(
+    extractProductPyeong("캐리어 인버터 냉난방기 (10kW)", null, "에어컨/냉난방기"),
+    25
+  );
+  const pyeongCounts = computePyeongFacetCounts(mergedProducts, {
+    activeCategory: "에어컨/냉난방기",
+    statusFilter: "all",
+    effectivePriceRange: "all",
+    search: "",
+  });
+  assert.deepEqual(pyeongCounts, {
+    all: 6,
+    under10: 2,
+    "11to20": 1,
+    "21to35": 2,
+    over36: 1,
+  });
+
+  const midPyeong = filterAndSortGalleryProducts(mergedProducts, {
+    activeCategory: "에어컨/냉난방기",
+    pyeongRange: "21to35",
+    statusFilter: "all",
+    effectivePriceRange: "all",
+    search: "",
+    sort: "latest",
+  });
+  assert.deepEqual(
+    midPyeong.map((p) => p.id),
+    ["acKw", "ac30"]
+  );
+
+  // 업소용 박스 규격 추출 및 오름차순 교차집계
+  assert.equal(extractProductBoxSize("우성 45박스 스텐 냉장고", null), 45);
+  assert.equal(extractProductBoxSize("일반 쇼케이스 400L", null), null);
+  const boxCounts = computeBoxFacetCounts(mergedProducts, {
+    activeCategory: "업소용기기",
+    statusFilter: "all",
+    effectivePriceRange: "all",
+    search: "",
+  });
+  assert.deepEqual(boxCounts, {
+    total: 3,
+    items: [
+      { value: "25", label: "25박스", box: 25, count: 1 },
+      { value: "45", label: "45박스", box: 45, count: 2 },
+    ],
+  });
+
+  const box45Only = filterAndSortGalleryProducts(mergedProducts, {
+    activeCategory: "업소용기기",
+    boxSize: "45",
+    statusFilter: "all",
+    effectivePriceRange: "all",
+    search: "",
+    sort: "latest",
+  });
+  assert.deepEqual(
+    box45Only.map((p) => p.id),
+    ["bx45b", "bx45a"]
+  );
+
+  // URL 라운드트립 및 활성 칩 (카테고리 제한 준수)
+  assert.deepEqual(
+    parseGalleryQueryParams(
+      new URLSearchParams("category=에어컨/냉난방기&pyeong=21to35&box=45")
+    ),
+    { activeCategory: "에어컨/냉난방기", pyeongRange: "21to35" }
+  );
+  assert.deepEqual(
+    parseGalleryQueryParams(
+      new URLSearchParams("category=업소용기기&pyeong=21to35&box=45")
+    ),
+    { activeCategory: "업소용기기", boxSize: "45" }
+  );
+  assert.equal(
+    buildGalleryQueryUrl("https://hanbatmall.com/gallery", {
+      activeCategory: "업소용기기",
+      boxSize: "45",
+      pyeongRange: "21to35",
+      search: "",
+      sort: "latest",
+      statusFilter: "all",
+      priceRange: "all",
+      viewMode: "card",
+      hasPricedProducts: false,
+    }),
+    "https://hanbatmall.com/gallery?category=%EC%97%85%EC%86%8C%EC%9A%A9%EA%B8%B0%EA%B8%B0&box=45"
+  );
+  assert.deepEqual(
+    buildActiveGalleryFilterChips({
+      activeCategory: "에어컨/냉난방기",
+      pyeongRange: "21to35",
+      boxSize: "45",
+      search: "",
+      statusFilter: "all",
+      voltageFilter: "all",
+      priceRange: "all",
+      hasPricedProducts: false,
+    }),
+    [
+      {
+        key: "category",
+        label: "에어컨/냉난방기",
+        ariaLabel: "카테고리 필터 '에어컨/냉난방기' 해제",
+      },
+      {
+        key: "pyeong",
+        label: "21~35평",
+        ariaLabel: "평수 필터 '21~35평' 해제",
+      },
+    ]
+  );
+  assert.deepEqual(
+    buildActiveGalleryFilterChips({
+      activeCategory: "업소용기기",
+      pyeongRange: "21to35",
+      boxSize: "45",
+      search: "",
+      statusFilter: "all",
+      voltageFilter: "all",
+      priceRange: "all",
+      hasPricedProducts: false,
+    }),
+    [
+      {
+        key: "category",
+        label: "업소용기기",
+        ariaLabel: "카테고리 필터 '업소용기기' 해제",
+      },
+      {
+        key: "box",
+        label: "45박스",
+        ariaLabel: "박스 규격 필터 '45박스' 해제",
+      },
+    ]
+  );
+
+  // DTO 사전 계산 필드 확인
+  const acSum = toGalleryListSummary({
+    id: "sum-ac",
+    title: "캐리어 18평형 인버터 냉난방기",
+    category: "에어컨/냉난방기",
+    description: "",
+    image_url: null,
+    price: null,
+    status: "판매중",
+    condition_grade: null,
+    created_at: "2026-11-20T10:00:00Z",
+    views: 1,
+  });
+  assert.equal(acSum.pyeong, 18);
+  assert.equal(acSum.box_size, null);
+
+  const bxSum = toGalleryListSummary({
+    id: "sum-bx",
+    title: "스타리온 45박스 냉장고",
+    category: "업소용기기",
+    description: "",
+    image_url: null,
+    price: null,
+    status: "판매중",
+    condition_grade: null,
+    created_at: "2026-11-20T10:00:00Z",
+    views: 1,
+  });
+  assert.equal(bxSum.box_size, 45);
 });
 

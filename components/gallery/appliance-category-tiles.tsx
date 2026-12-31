@@ -191,7 +191,7 @@ const SHORT_CATEGORY_LABELS: Record<string, string> = {
   냉장고: "냉장고",
   "세탁기/건조기": "세탁기/건조기",
   업소용기기: "업소용기기",
-  기타: "TV·소형가전",
+  기타: "TV·소형·기타",
 };
 
 /**

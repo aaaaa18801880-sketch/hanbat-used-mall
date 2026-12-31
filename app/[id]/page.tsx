@@ -45,7 +45,6 @@ import {
   type ProductItem,
 } from "../../components/products/product-card";
 import { ProductStructuredDescription } from "../../components/products/product-structured-description";
-import { RecentViewedStrip } from "../../components/products/recent-viewed-strip";
 import { getInfoGuidesForProductCategory } from "../../lib/info-guides";
 import {
   formatQuoteListProductTitle,
@@ -769,8 +768,6 @@ export default async function ProductDetailPage({
           </section>
         )}
 
-        {/* 최근 본 매물 */}
-        <RecentViewedStrip excludeId={String(product.id)} className="mt-10" />
       </main>
 
       <SiteFooter />

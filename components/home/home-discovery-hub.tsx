@@ -62,7 +62,7 @@ const COMPACT_CATEGORY_LABELS: Record<PictogramKey, string> = {
   aircon: "에어컨",
   fridge: "냉장고",
   washer: "세탁·건조",
-  small: "TV·소형",
+  small: "TV·소형·기타",
   bizFridge: "업소냉장",
   showcase: "쇼케이스",
   kitchen: "제빙·주방",
