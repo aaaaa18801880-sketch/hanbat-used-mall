@@ -2050,24 +2050,24 @@ dialog.hb-drawer:is([open]):where(:not([data-closing]))::backdrop {
   justify-content: center;
   gap: 0.375rem;
   border-radius: 6px;
-  border: 1px solid rgba(254, 240, 138, 0.75);
+  border: 1px solid rgba(253, 230, 138, 0.52);
   color: #fffbeb;
   background-image: linear-gradient(
     118deg,
-    #9f1239 0%,
-    #dc2626 26%,
-    #ea580c 52%,
-    #d97706 76%,
-    #9f1239 100%
+    #881320 0%,
+    #b91c1c 28%,
+    #c2410c 52%,
+    #b45309 74%,
+    #881320 100%
   );
   background-size: 280% 100%;
-  animation: hbNewYearGoldSheen 5.2s ease-in-out infinite;
+  animation: hbNewYearGoldSheen 6s ease-in-out infinite;
   transition: transform 160ms ease, filter 160ms ease, border-color 160ms ease;
 }
 
 .hb-newyear-cta:hover {
   filter: brightness(1.08);
-  border-color: rgba(254, 249, 195, 0.92);
+  border-color: rgba(254, 240, 138, 0.82);
   transform: translateY(-1px);
 }
 
@@ -2076,30 +2076,26 @@ dialog.hb-drawer:is([open]):where(:not([data-closing]))::backdrop {
   outline-offset: 2px;
 }
 
-/* 1행: 청사초롱 로열 미드나잇 인디고 + 선라이즈 골드·다홍 광채 */
+/* 1행: 고급 옻칠 다크 버건디 래커 + 샴페인 골드 헤어라인 */
 .hb-newyear-header-row1 {
   background:
-    radial-gradient(520px 100px at 14% 0%, rgba(251, 191, 36, 0.28), transparent 72%),
-    radial-gradient(480px 90px at 50% 100%, rgba(239, 68, 68, 0.2), transparent 72%),
-    radial-gradient(520px 100px at 86% 0%, rgba(251, 191, 36, 0.26), transparent 72%),
-    linear-gradient(100deg, #121c38 0%, #1d315c 50%, #14203e 100%);
-  border-bottom: 1px solid rgba(253, 224, 71, 0.42);
+    radial-gradient(520px 90px at 14% 0%, rgba(217, 119, 6, 0.14), transparent 72%),
+    radial-gradient(480px 90px at 88% 100%, rgba(200, 30, 43, 0.18), transparent 72%),
+    linear-gradient(100deg, #1d090e 0%, #340f17 50%, #1f0a0f 100%);
+  border-bottom: 1px solid rgba(234, 179, 8, 0.32);
 }
 
 .hb-newyear-header-row1-scrolled {
-  background: rgba(21, 34, 66, 0.975);
+  background: rgba(34, 10, 16, 0.985);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(253, 224, 71, 0.45);
-  box-shadow: 0 4px 20px -4px rgba(10, 18, 40, 0.45);
+  border-bottom: 1px solid rgba(234, 179, 8, 0.36);
+  box-shadow: 0 4px 20px -4px rgba(15, 4, 7, 0.42);
 }
 
-/* 2행: 화려한 로열 크림슨 + 따뜻한 금빛 광채 */
+/* 2행: 딥 옻칠 먹색 래커 + 골드 활성 라인 */
 .hb-newyear-header-row2 {
-  background:
-    radial-gradient(420px 60px at 50% 50%, rgba(251, 191, 36, 0.18), transparent 74%),
-    linear-gradient(96deg, #86101f 0%, #b3192d 48%, #8b1222 100%);
-  border-bottom: 1px solid rgba(253, 224, 71, 0.36);
+  background: linear-gradient(96deg, #13070a 0%, #1d0b10 50%, #13070a 100%);
 }
 
 .hb-newyear-header-row2
@@ -2108,12 +2104,12 @@ dialog.hb-drawer:is([open]):where(:not([data-closing]))::backdrop {
     [aria-pressed="true"],
     [aria-current="page"]
   )::after {
-  border-bottom-color: #fde047;
+  border-bottom-color: #eab308;
 }
 
 .hb-newyear-header-mobile-search {
-  background: #111b34;
-  border-bottom: 1px solid rgba(253, 224, 71, 0.32);
+  background: #16080c;
+  border-bottom: 1px solid rgba(234, 179, 8, 0.24);
 }
 
 /* 크리스마스 전구 대신 3px 샴페인 골드·다홍 그라데이션 마감 레일 */
@@ -2135,13 +2131,8 @@ dialog.hb-drawer:is([open]):where(:not([data-closing]))::backdrop {
   height: 11px;
   display: flex;
   align-items: center;
-  background: linear-gradient(
-    90deg,
-    rgba(127, 29, 29, 0.72) 0%,
-    rgba(180, 83, 9, 0.42) 50%,
-    rgba(127, 29, 29, 0.72) 100%
-  );
-  border-top: 1px solid rgba(253, 224, 71, 0.42);
+  background: rgba(19, 7, 10, 0.92);
+  border-top: 1px solid rgba(234, 179, 8, 0.28);
 }
 
 .hb-newyear-bulb {
@@ -2167,11 +2158,11 @@ dialog.hb-drawer:is([open]):where(:not([data-closing]))::backdrop {
 }
 
 .hb-newyear-medallion {
-  background: rgba(18, 28, 56, 0.78);
+  background: rgba(24, 8, 12, 0.68);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(253, 224, 71, 0.52);
-  box-shadow: 0 10px 28px -8px rgba(10, 18, 40, 0.45);
+  border: 1px solid rgba(250, 204, 21, 0.42);
+  box-shadow: 0 10px 28px -8px rgba(15, 4, 7, 0.45);
 }
 
 .hb-newyear-mote-header {
@@ -2201,9 +2192,9 @@ dialog.hb-drawer:is([open]):where(:not([data-closing]))::backdrop {
 
 .hb-footer-newyear-bar {
   background:
-    radial-gradient(560px 120px at 50% 0%, rgba(251, 191, 36, 0.22), transparent 72%),
-    linear-gradient(90deg, #5e0c18 0%, #8b1424 50%, #5e0c18 100%);
-  border-bottom: 1px solid rgba(253, 224, 71, 0.38);
+    radial-gradient(560px 120px at 50% 0%, rgba(234, 179, 8, 0.14), transparent 72%),
+    linear-gradient(90deg, #1d090e 0%, #340f17 50%, #1d090e 100%);
+  border-bottom: 1px solid rgba(234, 179, 8, 0.32);
 }
 
 @media (prefers-reduced-motion: reduce) {
