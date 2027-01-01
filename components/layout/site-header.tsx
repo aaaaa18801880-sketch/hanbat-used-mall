@@ -22,6 +22,11 @@ import {
   ChristmasSparkleIcon,
   ChristmasSubnavCharms,
 } from "../home/christmas-holiday-decor";
+import {
+  SeollalGarlandRail,
+  SeollalHeaderMotes,
+  SeollalHeaderOrnaments,
+} from "../home/seollal-holiday-decor";
 
 const HEADER_NAV = [
   { label: "판매 제품", href: "/gallery", matchPrefix: "/gallery" },
@@ -105,9 +110,11 @@ export function SiteHeader({
 
   const holidayTheme = useHolidaySeasonTheme();
   const isNewYearTheme = holidayTheme === "new-year";
+  const isSeollalTheme = holidayTheme === "seollal";
   const isTransparentHero = overlayHero && !isScrolled && !allCategoryOpen;
   const isDarkHeroOverlay = isTransparentHero && heroTone === "dark";
   const isHolidayHeader = holidayTheme !== "none" && !isTransparentHero;
+  const isDarkRow2Holiday = isHolidayHeader && !isSeollalTheme;
   const isDarkHeader = isHolidayHeader || isDarkHeroOverlay;
   const isSeasonalHomeCta = holidayTheme !== "none" && pathname === "/";
 
@@ -214,7 +221,11 @@ export function SiteHeader({
   const headerSurfaceClass = isTransparentHero
     ? "bg-transparent border-b border-transparent"
     : isHolidayHeader
-    ? isNewYearTheme
+    ? isSeollalTheme
+      ? isScrolled
+        ? "hb-seollal-header-row1-scrolled"
+        : "hb-seollal-header-row1"
+      : isNewYearTheme
       ? isScrolled
         ? "hb-newyear-header-row1-scrolled"
         : "hb-newyear-header-row1"
@@ -240,7 +251,12 @@ export function SiteHeader({
         data-scrolled={isScrolled ? "true" : "false"}
         className={`hb-header w-full transition-[background-color,border-color,box-shadow] duration-200 ${headerPositionClass} ${headerSurfaceClass}`}
       >
-        {isHolidayHeader && <ChristmasSnowfall variant="header" />}
+        {isHolidayHeader &&
+          (isSeollalTheme ? (
+            <SeollalHeaderMotes variant="header" />
+          ) : (
+            <ChristmasSnowfall variant="header" />
+          ))}
         <div className="hb-container relative z-10 flex h-14 sm:h-16 items-center justify-between gap-3 sm:gap-5 lg:gap-6 xl:gap-8">
           {/* Zone 1: 스크롤 시 빠른 품목 버튼 + 브랜드 워드마크 */}
           <div className="flex items-center gap-3.5 lg:gap-4 shrink-0">
@@ -276,7 +292,12 @@ export function SiteHeader({
             </Link>
           </div>
 
-          {isHolidayHeader && <ChristmasHeaderOrnaments side="left" />}
+          {isHolidayHeader &&
+            (isSeollalTheme ? (
+              <SeollalHeaderOrnaments side="left" />
+            ) : (
+              <ChristmasHeaderOrnaments side="left" />
+            ))}
 
           {/* Zone 2: 데스크톱/태블릿 통합 실매물 검색바 */}
           <form
@@ -331,7 +352,12 @@ export function SiteHeader({
             </button>
           </form>
 
-          {isHolidayHeader && <ChristmasHeaderOrnaments side="right" />}
+          {isHolidayHeader &&
+            (isSeollalTheme ? (
+              <SeollalHeaderOrnaments side="right" />
+            ) : (
+              <ChristmasHeaderOrnaments side="right" />
+            ))}
 
           {/* Zone 3: 견적함 · 대표전화 · 간편 견적 · 모바일 유틸 */}
           <div className="flex items-center justify-end gap-2 sm:gap-2.5 shrink-0">
@@ -389,19 +415,23 @@ export function SiteHeader({
               className={
                 isSeasonalHomeCta
                   ? `hidden lg:inline-flex ${
-                      isNewYearTheme ? "hb-newyear-cta" : "hb-christmas-cta"
+                      isSeollalTheme
+                        ? "hb-seollal-cta"
+                        : isNewYearTheme
+                        ? "hb-newyear-cta"
+                        : "hb-christmas-cta"
                     } h-9 rounded-lg px-4 text-hb-sm font-semibold tracking-[-0.012em] whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.98] [touch-action:manipulation]`
                   : "hidden lg:inline-flex hb-btn-primary h-9 rounded-lg px-4 text-hb-sm font-semibold tracking-[-0.012em] whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.98] [touch-action:manipulation]"
               }
             >
-              {isSeasonalHomeCta && !isNewYearTheme && (
+              {isSeasonalHomeCta && !isNewYearTheme && !isSeollalTheme && (
                 <SantaHatSvg
                   width={24}
                   height={20}
                   className="hb-christmas-cta-hat"
                 />
               )}
-              {isSeasonalHomeCta && isNewYearTheme && (
+              {isSeasonalHomeCta && (isNewYearTheme || isSeollalTheme) && (
                 <ChristmasSparkleIcon className="h-3.5 w-3.5 shrink-0" />
               )}
               <span>간편 견적</span>
@@ -459,13 +489,15 @@ export function SiteHeader({
         <div
           className={`hidden lg:block relative z-50 ${
             isHolidayHeader
-              ? isNewYearTheme
+              ? isSeollalTheme
+                ? "hb-seollal-header-row2"
+                : isNewYearTheme
                 ? "hb-newyear-header-row2"
                 : "hb-christmas-header-row2"
               : "border-b border-hb-border bg-white"
           }`}
         >
-          {isHolidayHeader && <ChristmasSnowfall variant="header" />}
+          {isDarkRow2Holiday && <ChristmasSnowfall variant="header" />}
           <div className="hb-container relative z-10 flex h-11 items-center justify-between gap-4 xl:gap-6">
             <div className="flex items-center gap-5 min-w-0">
               <button
@@ -474,10 +506,14 @@ export function SiteHeader({
                 aria-expanded={allCategoryOpen}
                 aria-controls="header-all-category-panel"
                 className={`inline-flex h-11 items-center gap-2 pr-5 border-r text-hb-sm tracking-[-0.014em] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset [touch-action:manipulation] ${
-                  isHolidayHeader
+                  isDarkRow2Holiday
                     ? allCategoryOpen
                       ? "border-white/15 font-semibold text-white focus-visible:ring-white"
                       : "border-white/15 font-medium text-white/90 hover:text-white focus-visible:ring-white"
+                    : isSeollalTheme && isHolidayHeader
+                    ? allCategoryOpen
+                      ? "hb-seollal-row2-cat-btn font-semibold focus-visible:ring-hb-navy"
+                      : "hb-seollal-row2-cat-btn font-medium focus-visible:ring-hb-navy"
                     : allCategoryOpen
                     ? "border-hb-border font-semibold text-hb-brand-text focus-visible:ring-hb-ink"
                     : "border-hb-border font-medium text-hb-ink hover:text-hb-brand-text focus-visible:ring-hb-ink"
@@ -503,10 +539,14 @@ export function SiteHeader({
                       href={item.href}
                       aria-current={isActive ? "page" : undefined}
                       className={`hb-tab-indicator relative px-3 py-2 text-hb-sm tracking-[-0.014em] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 ${
-                        isHolidayHeader
+                        isDarkRow2Holiday
                           ? isActive
                             ? "text-white font-semibold focus-visible:ring-white"
                             : "text-white/85 font-medium hover:text-white focus-visible:ring-white"
+                          : isSeollalTheme && isHolidayHeader
+                          ? isActive
+                            ? "hb-seollal-row2-link font-semibold focus-visible:ring-hb-navy"
+                            : "hb-seollal-row2-link font-medium focus-visible:ring-hb-navy"
                           : isActive
                           ? "text-hb-brand-text font-semibold focus-visible:ring-hb-navy"
                           : "text-hb-text-secondary font-medium hover:text-hb-ink focus-visible:ring-hb-navy"
@@ -519,11 +559,15 @@ export function SiteHeader({
               </nav>
             </div>
 
-            {isHolidayHeader && <ChristmasSubnavCharms />}
+            {isDarkRow2Holiday && <ChristmasSubnavCharms />}
 
             <div
               className={`flex items-center gap-3 text-hb-xs font-medium shrink-0 ${
-                isHolidayHeader ? "text-white/80" : "text-hb-text-secondary"
+                isDarkRow2Holiday
+                  ? "text-white/80"
+                  : isSeollalTheme && isHolidayHeader
+                  ? "hb-seollal-row2-muted"
+                  : "text-hb-text-secondary"
               }`}
             >
               {onOpenVisitModal ? (
@@ -531,8 +575,10 @@ export function SiteHeader({
                   type="button"
                   onClick={onOpenVisitModal}
                   className={`rounded-lg py-1 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 [touch-action:manipulation] ${
-                    isHolidayHeader
+                    isDarkRow2Holiday
                       ? "hover:text-white focus-visible:ring-white"
+                      : isSeollalTheme && isHolidayHeader
+                      ? "hb-seollal-row2-link focus-visible:ring-hb-navy"
                       : "hover:text-hb-ink focus-visible:ring-hb-ink"
                   }`}
                 >
@@ -542,8 +588,10 @@ export function SiteHeader({
                 <Link
                   href="/#location-section"
                   className={`rounded-lg py-1 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 ${
-                    isHolidayHeader
+                    isDarkRow2Holiday
                       ? "hover:text-white focus-visible:ring-white"
+                      : isSeollalTheme && isHolidayHeader
+                      ? "hb-seollal-row2-link focus-visible:ring-hb-navy"
                       : "hover:text-hb-ink focus-visible:ring-hb-ink"
                   }`}
                 >
@@ -552,7 +600,11 @@ export function SiteHeader({
               )}
               <span
                 className={
-                  isHolidayHeader ? "text-white/25" : "text-hb-border"
+                  isDarkRow2Holiday
+                    ? "text-white/25"
+                    : isSeollalTheme && isHolidayHeader
+                    ? "hb-seollal-row2-divider"
+                    : "text-hb-border"
                 }
                 aria-hidden="true"
               >
@@ -566,8 +618,10 @@ export function SiteHeader({
                   })
                 }
                 className={`rounded-lg py-1 transition-colors whitespace-nowrap tabular-nums focus-visible:outline-none focus-visible:ring-2 ${
-                  isHolidayHeader
+                  isDarkRow2Holiday
                     ? "text-white hover:text-white/80 focus-visible:ring-white"
+                    : isSeollalTheme && isHolidayHeader
+                    ? "hb-seollal-row2-link font-semibold focus-visible:ring-hb-navy"
                     : "text-hb-ink hover:text-hb-brand-text focus-visible:ring-hb-ink"
                 }`}
               >
@@ -575,7 +629,11 @@ export function SiteHeader({
               </a>
               <span
                 className={
-                  isHolidayHeader ? "text-white/25" : "text-hb-border"
+                  isDarkRow2Holiday
+                    ? "text-white/25"
+                    : isSeollalTheme && isHolidayHeader
+                    ? "hb-seollal-row2-divider"
+                    : "text-hb-border"
                 }
                 aria-hidden="true"
               >
@@ -591,8 +649,10 @@ export function SiteHeader({
                   })
                 }
                 className={`rounded-lg py-1 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 ${
-                  isHolidayHeader
+                  isDarkRow2Holiday
                     ? "hover:text-white focus-visible:ring-white"
+                    : isSeollalTheme && isHolidayHeader
+                    ? "hb-seollal-row2-link focus-visible:ring-hb-navy"
                     : "hover:text-hb-ink focus-visible:ring-hb-ink"
                 }`}
               >
@@ -600,7 +660,11 @@ export function SiteHeader({
               </a>
             </div>
           </div>
-          <ChristmasGarlandLights />
+          {isHolidayHeader && isSeollalTheme ? (
+            <SeollalGarlandRail />
+          ) : (
+            <ChristmasGarlandLights />
+          )}
         </div>
       )}
 
@@ -609,13 +673,20 @@ export function SiteHeader({
         <div
           className={`relative md:hidden ${
             isHolidayHeader
-              ? isNewYearTheme
+              ? isSeollalTheme
+                ? "hb-seollal-header-mobile-search"
+                : isNewYearTheme
                 ? "hb-newyear-header-mobile-search"
                 : "hb-christmas-header-mobile-search"
               : "border-b border-hb-border bg-white"
           }`}
         >
-          {isHolidayHeader && <ChristmasSnowfall variant="header" />}
+          {isHolidayHeader &&
+            (isSeollalTheme ? (
+              <SeollalHeaderMotes variant="header" />
+            ) : (
+              <ChristmasSnowfall variant="header" />
+            ))}
           <div className="hb-container relative z-10 py-2">
             <form
               role="search"
@@ -669,7 +740,11 @@ export function SiteHeader({
               </button>
             </form>
           </div>
-          <ChristmasGarlandLights />
+          {isHolidayHeader && isSeollalTheme ? (
+            <SeollalGarlandRail />
+          ) : (
+            <ChristmasGarlandLights />
+          )}
         </div>
       )}
 

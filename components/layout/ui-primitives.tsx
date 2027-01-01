@@ -10,6 +10,7 @@ import {
 import {
   StandingRedSheepSvg,
 } from "../home/christmas-holiday-decor";
+import { SeollalEmblemThumb } from "../home/seollal-holiday-decor";
 import {
   STORE,
   buildQuoteBasketSmsBody,
@@ -183,11 +184,14 @@ export function HanbatBrandLogo({
   const season = useHolidaySeasonTheme();
   const isChristmas = season === "christmas";
   const isNewYear = season === "new-year";
+  const isSeollal = season === "seollal";
   const primaryInk = dark ? "#FFFFFF" : "#17212D";
   const accentFill = isChristmas
     ? dark
       ? "#22C55E"
       : "#15803D"
+    : isSeollal
+    ? "#F26419"
     : isNewYear
     ? "#D97706"
     : dark
@@ -237,6 +241,16 @@ export function HanbatBrandLogo({
               <circle cx="30.5" cy="9.5" r="1.4" fill="#C81E2B" />
             </>
           )}
+          {isSeollal && (
+            <>
+              {/* 우상단 정사각 블록을 설날 주황 해돋이·청산 문양으로 연출 */}
+              <circle cx="30.5" cy="9.2" r="2.2" fill="#FFF7ED" />
+              <path
+                d="M26 12.6L28.6 10.6L30.8 12.1L33 10.4L35 12.6V14H26V12.6Z"
+                fill="#1E4FA2"
+              />
+            </>
+          )}
         </svg>
       </span>
       <span className="relative inline-flex items-center gap-1.5">
@@ -281,6 +295,15 @@ export function HanbatBrandLogo({
               height={size === "compact" ? 30 : 35}
               className="shrink-0 drop-shadow-sm"
             />
+          </span>
+        )}
+        {isSeollal && (
+          <span
+            className={`inline-flex items-center pl-1.5 border-l ${
+              dark ? "border-white/25" : "border-hb-border"
+            }`}
+          >
+            <SeollalEmblemThumb size={size === "compact" ? 30 : 34} />
           </span>
         )}
       </span>

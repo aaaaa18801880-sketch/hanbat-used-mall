@@ -20,10 +20,15 @@ import {
 import { Icon, ICON } from "../../lib/icons";
 import { computeScrollParallaxOffset } from "../../lib/motion-math";
 import { trackEvent } from "../../lib/site";
+import { useHolidaySeasonTheme } from "../../lib/holiday-season";
 import {
   ChristmasSnowfall,
   NewYearHeroMedallion,
 } from "./christmas-holiday-decor";
+import {
+  SeollalHeaderMotes,
+  SeollalHeroMedallion,
+} from "./seollal-holiday-decor";
 
 const AUTOPLAY_INTERVAL_MS = 5800;
 const DRAG_ACTIVATION_PX = 8;
@@ -175,6 +180,8 @@ export function HeroPromoCarousel({
   const parallaxLayerRef = useRef<HTMLDivElement | null>(null);
 
   const total = HERO_BANNER_SLIDES.length;
+  const holidayTheme = useHolidaySeasonTheme();
+  const isSeollalTheme = holidayTheme === "seollal";
   const activeIndex = controlledIndex ?? uncontrolledIndex;
   const activeSlide = HERO_BANNER_SLIDES[activeIndex] ?? HERO_BANNER_SLIDES[0];
   const scrims = getSlideScrims(activeSlide.theme);
@@ -497,8 +504,16 @@ export function HeroPromoCarousel({
           </div>
 
           {/* 모바일·데스크톱 텍스트 보호 소프트 스크림 */}
-          <ChristmasSnowfall variant="hero" />
-          <NewYearHeroMedallion />
+          {isSeollalTheme ? (
+            <SeollalHeaderMotes variant="hero" />
+          ) : (
+            <ChristmasSnowfall variant="hero" />
+          )}
+          {isSeollalTheme ? (
+            <SeollalHeroMedallion />
+          ) : (
+            <NewYearHeroMedallion />
+          )}
           <div
             className="pointer-events-none absolute inset-0 sm:hidden"
             style={scrims.mobileBackdropStyle}

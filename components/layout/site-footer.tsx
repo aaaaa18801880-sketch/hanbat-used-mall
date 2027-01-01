@@ -12,6 +12,7 @@ import {
   NewYearStampSeal,
   StandingRedSheepSvg,
 } from "../home/christmas-holiday-decor";
+import { SeollalFooterBanner } from "../home/seollal-holiday-decor";
 import { useHolidaySeasonTheme } from "../../lib/holiday-season";
 import {
   QuoteBasketFloatingBar,
@@ -55,6 +56,7 @@ export function SiteFooter({
             </div>
           </div>
         )}
+        {holidayTheme === "seollal" && <SeollalFooterBanner />}
         <div className="hb-container py-12 sm:py-16">
           {/* 상단 브랜드 바 + 빠른 액션 */}
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-7 border-b border-white/10">

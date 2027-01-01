@@ -619,6 +619,12 @@ h3 {
     --hb-header-desktop-h: 112px;
   }
 
+  [data-season="seollal"] {
+    --hb-header-mobile-h: 121px;
+    --hb-header-tablet-h: 68px;
+    --hb-header-desktop-h: 116px;
+  }
+
   .hb-banner-h1 .hb-banner-h1-accent,
   .hb-banner-h1-accent {
     color: var(--banner-accent-text);
@@ -792,6 +798,10 @@ h3 {
 
   [data-season="new-year"] .hb-heading-accent {
     color: #8c1d2c;
+  }
+
+  [data-season="seollal"] .hb-heading-accent {
+    color: #1b4b9e;
   }
 
   .hb-intent-card {
@@ -2195,6 +2205,300 @@ dialog.hb-drawer:is([open]):where(:not([data-closing]))::backdrop {
     radial-gradient(560px 120px at 50% 0%, rgba(234, 179, 8, 0.14), transparent 72%),
     linear-gradient(90deg, #1d090e 0%, #340f17 50%, #1d090e 100%);
   border-bottom: 1px solid rgba(234, 179, 8, 0.32);
+}
+
+/* === SEASONAL: 2027 설날 명절 에디션 (청산·일출·학·기와 — 2월 1일~2월 9일 자동 전환) === */
+@keyframes hbSeollalSunriseSheen {
+  0% {
+    background-position: 0% 50%;
+    box-shadow: 0 2px 12px -2px rgba(234, 88, 12, 0.36);
+  }
+  50% {
+    background-position: 100% 50%;
+    box-shadow: 0 3px 16px -2px rgba(249, 115, 22, 0.46);
+  }
+  100% {
+    background-position: 0% 50%;
+    box-shadow: 0 2px 12px -2px rgba(234, 88, 12, 0.36);
+  }
+}
+
+.hb-seollal-cta {
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 237, 213, 0.56);
+  color: #ffffff;
+  background-image: linear-gradient(
+    118deg,
+    #d9480f 0%,
+    #f26419 36%,
+    #fb923c 62%,
+    #ea580c 82%,
+    #d9480f 100%
+  );
+  background-size: 240% 100%;
+  animation: hbSeollalSunriseSheen 5.8s ease-in-out infinite;
+  transition: transform 160ms ease, filter 160ms ease, border-color 160ms ease;
+}
+
+.hb-seollal-cta:hover {
+  filter: brightness(1.06);
+  border-color: rgba(255, 255, 255, 0.85);
+  transform: translateY(-1px);
+}
+
+.hb-seollal-cta:focus-visible {
+  outline: 2px solid #ffedd5;
+  outline-offset: 2px;
+}
+
+/* 1행: 로열 코발트 + 좌측 일출·청산 / 우측 학·청산 무봉제 파노라마 */
+.hb-seollal-header-row1 {
+  background-color: #1c4ea0;
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(25, 70, 149, 0.66) 0%,
+      rgba(34, 92, 181, 0.34) 30%,
+      rgba(34, 92, 181, 0.34) 70%,
+      rgba(25, 70, 149, 0.68) 100%
+    ),
+    url("/images/seollal-header-left.webp"),
+    url("/images/seollal-header-right.webp"),
+    linear-gradient(90deg, #194695 0%, #225cb5 50%, #194695 100%);
+  background-size: 100% 100%, auto 100%, auto 100%, 100% 100%;
+  background-position: center, left bottom, right bottom, center;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+  border-bottom: 1px solid rgba(219, 234, 254, 0.34);
+}
+
+@media (min-width: 768px) {
+  .hb-seollal-header-row1 {
+    background-image:
+      linear-gradient(
+        90deg,
+        rgba(25, 70, 149, 0.12) 0%,
+        rgba(34, 92, 181, 0) 24%,
+        rgba(34, 92, 181, 0) 76%,
+        rgba(25, 70, 149, 0.12) 100%
+      ),
+      url("/images/seollal-header-left.webp"),
+      url("/images/seollal-header-right.webp"),
+      linear-gradient(90deg, #194695 0%, #225cb5 50%, #194695 100%);
+  }
+}
+
+.hb-seollal-header-row1-scrolled {
+  background-color: rgba(25, 70, 149, 0.96);
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(25, 70, 149, 0.72) 0%,
+      rgba(34, 92, 181, 0.62) 50%,
+      rgba(25, 70, 149, 0.72) 100%
+    ),
+    url("/images/seollal-header-left.webp"),
+    url("/images/seollal-header-right.webp"),
+    linear-gradient(90deg, #194695 0%, #225cb5 50%, #194695 100%);
+  background-size: 100% 100%, auto 100%, auto 100%, 100% 100%;
+  background-position: center, left bottom, right bottom, center;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(219, 234, 254, 0.42);
+  box-shadow: 0 6px 22px -6px rgba(15, 42, 96, 0.42);
+}
+
+/* 2행: 맑은 설날 아침 한지·하늘색 바 + 짙은 코발트 타이포 */
+.hb-seollal-header-row2 {
+  background-color: #f4f8ff;
+  background-image: linear-gradient(90deg, #eaf3ff 0%, #fafcff 50%, #eaf3ff 100%);
+  border-bottom: 1px solid rgba(29, 78, 216, 0.12);
+}
+
+.hb-seollal-header-row2 .hb-seollal-row2-link {
+  color: #183b78;
+}
+
+.hb-seollal-header-row2 .hb-seollal-row2-link:hover {
+  color: #1d4ed8;
+}
+
+.hb-seollal-header-row2 .hb-seollal-row2-muted {
+  color: #355891;
+}
+
+.hb-seollal-header-row2 .hb-seollal-row2-divider {
+  color: rgba(24, 59, 120, 0.24);
+}
+
+.hb-seollal-header-row2 .hb-seollal-row2-cat-btn {
+  border-right-color: rgba(24, 59, 120, 0.14);
+  color: #15346c;
+}
+
+.hb-seollal-header-row2 .hb-seollal-row2-cat-btn:hover {
+  color: #1d4ed8;
+}
+
+.hb-seollal-header-row2
+  .hb-tab-indicator:is(
+    [aria-selected="true"],
+    [aria-pressed="true"],
+    [aria-current="page"]
+  )::after {
+  border-bottom-color: #1d4ed8;
+}
+
+.hb-seollal-header-mobile-search {
+  background: linear-gradient(90deg, #194695 0%, #2157b0 50%, #194695 100%);
+}
+
+/* 헤더 하단 7px 한옥 기와지붕 수막새 레일 (레퍼런스 2 착안) */
+.hb-seollal-giwa-rail {
+  height: 7px;
+  width: 100%;
+  background-color: #17315e;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='7' viewBox='0 0 48 7'%3E%3Crect width='48' height='7' fill='%23dbeafe'/%3E%3Cpath d='M0 0 H48 V3.8 C44 6.6 36 6.6 32 3.8 C28 6.6 20 6.6 16 3.8 C12 6.6 4 6.6 0 3.8 Z' fill='%2317315e'/%3E%3Cpath d='M0 0 H48 V1.2 H0 Z' fill='%23234b8a'/%3E%3Ccircle cx='8' cy='3.3' r='1.05' fill='%2393c5fd' fill-opacity='0.65'/%3E%3Ccircle cx='24' cy='3.3' r='1.05' fill='%2393c5fd' fill-opacity='0.65'/%3E%3Ccircle cx='40' cy='3.3' r='1.05' fill='%2393c5fd' fill-opacity='0.65'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: left top;
+  background-size: 48px 7px;
+}
+
+.hb-seollal-emblem-frame {
+  border: 1.5px solid rgba(255, 255, 255, 0.78);
+  background: #1e4fa2;
+  box-shadow: 0 2px 10px -2px rgba(15, 42, 96, 0.36);
+}
+
+.hb-seollal-seal {
+  background: linear-gradient(145deg, #f26419 0%, #c2410c 100%);
+  color: #ffffff;
+  font-size: 11px;
+  border: 1px solid rgba(255, 237, 213, 0.72);
+  box-shadow: 0 1px 5px rgba(15, 42, 96, 0.24);
+}
+
+.hb-seollal-medallion {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(30, 79, 162, 0.2);
+  box-shadow: 0 14px 32px -12px rgba(23, 58, 122, 0.28);
+}
+
+.hb-seollal-medallion-title {
+  color: #173a7a;
+}
+
+.hb-seollal-medallion-sub {
+  color: #355891;
+}
+
+@keyframes hbSeollalGentleFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+.hb-seollal-float-motif {
+  animation: hbSeollalGentleFloat 5.2s ease-in-out infinite;
+}
+
+@keyframes hbSeollalHeroDrift {
+  0% {
+    transform: translate3d(0, -16px, 0);
+  }
+  50% {
+    transform: translate3d(14px, 340px, 0);
+  }
+  100% {
+    transform: translate3d(-10px, 720px, 0);
+  }
+}
+
+@keyframes hbSeollalHeaderDrift {
+  0% {
+    transform: translate3d(0, -10px, 0);
+  }
+  50% {
+    transform: translate3d(6px, 30px, 0);
+  }
+  100% {
+    transform: translate3d(-4px, 70px, 0);
+  }
+}
+
+.hb-seollal-mote {
+  position: absolute;
+  top: -16px;
+  will-change: transform;
+}
+
+.hb-seollal-mote-header {
+  top: -8px;
+  animation-name: hbSeollalHeaderDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.hb-seollal-mote-hero {
+  animation-name: hbSeollalHeroDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.hb-seollal-sky-fleck {
+  background-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 6px rgba(191, 219, 254, 0.72);
+}
+
+.hb-seollal-sun-fleck {
+  background-color: rgba(251, 146, 60, 0.72);
+  box-shadow: 0 0 6px rgba(251, 146, 60, 0.45);
+}
+
+.hb-footer-seollal-bar {
+  background-color: #1c4ea0;
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(25, 70, 149, 0.56) 0%,
+      rgba(34, 92, 181, 0.25) 26%,
+      rgba(34, 92, 181, 0.25) 74%,
+      rgba(25, 70, 149, 0.56) 100%
+    ),
+    url("/images/seollal-header-left.webp"),
+    url("/images/seollal-header-right.webp"),
+    linear-gradient(96deg, #173d84 0%, #225cb5 50%, #173d84 100%);
+  background-size: 100% 100%, auto 100%, auto 100%, 100% 100%;
+  background-position: center, left bottom, right bottom, center;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+  border-top: 1px solid rgba(219, 234, 254, 0.4);
+  border-bottom: 1px solid rgba(219, 234, 254, 0.26);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hb-seollal-cta {
+    animation: none;
+    transition: none;
+    background-size: 100% 100%;
+    background-image: linear-gradient(115deg, #d9480f 0%, #ea580c 100%);
+  }
+
+  .hb-seollal-float-motif {
+    animation: none;
+  }
+
+  .hb-seollal-mote-stage {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

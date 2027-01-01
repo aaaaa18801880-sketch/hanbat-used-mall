@@ -57,3 +57,6 @@ AIS/
 # local raw photo archive
 photos/
 
+# local design mockups (untracked working scratch)
+mockups/
+

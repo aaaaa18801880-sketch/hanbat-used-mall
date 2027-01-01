@@ -486,14 +486,13 @@ export default function Home({
   }, [lightbox, moveLightbox]);
 
   const holidayTheme = useHolidaySeasonTheme();
-  const holidayActive = holidayTheme !== "none";
 
   return (
     <div
       data-season={holidayTheme}
       className="min-h-screen flex flex-col bg-hb-canvas text-hb-ink"
     >
-      {holidayActive && <ChristmasSnowfall variant="ambient" />}
+      {holidayTheme === "christmas" && <ChristmasSnowfall variant="ambient" />}
 
       {/* [S0] 1440px 2단 실용 검색 · 전체 품목 헤더 (검색 시 판매 제품 /gallery로 바로 이동) */}
       <SiteHeader
