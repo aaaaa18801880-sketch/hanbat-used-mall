@@ -367,10 +367,11 @@ function GalleryPageContent() {
 
   const pyeongCounts = useMemo(
     () =>
-      activeCategory === "에어컨/냉난방기"
+      activeCategory === "전체" || activeCategory === "에어컨/냉난방기"
         ? computePyeongFacetCounts(products, {
             activeCategory,
             subType: subTypeFilter,
+            boxSize: activeCategory === "전체" ? "all" : boxFilter,
             brandFilter,
             statusFilter,
             voltageFilter,
@@ -385,6 +386,7 @@ function GalleryPageContent() {
       products,
       activeCategory,
       subTypeFilter,
+      boxFilter,
       brandFilter,
       statusFilter,
       voltageFilter,
@@ -395,10 +397,11 @@ function GalleryPageContent() {
 
   const boxFacets = useMemo(
     () =>
-      activeCategory === "업소용기기"
+      activeCategory === "전체" || activeCategory === "업소용기기"
         ? computeBoxFacetCounts(products, {
             activeCategory,
             subType: subTypeFilter,
+            pyeongRange: activeCategory === "전체" ? "all" : pyeongFilter,
             brandFilter,
             statusFilter,
             voltageFilter,
@@ -410,6 +413,7 @@ function GalleryPageContent() {
       products,
       activeCategory,
       subTypeFilter,
+      pyeongFilter,
       brandFilter,
       statusFilter,
       voltageFilter,
@@ -533,7 +537,7 @@ function GalleryPageContent() {
   const visibleBoxOptions = useMemo(() => {
     const items = [...boxFacets.items];
     if (
-      activeCategory === "업소용기기" &&
+      (activeCategory === "전체" || activeCategory === "업소용기기") &&
       boxFilter !== "all" &&
       !items.some((item) => item.value === boxFilter)
     ) {
@@ -549,6 +553,21 @@ function GalleryPageContent() {
       ...items,
     ];
   }, [activeCategory, boxFacets, boxFilter]);
+
+  const hasPyeongFacetItems =
+    pyeongCounts.under10 +
+      pyeongCounts["11to20"] +
+      pyeongCounts["21to35"] +
+      pyeongCounts.over36 >
+    0;
+  const showPyeongFilter =
+    (activeCategory === "전체" || activeCategory === "에어컨/냉난방기") &&
+    (hasPyeongFacetItems || pyeongFilter !== "all");
+  const showBoxFilter =
+    (activeCategory === "전체" || activeCategory === "업소용기기") &&
+    (visibleBoxOptions.length > 1 || boxFilter !== "all");
+  const pyeongHeading = activeCategory === "전체" ? "에어컨 평수" : "평수";
+  const boxHeading = activeCategory === "전체" ? "업소용 박스 규격" : "박스 규격";
 
   /* 필터링 및 정렬된 상품 목록 (제품명 + 모델명 통합 검색) */
   const filteredProducts = useMemo(
@@ -587,8 +606,14 @@ function GalleryPageContent() {
 
   const activeFilterCount =
     (subTypeFilter !== "all" ? 1 : 0) +
-    (activeCategory === "에어컨/냉난방기" && pyeongFilter !== "all" ? 1 : 0) +
-    (activeCategory === "업소용기기" && boxFilter !== "all" ? 1 : 0) +
+    ((activeCategory === "전체" || activeCategory === "에어컨/냉난방기") &&
+    pyeongFilter !== "all"
+      ? 1
+      : 0) +
+    ((activeCategory === "전체" || activeCategory === "업소용기기") &&
+    boxFilter !== "all"
+      ? 1
+      : 0) +
     (brandFilter !== "all" ? 1 : 0) +
     (statusFilter !== "all" ? 1 : 0) +
     (voltageFilter !== "all" ? 1 : 0) +
@@ -1137,12 +1162,12 @@ function GalleryPageContent() {
             </div>
 
             {/* 1-1. 품목별 맞춤 규격 (에어컨: 평수 / 업소용: 박스 규격) */}
-            {activeCategory === "에어컨/냉난방기" && (
+            {showPyeongFilter && (
               <div>
                 <h2 className="text-hb-xs font-semibold tracking-[0.02em] text-hb-text-muted pb-2.5 border-b border-hb-border">
-                  평수
+                  {pyeongHeading}
                 </h2>
-                <div className="mt-2 space-y-0.5" role="radiogroup" aria-label="평수 필터">
+                <div className="mt-2 space-y-0.5" role="radiogroup" aria-label={pyeongHeading}>
                   {PYEONG_RANGE_OPTIONS.map((opt) => {
                     const active = pyeongFilter === opt.value;
                     return (
@@ -1152,11 +1177,16 @@ function GalleryPageContent() {
                         role="radio"
                         aria-checked={active}
                         onClick={() => {
+                          const nextBox = opt.value !== "all" ? "all" : boxFilter;
                           setPyeongFilter(opt.value);
+                          if (opt.value !== "all" && boxFilter !== "all") {
+                            setBoxFilter("all");
+                          }
                           setVisibleLimit(PAGE_STEP);
                           announceGalleryUpdate({
                             pyeongRange: opt.value,
-                            prefix: `평수: ${opt.label}`,
+                            boxSize: nextBox,
+                            prefix: `${pyeongHeading}: ${opt.label}`,
                           });
                         }}
                         className={`flex w-full items-center justify-between px-2.5 py-1.5 rounded-lg text-hb-sm transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
@@ -1190,12 +1220,12 @@ function GalleryPageContent() {
               </div>
             )}
 
-            {activeCategory === "업소용기기" && visibleBoxOptions.length > 1 && (
+            {showBoxFilter && (
               <div>
                 <h2 className="text-hb-xs font-semibold tracking-[0.02em] text-hb-text-muted pb-2.5 border-b border-hb-border">
-                  박스 규격
+                  {boxHeading}
                 </h2>
-                <div className="mt-2 space-y-0.5" role="radiogroup" aria-label="박스 규격 필터">
+                <div className="mt-2 space-y-0.5" role="radiogroup" aria-label={boxHeading}>
                   {visibleBoxOptions.map((opt) => {
                     const active = boxFilter === opt.value;
                     return (
@@ -1205,11 +1235,16 @@ function GalleryPageContent() {
                         role="radio"
                         aria-checked={active}
                         onClick={() => {
+                          const nextPyeong = opt.value !== "all" ? "all" : pyeongFilter;
                           setBoxFilter(opt.value);
+                          if (opt.value !== "all" && pyeongFilter !== "all") {
+                            setPyeongFilter("all");
+                          }
                           setVisibleLimit(PAGE_STEP);
                           announceGalleryUpdate({
                             boxSize: opt.value,
-                            prefix: `박스 규격: ${opt.label}`,
+                            pyeongRange: nextPyeong,
+                            prefix: `${boxHeading}: ${opt.label}`,
                           });
                         }}
                         className={`flex w-full items-center justify-between px-2.5 py-1.5 rounded-lg text-hb-sm transition-colors cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
@@ -1844,13 +1879,13 @@ function GalleryPageContent() {
           </div>
 
           <div className="space-y-4">
-            {activeCategory === "에어컨/냉난방기" && (
+            {showPyeongFilter && (
               <div className="space-y-1.5">
                 <label
                   htmlFor="gallery-pyeong-mobile"
                   className="block text-hb-xs font-medium text-hb-text-muted"
                 >
-                  평수
+                  {pyeongHeading}
                 </label>
                 <select
                   id="gallery-pyeong-mobile"
@@ -1858,14 +1893,19 @@ function GalleryPageContent() {
                   value={pyeongFilter}
                   onChange={(e) => {
                     const nextPyeong = e.target.value as PyeongRangeOption;
+                    const nextBox = nextPyeong !== "all" ? "all" : boxFilter;
                     setPyeongFilter(nextPyeong);
+                    if (nextPyeong !== "all" && boxFilter !== "all") {
+                      setBoxFilter("all");
+                    }
                     setVisibleLimit(PAGE_STEP);
                     const pyeongLabel =
                       PYEONG_RANGE_OPTIONS.find((opt) => opt.value === nextPyeong)
                         ?.label ?? "전체 평수";
                     announceGalleryUpdate({
                       pyeongRange: nextPyeong,
-                      prefix: `평수: ${pyeongLabel}`,
+                      boxSize: nextBox,
+                      prefix: `${pyeongHeading}: ${pyeongLabel}`,
                     });
                   }}
                   className="w-full h-11 px-3.5 rounded-lg border border-hb-border bg-hb-canvas text-hb-sm font-medium text-hb-ink focus:border-hb-ink focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink/10 tabular-nums"
@@ -1879,13 +1919,13 @@ function GalleryPageContent() {
               </div>
             )}
 
-            {activeCategory === "업소용기기" && visibleBoxOptions.length > 1 && (
+            {showBoxFilter && (
               <div className="space-y-1.5">
                 <label
                   htmlFor="gallery-box-mobile"
                   className="block text-hb-xs font-medium text-hb-text-muted"
                 >
-                  박스 규격
+                  {boxHeading}
                 </label>
                 <select
                   id="gallery-box-mobile"
@@ -1893,14 +1933,19 @@ function GalleryPageContent() {
                   value={boxFilter}
                   onChange={(e) => {
                     const nextBox = e.target.value;
+                    const nextPyeong = nextBox !== "all" ? "all" : pyeongFilter;
                     setBoxFilter(nextBox);
+                    if (nextBox !== "all" && pyeongFilter !== "all") {
+                      setPyeongFilter("all");
+                    }
                     setVisibleLimit(PAGE_STEP);
                     announceGalleryUpdate({
                       boxSize: nextBox,
+                      pyeongRange: nextPyeong,
                       prefix:
                         nextBox === "all"
                           ? "전체 규격"
-                          : `박스 규격: ${nextBox}박스`,
+                          : `${boxHeading}: ${nextBox}박스`,
                     });
                   }}
                   className="w-full h-11 px-3.5 rounded-lg border border-hb-border bg-hb-canvas text-hb-sm font-medium text-hb-ink focus:border-hb-ink focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink/10 tabular-nums"

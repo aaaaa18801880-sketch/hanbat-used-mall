@@ -824,5 +824,65 @@ test("merged Daewoo+Winia brand facets, URL normalization, pyeong range, and com
     views: 1,
   });
   assert.equal(bxSum.box_size, 45);
+
+  // 전체 카테고리에서도 평수·박스 규격 필터, URL 왕복, 교차 칩이 동작한다
+  assert.deepEqual(
+    parseGalleryQueryParams(new URLSearchParams("pyeong=11to20")),
+    { pyeongRange: "11to20" }
+  );
+  assert.deepEqual(
+    parseGalleryQueryParams(new URLSearchParams("box=45")),
+    { boxSize: "45" }
+  );
+  assert.equal(
+    buildGalleryQueryUrl("https://hanbatmall.com/gallery", {
+      activeCategory: "전체",
+      pyeongRange: "11to20",
+      search: "",
+      sort: "latest",
+      statusFilter: "all",
+      priceRange: "all",
+      viewMode: "card",
+      hasPricedProducts: false,
+    }),
+    "https://hanbatmall.com/gallery?pyeong=11to20"
+  );
+  assert.equal(
+    buildGalleryQueryUrl("https://hanbatmall.com/gallery", {
+      activeCategory: "전체",
+      boxSize: "45",
+      search: "",
+      sort: "latest",
+      statusFilter: "all",
+      priceRange: "all",
+      viewMode: "card",
+      hasPricedProducts: false,
+    }),
+    "https://hanbatmall.com/gallery?box=45"
+  );
+  assert.deepEqual(
+    filterAndSortGalleryProducts(mergedProducts, {
+      activeCategory: "전체",
+      boxSize: "45",
+      statusFilter: "all",
+      effectivePriceRange: "all",
+      search: "",
+      sort: "latest",
+    }).map((p) => p.id),
+    ["bx45b", "bx45a"]
+  );
+  assert.deepEqual(
+    buildActiveGalleryFilterChips({
+      activeCategory: "전체",
+      pyeongRange: "11to20",
+      boxSize: "45",
+      search: "",
+      statusFilter: "all",
+      voltageFilter: "all",
+      priceRange: "all",
+      hasPricedProducts: false,
+    }).map((c) => c.key),
+    ["pyeong", "box"]
+  );
 });
 

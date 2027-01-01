@@ -285,35 +285,35 @@ export function buildActiveGalleryFilterChips(state: {
         ariaLabel: `세부 유형 필터 '${subLabel}' 해제`,
       });
     }
+  }
 
-    if (
-      state.activeCategory === "에어컨/냉난방기" &&
-      state.pyeongRange &&
-      state.pyeongRange !== "all"
-    ) {
-      const label =
-        PYEONG_RANGE_OPTIONS.find((opt) => opt.value === state.pyeongRange)
-          ?.label ?? state.pyeongRange;
-      chips.push({
-        key: "pyeong",
-        label,
-        ariaLabel: `평수 필터 '${label}' 해제`,
-      });
-    }
+  const allowPyeong =
+    !state.activeCategory ||
+    state.activeCategory === "전체" ||
+    state.activeCategory === "에어컨/냉난방기";
+  if (allowPyeong && state.pyeongRange && state.pyeongRange !== "all") {
+    const label =
+      PYEONG_RANGE_OPTIONS.find((opt) => opt.value === state.pyeongRange)
+        ?.label ?? state.pyeongRange;
+    chips.push({
+      key: "pyeong",
+      label,
+      ariaLabel: `평수 필터 '${label}' 해제`,
+    });
+  }
 
-    const trimmedBox = (state.boxSize ?? "").trim();
-    if (
-      state.activeCategory === "업소용기기" &&
-      trimmedBox !== "" &&
-      trimmedBox !== "all"
-    ) {
-      const label = `${trimmedBox}박스`;
-      chips.push({
-        key: "box",
-        label,
-        ariaLabel: `박스 규격 필터 '${label}' 해제`,
-      });
-    }
+  const allowBox =
+    !state.activeCategory ||
+    state.activeCategory === "전체" ||
+    state.activeCategory === "업소용기기";
+  const trimmedBox = (state.boxSize ?? "").trim();
+  if (allowBox && trimmedBox !== "" && trimmedBox !== "all") {
+    const label = `${trimmedBox}박스`;
+    chips.push({
+      key: "box",
+      label,
+      ariaLabel: `박스 규격 필터 '${label}' 해제`,
+    });
   }
 
   const trimmedBrand = (state.brandFilter ?? "").trim();
@@ -809,7 +809,9 @@ export function parseGalleryQueryParams(
   const pyeongParam = params.get("pyeong") as PyeongRangeOption | null;
   if (
     pyeongParam &&
-    next.activeCategory === "에어컨/냉난방기" &&
+    (!next.activeCategory ||
+      next.activeCategory === "전체" ||
+      next.activeCategory === "에어컨/냉난방기") &&
     VALID_PYEONG_RANGES.has(pyeongParam) &&
     pyeongParam !== "all"
   ) {
@@ -819,7 +821,9 @@ export function parseGalleryQueryParams(
   const boxParam = params.get("box")?.trim();
   if (
     boxParam &&
-    next.activeCategory === "업소용기기" &&
+    (!next.activeCategory ||
+      next.activeCategory === "전체" ||
+      next.activeCategory === "업소용기기") &&
     /^\d{2,3}$/.test(boxParam)
   ) {
     const boxNum = Number(boxParam);
@@ -887,31 +891,29 @@ export function buildGalleryQueryUrl(
     } else {
       url.searchParams.delete("sub");
     }
-
-    if (
-      state.activeCategory === "에어컨/냉난방기" &&
-      state.pyeongRange &&
-      state.pyeongRange !== "all"
-    ) {
-      url.searchParams.set("pyeong", state.pyeongRange);
-    } else {
-      url.searchParams.delete("pyeong");
-    }
-
-    const trimmedBox = (state.boxSize ?? "").trim();
-    if (
-      state.activeCategory === "업소용기기" &&
-      trimmedBox !== "" &&
-      trimmedBox !== "all"
-    ) {
-      url.searchParams.set("box", trimmedBox);
-    } else {
-      url.searchParams.delete("box");
-    }
   } else {
     url.searchParams.delete("category");
     url.searchParams.delete("sub");
+  }
+
+  const allowPyeong =
+    !state.activeCategory ||
+    state.activeCategory === "전체" ||
+    state.activeCategory === "에어컨/냉난방기";
+  if (allowPyeong && state.pyeongRange && state.pyeongRange !== "all") {
+    url.searchParams.set("pyeong", state.pyeongRange);
+  } else {
     url.searchParams.delete("pyeong");
+  }
+
+  const allowBox =
+    !state.activeCategory ||
+    state.activeCategory === "전체" ||
+    state.activeCategory === "업소용기기";
+  const trimmedBox = (state.boxSize ?? "").trim();
+  if (allowBox && trimmedBox !== "" && trimmedBox !== "all") {
+    url.searchParams.set("box", trimmedBox);
+  } else {
     url.searchParams.delete("box");
   }
 
@@ -1032,7 +1034,10 @@ function matchesProductCriteria<T extends FilterableGalleryProduct>(
     return false;
   }
 
-  if (activeCategory === "에어컨/냉난방기" && pyeongRange !== "all") {
+  if (
+    (activeCategory === "전체" || activeCategory === "에어컨/냉난방기") &&
+    pyeongRange !== "all"
+  ) {
     if (!matchesPyeongRange(resolveProductPyeong(p), pyeongRange)) {
       return false;
     }
@@ -1040,7 +1045,7 @@ function matchesProductCriteria<T extends FilterableGalleryProduct>(
 
   const trimmedBox = boxSize.trim();
   if (
-    activeCategory === "업소용기기" &&
+    (activeCategory === "전체" || activeCategory === "업소용기기") &&
     trimmedBox !== "" &&
     trimmedBox !== "all"
   ) {

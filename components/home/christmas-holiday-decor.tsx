@@ -657,61 +657,6 @@ const NEW_YEAR_RIGHT_HANGING: ReadonlyArray<{
   { kind: "lantern", cordPx: 9, delay: "0.2s" },
 ];
 
-const NEW_YEAR_SUBNAV_LEFT: readonly NewYearCharmKey[] = [
-  "bokjumeoni",
-  "lantern",
-  "plum",
-];
-
-const NEW_YEAR_SUBNAV_RIGHT: readonly NewYearCharmKey[] = [
-  "sunrise",
-  "kite",
-  "coin",
-];
-
-/**
- * 2행 서브 내비 중앙: 한국 전통 참 + '[丁未] 2027 붉은 양의 해' 화려한 인장 배너
- */
-export function NewYearHeaderSeal() {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none hidden lg:inline-flex items-center gap-2.5 shrink-0 select-none"
-    >
-      <span className="hidden 2xl:inline-flex items-center gap-1.5">
-        {NEW_YEAR_SUBNAV_LEFT.map((kind, idx) => (
-          <span
-            key={`ny-sub-l-${kind}`}
-            className="hb-subnav-charm inline-flex items-center justify-center drop-shadow-sm"
-            style={{ animationDelay: `${idx * 0.3}s` }}
-          >
-            <NewYearCharmSvg kind={kind} size={18} />
-          </span>
-        ))}
-      </span>
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 backdrop-blur-sm">
-        <ChristmasSparkleIcon className="h-3 w-3 shrink-0" />
-        <NewYearStampSeal size={21} />
-        <span className="hb-newyear-gold-text text-hb-xs font-semibold tracking-[0.08em] whitespace-nowrap">
-          2027 붉은 양의 해
-        </span>
-        <ChristmasSparkleIcon className="h-3 w-3 shrink-0" />
-      </span>
-      <span className="hidden 2xl:inline-flex items-center gap-1.5">
-        {NEW_YEAR_SUBNAV_RIGHT.map((kind, idx) => (
-          <span
-            key={`ny-sub-r-${kind}`}
-            className="hb-subnav-charm inline-flex items-center justify-center drop-shadow-sm"
-            style={{ animationDelay: `${(idx + 3) * 0.3}s` }}
-          >
-            <NewYearCharmSvg kind={kind} size={18} />
-          </span>
-        ))}
-      </span>
-    </div>
-  );
-}
-
 /**
  * 히어로 우상단 플로팅 '2027 정미년 붉은 양의 해' 옻칠 유리 메달리온
  */
@@ -1032,15 +977,11 @@ export function ChristmasHeaderOrnaments({
 }
 
 /**
- * 2행 중앙: 크리스마스는 미니 참 라인, 신년은 정갈한 '丁未 2027 붉은 양의 해' 낙관 인장
+ * 2행 중앙: 크리스마스 전용 미니 참 라인
  */
 export function ChristmasSubnavCharms() {
   const theme = useHolidaySeasonTheme();
-  if (theme === "none") return null;
-
-  if (theme === "new-year") {
-    return <NewYearHeaderSeal />;
-  }
+  if (theme !== "christmas") return null;
 
   return (
     <div
