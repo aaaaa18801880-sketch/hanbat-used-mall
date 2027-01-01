@@ -39,14 +39,24 @@ export type PyeongRangeOption =
   | "under10"
   | "11to20"
   | "21to35"
-  | "over36";
+  | "over36"
+  | "unlabeled";
+export type CapacityRangeOption =
+  | "all"
+  | "under300"
+  | "301to600"
+  | "over601"
+  | "under16"
+  | "17to20"
+  | "over21"
+  | "unlabeled";
 export type GalleryViewMode = "card" | "table";
 
 export const CATEGORIES_WITH_ALL = ["전체", ...PRODUCT_CATEGORIES] as const;
 export const PAGE_STEP = 24;
 
 export const PYEONG_RANGE_OPTIONS: ReadonlyArray<{
-  value: PyeongRangeOption;
+  value: Exclude<PyeongRangeOption, "unlabeled">;
   label: string;
 }> = [
   { value: "all", label: "전체 평수" },
@@ -55,6 +65,40 @@ export const PYEONG_RANGE_OPTIONS: ReadonlyArray<{
   { value: "21to35", label: "21~35평" },
   { value: "over36", label: "36평 이상" },
 ] as const;
+
+export const FRIDGE_CAPACITY_OPTIONS: ReadonlyArray<{
+  value: Exclude<CapacityRangeOption, "under16" | "17to20" | "over21" | "unlabeled">;
+  label: string;
+}> = [
+  { value: "all", label: "전체 용량" },
+  { value: "under300", label: "300L 이하" },
+  { value: "301to600", label: "301~600L" },
+  { value: "over601", label: "601L 이상" },
+] as const;
+
+export const WASHER_CAPACITY_OPTIONS: ReadonlyArray<{
+  value: Exclude<CapacityRangeOption, "under300" | "301to600" | "over601" | "unlabeled">;
+  label: string;
+}> = [
+  { value: "all", label: "전체 용량" },
+  { value: "under16", label: "16kg 이하" },
+  { value: "17to20", label: "17~20kg" },
+  { value: "over21", label: "21kg 이상" },
+] as const;
+
+export function getCapacityOptionLabel(
+  category: string,
+  value: CapacityRangeOption
+): string {
+  if (value === "unlabeled") return "용량 미표기";
+  const list =
+    category === "냉장고"
+      ? FRIDGE_CAPACITY_OPTIONS
+      : category === "세탁기/건조기"
+      ? WASHER_CAPACITY_OPTIONS
+      : [];
+  return list.find((opt) => opt.value === value)?.label ?? value;
+}
 
 export const VOLTAGE_FILTER_OPTIONS: ReadonlyArray<{
   value: VoltageFilter;
@@ -100,6 +144,7 @@ export type ActiveGalleryFilterChipKey =
   | "subType"
   | "pyeong"
   | "box"
+  | "capacity"
   | "brand"
   | "search"
   | "status"
@@ -129,8 +174,13 @@ export interface ApplianceSubTypeOption {
     | "washer_top"
     | "washer_dryer"
     | "biz_fridge"
+    | "biz_table"
     | "biz_showcase"
-    | "biz_kitchen";
+    | "biz_kitchen"
+    | "fridge_freezer"
+    | "etc_tv"
+    | "etc_small"
+    | "etc_other";
 }
 
 export const APPLIANCE_SUBTYPES_BY_CATEGORY: Record<
@@ -150,6 +200,7 @@ export const APPLIANCE_SUBTYPES_BY_CATEGORY: Record<
     { value: "side_by_side", label: "양문·4도어", iconKey: "fridge_4door" },
     { value: "general", label: "일반·소형", iconKey: "fridge_general" },
     { value: "kimchi", label: "김치냉장고", iconKey: "fridge_kimchi" },
+    { value: "freezer", label: "냉동·변온", iconKey: "fridge_freezer" },
   ],
   "세탁기/건조기": [
     { value: "all", label: "전체", iconKey: "all" },
@@ -159,9 +210,16 @@ export const APPLIANCE_SUBTYPES_BY_CATEGORY: Record<
   ],
   업소용기기: [
     { value: "all", label: "전체", iconKey: "all" },
-    { value: "upright_fridge", label: "냉장·냉동고", iconKey: "biz_fridge" },
+    { value: "upright_fridge", label: "박스형·체스트", iconKey: "biz_fridge" },
+    { value: "table_fridge", label: "테이블·토핑", iconKey: "biz_table" },
     { value: "showcase", label: "쇼케이스", iconKey: "biz_showcase" },
     { value: "ice_kitchen", label: "제빙기·주방", iconKey: "biz_kitchen" },
+  ],
+  기타: [
+    { value: "all", label: "전체", iconKey: "all" },
+    { value: "tv", label: "TV·디스플레이", iconKey: "etc_tv" },
+    { value: "small_appliance", label: "주방·생활소형", iconKey: "etc_small" },
+    { value: "other_item", label: "기타 품목", iconKey: "etc_other" },
   ],
 };
 
@@ -211,12 +269,14 @@ export function matchesApplianceSubType(
 
   if (activeCategory === "냉장고") {
     const isKimchi = /(?:김치|딤채|뚜껑형)/i.test(combined);
+    const isFreezer = /(?:냉동고|변온냉동|컨버터블)/i.test(combined);
     const isLarge = /(?:양문|4도어|비스포크|디오스|프렌치|T형|매직스페이스)/i.test(
       combined
     );
     if (subType === "kimchi") return isKimchi;
-    if (subType === "side_by_side") return !isKimchi && isLarge;
-    if (subType === "general") return !isKimchi && !isLarge;
+    if (subType === "freezer") return !isKimchi && isFreezer;
+    if (subType === "side_by_side") return !isKimchi && !isFreezer && isLarge;
+    if (subType === "general") return !isKimchi && !isFreezer && !isLarge;
     return true;
   }
 
@@ -233,20 +293,38 @@ export function matchesApplianceSubType(
   }
 
   if (activeCategory === "업소용기기") {
-    const isShowcase = /(?:쇼케이스|음료냉장|제과|케이크|오픈\s*냉장|정육)/i.test(
+    const isShowcase = /(?:쇼케이스|음료냉장|제과|케이크|오픈\s*냉장|정육|낙농)/i.test(
       combined
     );
-    const isKitchen =
-      /(?:제빙기|식기세척|튀김기|그릴|오븐|커피|에스프레소|작업대|가스레인지|인덕션|온장고|육수|반죽|슬라이서|핫바)/i.test(
+    const isTableFridge =
+      /(?:테이블\s*냉|작업대\s*냉|찬밧드|반찬\s*냉장|토핑|김밥.*냉장|밧드\s*토핑|UDS-1[258]R)/i.test(
         combined
       );
-    const isFridge =
-      /(?:박스|냉장|냉동|테이블\s*냉장|반찬\s*냉장|간냉식|직냉식|급속냉동|배트)/i.test(
+    const isKitchen =
+      /(?:제빙기|식기세척|튀김기|그릴|구이기|로스타|국솥|해면기|오븐|커피|자판기|에스프레소|가스레인지|가스\s*렌지|중화렌지|면렌지|인덕션|온장고|온수기|소독기|실링기|디스펜서|그리들|평철판|유닛쿨러|의자|홀\s*가구|집기류)/i.test(
+        combined
+      );
+    const isUprightFridge =
+      /(?:박스|체스트|육수냉장고|냉장고|냉동고|냉장냉동|간냉식|직냉식|급속냉동)/i.test(
         combined
       );
     if (subType === "showcase") return isShowcase;
-    if (subType === "ice_kitchen") return isKitchen;
-    if (subType === "upright_fridge") return isFridge && !isShowcase;
+    if (subType === "table_fridge") return !isShowcase && isTableFridge;
+    if (subType === "ice_kitchen") return !isShowcase && !isTableFridge && isKitchen;
+    if (subType === "upright_fridge") {
+      return !isShowcase && !isTableFridge && !isKitchen && isUprightFridge;
+    }
+    return true;
+  }
+
+  if (activeCategory === "기타") {
+    const isTv = /\b(?:TV|OLED|QLED|UHD|LED)\b|티비|인치/i.test(combined);
+    const isSmall = /(?:광파오븐|전자레인지|전기밥솥|밥솥|공기청정기|청소기)/i.test(
+      combined
+    );
+    if (subType === "tv") return isTv;
+    if (subType === "small_appliance") return !isTv && isSmall;
+    if (subType === "other_item") return !isTv && !isSmall;
     return true;
   }
 
@@ -258,6 +336,7 @@ export function buildActiveGalleryFilterChips(state: {
   subType?: string;
   pyeongRange?: PyeongRangeOption;
   boxSize?: string;
+  capacityRange?: CapacityRangeOption;
   brandFilter?: string;
   search: string;
   statusFilter: StatusFilter;
@@ -293,8 +372,10 @@ export function buildActiveGalleryFilterChips(state: {
     state.activeCategory === "에어컨/냉난방기";
   if (allowPyeong && state.pyeongRange && state.pyeongRange !== "all") {
     const label =
-      PYEONG_RANGE_OPTIONS.find((opt) => opt.value === state.pyeongRange)
-        ?.label ?? state.pyeongRange;
+      state.pyeongRange === "unlabeled"
+        ? "평수 미표기"
+        : PYEONG_RANGE_OPTIONS.find((opt) => opt.value === state.pyeongRange)
+            ?.label ?? state.pyeongRange;
     chips.push({
       key: "pyeong",
       label,
@@ -308,11 +389,28 @@ export function buildActiveGalleryFilterChips(state: {
     state.activeCategory === "업소용기기";
   const trimmedBox = (state.boxSize ?? "").trim();
   if (allowBox && trimmedBox !== "" && trimmedBox !== "all") {
-    const label = `${trimmedBox}박스`;
+    const label = trimmedBox === "none" ? "박스 미표기" : `${trimmedBox}박스`;
     chips.push({
       key: "box",
       label,
       ariaLabel: `박스 규격 필터 '${label}' 해제`,
+    });
+  }
+
+  if (
+    (state.activeCategory === "냉장고" ||
+      state.activeCategory === "세탁기/건조기") &&
+    state.capacityRange &&
+    state.capacityRange !== "all"
+  ) {
+    const label = getCapacityOptionLabel(
+      state.activeCategory,
+      state.capacityRange
+    );
+    chips.push({
+      key: "capacity",
+      label,
+      ariaLabel: `용량 필터 '${label}' 해제`,
     });
   }
 
@@ -526,6 +624,7 @@ export interface GalleryFilterState {
   subType?: string;
   pyeongRange?: PyeongRangeOption;
   boxSize?: string;
+  capacityRange?: CapacityRangeOption;
   brandFilter?: string;
   search: string;
   sort: SortOption;
@@ -557,6 +656,21 @@ const VALID_PYEONG_RANGES = new Set<PyeongRangeOption>([
   "11to20",
   "21to35",
   "over36",
+  "unlabeled",
+]);
+const VALID_FRIDGE_CAPS = new Set<CapacityRangeOption>([
+  "all",
+  "under300",
+  "301to600",
+  "over601",
+  "unlabeled",
+]);
+const VALID_WASHER_CAPS = new Set<CapacityRangeOption>([
+  "all",
+  "under16",
+  "17to20",
+  "over21",
+  "unlabeled",
 ]);
 const VALID_PRICE_RANGES = new Set<PriceRangeOption>([
   "all",
@@ -759,11 +873,50 @@ export function matchesPyeongRange(
   range: PyeongRangeOption
 ): boolean {
   if (range === "all") return true;
+  if (range === "unlabeled") return pyeong === null || !Number.isFinite(pyeong);
   if (pyeong === null || !Number.isFinite(pyeong)) return false;
   if (range === "under10") return pyeong <= 10;
   if (range === "11to20") return pyeong > 10 && pyeong <= 20;
   if (range === "21to35") return pyeong > 20 && pyeong <= 35;
   if (range === "over36") return pyeong > 35;
+  return true;
+}
+
+function resolveProductCapacityValue(
+  p: FilterableGalleryProduct,
+  category: string
+): number | null {
+  const metric =
+    p.capacity_metric !== undefined
+      ? p.capacity_metric
+      : extractProductCapacityMetric(p.title, p.description, p.category);
+  if (category === "냉장고") {
+    return metric?.unit === "L" ? metric.value : null;
+  }
+  if (category === "세탁기/건조기") {
+    return metric?.unit === "kg" ? metric.value : null;
+  }
+  return null;
+}
+
+export function matchesCapacityRange(
+  value: number | null,
+  category: string,
+  range: CapacityRangeOption
+): boolean {
+  if (range === "all") return true;
+  if (range === "unlabeled") return value === null || !Number.isFinite(value);
+  if (value === null || !Number.isFinite(value)) return false;
+  if (category === "냉장고") {
+    if (range === "under300") return value <= 300;
+    if (range === "301to600") return value > 300 && value <= 600;
+    if (range === "over601") return value > 600;
+  }
+  if (category === "세탁기/건조기") {
+    if (range === "under16") return value <= 16;
+    if (range === "17to20") return value > 16 && value <= 20;
+    if (range === "over21") return value > 20;
+  }
   return true;
 }
 
@@ -823,12 +976,27 @@ export function parseGalleryQueryParams(
     boxParam &&
     (!next.activeCategory ||
       next.activeCategory === "전체" ||
-      next.activeCategory === "업소용기기") &&
-    /^\d{2,3}$/.test(boxParam)
+      next.activeCategory === "업소용기기")
   ) {
-    const boxNum = Number(boxParam);
-    if (boxNum >= 10 && boxNum <= 120) {
-      next.boxSize = String(boxNum);
+    if (boxParam === "none" && next.activeCategory === "업소용기기") {
+      next.boxSize = "none";
+    } else if (/^\d{2,3}$/.test(boxParam)) {
+      const boxNum = Number(boxParam);
+      if (boxNum >= 10 && boxNum <= 120) {
+        next.boxSize = String(boxNum);
+      }
+    }
+  }
+
+  const capParam = params.get("cap")?.trim() as CapacityRangeOption | undefined;
+  if (capParam && capParam !== "all") {
+    if (next.activeCategory === "냉장고" && VALID_FRIDGE_CAPS.has(capParam)) {
+      next.capacityRange = capParam;
+    } else if (
+      next.activeCategory === "세탁기/건조기" &&
+      VALID_WASHER_CAPS.has(capParam)
+    ) {
+      next.capacityRange = capParam;
     }
   }
 
@@ -917,6 +1085,17 @@ export function buildGalleryQueryUrl(
     url.searchParams.delete("box");
   }
 
+  const allowCap =
+    (state.activeCategory === "냉장고" ||
+      state.activeCategory === "세탁기/건조기") &&
+    state.capacityRange &&
+    state.capacityRange !== "all";
+  if (allowCap && state.capacityRange) {
+    url.searchParams.set("cap", state.capacityRange);
+  } else {
+    url.searchParams.delete("cap");
+  }
+
   if (state.brandFilter && state.brandFilter !== "all") {
     url.searchParams.set("brand", state.brandFilter);
   } else {
@@ -982,6 +1161,7 @@ interface ProductMatchCriteria {
   subType?: string;
   pyeongRange?: PyeongRangeOption;
   boxSize?: string;
+  capacityRange?: CapacityRangeOption;
   brandFilter?: string;
   statusFilter: StatusFilter;
   voltageFilter?: VoltageFilter;
@@ -1014,6 +1194,7 @@ function matchesProductCriteria<T extends FilterableGalleryProduct>(
     subType = "all",
     pyeongRange = "all",
     boxSize = "all",
+    capacityRange = "all",
     brandFilter = "all",
     statusFilter,
     voltageFilter = "all",
@@ -1050,7 +1231,19 @@ function matchesProductCriteria<T extends FilterableGalleryProduct>(
     trimmedBox !== "all"
   ) {
     const productBox = resolveProductBoxSize(p);
-    if (productBox === null || String(productBox) !== trimmedBox) {
+    if (trimmedBox === "none") {
+      if (productBox !== null) return false;
+    } else if (productBox === null || String(productBox) !== trimmedBox) {
+      return false;
+    }
+  }
+
+  if (
+    (activeCategory === "냉장고" || activeCategory === "세탁기/건조기") &&
+    capacityRange !== "all"
+  ) {
+    const val = resolveProductCapacityValue(p, activeCategory);
+    if (!matchesCapacityRange(val, activeCategory, capacityRange)) {
       return false;
     }
   }
@@ -1125,6 +1318,7 @@ export function computePyeongFacetCounts<T extends FilterableGalleryProduct>(
     "11to20": 0,
     "21to35": 0,
     over36: 0,
+    unlabeled: 0,
   };
   for (const p of base) {
     const pyeong = resolveProductPyeong(p);
@@ -1132,6 +1326,51 @@ export function computePyeongFacetCounts<T extends FilterableGalleryProduct>(
     else if (matchesPyeongRange(pyeong, "11to20")) counts["11to20"] += 1;
     else if (matchesPyeongRange(pyeong, "21to35")) counts["21to35"] += 1;
     else if (matchesPyeongRange(pyeong, "over36")) counts.over36 += 1;
+    else counts.unlabeled += 1;
+  }
+  return counts;
+}
+
+/**
+ * 냉장고(L)·세탁기/건조기(kg) 용량 구간별 일치 매물 수를 교차 집계합니다.
+ */
+export function computeCapacityFacetCounts<T extends FilterableGalleryProduct>(
+  products: readonly T[],
+  criteria: Omit<ProductMatchCriteria, "capacityRange">
+): Record<CapacityRangeOption, number> {
+  const counts: Record<CapacityRangeOption, number> = {
+    all: 0,
+    under300: 0,
+    "301to600": 0,
+    over601: 0,
+    under16: 0,
+    "17to20": 0,
+    over21: 0,
+    unlabeled: 0,
+  };
+  if (
+    criteria.activeCategory !== "냉장고" &&
+    criteria.activeCategory !== "세탁기/건조기"
+  ) {
+    return counts;
+  }
+  const base = products.filter((p) =>
+    matchesProductCriteria(p, { ...criteria, capacityRange: "all" })
+  );
+  counts.all = base.length;
+  for (const p of base) {
+    const val = resolveProductCapacityValue(p, criteria.activeCategory);
+    if (val === null || !Number.isFinite(val)) {
+      counts.unlabeled += 1;
+    } else if (criteria.activeCategory === "냉장고") {
+      if (val <= 300) counts.under300 += 1;
+      else if (val <= 600) counts["301to600"] += 1;
+      else counts.over601 += 1;
+    } else {
+      if (val <= 16) counts.under16 += 1;
+      else if (val <= 20) counts["17to20"] += 1;
+      else counts.over21 += 1;
+    }
   }
   return counts;
 }
@@ -1300,6 +1539,7 @@ export function filterAndSortGalleryProducts<
     subType = "all",
     pyeongRange = "all",
     boxSize = "all",
+    capacityRange = "all",
     brandFilter = "all",
     statusFilter,
     voltageFilter = "all",
@@ -1316,6 +1556,7 @@ export function filterAndSortGalleryProducts<
       subType,
       pyeongRange,
       boxSize,
+      capacityRange,
       brandFilter,
       statusFilter,
       voltageFilter,

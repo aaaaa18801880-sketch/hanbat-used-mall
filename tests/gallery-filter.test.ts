@@ -5,6 +5,7 @@ import {
   buildGalleryQueryUrl,
   computeBoxFacetCounts,
   computeBrandFacetCounts,
+  computeCapacityFacetCounts,
   computeCategoryCounts,
   computePyeongFacetCounts,
   computeSituationPresetCounts,
@@ -674,6 +675,7 @@ test("merged Daewoo+Winia brand facets, URL normalization, pyeong range, and com
     "11to20": 1,
     "21to35": 2,
     over36: 1,
+    unlabeled: 0,
   });
 
   const midPyeong = filterAndSortGalleryProducts(mergedProducts, {
@@ -883,6 +885,222 @@ test("merged Daewoo+Winia brand facets, URL normalization, pyeong range, and com
       hasPricedProducts: false,
     }).map((c) => c.key),
     ["pyeong", "box"]
+  );
+});
+
+test("category-specific unlabeled box/pyeong, table fridge, etc subtypes, and fridge/washer capacity filters work", () => {
+  const catalog: (FilterableGalleryProduct & { id: string })[] = [
+    {
+      id: "biz-box",
+      title: "우성 45박스 스텐 냉장고",
+      category: "업소용기기",
+      price: null,
+      status: "판매중",
+      created_at: "2026-12-01T00:00:00Z",
+    },
+    {
+      id: "biz-table",
+      title: "우성 1500 업소용 찬밧드 테이블 냉장고",
+      category: "업소용기기",
+      price: null,
+      status: "판매중",
+      created_at: "2026-12-02T00:00:00Z",
+    },
+    {
+      id: "biz-ice",
+      title: "아이스트로 50kg 큐브 제빙기",
+      category: "업소용기기",
+      price: null,
+      status: "판매중",
+      created_at: "2026-12-03T00:00:00Z",
+    },
+    {
+      id: "fr-small",
+      title: "창홍 소형 냉장고 92L",
+      category: "냉장고",
+      price: null,
+      status: "판매중",
+      created_at: "2026-12-04T00:00:00Z",
+    },
+    {
+      id: "fr-big",
+      title: "LG 오브제 4도어 냉장고 870L",
+      category: "냉장고",
+      price: null,
+      status: "판매중",
+      created_at: "2026-12-05T00:00:00Z",
+    },
+    {
+      id: "fr-freezer",
+      title: "LG 200L 스탠드형 서랍식 냉동고",
+      category: "냉장고",
+      price: null,
+      status: "판매중",
+      created_at: "2026-12-06T00:00:00Z",
+    },
+    {
+      id: "ws-16",
+      title: "LG 건조기 16kg",
+      category: "세탁기/건조기",
+      price: null,
+      status: "판매중",
+      created_at: "2026-12-07T00:00:00Z",
+    },
+    {
+      id: "ws-24",
+      title: "LG 트롬 드럼세탁기 24kg",
+      category: "세탁기/건조기",
+      price: null,
+      status: "판매중",
+      created_at: "2026-12-08T00:00:00Z",
+    },
+    {
+      id: "etc-tv",
+      title: "삼성 QLED 85인치 스마트 TV",
+      category: "기타",
+      price: null,
+      status: "판매중",
+      created_at: "2026-12-09T00:00:00Z",
+    },
+    {
+      id: "etc-mw",
+      title: "삼성 전자레인지 23L",
+      category: "기타",
+      price: null,
+      status: "판매중",
+      created_at: "2026-12-10T00:00:00Z",
+    },
+    {
+      id: "etc-bed",
+      title: "에이스침대 슈퍼싱글 세트",
+      category: "기타",
+      price: null,
+      status: "판매중",
+      created_at: "2026-12-11T00:00:00Z",
+    },
+    {
+      id: "ac-nop",
+      title: "캐리어 벽걸이 냉난방기",
+      category: "에어컨/냉난방기",
+      price: null,
+      status: "판매중",
+      created_at: "2026-12-12T00:00:00Z",
+    },
+  ];
+
+  // 업소용 박스 미표기 필터 및 table_fridge 세부유형 분리
+  assert.deepEqual(
+    filterAndSortGalleryProducts(catalog, {
+      activeCategory: "업소용기기",
+      boxSize: "none",
+      statusFilter: "all",
+      effectivePriceRange: "all",
+      search: "",
+      sort: "latest",
+    }).map((p) => p.id),
+    ["biz-ice", "biz-table"]
+  );
+  assert.deepEqual(
+    filterAndSortGalleryProducts(catalog, {
+      activeCategory: "업소용기기",
+      subType: "table_fridge",
+      statusFilter: "all",
+      effectivePriceRange: "all",
+      search: "",
+      sort: "latest",
+    }).map((p) => p.id),
+    ["biz-table"]
+  );
+  assert.deepEqual(
+    filterAndSortGalleryProducts(catalog, {
+      activeCategory: "업소용기기",
+      subType: "upright_fridge",
+      statusFilter: "all",
+      effectivePriceRange: "all",
+      search: "",
+      sort: "latest",
+    }).map((p) => p.id),
+    ["biz-box"]
+  );
+
+  // 에어컨 평수 미표기 집계/필터
+  const acPyeongCounts = computePyeongFacetCounts(catalog, {
+    activeCategory: "에어컨/냉난방기",
+    statusFilter: "all",
+    effectivePriceRange: "all",
+    search: "",
+  });
+  assert.equal(acPyeongCounts.unlabeled, 1);
+
+  // 냉장고 용량/냉동고 & 세탁기 용량
+  const frCaps = computeCapacityFacetCounts(catalog, {
+    activeCategory: "냉장고",
+    statusFilter: "all",
+    effectivePriceRange: "all",
+    search: "",
+  });
+  assert.equal(frCaps.under300, 2);
+  assert.equal(frCaps.over601, 1);
+  assert.deepEqual(
+    filterAndSortGalleryProducts(catalog, {
+      activeCategory: "냉장고",
+      subType: "freezer",
+      statusFilter: "all",
+      effectivePriceRange: "all",
+      search: "",
+      sort: "latest",
+    }).map((p) => p.id),
+    ["fr-freezer"]
+  );
+  assert.deepEqual(
+    parseGalleryQueryParams(new URLSearchParams("category=냉장고&cap=over601")),
+    { activeCategory: "냉장고", capacityRange: "over601" }
+  );
+  assert.deepEqual(
+    filterAndSortGalleryProducts(catalog, {
+      activeCategory: "세탁기/건조기",
+      capacityRange: "over21",
+      statusFilter: "all",
+      effectivePriceRange: "all",
+      search: "",
+      sort: "latest",
+    }).map((p) => p.id),
+    ["ws-24"]
+  );
+
+  // 기타 세부유형
+  assert.deepEqual(
+    filterAndSortGalleryProducts(catalog, {
+      activeCategory: "기타",
+      subType: "tv",
+      statusFilter: "all",
+      effectivePriceRange: "all",
+      search: "",
+      sort: "latest",
+    }).map((p) => p.id),
+    ["etc-tv"]
+  );
+  assert.deepEqual(
+    filterAndSortGalleryProducts(catalog, {
+      activeCategory: "기타",
+      subType: "small_appliance",
+      statusFilter: "all",
+      effectivePriceRange: "all",
+      search: "",
+      sort: "latest",
+    }).map((p) => p.id),
+    ["etc-mw"]
+  );
+  assert.deepEqual(
+    filterAndSortGalleryProducts(catalog, {
+      activeCategory: "기타",
+      subType: "other_item",
+      statusFilter: "all",
+      effectivePriceRange: "all",
+      search: "",
+      sort: "latest",
+    }).map((p) => p.id),
+    ["etc-bed"]
   );
 });
 
