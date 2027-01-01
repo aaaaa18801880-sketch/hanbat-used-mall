@@ -141,14 +141,21 @@ if (fs.existsSync(adminPath)) {
 
 // 5. UX & 관리자 권한 제어
 const detailGalleryPath = path.resolve('components/products/product-detail-gallery.tsx');
-if (fs.existsSync(detailGalleryPath)) {
+const adminSessionHookPath = path.resolve('lib/use-admin-session.ts');
+if (fs.existsSync(detailGalleryPath) && fs.existsSync(adminSessionHookPath)) {
   const detailContent = fs.readFileSync(detailGalleryPath, 'utf8');
+  const hookContent = fs.readFileSync(adminSessionHookPath, 'utf8');
   assert(
-    detailContent.includes('CopyPromoPostButton') &&
-    detailContent.includes('isAuthorizedAdminUser') &&
-    detailContent.includes('상품 링크 복사'),
-    '5-1. CopyPromoPostButton: 관리자만 홍보글 복사 노출, 일반 방문자는 상품 링크 복사 제공'
+    detailContent.includes('export function CopyProductLinkButton') &&
+    detailContent.includes('"링크 복사"') &&
+    detailContent.includes('export function CopyPromoPostButton') &&
+    detailContent.includes('const isAdmin = useIsAdminSession()') &&
+    detailContent.includes('if (!isAdmin) return null;') &&
+    hookContent.includes('isAuthorizedAdminUser'),
+    '5-1. CopyProductLinkButton("링크 복사") 제공 및 CopyPromoPostButton 관리자 전용(useIsAdminSession -> isAuthorizedAdminUser) 노출 제어'
   );
+} else {
+  assert(false, '5-1. product-detail-gallery.tsx 또는 use-admin-session.ts 파일 부재');
 }
 
 if (fs.existsSync(adminPath)) {

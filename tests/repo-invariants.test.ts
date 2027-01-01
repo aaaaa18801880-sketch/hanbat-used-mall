@@ -90,7 +90,7 @@ test("admin and Gemini analysis API routes enforce verifyAdminRequest and model 
   );
 });
 
-test("all /images/... references in app, components, and lib point to non-empty files under public/", () => {
+test("all /images/... references in app, components, lib, and app/globals.css point to non-empty files under public/", () => {
   const missing: string[] = [];
   const imgRefRe = /["'`](\/images\/[A-Za-z0-9_.\-/]+)["'`]/g;
 
@@ -103,6 +103,18 @@ test("all /images/... references in app, components, and lib point to non-empty 
       if (!fs.existsSync(absAsset) || fs.statSync(absAsset).size === 0) {
         missing.push(`${rel} -> ${imgPath}`);
       }
+    }
+  }
+
+  const globalsCssRel = "app/globals.css";
+  const globalsCss = fs.readFileSync(path.join(ROOT, globalsCssRel), "utf8");
+  const cssUrlImgRe = /url\(\s*["']?(\/images\/[A-Za-z0-9_.\-/]+)["']?\s*\)/g;
+  for (const match of globalsCss.matchAll(cssUrlImgRe)) {
+    const imgPath = match[1];
+    if (imgPath.endsWith("/")) continue;
+    const absAsset = path.join(ROOT, "public", imgPath);
+    if (!fs.existsSync(absAsset) || fs.statSync(absAsset).size === 0) {
+      missing.push(`${globalsCssRel} -> ${imgPath}`);
     }
   }
 
@@ -404,6 +416,7 @@ test("Vercel Hobby protection: public view/engagement APIs do not call revalidat
 
   for (const rel of [
     "app/page.tsx",
+    "app/aircon/page.tsx",
     "app/gallery/layout.tsx",
     "app/quote/page.tsx",
     "app/inquiry/page.tsx",

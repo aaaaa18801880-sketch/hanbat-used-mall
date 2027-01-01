@@ -1,5 +1,5 @@
 // 파일 경로: app/page.tsx
-import { createAnonServerClient } from "../lib/supabase";
+import { createAnonServerClient, hasSupabaseEnv } from "../lib/supabase";
 import {
   isProductPendingReview,
   isProductSold,
@@ -23,24 +23,20 @@ import type { ProductItem } from "../components/products/product-card";
 // 온디맨드 재검증(revalidatePath)이 상품·문의 변경 시 즉시 호출되므로 시간 기반 ISR은 2시간 주기로 완화
 export const revalidate = 7200;
 
-export default async function Page() {
-  const sortedGuides = sortGuidesByPriority(INFO_GUIDE_ARTICLES);
-  const pickedGuides = sortedGuides.slice(0, 3);
-
-  const latestGuides: GuidePreviewSummary[] = pickedGuides.map((article) => {
-    const thumb = resolveGuideThumbnail(article);
+async function loadHomeInitialData(): Promise<{
+  initialProducts: ProductItem[] | null;
+  initialReviews: Review[] | null;
+  initialRecent: Awaited<
+    ReturnType<typeof fetchHomeRecentPublicInquiries>
+  >["inquiries"] | null;
+}> {
+  if (!hasSupabaseEnv) {
     return {
-      slug: article.slug,
-      category: article.category,
-      title: article.title,
-      summary: article.summary,
-      readMinutes: article.readMinutes,
-      heroImageSrc: thumb.src,
-      heroImageAlt: thumb.alt,
-      hasTool: hasGuideInteractiveTool(article.slug),
+      initialProducts: [],
+      initialReviews: [],
+      initialRecent: [],
     };
-  });
-  const guideTotalCount = INFO_GUIDE_ARTICLES.length;
+  }
 
   const supabase = createAnonServerClient();
   const [productsResult, reviewsResult, recentResult] = await Promise.all([
@@ -101,6 +97,31 @@ export default async function Page() {
     : process.env.SUPABASE_SERVICE_ROLE_KEY
       ? null
       : [];
+
+  return { initialProducts, initialReviews, initialRecent };
+}
+
+export default async function Page() {
+  const sortedGuides = sortGuidesByPriority(INFO_GUIDE_ARTICLES);
+  const pickedGuides = sortedGuides.slice(0, 3);
+
+  const latestGuides: GuidePreviewSummary[] = pickedGuides.map((article) => {
+    const thumb = resolveGuideThumbnail(article);
+    return {
+      slug: article.slug,
+      category: article.category,
+      title: article.title,
+      summary: article.summary,
+      readMinutes: article.readMinutes,
+      heroImageSrc: thumb.src,
+      heroImageAlt: thumb.alt,
+      hasTool: hasGuideInteractiveTool(article.slug),
+    };
+  });
+  const guideTotalCount = INFO_GUIDE_ARTICLES.length;
+
+  const { initialProducts, initialReviews, initialRecent } =
+    await loadHomeInitialData();
 
   const faqJsonLd = buildHomeFaqJsonLd();
 

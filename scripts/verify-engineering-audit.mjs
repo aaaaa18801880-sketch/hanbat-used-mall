@@ -199,13 +199,27 @@ async function runAuditVerification() {
   console.log("✓ [PASS] 5. [AI-001] 이미지 매직 바이트-MIME 일치 검증 및 총 용량 제한 확인");
 
   // 6. [MEM-001] 미리보기 Blob URL 조기 해제 버그 수정(useRef 언마운트 클린업) 확인
-  const formCode = read("components/inquiry/unified-inquiry-form.tsx");
+  const stripComments = (src) =>
+    src.replace(/^\s*\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
+
+  const attachmentsHookCode = stripComments(
+    read("components/inquiry/use-inquiry-attachments.ts")
+  );
+  const unifiedFormCode = stripComments(
+    read("components/inquiry/unified-inquiry-form.tsx")
+  );
+  const wizardFormCode = stripComments(
+    read("components/inquiry/v2-wizard-quick-inquiry.tsx")
+  );
   const adminCode = read("app/admin/page.tsx");
   assert.ok(
-    formCode.includes("filePreviewsRef.current") &&
+    attachmentsHookCode.includes("filePreviewsRef.current") &&
+      attachmentsHookCode.includes("revokeObjectUrls(filePreviewsRef.current)") &&
+      unifiedFormCode.includes("useInquiryAttachments(") &&
+      wizardFormCode.includes("useInquiryAttachments(") &&
       adminCode.includes("prodPreviewsRef.current") &&
       adminCode.includes("delivPreviewsRef.current"),
-    "미리보기 Blob URL은 사진 추가 시 조기 파기되지 않도록 useRef를 통해 언마운트 시점에 해제되어야 합니다."
+    "미리보기 Blob URL은 사진 추가 시 조기 파기되지 않도록 useInquiryAttachments 훅(filePreviewsRef)과 관리자 useRef를 통해 언마운트 시점에 해제되어야 합니다."
   );
   console.log("✓ [PASS] 6. [MEM-001] 미리보기 Blob Object URL 생명주기(조기 파기 방지 + 언마운트 해제) 확인");
 
@@ -217,19 +231,30 @@ async function runAuditVerification() {
     "next.config.ts에 HSTS 및 강화된 CSP 헤더가 설정되어야 합니다."
   );
 
-  const unifiedFormCode = read("components/inquiry/unified-inquiry-form.tsx");
-  const wizardFormCode = read("components/inquiry/v2-wizard-quick-inquiry.tsx");
-  const productOpsCode = read("lib/product-ops.ts");
-  const attachmentsLibCode = read("lib/inquiry-attachments.ts");
+  const inquiryClientCode = stripComments(read("lib/inquiry-client.ts"));
+  const uploadUrlRouteCode = stripComments(
+    read("app/api/inquiries/upload-url/route.ts")
+  );
+  const productOpsCode = stripComments(read("lib/product-ops.ts"));
+  const attachmentsLibCode = stripComments(read("lib/inquiry-attachments.ts"));
   const rlsPoliciesSql = read("supabase/security-rls-policies.sql");
   const migrationSql = read("supabase/security-hardening-migration.sql");
 
   assert.ok(
-    unifiedFormCode.includes("`inquiries/${baseFileName}`") &&
-      wizardFormCode.includes('prefix: "inquiries/inq"') &&
+    unifiedFormCode.includes("uploadInquiryAttachmentsViaSignedUrl(") &&
+      wizardFormCode.includes("uploadInquiryAttachmentsViaSignedUrl(") &&
+      inquiryClientCode.includes(
+        "export async function uploadInquiryAttachmentsViaSignedUrl"
+      ) &&
+      inquiryClientCode.includes('fetch("/api/inquiries/upload-url"') &&
+      inquiryClientCode.includes(".uploadToSignedUrl(") &&
+      uploadUrlRouteCode.includes("verifySameOriginRequest(req") &&
+      uploadUrlRouteCode.includes("validateInquiryUploadSlotRequest") &&
+      uploadUrlRouteCode.includes("`inquiries/inq_") &&
+      uploadUrlRouteCode.includes(".createSignedUploadUrl(path)") &&
       productOpsCode.includes("`inquiries/${baseFileName}`") &&
       attachmentsLibCode.includes("isValidStorageObjectPath"),
-    "[SEC-002] 모든 문의 첨부 사진 업로드 경로가 inquiries/inq_...jpg 표준으로 일치해야 합니다."
+    "[SEC-002] 모든 문의 첨부 사진 업로드는 Signed Upload URL(/api/inquiries/upload-url -> inquiries/inq_...) 및 isValidStorageObjectPath 경로 검증으로 통일되어야 합니다."
   );
 
   for (const [sqlName, sqlText] of [

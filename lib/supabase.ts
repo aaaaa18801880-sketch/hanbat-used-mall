@@ -1,10 +1,27 @@
 // 파일 경로: lib/supabase.ts
 import { createClient, type User, type SupabaseClient } from "@supabase/supabase-js";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+const CI_PLACEHOLDER_SUPABASE_URL = "https://ci-placeholder.invalid";
+const CI_PLACEHOLDER_SUPABASE_ANON_KEY = "ci-placeholder-anon-key";
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").trim();
+const supabaseAnonKey = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "").trim();
+
+export const hasSupabaseEnv = Boolean(
+  supabaseUrl &&
+    supabaseAnonKey &&
+    supabaseUrl !== CI_PLACEHOLDER_SUPABASE_URL &&
+    supabaseAnonKey !== CI_PLACEHOLDER_SUPABASE_ANON_KEY
+);
+
+const effectiveSupabaseUrl = supabaseUrl || CI_PLACEHOLDER_SUPABASE_URL;
+const effectiveSupabaseAnonKey =
+  supabaseAnonKey || CI_PLACEHOLDER_SUPABASE_ANON_KEY;
+
+export const supabase = createClient(
+  effectiveSupabaseUrl,
+  effectiveSupabaseAnonKey
+);
 
 const DEFAULT_ADMIN_EMAILS = ["sunny3815@naver.com"];
 
@@ -62,13 +79,17 @@ function createServerSupabaseClient(
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (serviceRoleKey && useServiceRole) {
     if (!cachedServiceRoleClient) {
-      cachedServiceRoleClient = createClient(supabaseUrl, serviceRoleKey, {
-        auth: {
-          persistSession: false,
-          autoRefreshToken: false,
-          detectSessionInUrl: false,
-        },
-      });
+      cachedServiceRoleClient = createClient(
+        effectiveSupabaseUrl,
+        serviceRoleKey,
+        {
+          auth: {
+            persistSession: false,
+            autoRefreshToken: false,
+            detectSessionInUrl: false,
+          },
+        }
+      );
     }
     return cachedServiceRoleClient;
   }
@@ -81,18 +102,22 @@ function createServerSupabaseClient(
 
   if (!accessToken) {
     if (!cachedServerAnonClient) {
-      cachedServerAnonClient = createClient(supabaseUrl, supabaseAnonKey, {
-        auth: {
-          persistSession: false,
-          autoRefreshToken: false,
-          detectSessionInUrl: false,
-        },
-      });
+      cachedServerAnonClient = createClient(
+        effectiveSupabaseUrl,
+        effectiveSupabaseAnonKey,
+        {
+          auth: {
+            persistSession: false,
+            autoRefreshToken: false,
+            detectSessionInUrl: false,
+          },
+        }
+      );
     }
     return cachedServerAnonClient;
   }
 
-  return createClient(supabaseUrl, supabaseAnonKey, {
+  return createClient(effectiveSupabaseUrl, effectiveSupabaseAnonKey, {
     auth: {
       persistSession: false,
       autoRefreshToken: false,

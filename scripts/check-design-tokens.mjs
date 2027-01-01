@@ -15,51 +15,17 @@ const VALID_HB_FONT_SIZES = new Set(
     .map((k) => k.slice(3))
 );
 
-const SCOPED = [
-  "app/page.tsx",
-  "components/home/home-page-client.tsx",
-  "app/gallery/page.tsx",
-  "app/[id]/page.tsx",
-  "app/inquiry/page.tsx",
-  "app/purchase/page.tsx",
-  "app/quote/page.tsx",
-  "app/sell/page.tsx",
-  "app/guide/page.tsx",
-  "app/guide/[slug]/page.tsx",
-  "app/not-found.tsx",
-  "app/error.tsx",
-  "app/privacy/page.tsx",
-  "lib/ui.tsx",
-  "components/home/hero-promo-carousel.tsx",
-  "components/home/home-intent-router.tsx",
-  "components/home/home-location-inquiry-section.tsx",
-  "components/home/showroom-trust-showcase.tsx",
-  "components/home/home-faq-section.tsx",
-  "components/home/home-guide-showcase.tsx",
-  "components/home/ai-recommendation-guide-section.tsx",
-  "components/home/category-pictogram-bar.tsx",
-  "components/home/featured-products-section.tsx",
-  "components/showroom/showroom-visit-modal.tsx",
-  "components/showroom/store-directions-map.tsx",
-  "components/quote/self-quote-client.tsx",
-  "components/quote/quote-document-modal.tsx",
-  "components/layout/quote-basket-floating.tsx",
-  "components/layout/ui-primitives.tsx",
-  "components/products/product-card.tsx",
-  "components/products/product-status-badge.tsx",
-  "components/products/product-detail-gallery.tsx",
-  "components/products/product-compare-modal.tsx",
-  "components/products/product-structured-description.tsx",
-  "components/products/aircon-set-guide-banner.tsx",
-  "components/products/v2-visual-inspection-viewer.tsx",
-  "components/products/v2-spatial-fit-planner.tsx",
-  "components/inquiry/quick-inquiry-modal.tsx",
-  "components/inquiry/v2-wizard-quick-inquiry.tsx",
-  "components/inquiry/unified-inquiry-form.tsx",
-];
 const GLOBAL_DIRS = ["app", "components", "lib"];
+const CUSTOMER_UI_EXCLUDED_PREFIXES = [
+  "app/admin/",
+  "components/admin/",
+  "app/api/",
+];
 const IGNORE_MARK = "design-token-ignore";
 const OPACITY_OK = new Set([0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100]);
+// Unicode directional arrows (\u2190-\u21FF, e.g. ↔, ↕, ↗) are allowed in SVG diagrams/wayfinding;
+// all other Extended_Pictographic UI emojis remain blocked across customer TSX files.
+const DISALLOWED_UI_EMOJI_RE = /(?![\u2190-\u21FF])\p{Extended_Pictographic}/u;
 
 const walk = (dir) =>
   fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
@@ -67,6 +33,31 @@ const walk = (dir) =>
     if (d.isDirectory()) return walk(p);
     return /\.(tsx|ts)$/.test(d.name) ? [p] : [];
   });
+
+const toPosixRel = (absPath) =>
+  path.relative(ROOT, absPath).split(path.sep).join("/");
+
+const discoverCustomerUiFiles = () => {
+  const discovered = [
+    ...walk(path.join(ROOT, "app")),
+    ...walk(path.join(ROOT, "components")),
+  ]
+    .filter((abs) => abs.endsWith(".tsx"))
+    .map(toPosixRel)
+    .filter(
+      (rel) =>
+        !CUSTOMER_UI_EXCLUDED_PREFIXES.some((prefix) => rel.startsWith(prefix))
+    );
+
+  const uiPrimRel = "lib/ui.tsx";
+  if (fs.existsSync(path.join(ROOT, uiPrimRel))) {
+    discovered.push(uiPrimRel);
+  }
+
+  return Array.from(new Set(discovered)).sort();
+};
+
+const SCOPED = discoverCustomerUiFiles();
 
 const errors = [];
 const report = (file, line, msg) =>
@@ -146,7 +137,7 @@ for (const rel of SCOPED) {
       trimmed.startsWith("//") ||
       trimmed.startsWith("*") ||
       /smsHref\(|`\[한밭중고전자/.test(ln);
-    if (!isSmsOrComment && /\p{Extended_Pictographic}/u.test(ln)) {
+    if (!isSmsOrComment && DISALLOWED_UI_EMOJI_RE.test(ln)) {
       report(file, i + 1, "화면 텍스트 이모지 → Icon SVG 사용");
     }
   });

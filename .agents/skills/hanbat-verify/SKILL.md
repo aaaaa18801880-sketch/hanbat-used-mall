@@ -24,15 +24,19 @@ Run checks from fastest to slowest so failures are caught immediately without wa
    ```bash
    npm run typecheck
    ```
-3. **Targeted unit test (1-3s)** — run the matching file first (e.g., `tests/repo-invariants.test.ts`, `tests/product-ai-prompt.test.ts`, `tests/api-routes-contract.test.ts`):
+3. **Lint check (~3s)**:
+   ```bash
+   npm run lint
+   ```
+4. **Targeted unit test (1-3s)** — run the matching file first (e.g., `tests/repo-invariants.test.ts`, `tests/product-ai-prompt.test.ts`, `tests/api-routes-contract.test.ts`):
    ```bash
    node --import ./tests/register-ts.mjs --test tests/<target>.test.ts
    ```
-4. **Final check before finishing (~29s)**:
+5. **Final check before finishing (~8s)**:
    ```bash
    npm test
    ```
-5. **Pre-deploy / major release (only when requested)**:
+6. **Pre-deploy / major release (only when requested)**:
    ```bash
    node scripts/run-all-verifications.mjs
    ```

@@ -4,7 +4,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { createAnonServerClient } from "../../lib/supabase";
+import { createAnonServerClient, hasSupabaseEnv } from "../../lib/supabase";
 import {
   STORE,
   PRODUCT_STATUS,
@@ -60,7 +60,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function AirconLandingPage() {
+async function loadAirconProducts(): Promise<ProductItem[]> {
+  if (!hasSupabaseEnv) {
+    return [];
+  }
+
   const supabase = createAnonServerClient();
   const { data, error } = await supabase
     .from("products")
@@ -73,16 +77,21 @@ export default async function AirconLandingPage() {
     .order("created_at", { ascending: false })
     .limit(PUBLIC_CATALOG_QUERY_LIMIT);
 
-  let airconProducts: ProductItem[] = [];
-  if (!error) {
-    const rows = ((data ?? []) as ProductCardSummarySource[]).filter(
-      (p) =>
-        !isProductPendingReview(p.status) &&
-        !isProductSold(p.status) &&
-        normalizeProductCategory(p.category) === "에어컨/냉난방기"
-    );
-    airconProducts = rows.map(toProductCardSummary).slice(0, 12);
+  if (error) {
+    return [];
   }
+
+  const rows = ((data ?? []) as ProductCardSummarySource[]).filter(
+    (p) =>
+      !isProductPendingReview(p.status) &&
+      !isProductSold(p.status) &&
+      normalizeProductCategory(p.category) === "에어컨/냉난방기"
+  );
+  return rows.map(toProductCardSummary).slice(0, 12);
+}
+
+export default async function AirconLandingPage() {
+  const airconProducts = await loadAirconProducts();
 
   const pageJsonLd = {
     "@context": "https://schema.org",

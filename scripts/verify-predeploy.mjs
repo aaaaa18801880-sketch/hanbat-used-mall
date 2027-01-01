@@ -94,16 +94,20 @@ function runPredeployChecks() {
   );
 
   const rootLayout = readFileSafe("app/layout.tsx");
+  const seoSchema = readFileSafe("lib/seo-schema.ts");
   check(
     "8. Google Site Name(WebSite 스키마) 및 다중 해상도 브랜드 파비콘 존재 확인",
-    rootLayout.includes('"@type": "WebSite"') &&
+    seoSchema.includes("export function buildWebsiteJsonLd") &&
+      seoSchema.includes('"@type": "WebSite"') &&
+      rootLayout.includes("buildWebsiteJsonLd()") &&
+      rootLayout.includes("serializeJsonLd(websiteJsonLd)") &&
       rootLayout.includes("STORE.name") &&
       fileExists("public/favicon.ico") &&
       fileExists("app/favicon.ico") &&
       fileExists("public/icon-192.png") &&
       fileExists("public/icon-512.png") &&
       fileExists("app/apple-icon.png"),
-    "구글 검색용 파비콘 및 WebSite 스키마가 정상 구성되었는지 확인하세요."
+    "구글 검색용 파비콘 및 WebSite 스키마(lib/seo-schema.ts ↔ app/layout.tsx)가 정상 구성되었는지 확인하세요."
   );
 
   check(
@@ -120,8 +124,11 @@ function runPredeployChecks() {
       fileExists("public/og-image.png") &&
       fileExists("public/favicon.svg") &&
       rootLayout.includes("og-image.jpg") &&
-      rootLayout.includes('"@type": "Organization"'),
-    "public/og-image.jpg 생성 및 Organization 스키마를 확인하세요."
+      seoSchema.includes("export function buildOrganizationJsonLd") &&
+      seoSchema.includes('"@type": "Organization"') &&
+      rootLayout.includes("buildOrganizationJsonLd()") &&
+      rootLayout.includes("serializeJsonLd(organizationJsonLd)"),
+    "public/og-image.jpg 생성 및 Organization 스키마(lib/seo-schema.ts ↔ app/layout.tsx)를 확인하세요."
   );
 
   console.log("\n=========================================================");

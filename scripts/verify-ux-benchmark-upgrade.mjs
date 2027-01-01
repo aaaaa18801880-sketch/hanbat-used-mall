@@ -35,23 +35,25 @@ function runVerification() {
   const galleryCode = read("app/gallery/page.tsx");
   assert.ok(
     galleryCode.includes("PRICE_RANGE_OPTIONS") &&
-      galleryCode.includes("SITUATION_PRESETS") &&
-      galleryCode.includes("RecentViewedStrip") &&
-      galleryCode.includes("addRecentViewedProduct") &&
+      galleryCode.includes("computeBrandFacetCounts") &&
+      galleryCode.includes("PYEONG_RANGE_OPTIONS") &&
+      galleryCode.includes("VOLTAGE_FILTER_OPTIONS") &&
+      galleryCode.includes("GallerySpecTable") &&
       galleryCode.includes("미등록 재고"),
-    "app/gallery/page.tsx에 가격대 필터, 상황별 프리셋 4종, 최근 본 매물, 0건 검색어 미등록 재고 문의가 포함되어야 합니다."
+    "app/gallery/page.tsx에 가격대·브랜드·평수·전압 스펙 필터, 스펙 표 보기 및 0건 검색어 미등록 재고 문의가 포함되어야 합니다."
   );
-  console.log("✓ [PASS] 3. 갤러리 상황별 프리셋·가격필터·최근 본 매물·0건 미등록 재고 구제 연동 확인");
+  console.log("✓ [PASS] 3. 갤러리 가격·브랜드·규격 스펙 필터·스펙 표·0건 미등록 재고 구제 연동 확인");
 
   const detailCode = read("app/[id]/page.tsx");
   assert.ok(
-    detailCode.includes("getCategoryFaqs") &&
-      detailCode.includes("RecentViewedStrip") &&
-      detailCode.includes("외관 · 상태 등급") &&
+    detailCode.includes("ProductStructuredDescription") &&
+      detailCode.includes("ProductDetailInfoTabs") &&
+      detailCode.includes("getCategoryWarrantyInfo") &&
+      detailCode.includes("REFURBISH_STEPS") &&
       detailCode.includes("InteractiveChecklistAndCta"),
-    "app/[id]/page.tsx에 품목별 FAQ, 최근 본 매물, 외관·상태 등급 및 InteractiveChecklistAndCta가 연결되어야 합니다."
+    "app/[id]/page.tsx에 구조화 제원(ProductStructuredDescription), 상세 탭(ProductDetailInfoTabs), 보증/출고점검 및 InteractiveChecklistAndCta가 연결되어야 합니다."
   );
-  console.log("✓ [PASS] 4. 상품 상세 페이지 인터랙티브 설치 환경 체크리스트 및 상태 등급 표시 확인");
+  console.log("✓ [PASS] 4. 상품 상세 페이지 구조화 제원·상세 탭·보증/출고점검 및 CTA 연동 확인");
 
   const adminCode = read("app/admin/page.tsx");
   assert.ok(

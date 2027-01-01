@@ -54,10 +54,21 @@ export function hasUiTokenStagedFiles(stagedFiles) {
 }
 
 function getStagedFiles(cwd) {
-  const res = spawnSync("git", ["diff", "--cached", "--name-only", "--diff-filter=ACMR"], {
-    cwd,
-    encoding: "utf8",
-  });
+  const res = spawnSync(
+    "git",
+    [
+      "-c",
+      "core.quotepath=false",
+      "diff",
+      "--cached",
+      "--name-only",
+      "--diff-filter=ACMR",
+    ],
+    {
+      cwd,
+      encoding: "utf8",
+    }
+  );
   if (res.status !== 0) return [];
   return res.stdout
     .split(/\r?\n/)

@@ -17,6 +17,7 @@ description: >-
 - Never use raw hex colors (`#141A23`, `#0F766E`, `#FAFBFD`, `#E2E6EC`, etc.) or UI emojis in customer-facing JSX (use `<Icon>` SVGs).
 - Always declare an explicit `type` (`"button" | "submit" | "reset"`) on `<button>`.
 - Keep Korean typography rules: `word-break: keep-all` and `tabular-nums` for prices, specs, model numbers, and phone numbers.
+- Turbopack + Tailwind v3.4 dev CSS cache can serve stale styles when adding new utility classes; restart `npm run dev` or verify the compiled `app_globals_*.css` output if a newly added class does not apply during dev.
 
 ## 3. Images (`images: { unoptimized: true }`)
 - Never use deprecated `<Image priority>`; use `loading="eager"` + `fetchPriority="high"` for a single above-the-fold LCP image.
