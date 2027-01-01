@@ -404,7 +404,7 @@ export function buildLocalBusinessJsonLd() {
       url: `${STORE.url}/`,
     },
     slogan: "대전·세종·충청 직영 중고가전 & 업소용 주방설비 전시장",
-    description: `${STORE.since}년 개업한 대전·세종·충청권 대표 중고가전 및 업소용 주방기기 직영 매장. 매입 현장에서 작동·가스 상태를 먼저 확인하고 고압세척과 배송 전 작동 점검을 마친 뒤 출고하며, 에어컨·냉난방기 ${AIRCON_WARRANTY.compactLabel}, 주요 가전 ${MAJOR_WARRANTY.compactLabel}과 전자세금계산서 100% 발행을 지원합니다. 가정용 가전 및 식당·카페 폐업 설비 방문 매입을 진행합니다.`,
+    description: `${STORE.since}년 개업한 대전·세종·충청권 대표 중고가전 및 업소용 주방기기 직영 매장. 매입 현장에서 작동·가스 상태를 먼저 확인하고 고압세척과 배송 전 작동 점검을 마친 뒤 출고하며, 에어컨·냉난방기 ${AIRCON_WARRANTY.compactLabel}, 주요 가전 ${MAJOR_WARRANTY.compactLabel}과 전자세금계산서 발행을 지원합니다. 가정용 가전 및 식당·카페 폐업 설비 방문 매입을 진행합니다.`,
     image: [
       `${STORE.url}/store-exterior.jpg`,
       `${STORE.url}/og-image.jpg`,
@@ -480,7 +480,7 @@ export function buildLocalBusinessJsonLd() {
       },
       {
         "@type": "LocationFeatureSpecification",
-        name: "대전·세종·충청 전문 기사 직배송 및 수평·배관 원스톱 설치",
+        name: "대전·세종·충청 전문 기사 직배송 및 수평·배관 직접 설치",
         value: true,
       },
       {

@@ -1154,20 +1154,38 @@ function GalleryPageContent() {
                 <h1 className="text-hb-2xl sm:text-hb-3xl font-semibold text-hb-ink tracking-[-0.03em] leading-[1.18]">
                   {activeCategory === "전체" ? "판매 제품" : activeCategoryLabel}
                 </h1>
-                {!isLoading && (
-                  <span className="text-hb-sm font-medium text-hb-text-muted tabular-nums">
-                    판매중{" "}
-                    <strong className="font-semibold text-hb-brand-text">
-                      {activeCategory === "전체"
-                        ? sellingCount
-                        : statusCounts.selling}
-                      건
-                    </strong>
-                  </span>
-                )}
+                {!isLoading && (() => {
+                  const displaySelling =
+                    activeCategory === "전체"
+                      ? sellingCount
+                      : statusCounts.selling;
+                  const displayTotal =
+                    activeCategory === "전체"
+                      ? products.length
+                      : statusCounts.all;
+                  return (
+                    <span className="text-hb-sm font-medium text-hb-text-muted tabular-nums">
+                      판매중{" "}
+                      <strong className="font-semibold text-hb-brand-text">
+                        {displaySelling}건
+                      </strong>
+                      {displayTotal > displaySelling && (
+                        <>
+                          <span
+                            aria-hidden="true"
+                            className="mx-1.5 text-hb-border-strong"
+                          >
+                            ·
+                          </span>
+                          <span>전체 {displayTotal}건</span>
+                        </>
+                      )}
+                    </span>
+                  );
+                })()}
               </div>
               <p className="hidden sm:block mt-1.5 text-hb-sm text-hb-text-secondary break-keep">
-                {STORE.name} 중촌동 직영 전시장 실매물 · 고압세척 및 배송 전 작동 점검 완료
+                대전 중촌동 전시장에서 판매 중인 실매물입니다.
               </p>
             </div>
 
@@ -2153,7 +2171,9 @@ function GalleryPageContent() {
                 >
                   {visiblePyeongOptions.map((opt) => (
                     <option key={opt.value} value={opt.value}>
-                      {opt.label} ({pyeongCounts[opt.value]})
+                      {opt.value === "all"
+                        ? `${opt.label} (표기 ${pyeongLabeledCount}건)`
+                        : `${opt.label} (${pyeongCounts[opt.value]})`}
                     </option>
                   ))}
                 </select>
@@ -2195,7 +2215,9 @@ function GalleryPageContent() {
                 >
                   {visibleBoxOptions.map((opt) => (
                     <option key={opt.value} value={opt.value}>
-                      {opt.label} ({opt.count})
+                      {opt.value === "all"
+                        ? `${opt.label} (표기 ${boxLabeledCount}건)`
+                        : `${opt.label} (${opt.count})`}
                     </option>
                   ))}
                 </select>

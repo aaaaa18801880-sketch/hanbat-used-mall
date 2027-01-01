@@ -260,12 +260,42 @@ export function HomeDiscoveryHub({
     <section
       id="buyback-summary-section"
       aria-label="최근 입고 실매물 및 품목 빠른 탐색"
-      className="border-b border-hb-border bg-white py-9 sm:py-11 lg:py-12"
+      className="border-b border-hb-border bg-white py-3.5 sm:py-11 lg:py-12"
     >
       <div className="hb-container">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        {/* 모바일 전용 최상단 구매·매입 빠른 진입 2버튼 */}
+        <div className="sm:hidden grid grid-cols-2 gap-2 mb-3">
+          <Link
+            href="/gallery"
+            onClick={() =>
+              trackEvent("click_situation_preset", {
+                action: "mobile_quick_gallery",
+                location: "home_discovery_hub",
+              })
+            }
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-hb-ink px-3 py-2 text-hb-xs font-semibold text-white active:scale-[0.98] transition-[background-color,transform] duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation]"
+          >
+            <span>실매물 전체 보기</span>
+            <Icon d={ICON.arrow} className="w-3.5 h-3.5 shrink-0" />
+          </Link>
+          <Link
+            href="/purchase"
+            onClick={() =>
+              trackEvent("begin_buyback_inquiry", {
+                action: "mobile_quick_buyback",
+                location: "home_discovery_hub",
+              })
+            }
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-hb-orange-border bg-hb-orange-subtle px-3 py-2 text-hb-xs font-semibold text-hb-brand-text active:scale-[0.98] transition-[background-color,border-color,transform] duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation]"
+          >
+            <span>가전 매입 신청</span>
+            <Icon d={ICON.arrow} className="w-3.5 h-3.5 shrink-0" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-10 items-center">
           {/* 좌측 5열: 오픈형 최근 입고 실매물 스포트라이트 */}
-          <div className="lg:col-span-5 lg:border-r lg:border-hb-border lg:pr-9 xl:pr-10">
+          <div className="order-2 sm:order-1 pt-4 border-t border-hb-border sm:pt-0 sm:border-t-0 lg:col-span-5 lg:border-r lg:border-hb-border lg:pr-9 xl:pr-10">
             {loading ? (
               <div className="flex items-center justify-between gap-6 animate-pulse py-2">
                 <div className="flex-1 space-y-3">
@@ -467,10 +497,10 @@ export function HomeDiscoveryHub({
             )}
           </div>
 
-          {/* 우측 7열: 1행 서비스 바로가기 6종 + 2행 스튜디오 품목 타일 8종 */}
-          <div className="lg:col-span-7 flex flex-col gap-5">
+          {/* 우측 7열: 1행 서비스 바로가기 6종 + 2행 스튜디오 품목 타일 8종 (모바일은 8개 품목 그리드 최상단 배치) */}
+          <div className="order-1 sm:order-2 lg:col-span-7 flex flex-col gap-4 sm:gap-5">
             {/* 1행: 서비스 바로가기 타일 6종 */}
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 sm:gap-3">
+            <div className="order-2 sm:order-1 pt-4 border-t border-hb-border sm:pt-0 sm:border-t-0 grid grid-cols-3 sm:grid-cols-6 gap-2.5 sm:gap-3">
               {serviceShortcuts.map((item) => {
                 const body = (
                   <>
@@ -538,8 +568,8 @@ export function HomeDiscoveryHub({
             </div>
 
             {/* 2행: 스튜디오 실사 품목 타일 8종 */}
-            <div className="pt-5 border-t border-hb-border">
-              <div className="grid grid-cols-4 sm:grid-cols-8 gap-x-2.5 gap-y-4">
+            <div className="order-1 sm:order-2 sm:pt-5 sm:border-t sm:border-hb-border">
+              <div className="grid grid-cols-4 sm:grid-cols-8 gap-x-2 sm:gap-x-2.5 gap-y-2.5 sm:gap-y-4">
                 {SHOWROOM_CATEGORIES.map((item) => {
                   const isSelected = selectedCategoryKey === item.key;
                   return (
@@ -549,10 +579,10 @@ export function HomeDiscoveryHub({
                       aria-pressed={isSelected}
                       aria-label={item.label}
                       onClick={() => handleCategoryPick(item)}
-                      className="group flex flex-col items-center gap-2 rounded-xl py-0.5 text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                      className="group min-w-0 flex flex-col items-center gap-1.5 sm:gap-2 rounded-xl py-0.5 text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                     >
                       <span
-                        className={`relative block aspect-square w-full overflow-hidden rounded-xl bg-hb-surface-muted transition-[transform,box-shadow] duration-200 group-hover:-translate-y-0.5 group-active:scale-[0.96] ${
+                        className={`relative block aspect-square w-full max-w-[68px] sm:max-w-none overflow-hidden rounded-xl bg-hb-surface-muted transition-[transform,box-shadow] duration-200 group-hover:-translate-y-0.5 group-active:scale-[0.96] ${
                           isSelected
                             ? "ring-2 ring-hb-ink ring-offset-2 shadow-card"
                             : "ring-1 ring-hb-ink/5 group-hover:ring-hb-ink/15 group-hover:shadow-card"
@@ -571,7 +601,7 @@ export function HomeDiscoveryHub({
                         />
                       </span>
                       <span
-                        className={`block text-hb-xs leading-tight whitespace-nowrap transition-colors ${
+                        className={`block max-w-full truncate text-hb-xs leading-tight tracking-[-0.03em] sm:tracking-[-0.01em] whitespace-nowrap transition-colors ${
                           isSelected
                             ? "font-semibold text-hb-ink"
                             : "font-medium text-hb-text-secondary group-hover:text-hb-ink"

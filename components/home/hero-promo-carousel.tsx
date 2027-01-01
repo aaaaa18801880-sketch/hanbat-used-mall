@@ -59,7 +59,7 @@ function getSlideScrims(theme: HeroBannerSlide["theme"]): SlideScrims {
       return {
         mobileBackdropStyle: {
           background:
-            "linear-gradient(180deg, rgba(20,24,28,0.68) 0%, rgba(20,24,28,0.42) 50%, rgba(20,24,28,0.08) 78%, rgba(244,243,240,0.82) 100%)",
+            "linear-gradient(180deg, rgba(20,24,28,0.74) 0%, rgba(20,24,28,0.52) 58%, rgba(20,24,28,0.12) 78%, rgba(244,243,240,0.88) 100%)",
         },
         desktopScrimStyle: {
           background:
@@ -527,13 +527,13 @@ export function HeroPromoCarousel({
             />
           ) : null}
           <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-24"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 sm:h-24"
             style={scrims.bottomEdgeStyle}
             aria-hidden="true"
           />
 
           {/* 중앙 1440px 컨테이너 정렬 에디토리얼 레이어 */}
-          <div className="hb-container relative z-10 pt-8 pb-20 sm:pt-10 sm:pb-24">
+          <div className="hb-container relative z-10 pt-4 pb-14 sm:pt-10 sm:pb-24">
             <div
               style={{
                 transform: isDragging
@@ -548,15 +548,18 @@ export function HeroPromoCarousel({
               }`}
             >
               <div key={`headline-${activeSlide.id}`}>
-                <h1 id="hero-title" className="hb-banner-h1">
+                <h1
+                  id="hero-title"
+                  className="hb-banner-h1 max-sm:text-hb-xl max-sm:leading-[1.18]"
+                >
                   <span className="hb-banner-h1-lead hb-hero-enter block sm:whitespace-nowrap">
                     {activeSlide.headlineTop}
                   </span>{" "}
-                  <span className="hb-banner-h1-accent hb-hero-enter-2 block mt-1 sm:mt-1.5 sm:whitespace-nowrap">
+                  <span className="hb-banner-h1-accent hb-hero-enter-2 block mt-0.5 sm:mt-1.5 sm:whitespace-nowrap">
                     {activeSlide.headlineBottom.replace(/ · /g, "\u00A0· ")}
                   </span>
                 </h1>
-                <p className="hb-banner-subtitle hb-hero-enter-3 mt-3.5 sm:mt-4 max-w-[38ch]">
+                <p className="hb-banner-subtitle hb-hero-enter-3 mt-1.5 sm:mt-4 max-w-[38ch] max-sm:text-hb-xs max-sm:leading-[1.42] max-sm:line-clamp-2">
                   {subtitleParts ? (
                     <>
                       {subtitleParts.before}
@@ -573,7 +576,7 @@ export function HeroPromoCarousel({
 
               <div
                 key={`cta-${activeSlide.id}`}
-                className="mt-5 sm:mt-7 flex items-center hb-hero-enter-delay"
+                className="mt-3 sm:mt-7 flex items-center hb-hero-enter-delay"
               >
                 {activeSlide.action.kind === "link" ? (
                   <Link
@@ -590,7 +593,11 @@ export function HeroPromoCarousel({
                         }
                       )
                     }
-                    className="hb-banner-cta group/cta inline-flex min-h-[44px] sm:min-h-[50px] items-center gap-3 rounded-full pl-5 pr-2.5 sm:pl-6 sm:pr-3 py-1.5 text-hb-sm sm:text-hb-base font-bold tracking-[-0.015em] shadow-floating transition-[background-color,color,border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
+                    className={`hb-banner-cta group/cta inline-flex min-h-[40px] sm:min-h-[50px] items-center gap-2.5 sm:gap-3 rounded-full pl-4 pr-2 sm:pl-6 sm:pr-3 py-1 sm:py-1.5 text-hb-sm sm:text-hb-base font-bold tracking-[-0.015em] shadow-floating transition-[background-color,color,border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation] ${
+                      activeSlide.headerTone === "light"
+                        ? "max-sm:bg-hb-ink/90 max-sm:text-white max-sm:border-hb-ink/80"
+                        : "max-sm:bg-hb-ink/85 max-sm:text-white max-sm:border-white/50"
+                    }`}
                   >
                     <span>{activeSlide.ctaLabel}</span>
                     <span
@@ -613,7 +620,11 @@ export function HeroPromoCarousel({
                       });
                       onOpenVisitModal();
                     }}
-                    className="hb-banner-cta group/cta inline-flex min-h-[44px] sm:min-h-[50px] items-center gap-3 rounded-full pl-5 pr-2.5 sm:pl-6 sm:pr-3 py-1.5 text-hb-sm sm:text-hb-base font-bold tracking-[-0.015em] shadow-floating transition-[background-color,color,border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
+                    className={`hb-banner-cta group/cta inline-flex min-h-[40px] sm:min-h-[50px] items-center gap-2.5 sm:gap-3 rounded-full pl-4 pr-2 sm:pl-6 sm:pr-3 py-1 sm:py-1.5 text-hb-sm sm:text-hb-base font-bold tracking-[-0.015em] shadow-floating transition-[background-color,color,border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation] ${
+                      activeSlide.headerTone === "light"
+                        ? "max-sm:bg-hb-ink/90 max-sm:text-white max-sm:border-hb-ink/80"
+                        : "max-sm:bg-hb-ink/85 max-sm:text-white max-sm:border-white/50"
+                    }`}
                   >
                     <span>{activeSlide.ctaLabel}</span>
                     <span
@@ -633,9 +644,9 @@ export function HeroPromoCarousel({
           </div>
 
           {/* 하단 V-ZUG 헤어라인 6개 탭 내비게이션 (1440px 축 정렬) */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-4 sm:bottom-6 z-20">
+          <div className="pointer-events-none absolute inset-x-0 bottom-2.5 sm:bottom-6 z-20">
             <div className="hb-container">
-              <div className="flex items-center justify-between gap-4 border-t hb-banner-divider pt-3">
+              <div className="flex items-center justify-between gap-4 border-t hb-banner-divider pt-2 sm:pt-3">
                 <div
                   className="pointer-events-auto hidden md:flex items-center gap-5 lg:gap-7"
                   role="tablist"

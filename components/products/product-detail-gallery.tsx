@@ -371,14 +371,14 @@ export function ProductDetailGallery({
           {renderCleanPhoto(displayImages[idx], idx, {
             priorityLoad: idx === 0,
             sizes: "100vw",
-            aspectClass: "aspect-[4/5]",
+            aspectClass: "aspect-[4/3] max-h-[290px]",
             showCounter: true,
             showStatus: true,
             showNavArrows: true,
           })}
 
           {displayImages.length > 1 && (
-            <div className="mt-2.5 flex gap-2 overflow-x-auto pb-0.5 p-0.5">
+            <div className="mt-2 flex gap-2 overflow-x-auto pb-0.5 p-0.5">
               {displayImages.map((img, i) => (
                 <button
                   key={`m-${img}-${i}`}
@@ -386,7 +386,7 @@ export function ProductDetailGallery({
                   onClick={() => selectIndex(i)}
                   aria-label={`${i + 1}번 사진 선택`}
                   aria-current={i === idx ? "true" : undefined}
-                  className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-hb-canvas/70 transition-[box-shadow,opacity] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
+                  className={`relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-hb-canvas/70 transition-[box-shadow,opacity] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink ${
                     i === idx
                       ? "ring-2 ring-hb-ink opacity-100"
                       : "ring-1 ring-hb-border opacity-65 hover:opacity-100"

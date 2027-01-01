@@ -1148,14 +1148,14 @@ export function V2InquirySectionWithWizard({
                       <Icon d={ICON.camera} className="w-4 h-4" />
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-hb-xs sm:text-hb-sm font-semibold text-hb-ink leading-tight truncate">
+                      <span className="block text-hb-xs sm:text-hb-sm font-semibold text-hb-ink leading-snug break-keep">
                         사진 올리기{" "}
                         <span className="font-normal text-hb-text-muted">
-                          (정면·스티커 2장 권장)
+                          (2장 권장)
                         </span>
                       </span>
-                      <span className="mt-0.5 block text-hb-xs text-hb-text-muted leading-tight truncate">
-                        없어도 신청 가능 · 올리면 시세 안내가 빨라요
+                      <span className="mt-0.5 block text-hb-xs text-hb-text-muted leading-snug break-keep">
+                        없어도 신청 가능 · 올리면 빠른 시세 안내
                       </span>
                     </span>
                   </button>
@@ -1290,7 +1290,7 @@ export function V2InquirySectionWithWizard({
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
                 aria-label="방문 상세 주소"
-                placeholder="상세 동·주소 (선택 · 예: 둔산동) — 위 지역만 눌러도 바로 신청됩니다"
+                placeholder="상세 동·주소 (선택 · 예: 둔산동)"
                 className="w-full h-11 sm:h-10 rounded-lg border border-hb-border-strong bg-white px-3.5 text-hb-base sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted transition-colors focus:border-hb-ink focus:outline-none focus:ring-2 focus:ring-hb-ink/10"
               />
             </fieldset>
@@ -1573,7 +1573,7 @@ export function V2InquirySectionWithWizard({
                 <span>
                   {submitting
                     ? "접수하는 중..."
-                    : "30초 무료 매입 견적 신청"}
+                    : "매입 견적 신청하기"}
                 </span>
               </button>
 

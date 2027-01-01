@@ -92,15 +92,10 @@ export default function PurchasePage() {
 
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-1.5">
             <div className="min-w-0 max-w-2xl">
-              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                <h1 className="text-hb-xl sm:text-hb-2xl font-semibold tracking-[-0.025em] leading-[1.2] text-hb-ink break-keep [text-wrap:balance]">
-                  중고 가전 · 업소용 방문 매입
-                </h1>
-                <span className="text-hb-xs font-semibold text-hb-brand-text whitespace-nowrap">
-                  30초 간편 접수 · 비밀글 자동 보호 · 대전·세종·충청
-                </span>
-              </div>
-              <p className="mt-0.5 text-hb-xs sm:text-hb-sm text-hb-text-secondary leading-snug break-keep [text-wrap:pretty]">
+              <h1 className="text-hb-xl sm:text-hb-2xl font-semibold tracking-[-0.025em] leading-[1.2] text-hb-ink break-keep [text-wrap:balance]">
+                중고 가전 · 업소용 방문 매입
+              </h1>
+              <p className="mt-1 text-hb-xs sm:text-hb-sm text-hb-text-secondary leading-snug break-keep [text-wrap:pretty]">
                 품목 고르고 연락처만 남기면 예상 매입가를 바로 안내해 드립니다.
               </p>
             </div>
@@ -338,9 +333,8 @@ export default function PurchasePage() {
       <MobileCtaBar
         inquiryScrollTargetId="purchase-form"
         inquiryFallbackType="내 물건 팔기"
-        primaryActionLabel="매입 신청"
+        primaryActionLabel="매입 폼 이동"
         kakaoLabel="카톡 사진전송"
-        accentPrimary
       />
     </div>
   );

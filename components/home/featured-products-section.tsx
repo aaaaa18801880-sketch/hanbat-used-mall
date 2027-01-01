@@ -242,7 +242,7 @@ export function FeaturedProductsSection({
             </div>
             {(!selectedCategory || selectedCategory.key === "all") && (
               <p className="mt-1 text-hb-sm text-hb-text-muted break-keep">
-                고압세척과 작동 점검을 마친 가정용·업소용 중고가전 실매물을 직접 확인하세요.
+                대전 중촌동 전시장에서 판매 중인 가정용·업소용 실매물입니다.
               </p>
             )}
           </div>

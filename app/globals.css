@@ -567,12 +567,8 @@ h3 {
   }
 
   .hb-hero-stage {
-    min-height: 390px;
-    height: clamp(
-      390px,
-      calc(100svh - var(--hb-header-mobile-h, 114px) - 56px - env(safe-area-inset-bottom, 0px)),
-      700px
-    );
+    min-height: 256px;
+    height: clamp(256px, 34svh, 296px);
   }
 
   .hb-hero-media-frame {
@@ -1783,10 +1779,6 @@ dialog.hb-drawer:is([open]):where(:not([data-closing]))::backdrop {
     flex-direction: column;
     align-items: flex-start;
     gap: 0.125rem;
-  }
-
-  .hb-product-warranty {
-    max-width: 100%;
   }
 
   .hb-product-model-code {

@@ -16,7 +16,7 @@ const GA_MEASUREMENT_ID =
   (process.env.NEXT_PUBLIC_GA_ID || "").trim() || "G-32CDGHN1F0";
 const HOME_META_TITLE = `${STORE.name} | 중고가전, 위생·고장 걱정 없이 알뜰하게`;
 const HOME_META_DESCRIPTION =
-  "비싼 새 가전, 굳이 제값 다 주고 살 필요 없습니다. 고압세척과 작동 점검을 마치고 무상 A/S까지 챙겨드리는 중고가전을 합리적인 가격에 만나보세요. 자취·이사 가전부터 에어컨, 업소용 주방기기 판매와 방문 매입까지 한곳에서 해결합니다.";
+  "비싼 새 가전, 굳이 제값 다 주고 살 필요 없습니다. 세척과 작동 점검을 마치고 무상 A/S까지 지원하는 중고가전 실매물을 확인해 보세요. 자취·이사 가전부터 에어컨, 업소용 주방기기 판매와 방문 매입까지 한곳에서 진행합니다.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(STORE.url),

@@ -50,3 +50,16 @@ test("sanitizeProductDraftArray drops empty grade-only entries and sanitizes spe
   assert.ok(sanitized.some((line) => line.includes("냉매 압력 및 누설 확인")));
   assert.ok(sanitized.some((line) => line.includes("CWS-1243RF")));
 });
+
+test("buildProductAnalysisPrompt bans brochure filler adjectives and sanitizeProductDraftText strips AI-slop slogans", () => {
+  const prompt = buildProductAnalysisPrompt({ currentYear: 2026 });
+  assert.ok(prompt.includes("직관적인"));
+  assert.ok(prompt.includes("세금계산서 100%"));
+  assert.ok(prompt.includes("매장 실물 확인 가능"));
+
+  const cleaned = sanitizeProductDraftText(
+    "고효율 공조 설계 · 전자세금계산서 100% 정식 발행 · 원스톱 설치 · 매장 실물 확인 가능"
+  );
+  assert.equal(/고효율\s*공조|세금계산서\s*100%|원스톱|매장\s*실물\s*확인\s*가능/.test(cleaned), false);
+  assert.ok(cleaned.includes("전자세금계산서 발행"));
+});

@@ -219,7 +219,7 @@ export function ApplianceCategoryTiles({
       <div
         role="tablist"
         aria-label="주요 가전 품목 선택"
-        className="flex items-start justify-start sm:justify-center gap-3 sm:gap-5 overflow-x-auto scrollbar-none py-1 px-0.5"
+        className="grid grid-cols-3 gap-2 sm:flex sm:items-start sm:justify-center sm:gap-5 sm:overflow-x-auto scrollbar-none py-1 px-0.5"
       >
         {CATEGORIES_WITH_ALL.map((cat) => {
           const isActive = activeCategory === cat;
@@ -234,10 +234,10 @@ export function ApplianceCategoryTiles({
               role="tab"
               aria-selected={isActive}
               onClick={() => onSelectCategory(cat)}
-              className="group flex flex-col items-center shrink-0 min-w-[74px] sm:min-w-[88px] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 rounded-xl py-0.5"
+              className="group flex flex-col items-center min-w-0 sm:shrink-0 sm:min-w-[88px] cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 rounded-xl py-0.5"
             >
               <span
-                className={`relative block w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-hb-canvas border transition-[transform,border-color,box-shadow] duration-200 ${
+                className={`relative block w-14 h-14 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-hb-canvas border transition-[transform,border-color,box-shadow] duration-200 ${
                   isActive
                     ? "border-transparent ring-2 ring-hb-ink ring-offset-2 ring-offset-hb-canvas shadow-card"
                     : "border-hb-border/80 shadow-2xs group-hover:-translate-y-0.5 group-hover:border-hb-border-strong group-hover:shadow-card"
@@ -259,14 +259,14 @@ export function ApplianceCategoryTiles({
                   <span className="flex w-full h-full items-center justify-center bg-white">
                     <ApplianceCategoryIllustration
                       category={cat}
-                      className="w-9 h-9 text-hb-text-muted"
+                      className="w-8 h-8 sm:w-9 sm:h-9 text-hb-text-muted"
                     />
                   </span>
                 )}
               </span>
 
               <span
-                className={`mt-2 text-hb-xs tracking-[-0.015em] whitespace-nowrap leading-tight transition-colors ${
+                className={`mt-1.5 sm:mt-2 text-hb-xs tracking-[-0.015em] whitespace-nowrap leading-tight transition-colors ${
                   isActive
                     ? "font-semibold text-hb-ink"
                     : "font-medium text-hb-text-secondary group-hover:text-hb-ink"
@@ -294,7 +294,7 @@ export function ApplianceCategoryTiles({
           <div
             role="tablist"
             aria-label={`${SHORT_CATEGORY_LABELS[activeCategory] ?? activeCategory} 세부 유형 선택`}
-            className="flex items-center justify-start sm:justify-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5"
+            className="flex flex-wrap items-center justify-start sm:justify-center gap-1.5 pb-0.5"
           >
             {subTypeOptions.map((opt) => {
               const isSelected = activeSubType === opt.value;
@@ -307,7 +307,7 @@ export function ApplianceCategoryTiles({
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => onSelectSubType(opt.value)}
-                  className={`inline-flex items-center gap-1.5 min-h-[34px] rounded-full px-3.5 py-1.5 text-hb-xs whitespace-nowrap shrink-0 transition-[background-color,border-color,color,transform] duration-150 cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 active:scale-[0.98] ${
+                  className={`inline-flex items-center gap-1.5 min-h-[34px] rounded-full px-3 sm:px-3.5 py-1.5 text-hb-xs whitespace-nowrap shrink-0 transition-[background-color,border-color,color,transform] duration-150 cursor-pointer [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 active:scale-[0.98] ${
                     isSelected
                       ? "bg-hb-ink text-white border border-hb-ink font-semibold shadow-2xs"
                       : "bg-white text-hb-text-secondary border border-hb-border font-medium hover:border-hb-border-strong hover:text-hb-ink"

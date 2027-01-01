@@ -82,6 +82,10 @@ export type Inquiry = BoardInquiryItem;
 
 const ITEMS_PER_PAGE = 10;
 
+const MOBILE_TAB_LABELS: Partial<Record<InquiryBoardTab, string>> = {
+  "대량·업소용 상담": "대량·업소",
+};
+
 const typeTextStyle = (t?: string | null) =>
   isSellInquiry(t)
     ? "text-hb-brand-text"
@@ -777,12 +781,13 @@ export function InquiryBoardClient({
             {/* 탭 + 검색 단일 툴바 (문의 현황 목록 상단 집중 배치) */}
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-2.5 md:gap-4 md:border-b md:border-hb-border mb-3">
               <div
-                className="flex items-center gap-1 overflow-x-auto scrollbar-none hb-hscroll-fade min-w-0 border-b border-hb-border md:border-b-0"
+                className="flex flex-wrap sm:flex-nowrap items-center gap-x-0.5 sm:gap-1 min-w-0 border-b border-hb-border md:border-b-0"
                 role="tablist"
                 aria-label="문의 구분 필터"
               >
                 {visibleTabs.map((tab, index) => {
                   const active = activeTab === tab;
+                  const mobileLabel = MOBILE_TAB_LABELS[tab];
                   return (
                     <button
                       key={tab}
@@ -794,21 +799,24 @@ export function InquiryBoardClient({
                       ref={(el) => {
                         tabRefs.current[index] = el;
                       }}
-                      onClick={(e) => {
+                      onClick={() => {
                         handleSelectTab(tab);
-                        e.currentTarget.scrollIntoView({
-                          block: "nearest",
-                          inline: "nearest",
-                        });
                       }}
                       onKeyDown={(e) => handleTabKeyDown(e, index)}
-                      className={`hb-tab-indicator h-10 px-3 sm:px-3.5 inline-flex items-center gap-1.5 text-hb-sm font-semibold whitespace-nowrap transition-colors duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-ink [touch-action:manipulation] ${
+                      className={`hb-tab-indicator h-10 px-2 sm:px-3.5 inline-flex items-center gap-1 sm:gap-1.5 text-hb-xs sm:text-hb-sm font-semibold whitespace-nowrap transition-colors duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hb-ink [touch-action:manipulation] ${
                         active
                           ? "text-hb-ink"
                           : "text-hb-text-muted hover:text-hb-ink"
                       }`}
                     >
-                      <span>{tab}</span>
+                      {mobileLabel ? (
+                        <>
+                          <span className="sm:hidden">{mobileLabel}</span>
+                          <span className="hidden sm:inline">{tab}</span>
+                        </>
+                      ) : (
+                        <span>{tab}</span>
+                      )}
                       {!isLoading && !loadError && (
                         <span
                           className={`text-hb-xs tabular-nums ${

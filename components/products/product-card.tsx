@@ -96,7 +96,7 @@ export function ProductTrustMicroStrip({
     {
       step: "03.",
       title: "세금계산서·직배송",
-      desc: "사업자 계산서 100% 정식 발행 및 충청권 직배송",
+      desc: "전자세금계산서 정식 발행 및 충청권 직배송",
       accent: "text-hb-ink",
     },
   ] as const;

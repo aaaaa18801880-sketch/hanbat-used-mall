@@ -114,7 +114,7 @@ export function getBuyerConcernItems(
       {
         no: "03",
         question: "중고 주방기기도 세금계산서 발행과 무상 A/S가 되나요?",
-        answerTitle: `전자세금계산서 100% 발행 & ${warranty}`,
+        answerTitle: `전자세금계산서 발행 · ${warranty}`,
         badge: "세금계산서 · 무상 A/S",
         tone: "orange",
         desc: "창업 비용 처리를 위한 전자세금계산서·카드결제·현금영수증을 모두 지원하며, 업소용 주방설비 보증·A/S 기준을 명확히 안내해 드립니다.",

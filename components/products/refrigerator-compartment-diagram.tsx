@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { Icon, ICON } from "../../lib/ui";
+import { Icon, ICON } from "../../lib/icons";
 
-interface CompartmentInfo {
+export interface CompartmentInfo {
   id: string;
   positionLabel: string;
   shortPos: string;
@@ -14,7 +14,7 @@ interface CompartmentInfo {
   features?: string;
 }
 
-interface RefrigeratorLayoutData {
+export interface RefrigeratorLayoutData {
   type: "2door_vertical" | "4door_grid" | "kimchi_3tier" | "table_horizontal";
   title: string;
   subtitle: string;
@@ -37,7 +37,7 @@ function stripParens(text: string): string {
   return text.replace(/\s*\([^)]*\)/g, "").trim();
 }
 
-function detectRefrigeratorLayout(
+export function detectRefrigeratorLayout(
   title: string,
   description?: string | null,
   category?: string | null
@@ -337,68 +337,82 @@ function detectRefrigeratorLayout(
       };
     }
 
+    // 가정용 4도어(상냉장·하냉동) 판별: 반반형 키워드 없이도 상냉장/하냉동 명시 또는 가정용 냉장고 라인업을 정확히 분류
+    const isCommercialHint =
+      category === "업소용기기" ||
+      /\b(25|30|45|65)\s*박스/.test(combined) ||
+      combined.includes("업소용");
+
+    const isHouseholdHorizontal4Door =
+      combined.includes("상냉장") ||
+      combined.includes("하냉동") ||
+      combined.includes("상단 2칸") ||
+      combined.includes("하단 2칸") ||
+      (!isCommercialHint &&
+        (category === "냉장고" ||
+          /오브제|비스포크|디오스|양문형|매직스페이스|셰프컬렉션/.test(
+            combined
+          )));
+
+    if (isHouseholdHorizontal4Door) {
+      return {
+        type: "4door_grid",
+        title: "4도어 상냉장 · 하냉동 구조도 (냉장 2칸 / 냉동 2칸)",
+        subtitle: "상단 2도어 와이드 신선 냉장 + 하단 2도어 분리형 급속 냉동",
+        coolingType,
+        coolingDesc,
+        capacity: capacityStr,
+        widthSpec: widthSpecStr,
+        compartments: [
+          {
+            id: "tl",
+            positionLabel: "상단 좌측 도어 (냉장)",
+            shortPos: "상단 좌측",
+            role: "fridge",
+            roleName: "신선 냉장실",
+            tempRange: "0℃ ~ +7℃",
+            recommendedItems: ["채소·과일", "신선 식재료", "양념·소스"],
+            features:
+              "허리를 숙이지 않고 자주 꺼내는 상부 좌측 신선 냉장 구역입니다.",
+          },
+          {
+            id: "tr",
+            positionLabel: "상단 우측 도어 (냉장)",
+            shortPos: "상단 우측",
+            role: "fridge",
+            roleName: "신선 냉장실",
+            tempRange: "0℃ ~ +7℃",
+            recommendedItems: ["데일리 반찬", "유제품", "음료"],
+            features:
+              "자주 여닫는 일상 반찬과 유제품·음료를 편리하게 수납하는 상부 우측 구역입니다.",
+          },
+          {
+            id: "bl",
+            positionLabel: "하단 좌측 도어 (냉동)",
+            shortPos: "하단 좌측",
+            role: "freezer",
+            roleName: "급속 냉동실",
+            tempRange: "-15℃ ~ -24℃",
+            recommendedItems: ["육류·해산물 냉동", "소분 냉동재료"],
+            features:
+              "안정적인 영하 온도를 유지해 육류와 해산물을 신선하게 보관하는 하부 좌측 냉동실입니다.",
+          },
+          {
+            id: "br",
+            positionLabel: "하단 우측 도어 (냉동)",
+            shortPos: "하단 우측",
+            role: "freezer",
+            roleName: "급속 냉동실",
+            tempRange: "-15℃ ~ -24℃",
+            recommendedItems: ["가정용 냉동식품", "얼음·아이스크림"],
+            features:
+              "부피가 큰 가정용 냉동식품과 얼음을 깔끔하게 분리 보관하는 하부 우측 냉동실입니다.",
+          },
+        ],
+      };
+    }
+
     if (isHalfAndHalf) {
-      // 상하 분할(가정용 4도어 등 상냉장 하냉동) vs 좌우 수직 분할(업소용 45박스 표준 좌2칸 냉동 / 우2칸 냉장) 구분
-      const isHorizontalSplit =
-        combined.includes("상냉장") ||
-        combined.includes("하냉동") ||
-        combined.includes("상단 2칸") ||
-        combined.includes("하단 2칸");
-
-      if (isHorizontalSplit) {
-        return {
-          type: "4door_grid",
-          title: "4도어 상냉장 · 하냉동 구조도 (냉장 2칸 / 냉동 2칸)",
-          subtitle: "상단 2도어 와이드 신선 냉장 + 하단 2도어 분리형 급속 냉동",
-          coolingType,
-          coolingDesc,
-          capacity: capacityStr,
-          widthSpec: widthSpecStr,
-          compartments: [
-            {
-              id: "tl",
-              positionLabel: "상단 좌측 도어 (냉장)",
-              shortPos: "상단 좌측",
-              role: "fridge",
-              roleName: "신선 냉장실",
-              tempRange: "0℃ ~ +7℃",
-              recommendedItems: ["채소·과일", "손질 식재료", "소스류"],
-              features: "허리를 숙이지 않고 자주 꺼내는 상부 좌측 신선 냉장 구역입니다.",
-            },
-            {
-              id: "tr",
-              positionLabel: "상단 우측 도어 (냉장)",
-              shortPos: "상단 우측",
-              role: "fridge",
-              roleName: "신선 냉장실",
-              tempRange: "0℃ ~ +7℃",
-              recommendedItems: ["데일리 반찬", "유제품", "음료"],
-              features: "자주 여닫는 일상 반찬과 음료를 편리하게 수납하는 상부 우측 구역입니다.",
-            },
-            {
-              id: "bl",
-              positionLabel: "하단 좌측 도어 (냉동)",
-              shortPos: "하단 좌측",
-              role: "freezer",
-              roleName: "급속 냉동실",
-              tempRange: "-15℃ ~ -24℃",
-              recommendedItems: ["육류 비축", "해산물 냉동"],
-              features: "안정적인 영하 온도를 유지하는 하부 좌측 집중 냉동 구역입니다.",
-            },
-            {
-              id: "br",
-              positionLabel: "하단 우측 도어 (냉동)",
-              shortPos: "하단 우측",
-              role: "freezer",
-              roleName: "급속 냉동실",
-              tempRange: "-15℃ ~ -24℃",
-              recommendedItems: ["가공 냉동식품", "얼음·장기보관품"],
-              features: "부피가 큰 냉동 완제품과 식자재를 분리 보관하는 하부 우측 구역입니다.",
-            },
-          ],
-        };
-      }
-
       // 업소용 45박스 수직 분할 2냉동 2냉장 (좌측 상·하 2칸 냉동 / 우측 상·하 2칸 냉장)
       return {
         type: "4door_grid",
