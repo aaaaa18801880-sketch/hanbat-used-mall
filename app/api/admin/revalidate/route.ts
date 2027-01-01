@@ -27,7 +27,7 @@ function resolveRevalidatePaths(
   if (scope === "media" && !id) {
     return ["/"];
   }
-  const paths: string[] = ["/", "/gallery", "/quote"];
+  const paths: string[] = ["/", "/gallery", "/quote", "/aircon"];
   if (scope === "all") {
     paths.push("/sitemap.xml", "/llms.txt", "/llms-full.txt", "/guide");
   }

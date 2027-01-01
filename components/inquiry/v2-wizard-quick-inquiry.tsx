@@ -260,8 +260,13 @@ export function V2InquirySectionWithWizard({
   const [catalogItems, setCatalogItems] = useState<ProductCardSummaryItem[]>(
     () => cachedWizardCatalog?.items ?? []
   );
-  const [catalogLoading, setCatalogLoading] = useState(false);
-  const [catalogError, setCatalogError] = useState(false);
+  const [catalogStatus, setCatalogStatus] = useState<
+    "idle" | "loaded" | "error"
+  >(() =>
+    cachedWizardCatalog && cachedWizardCatalog.items.length > 0
+      ? "loaded"
+      : "idle"
+  );
   const [catalogSearch, setCatalogSearch] = useState("");
   const [yesNoAnswers, setYesNoAnswers] = useState<Record<string, "yes" | "no">>({});
   const [region, setRegion] = useState("");
@@ -408,6 +413,9 @@ export function V2InquirySectionWithWizard({
   const wizardFormRef = useRef<HTMLFormElement | null>(null);
 
   const navigateStep = (next: 1 | 2) => {
+    if (next === 1 && catalogStatus === "error") {
+      setCatalogStatus("idle");
+    }
     setStep(next);
     const scroller = wizardFormRef.current?.closest(".overflow-y-auto");
     if (scroller instanceof HTMLElement) {
@@ -419,33 +427,34 @@ export function V2InquirySectionWithWizard({
   const isEtcInquiry = inquiryType === "기타 문의";
   const isProductSelectable =
     inquiryType === "구매 문의" || inquiryType === "대량·업소용 상담";
+  const shouldLoadCatalog =
+    step === 1 &&
+    isProductSelectable &&
+    catalogItems.length === 0 &&
+    catalogStatus === "idle";
+  const catalogLoading = shouldLoadCatalog;
+  const catalogError = catalogStatus === "error";
 
   useEffect(() => {
-    if (step !== 1 || !isProductSelectable) return;
-    if (catalogItems.length > 0) return;
+    if (!shouldLoadCatalog) return;
 
     let active = true;
-    setCatalogLoading(true);
-    setCatalogError(false);
 
     fetchPublishedCatalogForWizard()
       .then((items) => {
         if (!active) return;
         setCatalogItems(items);
+        setCatalogStatus("loaded");
       })
       .catch(() => {
         if (!active) return;
-        setCatalogError(true);
-      })
-      .finally(() => {
-        if (!active) return;
-        setCatalogLoading(false);
+        setCatalogStatus("error");
       });
 
     return () => {
       active = false;
     };
-  }, [step, isProductSelectable, catalogItems.length]);
+  }, [shouldLoadCatalog]);
 
   const togglePublishedProduct = (item: ProductCardSummaryItem) => {
     setStep1Hint(null);
@@ -992,6 +1001,9 @@ export function V2InquirySectionWithWizard({
                 setSubmittedSuccess(false);
                 setCreatedInquiryId(null);
                 setSubmittedTitle("");
+                if (catalogStatus === "error") {
+                  setCatalogStatus("idle");
+                }
                 setStep(1);
               }}
               className="w-full py-2 text-hb-xs font-medium text-hb-text-muted hover:text-hb-ink transition-colors cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
@@ -1676,6 +1688,9 @@ export function V2InquirySectionWithWizard({
                       aria-selected={active}
                       onClick={() => {
                         setInquiryType(t);
+                        if (catalogStatus === "error") {
+                          setCatalogStatus("idle");
+                        }
                         setYesNoAnswers({});
                         setStep1Hint(null);
                       }}
