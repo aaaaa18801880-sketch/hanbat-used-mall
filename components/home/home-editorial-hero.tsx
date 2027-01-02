@@ -106,7 +106,7 @@ export function HomeEditorialHero({
                 }
                 className="hb-btn-accent h-12 px-6 text-hb-sm sm:text-hb-base font-semibold whitespace-nowrap active:scale-[0.98]"
               >
-                <span>가전 매입 견적</span>
+                <span>내 물건 팔기</span>
                 <Icon d={ICON.right} className="w-4 h-4" />
               </Link>
             </div>

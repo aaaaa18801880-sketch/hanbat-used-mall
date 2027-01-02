@@ -20,8 +20,8 @@ export const WIZARD_INQUIRY_TYPE_META: Record<
     hint: "중고 가전 구매 · 배송 상담",
   },
   "내 물건 팔기": {
-    label: "가전 팔기",
-    hint: "집 · 매장 방문 매입 수거",
+    label: "내 물건 팔기",
+    hint: "집 · 매장 방문 수거 매입",
   },
   "대량·업소용 상담": {
     label: "대량 · 업소용",
@@ -177,6 +177,63 @@ export function applyQuickRegion(currentRegion: string, quickRegion: string): st
     }
   }
   return `${quickRegion} ${trimmed}`;
+}
+
+export function combineVisitAddress(
+  regionArea: string,
+  detailAddress: string
+): string {
+  const area = regionArea.trim();
+  const detail = detailAddress.trim();
+  if (!area) return detail;
+  if (!detail) return area;
+  if (detail === area || detail.startsWith(`${area} `)) {
+    return detail;
+  }
+  return `${area} ${detail}`;
+}
+
+export function validateDetailedVisitAddress(
+  regionArea: string,
+  detailAddress: string
+): { valid: boolean; fullAddress: string; error: string | null } {
+  const area = regionArea.trim();
+  const detail = detailAddress.trim();
+  const fullAddress = combineVisitAddress(area, detail);
+
+  if (!area && !detail) {
+    return {
+      valid: false,
+      fullAddress: "",
+      error: "방문 시·구를 선택하고 동·도로명과 건물·층수까지 입력해 주세요.",
+    };
+  }
+
+  let remainder = detail;
+  for (const preset of WIZARD_QUICK_REGIONS) {
+    if (remainder === preset) {
+      remainder = "";
+      break;
+    }
+    if (remainder.startsWith(`${preset} `)) {
+      remainder = remainder.slice(preset.length).trim();
+      break;
+    }
+  }
+  if (area && remainder.startsWith(`${area} `)) {
+    remainder = remainder.slice(area.length).trim();
+  }
+
+  if (remainder.replace(/\s+/g, "").length < 3) {
+    return {
+      valid: false,
+      fullAddress,
+      error:
+        "구·시만으로는 방문 확인이 어렵습니다. 동·도로명과 건물·층수까지 구체적으로 입력해 주세요.",
+    };
+  }
+
+  return { valid: true, fullAddress, error: null };
 }
 
 export function getStep3Readiness(params: {

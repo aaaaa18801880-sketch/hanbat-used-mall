@@ -32,7 +32,7 @@ import {
 const HEADER_NAV = [
   { label: "판매 제품", href: "/gallery", matchPrefix: "/gallery" },
   { label: "셀프견적", href: "/quote", matchPrefix: "/quote" },
-  { label: "가전 매입", href: "/purchase", matchPrefix: "/purchase" },
+  { label: "내 물건 팔기", href: "/purchase", matchPrefix: "/purchase" },
   { label: "문의 게시판", href: "/inquiry", matchPrefix: "/inquiry" },
   { label: "정보 게시판", href: "/guide", matchPrefix: "/guide" },
 ] as const;
@@ -43,7 +43,7 @@ const DRAWER_QUICK_CATEGORIES = [
   { label: "세탁기·건조기", href: "/gallery?category=세탁기/건조기" },
   { label: "업소용 냉장·주방", href: "/gallery?category=업소용기기" },
   { label: "TV·소형가전·기타", href: "/gallery?category=기타" },
-  { label: "폐업·대량 매입", href: "/purchase#purchase-form" },
+  { label: "내 물건 팔기 · 폐업정리", href: "/purchase#purchase-form" },
 ] as const;
 
 const HOME_MENU_CATEGORIES = SHOWROOM_CATEGORIES.filter(
@@ -833,7 +833,7 @@ export function SiteHeader({
                         onClick={() => setAllCategoryOpen(false)}
                         className="block rounded-lg py-1 text-hb-sm font-medium text-hb-ink hover:text-hb-brand-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                       >
-                        가정 · 업소 방문 매입 신청
+                        내 물건 팔기 (가정 · 업소)
                       </Link>
                     </li>
                     <li>

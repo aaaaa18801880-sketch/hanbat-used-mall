@@ -11,6 +11,7 @@ import {
   WIZARD_QUICK_REGIONS,
   applyQuickRegion,
   buildBuybackSpecLines,
+  combineVisitAddress,
   formatBuybackSpecItemSummary,
   formatCompactPickerProductTitle,
   getBuybackSpecOptions,
@@ -20,6 +21,7 @@ import {
   getWizardPreviousStep,
   getWizardProgressPercent,
   getWizardStepCount,
+  validateDetailedVisitAddress,
 } from "../lib/purchase-wizard";
 
 test("모든 PRODUCT_CATEGORIES 항목에 친절한 메타 라벨과 예시 힌트가 존재한다", () => {
@@ -108,6 +110,21 @@ test("빠른 지역 선택 칩은 기존 동 주소를 보존하며 구/시 접�
   assert.equal(applyQuickRegion("대전 서구 둔산동", "대전 중구"), "대전 중구 둔산동");
   assert.equal(applyQuickRegion("중촌동", "대전 중구"), "대전 중구 중촌동");
   assert.equal(applyQuickRegion("대전 중구 중촌동", "대전 중구"), "대전 중구 중촌동");
+});
+
+test("방문 주소 검증은 시·구만 뭉뚱그려 입력한 경우를 거부하고 동·건물 상세 주소를 요구한다", () => {
+  assert.equal(combineVisitAddress("대전 중구", "중촌동 144 1층"), "대전 중구 중촌동 144 1층");
+  assert.equal(combineVisitAddress("대전 중구", "대전 중구 중촌동 144"), "대전 중구 중촌동 144");
+
+  assert.equal(validateDetailedVisitAddress("", "").valid, false);
+  assert.equal(validateDetailedVisitAddress("대전 중구", "").valid, false);
+  assert.equal(validateDetailedVisitAddress("대전 중구", "대전 중구").valid, false);
+  assert.equal(validateDetailedVisitAddress("대전 서구", "둔산").valid, false);
+
+  const ok = validateDetailedVisitAddress("대전 서구", "둔산동 큰마을아파트 102동 5층");
+  assert.equal(ok.valid, true);
+  assert.equal(ok.fullAddress, "대전 서구 둔산동 큰마을아파트 102동 5층");
+  assert.equal(ok.error, null);
 });
 
 test("Step 3 제출 준비 검사가 필수 항목과 비밀번호 조건을 순서대로 안내한다", () => {

@@ -28,14 +28,15 @@ import {
 import { InquiryPhotoGuideModal } from "../inquiry/inquiry-photo-guide-modal";
 import { useInquiryAttachments } from "../inquiry/use-inquiry-attachments";
 import {
-  applyQuickRegion,
   buildBuybackSpecLines,
   buildSellModelYearSummaryLines,
   BUYBACK_SPEC_CATALOG,
+  combineVisitAddress,
   evaluateSellNameplateStatus,
   formatBuybackSpecItemSummary,
   getNameplateLocationGuide,
   getStep3Readiness,
+  validateDetailedVisitAddress,
   WIZARD_QUICK_REGIONS,
   type BuybackSpecItem,
 } from "../../lib/purchase-wizard";
@@ -43,9 +44,8 @@ import {
   BUYBACK_CATEGORY_ICONS,
   BUYBACK_CATEGORY_PLACEHOLDERS,
   BUYBACK_YEARS,
-  getBuybackBrandsForCategory,
-  getBuybackModelsForSelection,
-  getPopularModelsForCategory,
+  getBuybackSpecChoices,
+  getBuybackSpecGroupLabel,
   inferSamsungYearFromCode,
   searchBuybackModels,
   type BuybackModelEntry,
@@ -59,7 +59,7 @@ type StepNumber = 1 | 2 | 3;
 
 const STEP_META: readonly { step: StepNumber; label: string }[] = [
   { step: 1, label: "품목 선택" },
-  { step: 2, label: "정보 입력" },
+  { step: 2, label: "사진·주소" },
   { step: 3, label: "연락처·동의" },
 ];
 
@@ -85,20 +85,20 @@ const SITE_CONDITION_QUESTIONS: readonly {
     id: "bulkClear",
     question: "여러 대 한 번에 정리하나요?",
     yesSummary: "다품목·매장 일괄 정리",
-    noSummary: "단품 방문 매입",
+    noSummary: "단품 방문 수거",
   },
 ];
-
-const CUSTOM_MODEL_OPTION = "__CUSTOM__";
 
 export function PurchaseStepWidget() {
   const uid = useId();
   const [step, setStep] = useState<StepNumber>(1);
   const [maxReachedStep, setMaxReachedStep] = useState<StepNumber>(1);
 
-  /* Step 1: 현재 선택 품목 + 실시간 모델 검색 + 담은 품목 리스트 */
+  /* Step 1: 품목 -> 규격(박스·평수·유형) -> 제조사 -> 제조연도 + 모델명 검색 */
   const [activeCategory, setActiveCategory] =
     useState<ProductCategoryValue>("에어컨/냉난방기");
+  const [selectedSpecId, setSelectedSpecId] = useState<string>("");
+  const [selectedBrand, setSelectedBrand] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
   const [pendingYearModel, setPendingYearModel] =
@@ -107,18 +107,9 @@ export function PurchaseStepWidget() {
   const [noModelBypass, setNoModelBypass] = useState(false);
   const [step1Error, setStep1Error] = useState<string | null>(null);
 
-  /* 제조사·연도·모델 직접 선택 모달 상태 */
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const [pickerCategory, setPickerCategory] =
-    useState<ProductCategoryValue>("에어컨/냉난방기");
-  const [pickerBrand, setPickerBrand] = useState("삼성");
-  const [pickerYear, setPickerYear] = useState<string>("2023년");
-  const [pickerModelId, setPickerModelId] = useState("");
-  const [pickerCustomModel, setPickerCustomModel] = useState("");
-  const [pickerQty, setPickerQty] = useState(1);
-
-  /* Step 2: 사진 첨부(AI 명판 분석) + 방문 지역 + 현장 확인 */
-  const [region, setRegion] = useState("");
+  /* Step 2: 사진 첨부(최우선) + 구체적 방문 주소(시·구 + 상세 주소 필수) + 현장 확인 */
+  const [regionArea, setRegionArea] = useState("");
+  const [detailAddress, setDetailAddress] = useState("");
   const [step2Error, setStep2Error] = useState<string | null>(null);
   const [yesNoAnswers, setYesNoAnswers] = useState<
     Record<string, "yes" | "no">
@@ -160,7 +151,7 @@ export function PurchaseStepWidget() {
   const step1HeadingRef = useRef<HTMLHeadingElement | null>(null);
   const step2HeadingRef = useRef<HTMLHeadingElement | null>(null);
   const step3HeadingRef = useRef<HTMLHeadingElement | null>(null);
-  const regionInputRef = useRef<HTMLInputElement | null>(null);
+  const detailAddressInputRef = useRef<HTMLInputElement | null>(null);
   const nameInputRef = useRef<HTMLInputElement | null>(null);
   const phoneInputRef = useRef<HTMLInputElement | null>(null);
   const passwordInputRef = useRef<HTMLInputElement | null>(null);
@@ -201,48 +192,10 @@ export function PurchaseStepWidget() {
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [searchFocused]);
 
-  /* 직접 선택 모달 카테고리/브랜드/연도 동기화 헬퍼 */
-  const syncPickerModels = (
-    cat: ProductCategoryValue,
-    brand: string,
-    year: string
-  ) => {
-    const models = getBuybackModelsForSelection(cat, brand, year);
-    setPickerModelId(models[0]?.id ?? CUSTOM_MODEL_OPTION);
-    setPickerCustomModel("");
-  };
-
-  const openPickerModal = (cat?: ProductCategoryValue) => {
-    const targetCat = cat || activeCategory;
-    const brands = getBuybackBrandsForCategory(targetCat);
-    const firstBrand = brands[0] ?? "삼성";
-    const defaultYear = "2023년";
-    setPickerCategory(targetCat);
-    setPickerBrand(firstBrand);
-    setPickerYear(defaultYear);
-    setPickerQty(1);
-    syncPickerModels(targetCat, firstBrand, defaultYear);
-    setPickerOpen(true);
-  };
-
-  const handlePickerCategoryChange = (cat: ProductCategoryValue) => {
-    const brands = getBuybackBrandsForCategory(cat);
-    const nextBrand = brands[0] ?? "삼성";
-    setPickerCategory(cat);
-    setPickerBrand(nextBrand);
-    setPickerQty(1);
-    syncPickerModels(cat, nextBrand, pickerYear);
-  };
-
-  const handlePickerBrandChange = (brand: string) => {
-    setPickerBrand(brand);
-    syncPickerModels(pickerCategory, brand, pickerYear);
-  };
-
-  const handlePickerYearChange = (year: string) => {
-    setPickerYear(year);
-    syncPickerModels(pickerCategory, pickerBrand, year);
-  };
+  const specChoices = getBuybackSpecChoices(activeCategory);
+  const specGroupLabel = getBuybackSpecGroupLabel(activeCategory);
+  const activeSpecChoice =
+    specChoices.find((c) => c.id === selectedSpecId) ?? null;
 
   const pushSpecItem = (item: Omit<BuybackSpecItem, "id">) => {
     const id = `spec-${specItemSeqRef.current++}`;
@@ -251,34 +204,40 @@ export function PurchaseStepWidget() {
     setStep1Error(null);
   };
 
-  const handleAddFromPicker = (keepOpen: boolean) => {
-    const available = getBuybackModelsForSelection(
-      pickerCategory,
-      pickerBrand,
-      pickerYear
-    );
-    const chosen = available.find((m) => m.id === pickerModelId);
-    const specLabel =
-      pickerModelId === CUSTOM_MODEL_OPTION
-        ? pickerCustomModel.trim() || "기타 모델"
-        : chosen
-        ? chosen.series
-        : "기타 모델";
+  const handleSelectCategory = (cat: ProductCategoryValue) => {
+    setActiveCategory(cat);
+    setSelectedSpecId("");
+    setSelectedBrand("");
+    setPendingYearModel(null);
+    setStep1Error(null);
+  };
 
+  const handleSelectSpec = (specId: string) => {
+    setSelectedSpecId((prev) => (prev === specId ? "" : specId));
+    setSelectedBrand("");
+    setPendingYearModel(null);
+    setStep1Error(null);
+  };
+
+  const handleSelectBrand = (brand: string) => {
+    setSelectedBrand((prev) => (prev === brand ? "" : brand));
+    setStep1Error(null);
+  };
+
+  const handlePickYearForGuidedSelection = (year: string) => {
+    if (!activeSpecChoice || !selectedBrand) return;
     pushSpecItem({
-      category: pickerCategory,
-      brand: pickerBrand,
-      spec: specLabel,
-      year: pickerYear,
-      quantity: Math.max(1, Math.min(99, pickerQty)),
+      category: activeCategory,
+      brand: selectedBrand,
+      spec: activeSpecChoice.label,
+      year,
+      quantity: 1,
     });
-
-    if (keepOpen) {
-      toast.success("목록에 추가했습니다.");
-      setPickerQty(1);
-    } else {
-      setPickerOpen(false);
-    }
+    toast.success(
+      `${selectedBrand} · ${activeSpecChoice.label} (${year}) 추가됨`
+    );
+    setSelectedSpecId("");
+    setSelectedBrand("");
   };
 
   const handlePickSearchEntry = (entry: BuybackModelEntry) => {
@@ -309,7 +268,9 @@ export function PurchaseStepWidget() {
       year,
       quantity: 1,
     });
-    toast.success(`${pendingYearModel.brand} ${pendingYearModel.series} (${year}) 추가됨`);
+    toast.success(
+      `${pendingYearModel.brand} ${pendingYearModel.series} (${year}) 추가됨`
+    );
     setPendingYearModel(null);
   };
 
@@ -327,6 +288,19 @@ export function PurchaseStepWidget() {
     setSearchQuery("");
     setSearchFocused(false);
     setPendingYearModel(null);
+  };
+
+  const updateSpecItemQty = (id: string, delta: number) => {
+    setSpecItems((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              quantity: Math.max(1, Math.min(99, item.quantity + delta)),
+            }
+          : item
+      )
+    );
   };
 
   const removeSpecItem = (id: string) => {
@@ -349,6 +323,12 @@ export function PurchaseStepWidget() {
   }
   const derivedCategories = Array.from(derivedCategorySet);
 
+  const addressValidation = validateDetailedVisitAddress(
+    regionArea,
+    detailAddress
+  );
+  const fullVisitAddress = combineVisitAddress(regionArea, detailAddress);
+
   const focusStepHeading = (target: StepNumber) => {
     requestAnimationFrame(() => {
       if (target === 1) step1HeadingRef.current?.focus();
@@ -364,9 +344,13 @@ export function PurchaseStepWidget() {
   };
 
   const handleStep1Next = () => {
-    if (specItems.length === 0 && !noModelBypass && selectedFiles.length === 0) {
+    if (
+      specItems.length === 0 &&
+      !noModelBypass &&
+      selectedFiles.length === 0
+    ) {
       setStep1Error(
-        "가전을 검색·선택하거나 '모델명 없이 접수'를 눌러 진행해 주세요."
+        "규격·제조사·연도를 선택하거나 '규격·모델 모름 · 사진으로 접수'를 눌러 진행해 주세요."
       );
       return;
     }
@@ -381,9 +365,10 @@ export function PurchaseStepWidget() {
   };
 
   const handleStep2Next = () => {
-    if (!region.trim()) {
-      setStep2Error("방문 지역을 고르거나 입력해 주세요.");
-      regionInputRef.current?.focus();
+    const check = validateDetailedVisitAddress(regionArea, detailAddress);
+    if (!check.valid) {
+      setStep2Error(check.error);
+      detailAddressInputRef.current?.focus();
       return;
     }
     setStep2Error(null);
@@ -400,7 +385,7 @@ export function PurchaseStepWidget() {
         inquiryType: "내 물건 팔기",
         userTitle: memo,
         userDescription: memo,
-        userRegion: region,
+        userRegion: fullVisitAddress,
         fallbackError: "사진 확인에 실패했습니다.",
       });
 
@@ -435,7 +420,7 @@ export function PurchaseStepWidget() {
     } finally {
       setAnalyzingAi(false);
     }
-  }, [analyzingAi, memo, region, selectedFiles]);
+  }, [analyzingAi, fullVisitAddress, memo, selectedFiles]);
 
   useEffect(() => {
     if (selectedFiles.length === 0 || analyzingAi) return;
@@ -491,7 +476,7 @@ export function PurchaseStepWidget() {
     password,
     agreed,
     requireRegion: true,
-    region,
+    region: addressValidation.valid ? addressValidation.fullAddress : "",
   });
 
   const selectionSummaryText = (() => {
@@ -499,64 +484,35 @@ export function PurchaseStepWidget() {
       const first = specItems[0];
       const firstShort = BUYBACK_SPEC_CATALOG[first.category].shortLabel;
       const head = `[${firstShort}] ${formatBuybackSpecItemSummary(first)}`;
-      return specItems.length > 1 ? `${head} 외 ${specItems.length - 1}건` : head;
+      return specItems.length > 1
+        ? `${head} 외 ${specItems.length - 1}건`
+        : head;
     }
     if (selectedFiles.length > 0) {
       return `${BUYBACK_SPEC_CATALOG[activeCategory].shortLabel} · 사진 ${selectedFiles.length}장`;
     }
-    return `${BUYBACK_SPEC_CATALOG[activeCategory].shortLabel} (모델명 미입력)`;
+    return `${BUYBACK_SPEC_CATALOG[activeCategory].shortLabel} (규격·모델 미입력)`;
   })();
 
   const searchResults = searchQuery.trim()
     ? searchBuybackModels(searchQuery, activeCategory, 6)
-    : getPopularModelsForCategory(activeCategory, 5);
+    : [];
 
   const inferredYearForQuery = searchQuery.trim()
     ? inferSamsungYearFromCode(searchQuery)
     : null;
-
-  const pickerBrands = getBuybackBrandsForCategory(pickerCategory);
-  const pickerModels = getBuybackModelsForSelection(
-    pickerCategory,
-    pickerBrand,
-    pickerYear
-  );
-
-  /* 모달 상단 탭 키보드 이동 */
-  const handlePickerTabKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    const idx = PRODUCT_CATEGORIES.indexOf(pickerCategory);
-    if (idx < 0) return;
-    let nextIdx = idx;
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-      e.preventDefault();
-      nextIdx = (idx + 1) % PRODUCT_CATEGORIES.length;
-    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-      e.preventDefault();
-      nextIdx =
-        (idx - 1 + PRODUCT_CATEGORIES.length) % PRODUCT_CATEGORIES.length;
-    } else if (e.key === "Home") {
-      e.preventDefault();
-      nextIdx = 0;
-    } else if (e.key === "End") {
-      e.preventDefault();
-      nextIdx = PRODUCT_CATEGORIES.length - 1;
-    } else {
-      return;
-    }
-    const nextCat = PRODUCT_CATEGORIES[nextIdx];
-    handlePickerCategoryChange(nextCat);
-    document.getElementById(`${uid}-pick-tab-${nextCat}`)?.focus();
-  };
 
   /* 최종 제출 */
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting) return;
 
-    if (!region.trim()) {
-      toast.error("방문 지역을 고르거나 입력해 주세요.");
+    const addrCheck = validateDetailedVisitAddress(regionArea, detailAddress);
+    if (!addrCheck.valid) {
+      toast.error(addrCheck.error || "구체적인 방문 주소를 입력해 주세요.");
+      setStep2Error(addrCheck.error);
       goToStep(2);
-      requestAnimationFrame(() => regionInputRef.current?.focus());
+      requestAnimationFrame(() => detailAddressInputRef.current?.focus());
       return;
     }
     if (!name.trim()) {
@@ -617,6 +573,7 @@ export function PurchaseStepWidget() {
         `• 선택 품목: ${catSummary}`,
         ...specLines,
         ...modelYearSummary.lines,
+        `• 방문 주소: ${addrCheck.fullAddress}`,
         chipLine,
         memo.trim() ? `• 메모: ${memo.trim()}` : "",
       ]
@@ -632,7 +589,7 @@ export function PurchaseStepWidget() {
         inquiryType: "내 물건 팔기",
         customerContent: bodyContent,
         applianceCategory: derivedCategories[0],
-        region: region.trim() || "대전/충청",
+        region: addrCheck.fullAddress,
         modelNumber: effectiveModelForInquiry,
         aiReference: aiResult
           ? {
@@ -655,7 +612,7 @@ export function PurchaseStepWidget() {
           password: pwTrimmed,
           inquiry_type: "내 물건 팔기",
           category: autoTitle,
-          region: region.trim() || "대전/충청",
+          region: addrCheck.fullAddress,
           description: structuredDescription,
           model: effectiveModelForInquiry || null,
           condition_grade: aiResult?.conditionGrade || null,
@@ -682,7 +639,7 @@ export function PurchaseStepWidget() {
       }
 
       clearAttachments();
-      toast.success("매입 신청이 접수되었습니다.");
+      toast.success("내 물건 팔기 접수가 완료되었습니다.");
       setCreatedInquiryId(newId ? String(newId) : null);
       setSubmittedTitle(autoTitle);
       setSubmittedSuccess(true);
@@ -702,10 +659,13 @@ export function PurchaseStepWidget() {
     setCreatedInquiryId(null);
     setSubmittedTitle("");
     setSpecItems([]);
+    setSelectedSpecId("");
+    setSelectedBrand("");
     setSearchQuery("");
     setPendingYearModel(null);
     setNoModelBypass(false);
-    setRegion("");
+    setRegionArea("");
+    setDetailAddress("");
     setYesNoAnswers({});
     setMemo("");
     setAiResult(null);
@@ -725,16 +685,16 @@ export function PurchaseStepWidget() {
               id="purchase-form-heading"
               className="text-hb-lg font-semibold tracking-[-0.02em] text-hb-ink"
             >
-              방문 매입 신청
+              내 물건 팔기
             </h2>
             <p className="mt-0.5 text-hb-xs text-hb-text-muted break-keep">
-              모델을 검색하거나 품목만 골라 간편하게 접수하세요.
+              규격·제조사·연도를 순서대로 고르거나 모델명을 검색해 접수하세요.
             </p>
           </div>
         </div>
 
         {!submittedSuccess && (
-          <nav aria-label="매입 신청 단계" className="mt-4">
+          <nav aria-label="내 물건 팔기 단계" className="mt-4">
             <ol className="relative grid grid-cols-3 gap-1">
               <li
                 aria-hidden="true"
@@ -803,7 +763,7 @@ export function PurchaseStepWidget() {
             </div>
             <div className="space-y-1">
               <h3 className="text-hb-base font-semibold text-hb-ink">
-                매입 신청이 접수되었습니다
+                내 물건 팔기 접수가 완료되었습니다
               </h3>
               <p className="text-hb-xs sm:text-hb-sm text-hb-text-secondary break-keep">
                 확인 후 남기신 연락처로 예상 매입가와 방문 일정을 알려드립니다.
@@ -831,7 +791,7 @@ export function PurchaseStepWidget() {
                 onClick={resetForm}
                 className="hb-btn-outline h-10 px-3 text-hb-xs whitespace-nowrap cursor-pointer"
               >
-                하나 더 신청
+                하나 더 팔기
               </button>
             </div>
           </div>
@@ -841,7 +801,7 @@ export function PurchaseStepWidget() {
             aria-labelledby="purchase-form-heading"
             noValidate
           >
-            {/* ═════════════ STEP 1: 품목 아이콘 + 모델 검색 + 직접 선택 ═════════════ */}
+            {/* ═════════════ STEP 1: 품목 -> 규격(박스·유형) -> 제조사 -> 연도 ═════════════ */}
             {step === 1 && (
               <div className="space-y-4">
                 <div className="space-y-2">
@@ -854,7 +814,7 @@ export function PurchaseStepWidget() {
                       aria-hidden="true"
                       className="h-1.5 w-1.5 rounded-full bg-hb-brand"
                     />
-                    <span>매입 가능 가전</span>
+                    <span>판매할 가전 품목</span>
                   </h3>
 
                   {/* 5종 스튜디오 컷아웃 아이콘 타일 */}
@@ -870,11 +830,7 @@ export function PurchaseStepWidget() {
                           key={cat}
                           type="button"
                           aria-pressed={isSelected}
-                          onClick={() => {
-                            setActiveCategory(cat);
-                            setPendingYearModel(null);
-                            setStep1Error(null);
-                          }}
+                          onClick={() => handleSelectCategory(cat)}
                           className={`group relative flex flex-col items-center justify-center rounded-xl border px-1.5 py-2.5 text-center transition-[border-color,background-color,transform] duration-150 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
                             isSelected
                               ? "border-hb-brand bg-hb-orange-subtle/60"
@@ -915,57 +871,160 @@ export function PurchaseStepWidget() {
                   </div>
                 </div>
 
-                {/* 메인 모델명 검색 카드 */}
-                <div ref={searchBoxRef} className="relative">
-                  <div className="overflow-hidden rounded-xl border border-hb-border-strong bg-white shadow-2xs focus-within:border-hb-ink transition-colors">
-                    <div className="bg-hb-brand px-4 py-2.5 text-hb-sm font-semibold text-white">
-                      매입할 가전 검색하기
-                    </div>
-                    <div className="flex items-center gap-2 px-3.5 py-2.5 bg-white">
-                      <label htmlFor={`${uid}-model-search`} className="sr-only">
-                        모델명 또는 시리즈 검색
-                      </label>
-                      <input
-                        id={`${uid}-model-search`}
-                        type="search"
-                        value={searchQuery}
-                        onFocus={() => setSearchFocused(true)}
-                        onChange={(e) => {
-                          setSearchQuery(e.target.value);
-                          setSearchFocused(true);
-                          setPendingYearModel(null);
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" && !e.nativeEvent.isComposing) {
-                            e.preventDefault();
-                            if (searchResults.length > 0 && searchQuery.trim()) {
-                              handlePickSearchEntry(searchResults[0]);
-                            } else if (searchQuery.trim()) {
-                              handleAddCustomSearchQuery();
-                            }
-                          }
-                        }}
-                        placeholder={BUYBACK_CATEGORY_PLACEHOLDERS[activeCategory]}
-                        autoComplete="off"
-                        spellCheck={false}
-                        className="w-full min-h-[28px] bg-transparent text-hb-base sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted focus:outline-none"
-                      />
-                      <Icon
-                        d={ICON.search}
-                        className="h-4 w-4 shrink-0 text-hb-text-muted"
-                      />
-                    </div>
+                {/* 3단계 인라인 선택: ① 규격(박스·평수·유형) -> ② 제조사 -> ③ 제조연도 */}
+                <div className="rounded-xl border border-hb-border-strong bg-white overflow-hidden">
+                  <div className="flex items-center justify-between gap-2 bg-hb-canvas/80 px-3.5 py-2.5 border-b border-hb-border">
+                    <span className="text-hb-xs font-semibold text-hb-ink">
+                      1. {BUYBACK_SPEC_CATALOG[activeCategory].shortLabel}{" "}
+                      {specGroupLabel} 선택
+                    </span>
+                    {activeSpecChoice && (
+                      <span className="text-hb-xs font-semibold text-hb-brand-text truncate max-w-[55%]">
+                        {activeSpecChoice.label}
+                      </span>
+                    )}
                   </div>
 
-                  {/* 검색 자동완성 결과 드롭다운 */}
-                  {searchFocused && (
+                  <div className="p-3 space-y-3.5">
+                    {/* ① 규격·박스·유형 선택 */}
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {specChoices.map((choice) => {
+                        const isPicked = selectedSpecId === choice.id;
+                        return (
+                          <button
+                            key={choice.id}
+                            type="button"
+                            aria-pressed={isPicked}
+                            onClick={() => handleSelectSpec(choice.id)}
+                            className={`flex flex-col items-start rounded-lg border px-2.5 py-2 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
+                              isPicked
+                                ? "border-hb-brand bg-hb-orange-subtle/70 text-hb-brand-text"
+                                : "border-hb-border bg-white text-hb-ink hover:border-hb-border-strong hover:bg-hb-canvas/60"
+                            }`}
+                          >
+                            <span className="text-hb-xs font-semibold leading-snug break-keep">
+                              {choice.label}
+                            </span>
+                            {choice.hint && (
+                              <span
+                                className={`mt-0.5 text-hb-xs leading-tight ${
+                                  isPicked
+                                    ? "text-hb-brand-text/80"
+                                    : "text-hb-text-muted"
+                                }`}
+                              >
+                                {choice.hint}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* ② 제조사 선택 (규격 선택 시 노출) */}
+                    {activeSpecChoice && (
+                      <div className="pt-3 border-t border-hb-border space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-hb-xs font-semibold text-hb-ink">
+                            2. 제조사 선택
+                          </span>
+                          {selectedBrand && (
+                            <span className="text-hb-xs font-semibold text-hb-brand-text">
+                              {selectedBrand}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {activeSpecChoice.brands.map((brand) => {
+                            const isPicked = selectedBrand === brand;
+                            return (
+                              <button
+                                key={brand}
+                                type="button"
+                                aria-pressed={isPicked}
+                                onClick={() => handleSelectBrand(brand)}
+                                className={`min-h-[36px] rounded-lg border px-3 text-hb-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
+                                  isPicked
+                                    ? "border-hb-ink bg-hb-ink text-white"
+                                    : "border-hb-border-strong bg-white text-hb-ink hover:border-hb-ink"
+                                }`}
+                              >
+                                {brand}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* ③ 제조연도 선택 (제조사 선택 시 노출 -> 클릭 시 즉시 담기) */}
+                    {activeSpecChoice && selectedBrand && (
+                      <div className="pt-3 border-t border-hb-border space-y-2">
+                        <p className="text-hb-xs font-semibold text-hb-brand-text">
+                          3. 제조연도 선택 (누르면 바로 담깁니다)
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {BUYBACK_YEARS.map((yr) => (
+                            <button
+                              key={yr}
+                              type="button"
+                              onClick={() =>
+                                handlePickYearForGuidedSelection(yr)
+                              }
+                              className="min-h-[36px] rounded-lg border border-hb-border-strong bg-hb-canvas/60 px-2.5 text-hb-xs font-semibold text-hb-ink hover:border-hb-brand hover:bg-hb-orange-subtle hover:text-hb-brand-text transition-colors cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                            >
+                              {yr}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* 보조 모델명 직접 검색 (선택) */}
+                <div ref={searchBoxRef} className="relative">
+                  <div className="flex items-center gap-2 rounded-xl border border-hb-border bg-hb-canvas/50 px-3 py-2 focus-within:border-hb-ink focus-within:bg-white transition-colors">
+                    <Icon
+                      d={ICON.search}
+                      className="h-4 w-4 shrink-0 text-hb-text-muted"
+                    />
+                    <label htmlFor={`${uid}-model-search`} className="sr-only">
+                      모델명 직접 검색 (선택)
+                    </label>
+                    <input
+                      id={`${uid}-model-search`}
+                      type="search"
+                      value={searchQuery}
+                      onFocus={() => setSearchFocused(true)}
+                      onChange={(e) => {
+                        setSearchQuery(e.target.value);
+                        setSearchFocused(true);
+                        setPendingYearModel(null);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                          e.preventDefault();
+                          if (searchResults.length > 0 && searchQuery.trim()) {
+                            handlePickSearchEntry(searchResults[0]);
+                          } else if (searchQuery.trim()) {
+                            handleAddCustomSearchQuery();
+                          }
+                        }
+                      }}
+                      placeholder={
+                        BUYBACK_CATEGORY_PLACEHOLDERS[activeCategory]
+                      }
+                      autoComplete="off"
+                      spellCheck={false}
+                      className="w-full min-h-[28px] bg-transparent text-hb-base sm:text-hb-xs text-hb-ink placeholder:text-hb-text-muted focus:outline-none"
+                    />
+                  </div>
+
+                  {searchFocused && searchQuery.trim().length > 0 && (
                     <div className="mt-1.5 rounded-xl border border-hb-border-strong bg-white shadow-floating overflow-hidden">
                       <div className="flex items-center justify-between border-b border-hb-border bg-hb-canvas/70 px-3.5 py-2 text-hb-xs text-hb-text-muted">
-                        <span>
-                          {searchQuery.trim()
-                            ? `'${searchQuery.trim()}' 검색 결과`
-                            : `${BUYBACK_SPEC_CATALOG[activeCategory].shortLabel} 주요 모델`}
-                        </span>
+                        <span>&lsquo;{searchQuery.trim()}&rsquo; 검색 결과</span>
                         <button
                           type="button"
                           onClick={() => setSearchFocused(false)}
@@ -975,7 +1034,7 @@ export function PurchaseStepWidget() {
                         </button>
                       </div>
 
-                      <ul className="max-h-60 overflow-y-auto divide-y divide-hb-border/70">
+                      <ul className="max-h-56 overflow-y-auto divide-y divide-hb-border/70">
                         {searchResults.map((entry) => (
                           <li key={entry.id}>
                             <button
@@ -1059,7 +1118,7 @@ export function PurchaseStepWidget() {
                   </div>
                 )}
 
-                {/* 담은 품목 목록 + 다음 버튼 */}
+                {/* 담은 품목 목록 + 수량 조절 + 다음 버튼 */}
                 {specItems.length > 0 && (
                   <div className="space-y-2.5">
                     <div className="rounded-xl border border-hb-border bg-hb-canvas/70 p-3 space-y-2">
@@ -1070,13 +1129,9 @@ export function PurchaseStepWidget() {
                             {specItems.length}건
                           </span>
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => openPickerModal()}
-                          className="font-medium text-hb-brand-text hover:underline cursor-pointer"
-                        >
-                          + 더 담기
-                        </button>
+                        <span className="text-hb-text-muted">
+                          위에서 품목을 더 고르면 추가됩니다
+                        </span>
                       </div>
                       <ul className="space-y-1.5">
                         {specItems.map((item) => (
@@ -1092,14 +1147,35 @@ export function PurchaseStepWidget() {
                                 {formatBuybackSpecItemSummary(item)}
                               </span>
                             </span>
-                            <button
-                              type="button"
-                              onClick={() => removeSpecItem(item.id)}
-                              aria-label="품목 삭제"
-                              className="grid h-6 w-6 shrink-0 place-items-center rounded text-hb-text-muted hover:bg-hb-canvas hover:text-hb-ink cursor-pointer"
-                            >
-                              <Icon d={ICON.close} className="w-3.5 h-3.5" />
-                            </button>
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => updateSpecItemQty(item.id, -1)}
+                                aria-label="수량 1 감소"
+                                className="grid h-6 w-6 place-items-center rounded border border-hb-border bg-hb-canvas text-hb-ink hover:border-hb-border-strong cursor-pointer"
+                              >
+                                -
+                              </button>
+                              <span className="min-w-[24px] text-center font-semibold text-hb-ink tabular-nums">
+                                {item.quantity}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => updateSpecItemQty(item.id, 1)}
+                                aria-label="수량 1 증가"
+                                className="grid h-6 w-6 place-items-center rounded border border-hb-border bg-hb-canvas text-hb-ink hover:border-hb-border-strong cursor-pointer"
+                              >
+                                +
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => removeSpecItem(item.id)}
+                                aria-label="품목 삭제"
+                                className="grid h-6 w-6 place-items-center rounded text-hb-text-muted hover:bg-hb-canvas hover:text-hb-ink cursor-pointer"
+                              >
+                                <Icon d={ICON.close} className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
                           </li>
                         ))}
                       </ul>
@@ -1110,7 +1186,7 @@ export function PurchaseStepWidget() {
                       onClick={handleStep1Next}
                       className="hb-btn-primary h-11 w-full px-4 text-hb-sm cursor-pointer [touch-action:manipulation]"
                     >
-                      <span>다음 (정보 입력)</span>
+                      <span>다음 (사진 · 방문 주소 입력)</span>
                       <Icon d={ICON.right} className="w-4 h-4 shrink-0" />
                     </button>
                   </div>
@@ -1125,36 +1201,26 @@ export function PurchaseStepWidget() {
                   </p>
                 )}
 
-                {/* 하단 깔끔한 원형 필 보조 버튼 2종 */}
-                <div className="flex flex-col items-center gap-2 pt-2 text-center">
-                  <p className="text-hb-xs text-hb-text-muted">
-                    찾는 모델이 없나요?
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => openPickerModal()}
-                    className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-hb-orange-subtle px-5 text-hb-xs sm:text-hb-sm font-semibold text-hb-brand-text hover:bg-hb-brand hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
-                  >
-                    <Icon d={ICON.grid} className="h-4 w-4 shrink-0" />
-                    <span>제조사·연도로 선택</span>
-                  </button>
+                {/* 규격·연식 모를 때 사진 바로 접수 우회 */}
+                <div className="flex flex-col items-center gap-1.5 pt-1 text-center">
                   <button
                     type="button"
                     onClick={handleNoModelBypass}
-                    className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-hb-canvas px-5 text-hb-xs sm:text-hb-sm font-semibold text-hb-ink hover:bg-hb-border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-hb-border-strong bg-hb-canvas px-5 text-hb-xs sm:text-hb-sm font-semibold text-hb-ink hover:border-hb-ink hover:bg-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
                   >
-                    <span className="grid h-4 w-4 place-items-center rounded-full bg-hb-brand text-white">
-                      <Icon d={ICON.plus} className="h-3 w-3" />
-                    </span>
-                    <span>모델명 없이 접수</span>
+                    <Icon
+                      d={ICON.camera}
+                      className="h-4 w-4 text-hb-brand-text shrink-0"
+                    />
+                    <span>규격·연식 모름 · 사진으로 바로 접수</span>
                   </button>
                 </div>
               </div>
             )}
 
-            {/* ═════════════ STEP 2: 사진 · 방문 지역 · 현장 확인 ═════════════ */}
+            {/* ═════════════ STEP 2: 사진 첨부(최우선 강조) · 구체적 방문 주소(필수) · 현장 확인 ═════════════ */}
             {step === 2 && (
-              <div className="space-y-3.5">
+              <div className="space-y-4">
                 <div className="flex items-center justify-between gap-2 rounded-lg bg-hb-canvas/80 px-3 py-2 text-hb-xs">
                   <span className="min-w-0 truncate text-hb-text-secondary">
                     <strong className="font-semibold text-hb-ink mr-1.5">
@@ -1176,25 +1242,60 @@ export function PurchaseStepWidget() {
                   tabIndex={-1}
                   className="sr-only focus:outline-none"
                 >
-                  2단계 사진과 방문 지역 입력
+                  2단계 제품 사진 첨부와 구체적인 방문 주소 입력
                 </h3>
 
-                {/* 사진 첨부 (선택) */}
-                <div className="space-y-1.5">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-hb-sm font-semibold text-hb-ink">
-                      사진{" "}
-                      <span className="text-hb-xs font-normal text-hb-text-muted">
-                        (선택)
+                {/* 1. 제품 사진 첨부 — Step 2 최우선 하이라이트 카드 */}
+                <section
+                  aria-label="제품 사진 첨부"
+                  className="rounded-2xl border-2 border-hb-orange-border bg-hb-orange-subtle/60 p-4 space-y-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-hb-brand text-white">
+                        <Icon d={ICON.camera} className="w-4 h-4" />
                       </span>
-                    </span>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-hb-sm font-semibold text-hb-ink">
+                            제품 사진 올리기
+                          </span>
+                          <span className="inline-flex items-center rounded-full bg-hb-brand px-2 py-0.5 text-hb-xs font-semibold text-white leading-none">
+                            가장 중요
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-hb-xs text-hb-text-secondary break-keep">
+                          사진을 올려주시면 더 정확한 예상 매입가를 빠르게 안내해 드립니다.
+                        </p>
+                      </div>
+                    </div>
                     <button
                       type="button"
                       onClick={() => setZoomGuide(true)}
-                      className="text-hb-xs font-medium text-hb-brand-text hover:underline cursor-pointer whitespace-nowrap shrink-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
+                      className="text-hb-xs font-semibold text-hb-brand-text underline underline-offset-4 hover:text-hb-ink cursor-pointer whitespace-nowrap shrink-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                     >
                       촬영 예시
                     </button>
+                  </div>
+
+                  {/* 촬영 핵심 2장 안내 */}
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="rounded-xl border border-hb-orange-border/70 bg-white px-3 py-2">
+                      <p className="text-hb-xs font-semibold text-hb-ink">
+                        1. 제품 정면 전체
+                      </p>
+                      <p className="mt-0.5 text-hb-xs text-hb-text-muted break-keep">
+                        외관·크기가 보이게 1장
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-hb-orange-border/70 bg-white px-3 py-2">
+                      <p className="text-hb-xs font-semibold text-hb-ink">
+                        2. 모델명·연식 스티커
+                      </p>
+                      <p className="mt-0.5 text-hb-xs text-hb-text-muted break-keep">
+                        문 안쪽·옆면 라벨 1장
+                      </p>
+                    </div>
                   </div>
 
                   <input
@@ -1207,39 +1308,26 @@ export function PurchaseStepWidget() {
                   />
 
                   {selectedFiles.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-hb-border-strong bg-hb-canvas/70 px-3 py-2.5 flex items-center justify-between gap-2.5">
+                    <div className="space-y-1.5">
                       <button
                         type="button"
                         onClick={() => photoInputRef.current?.click()}
-                        className="flex flex-1 min-w-0 min-h-[44px] items-center gap-2.5 text-left cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                        className="hb-btn-accent h-11 w-full px-4 text-hb-sm font-semibold cursor-pointer [touch-action:manipulation]"
                       >
-                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-hb-border bg-white text-hb-ink">
-                          <Icon d={ICON.camera} className="w-4 h-4" />
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block text-hb-xs sm:text-hb-sm font-semibold text-hb-ink leading-snug break-keep">
-                            사진 올리기
-                          </span>
-                          <span className="mt-0.5 block text-hb-xs text-hb-text-muted leading-snug break-keep">
-                            없어도 접수 가능 · 정면·스티커 2장
-                          </span>
-                        </span>
+                        <Icon d={ICON.camera} className="w-4 h-4 shrink-0" />
+                        <span>사진 선택하기 (최대 {MAX_INQUIRY_PHOTOS}장)</span>
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => photoInputRef.current?.click()}
-                        className="hb-btn-outline h-9 px-3 text-hb-xs shrink-0 whitespace-nowrap cursor-pointer [touch-action:manipulation]"
-                      >
-                        선택
-                      </button>
+                      <p className="text-center text-hb-xs text-hb-text-muted">
+                        지금 촬영이 어렵다면 사진 없이도 접수할 수 있습니다.
+                      </p>
                     </div>
                   ) : (
-                    <div className="rounded-xl bg-hb-canvas/70 p-3 space-y-2">
+                    <div className="rounded-xl border border-hb-orange-border/80 bg-white p-3 space-y-2.5">
                       <div className="flex items-center justify-between gap-2 text-hb-xs">
                         <span className="font-semibold text-hb-ink">
-                          사진{" "}
+                          첨부된 사진{" "}
                           <span className="text-hb-brand-text tabular-nums">
-                            {selectedFiles.length} / {MAX_INQUIRY_PHOTOS}
+                            {selectedFiles.length} / {MAX_INQUIRY_PHOTOS}장
                           </span>
                         </span>
                         <button
@@ -1247,7 +1335,7 @@ export function PurchaseStepWidget() {
                           onClick={() => setZoomGuide(true)}
                           className="font-medium text-hb-brand-text hover:underline cursor-pointer"
                         >
-                          스티커 위치
+                          스티커 위치 보기
                         </button>
                       </div>
 
@@ -1255,7 +1343,7 @@ export function PurchaseStepWidget() {
                         {filePreviews.map((src, i) => (
                           <div
                             key={src}
-                            className="relative h-14 w-14 overflow-hidden rounded-lg bg-white border border-hb-border shrink-0"
+                            className="relative h-16 w-16 overflow-hidden rounded-lg bg-hb-canvas border border-hb-border shrink-0"
                           >
                             <SafeImg
                               src={src}
@@ -1277,9 +1365,10 @@ export function PurchaseStepWidget() {
                             type="button"
                             onClick={() => photoInputRef.current?.click()}
                             aria-label="사진 추가"
-                            className="flex h-14 w-14 flex-col items-center justify-center rounded-lg border border-dashed border-hb-border-strong bg-white text-hb-xs font-semibold text-hb-text-secondary hover:border-hb-ink hover:text-hb-ink cursor-pointer"
+                            className="flex h-16 w-16 flex-col items-center justify-center gap-0.5 rounded-lg border border-dashed border-hb-orange-border bg-hb-orange-subtle/40 text-hb-xs font-semibold text-hb-brand-text hover:bg-hb-orange-subtle cursor-pointer"
                           >
                             <Icon d={ICON.plus} className="w-4 h-4" />
+                            <span>추가</span>
                           </button>
                         )}
                       </div>
@@ -1312,18 +1401,23 @@ export function PurchaseStepWidget() {
                       )}
                     </div>
                   )}
-                </div>
+                </section>
 
-                {/* 방문 지역 (필수) */}
-                <fieldset className="min-w-0 space-y-1.5">
-                  <legend className="text-hb-sm font-semibold text-hb-ink">
-                    방문 지역 <span className="text-hb-brand-text">*</span>
-                  </legend>
+                {/* 2. 구체적인 방문 주소 (시·구 선택 + 상세 주소 필수) */}
+                <fieldset className="min-w-0 space-y-2">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <legend className="text-hb-sm font-semibold text-hb-ink">
+                      방문 주소 <span className="text-hb-brand-text">*</span>
+                    </legend>
+                    <span className="text-hb-xs text-hb-text-muted">
+                      동·도로명과 건물·층수까지 입력
+                    </span>
+                  </div>
+
+                  {/* 시·구 빠른 선택 */}
                   <div className="flex flex-wrap gap-1.5">
                     {WIZARD_QUICK_REGIONS.map((preset) => {
-                      const trimmed = region.trim();
-                      const isSelected =
-                        trimmed === preset || trimmed.startsWith(`${preset} `);
+                      const isSelected = regionArea === preset;
                       return (
                         <button
                           key={preset}
@@ -1331,7 +1425,10 @@ export function PurchaseStepWidget() {
                           aria-pressed={isSelected}
                           onClick={() => {
                             setStep2Error(null);
-                            setRegion((prev) => applyQuickRegion(prev, preset));
+                            setRegionArea(preset);
+                            requestAnimationFrame(() =>
+                              detailAddressInputRef.current?.focus()
+                            );
                           }}
                           className={`min-h-[36px] sm:min-h-[32px] rounded-lg border px-2.5 text-hb-xs whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
                             isSelected
@@ -1344,27 +1441,41 @@ export function PurchaseStepWidget() {
                       );
                     })}
                   </div>
-                  <label htmlFor={`${uid}-region`} className="sr-only">
-                    동 이름 (선택)
-                  </label>
-                  <input
-                    ref={regionInputRef}
-                    id={`${uid}-region`}
-                    name="region"
-                    type="text"
-                    autoComplete="street-address"
-                    enterKeyHint="next"
-                    value={region}
-                    onChange={(e) => {
-                      setStep2Error(null);
-                      setRegion(e.target.value);
-                    }}
-                    placeholder="동 이름 (선택 · 예: 둔산동)"
-                    className="w-full min-h-[44px] sm:min-h-[40px] rounded-lg border border-hb-border-strong bg-white px-3 text-hb-base sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted transition-colors focus:border-hb-ink focus:outline-none focus:ring-2 focus:ring-hb-ink/10"
-                  />
+
+                  {/* 구체적 상세 주소 (필수) */}
+                  <div className="space-y-1">
+                    <label
+                      htmlFor={`${uid}-detail-address`}
+                      className="block text-hb-xs font-semibold text-hb-text-secondary"
+                    >
+                      상세 주소 (동·도로명 · 건물/아파트명 · 층수){" "}
+                      <span className="text-hb-brand-text">*</span>
+                    </label>
+                    <input
+                      ref={detailAddressInputRef}
+                      id={`${uid}-detail-address`}
+                      name="street-address"
+                      type="text"
+                      autoComplete="street-address"
+                      enterKeyHint="next"
+                      required
+                      value={detailAddress}
+                      onChange={(e) => {
+                        setStep2Error(null);
+                        setDetailAddress(e.target.value);
+                      }}
+                      placeholder="예: 둔산동 ○○아파트 102동 5층 / 봉명동 ○○식당 1층"
+                      className="w-full min-h-[44px] sm:min-h-[42px] rounded-lg border border-hb-border-strong bg-white px-3 text-hb-base sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted transition-colors focus:border-hb-ink focus:outline-none focus:ring-2 focus:ring-hb-ink/10"
+                    />
+                    {addressValidation.valid && (
+                      <p className="text-hb-xs font-medium text-hb-trust break-keep">
+                        입력된 방문 주소: {addressValidation.fullAddress}
+                      </p>
+                    )}
+                  </div>
                 </fieldset>
 
-                {/* 간단한 현장 확인 (선택) */}
+                {/* 3. 간단한 현장 확인 (선택) */}
                 <div className="divide-y divide-hb-border/70 rounded-xl border border-hb-border bg-white px-3">
                   {SITE_CONDITION_QUESTIONS.map((q) => {
                     const val = yesNoAnswers[q.id];
@@ -1414,7 +1525,7 @@ export function PurchaseStepWidget() {
                 {step2Error && (
                   <p
                     role="alert"
-                    className="rounded-lg border border-hb-orange-border bg-hb-orange-subtle px-3 py-2 text-hb-xs font-medium text-hb-brand-text"
+                    className="rounded-lg border border-hb-orange-border bg-hb-orange-subtle px-3 py-2 text-hb-xs font-medium text-hb-brand-text break-keep"
                   >
                     {step2Error}
                   </p>
@@ -1434,14 +1545,14 @@ export function PurchaseStepWidget() {
                     onClick={handleStep2Next}
                     className="hb-btn-primary h-11 flex-1 px-4 text-hb-sm cursor-pointer [touch-action:manipulation]"
                   >
-                    <span>다음</span>
+                    <span>다음 (연락처 입력)</span>
                     <Icon d={ICON.right} className="w-4 h-4 shrink-0" />
                   </button>
                 </div>
               </div>
             )}
 
-            {/* ═════════════ STEP 3: 연락처 · 동의 · 신청 ═════════════ */}
+            {/* ═════════════ STEP 3: 연락처 · 동의 · 접수 ═════════════ */}
             {step === 3 && (
               <div className="space-y-3">
                 <h3
@@ -1472,9 +1583,9 @@ export function PurchaseStepWidget() {
                   <div className="flex items-center justify-between gap-2">
                     <span className="min-w-0 truncate text-hb-text-secondary">
                       <strong className="font-semibold text-hb-ink mr-1.5">
-                        지역
+                        주소
                       </strong>
-                      {region.trim()}
+                      {fullVisitAddress}
                       {selectedFiles.length > 0 &&
                         ` · 사진 ${selectedFiles.length}장`}
                     </span>
@@ -1651,7 +1762,7 @@ export function PurchaseStepWidget() {
                     className="hb-btn-accent h-12 flex-1 px-4 text-hb-sm sm:text-hb-base cursor-pointer disabled:opacity-60 [touch-action:manipulation]"
                   >
                     <span>
-                      {submitting ? "접수 중..." : "매입 신청하기"}
+                      {submitting ? "접수 중..." : "내 물건 팔기 접수"}
                     </span>
                   </button>
                 </div>
@@ -1664,8 +1775,8 @@ export function PurchaseStepWidget() {
                   <a
                     href={smsHref(
                       STORE.mobile,
-                      `[${STORE.name} 매입 문의] 품목: ${selectionSummaryText}${
-                        region.trim() ? ` / 지역: ${region.trim()}` : ""
+                      `[${STORE.name} 내 물건 팔기] 품목: ${selectionSummaryText}${
+                        fullVisitAddress ? ` / 주소: ${fullVisitAddress}` : ""
                       } 문의드립니다.`
                     )}
                     onClick={() =>
@@ -1738,220 +1849,6 @@ export function PurchaseStepWidget() {
         </div>
       </div>
 
-      {/* ═════════════ 제조사 · 연도 · 모델 선택 모달 (깔끔한 3단 드롭다운 + 상단 스튜디오 아이콘 탭) ═════════════ */}
-      {pickerOpen && (
-        <Modal
-          open={pickerOpen}
-          onClose={() => setPickerOpen(false)}
-          label="매입 가전 직접 선택"
-          panelClassName="max-w-lg w-full"
-        >
-          <div className="overflow-hidden rounded-2xl border border-hb-border bg-white shadow-floating flex flex-col max-h-[86vh]">
-            <div className="flex items-center justify-between gap-3 border-b border-hb-border px-5 py-4 bg-white shrink-0">
-              <div className="min-w-0">
-                <p className="text-hb-xs font-semibold text-hb-brand-text">
-                  제조사 · 연도별 선택
-                </p>
-                <h3 className="mt-0.5 text-hb-base sm:text-hb-lg font-semibold text-hb-ink tracking-[-0.02em]">
-                  매입 가전 선택하기
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPickerOpen(false)}
-                aria-label="닫기"
-                className="grid h-8 w-8 place-items-center rounded-lg text-hb-text-muted hover:bg-hb-canvas hover:text-hb-ink transition-colors cursor-pointer"
-              >
-                <Icon d={ICON.close} className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* 상단 5종 스튜디오 아이콘 가로 탭 */}
-            <div
-              role="tablist"
-              aria-orientation="horizontal"
-              aria-label="가전 품목"
-              onKeyDown={handlePickerTabKeyDown}
-              className="grid grid-cols-5 gap-1.5 border-b border-hb-border bg-hb-canvas/70 px-4 py-3 shrink-0"
-            >
-              {PRODUCT_CATEGORIES.map((cat) => {
-                const selected = pickerCategory === cat;
-                const shortLabel = BUYBACK_SPEC_CATALOG[cat].shortLabel;
-                return (
-                  <button
-                    key={cat}
-                    id={`${uid}-pick-tab-${cat}`}
-                    type="button"
-                    role="tab"
-                    aria-selected={selected}
-                    tabIndex={selected ? 0 : -1}
-                    onClick={() => handlePickerCategoryChange(cat)}
-                    className={`flex flex-col items-center justify-center rounded-xl border py-2 px-1 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
-                      selected
-                        ? "border-hb-brand bg-white text-hb-brand-text font-semibold shadow-2xs"
-                        : "border-transparent bg-transparent text-hb-text-secondary font-medium hover:bg-white/60 hover:text-hb-ink"
-                    }`}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={BUYBACK_CATEGORY_ICONS[cat]}
-                      alt=""
-                      width={32}
-                      height={32}
-                      loading="eager"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      className="h-8 w-8 object-contain mix-blend-multiply"
-                    />
-                    <span className="mt-1 text-hb-xs whitespace-nowrap leading-none">
-                      {shortLabel}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* 3단 드롭다운 (제조사 → 제조연도 → 대표 모델) */}
-            <div
-              role="tabpanel"
-              aria-labelledby={`${uid}-pick-tab-${pickerCategory}`}
-              className="overflow-y-auto bg-white px-5 py-5 space-y-4"
-            >
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor={`${uid}-pick-brand`}
-                    className="block text-hb-xs font-semibold text-hb-text-secondary"
-                  >
-                    제조사
-                  </label>
-                  <select
-                    id={`${uid}-pick-brand`}
-                    value={pickerBrand}
-                    onChange={(e) => handlePickerBrandChange(e.target.value)}
-                    className="w-full min-h-[44px] rounded-lg border border-hb-border-strong bg-white px-3 text-hb-base sm:text-hb-sm text-hb-ink focus:border-hb-ink focus:outline-none focus:ring-2 focus:ring-hb-ink/10"
-                  >
-                    {pickerBrands.map((brand) => (
-                      <option key={brand} value={brand}>
-                        {brand}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor={`${uid}-pick-year`}
-                    className="block text-hb-xs font-semibold text-hb-text-secondary"
-                  >
-                    제조연도
-                  </label>
-                  <select
-                    id={`${uid}-pick-year`}
-                    value={pickerYear}
-                    onChange={(e) => handlePickerYearChange(e.target.value)}
-                    className="w-full min-h-[44px] rounded-lg border border-hb-border-strong bg-white px-3 text-hb-base sm:text-hb-sm text-hb-ink focus:border-hb-ink focus:outline-none focus:ring-2 focus:ring-hb-ink/10 tabular-nums"
-                  >
-                    {BUYBACK_YEARS.map((yr) => (
-                      <option key={yr} value={yr}>
-                        {yr}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label
-                  htmlFor={`${uid}-pick-model`}
-                  className="block text-hb-xs font-semibold text-hb-text-secondary"
-                >
-                  모델 · 시리즈 ({pickerBrand} · {pickerYear})
-                </label>
-                <select
-                  id={`${uid}-pick-model`}
-                  value={pickerModelId}
-                  onChange={(e) => setPickerModelId(e.target.value)}
-                  className="w-full min-h-[44px] rounded-lg border border-hb-border-strong bg-white px-3 text-hb-base sm:text-hb-sm text-hb-ink focus:border-hb-ink focus:outline-none focus:ring-2 focus:ring-hb-ink/10"
-                >
-                  {pickerModels.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.series} ({m.modelPrefix})
-                    </option>
-                  ))}
-                  <option value={CUSTOM_MODEL_OPTION}>
-                    기타 · 모델명 직접 입력
-                  </option>
-                </select>
-              </div>
-
-              {pickerModelId === CUSTOM_MODEL_OPTION && (
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor={`${uid}-pick-custom`}
-                    className="block text-hb-xs font-semibold text-hb-text-secondary"
-                  >
-                    모델명 입력 (선택)
-                  </label>
-                  <input
-                    id={`${uid}-pick-custom`}
-                    type="text"
-                    value={pickerCustomModel}
-                    onChange={(e) => setPickerCustomModel(e.target.value)}
-                    placeholder="예: RF85C9121AP 또는 4도어 냉장고"
-                    className="w-full min-h-[44px] rounded-lg border border-hb-border-strong bg-white px-3 text-hb-base sm:text-hb-sm text-hb-ink placeholder:text-hb-text-muted focus:border-hb-ink focus:outline-none"
-                  />
-                </div>
-              )}
-
-              <div className="flex items-center justify-between gap-2 rounded-xl bg-hb-canvas px-3.5 py-2.5">
-                <span className="text-hb-xs font-semibold text-hb-text-secondary">
-                  수량
-                </span>
-                <div className="inline-flex items-center rounded-lg border border-hb-border-strong bg-white">
-                  <button
-                    type="button"
-                    onClick={() => setPickerQty((q) => Math.max(1, q - 1))}
-                    aria-label="수량 1 감소"
-                    className="h-8 w-8 grid place-items-center text-hb-ink hover:bg-hb-canvas rounded-l-lg cursor-pointer"
-                  >
-                    -
-                  </button>
-                  <span className="w-9 text-center text-hb-xs font-semibold text-hb-ink tabular-nums">
-                    {pickerQty}대
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setPickerQty((q) => Math.min(99, q + 1))}
-                    aria-label="수량 1 증가"
-                    className="h-8 w-8 grid place-items-center text-hb-ink hover:bg-hb-canvas rounded-r-lg cursor-pointer"
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 border-t border-hb-border bg-white px-5 py-3.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => handleAddFromPicker(true)}
-                className="hb-btn-outline h-11 px-3.5 text-hb-xs sm:text-hb-sm whitespace-nowrap cursor-pointer [touch-action:manipulation]"
-              >
-                계속 추가
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAddFromPicker(false)}
-                className="hb-btn-accent h-11 flex-1 px-4 text-hb-sm whitespace-nowrap cursor-pointer [touch-action:manipulation]"
-              >
-                목록에 추가
-              </button>
-            </div>
-          </div>
-        </Modal>
-      )}
-
       {/* 촬영 예시 모달 */}
       <InquiryPhotoGuideModal
         open={zoomGuide}
@@ -1989,7 +1886,7 @@ export function PurchaseStepWidget() {
               <div className="space-y-1">
                 <p className="font-semibold text-hb-ink">1. 수집 및 이용 목적</p>
                 <ul className="list-disc pl-4 space-y-0.5">
-                  <li>방문 매입 견적 안내 및 수거 일정 확인</li>
+                  <li>중고가전·업소용 기기 매입 견적 안내 및 방문 수거 일정 확인</li>
                   <li>비밀글 본인 확인 및 답변 안내</li>
                 </ul>
               </div>
@@ -1998,11 +1895,11 @@ export function PurchaseStepWidget() {
                 <p className="font-semibold text-hb-ink">2. 수집 항목</p>
                 <p>
                   <strong className="font-semibold text-hb-ink">필수:</strong>{" "}
-                  이름, 연락처, 글 확인용 비밀번호(암호화 저장), 방문 지역
+                  이름, 연락처, 글 확인용 비밀번호(암호화 저장), 방문 주소
                 </p>
                 <p>
                   <strong className="font-semibold text-hb-ink">선택:</strong>{" "}
-                  가전 품목·모델명·연식, 현장 상태, 첨부 사진, 메모
+                  가전 품목·규격·제조사·연식, 현장 상태, 첨부 사진, 메모
                 </p>
               </div>
 

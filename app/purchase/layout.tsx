@@ -55,7 +55,7 @@ export default function PurchaseLayout({
 }) {
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "홈", path: "/" },
-    { name: "가전 방문 매입", path: "/purchase" },
+    { name: "내 물건 팔기", path: "/purchase" },
   ]);
   const serviceJsonLd = buildBuybackServiceJsonLd();
 

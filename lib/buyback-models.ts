@@ -1,5 +1,5 @@
 // 파일 경로: lib/buyback-models.ts
-// 제조사·연도별 국내 주요 가전·업소용 대표 모델 카탈로그 및 실시간 검색 유틸리티
+// 규격(박스·평수·유형)·제조사·연도별 국내 주요 가전·업소용 카탈로그 및 실시간 검색 유틸리티
 
 import type { ProductCategoryValue } from "./site";
 
@@ -29,12 +29,293 @@ export const BUYBACK_CATEGORY_ICONS: Record<ProductCategoryValue, string> = {
 
 export const BUYBACK_CATEGORY_PLACEHOLDERS: Record<ProductCategoryValue, string> =
   {
-    "에어컨/냉난방기": "모델명 검색 (예: 무풍, 휘센, FQ18, 캐리어 30평)",
-    냉장고: "모델명 검색 (예: 비스포크, 오브제, RF85, 딤채)",
-    "세탁기/건조기": "모델명 검색 (예: 워시타워, 그랑데, FX24, 통돌이)",
-    업소용기기: "모델명 검색 (예: 우성 45박스, 라셀르, 제빙기, 쇼케이스)",
-    기타: "모델명 검색 (예: QLED TV, 올레드 TV, 전자레인지)",
+    "에어컨/냉난방기": "모델명 직접 검색 (예: 무풍, 휘센, FQ18, 캐리어 30평)",
+    냉장고: "모델명 직접 검색 (예: 비스포크, 오브제, RF85, 딤채)",
+    "세탁기/건조기": "모델명 직접 검색 (예: 워시타워, 그랑데, FX24, 통돌이)",
+    업소용기기: "모델명·규격 검색 (예: 우성 25박스, 45박스, 라셀르, 테이블, 제빙기)",
+    기타: "모델명 직접 검색 (예: QLED TV, 올레드 TV, 전자레인지)",
   };
+
+export interface BuybackSpecChoice {
+  id: string;
+  label: string;
+  hint?: string;
+  brands: readonly string[];
+}
+
+export const BUYBACK_SPEC_GROUP_LABEL: Record<ProductCategoryValue, string> = {
+  "에어컨/냉난방기": "유형 · 평수",
+  냉장고: "유형 · 도어",
+  "세탁기/건조기": "유형 · 품목",
+  업소용기기: "박스 · 규격",
+  기타: "품목 · 크기",
+};
+
+const AC_MAIN_BRANDS = [
+  "삼성",
+  "LG",
+  "캐리어",
+  "위니아·대우",
+  "기타·모름",
+] as const;
+
+const FRIDGE_MAIN_BRANDS = [
+  "삼성",
+  "LG",
+  "위니아·대우",
+  "캐리어",
+  "기타·모름",
+] as const;
+
+const COMMERCIAL_BOX_BRANDS = [
+  "우성(그랜드우성)",
+  "라셀르",
+  "유니크대성",
+  "부성",
+  "기타·모름",
+] as const;
+
+export const BUYBACK_SPEC_CHOICES: Record<
+  ProductCategoryValue,
+  readonly BuybackSpecChoice[]
+> = {
+  "에어컨/냉난방기": [
+    {
+      id: "ac-wall",
+      label: "벽걸이 (6~11평)",
+      hint: "원룸·안방",
+      brands: AC_MAIN_BRANDS,
+    },
+    {
+      id: "ac-stand",
+      label: "스탠드 (15~25평)",
+      hint: "거실·가정용",
+      brands: AC_MAIN_BRANDS,
+    },
+    {
+      id: "ac-2in1",
+      label: "2in1 멀티 세트",
+      hint: "스탠드+벽걸이",
+      brands: AC_MAIN_BRANDS,
+    },
+    {
+      id: "ac-biz-mid",
+      label: "업소용 냉난방 (23~30평)",
+      hint: "매장·사무실",
+      brands: AC_MAIN_BRANDS,
+    },
+    {
+      id: "ac-biz-large",
+      label: "업소용 냉난방 (36~40평+)",
+      hint: "중대형 매장",
+      brands: AC_MAIN_BRANDS,
+    },
+    {
+      id: "ac-ceiling",
+      label: "천장형 · 시스템",
+      hint: "1way·4way",
+      brands: ["삼성", "LG", "캐리어", "기타·모름"],
+    },
+    {
+      id: "ac-window",
+      label: "창문형 · 이동식",
+      hint: "소형·간편",
+      brands: ["삼성", "LG", "캐리어", "파세코", "기타·모름"],
+    },
+  ],
+  냉장고: [
+    {
+      id: "fr-4door",
+      label: "4도어 · 키친핏",
+      hint: "비스포크·오브제",
+      brands: FRIDGE_MAIN_BRANDS,
+    },
+    {
+      id: "fr-sbs",
+      label: "양문형 냉장고",
+      hint: "2도어 대형",
+      brands: FRIDGE_MAIN_BRANDS,
+    },
+    {
+      id: "fr-2door",
+      label: "일반 2도어 · 소형",
+      hint: "원룸·일반형",
+      brands: FRIDGE_MAIN_BRANDS,
+    },
+    {
+      id: "fr-kimchi-stand",
+      label: "스탠드 김치냉장고",
+      hint: "3~4도어 스탠드",
+      brands: ["삼성", "LG", "위니아(딤채)", "기타·모름"],
+    },
+    {
+      id: "fr-kimchi-lid",
+      label: "뚜껑형 김치냉장고",
+      hint: "상단 개폐형",
+      brands: ["위니아(딤채)", "삼성", "LG", "기타·모름"],
+    },
+    {
+      id: "fr-freezer",
+      label: "가정용 냉동고",
+      hint: "스탠드·상자형",
+      brands: FRIDGE_MAIN_BRANDS,
+    },
+  ],
+  "세탁기/건조기": [
+    {
+      id: "wa-washtower",
+      label: "워시타워 · AI 콤보",
+      hint: "일체형·직렬 세트",
+      brands: ["LG", "삼성", "기타·모름"],
+    },
+    {
+      id: "wa-drum",
+      label: "드럼세탁기",
+      hint: "15~25kg",
+      brands: ["삼성", "LG", "위니아·대우", "기타·모름"],
+    },
+    {
+      id: "wa-top",
+      label: "통돌이 세탁기",
+      hint: "일반 전자동",
+      brands: ["삼성", "LG", "위니아·대우", "기타·모름"],
+    },
+    {
+      id: "wa-dryer",
+      label: "건조기",
+      hint: "9~22kg",
+      brands: ["삼성", "LG", "위니아·대우", "기타·모름"],
+    },
+    {
+      id: "wa-styler",
+      label: "의류관리기",
+      hint: "스타일러·에어드레서",
+      brands: ["LG", "삼성", "기타·모름"],
+    },
+  ],
+  업소용기기: [
+    {
+      id: "bz-25box",
+      label: "25박스 (2도어)",
+      hint: "폭 650mm 내외",
+      brands: COMMERCIAL_BOX_BRANDS,
+    },
+    {
+      id: "bz-30box",
+      label: "30박스 (2~3도어)",
+      hint: "폭 850mm 내외",
+      brands: COMMERCIAL_BOX_BRANDS,
+    },
+    {
+      id: "bz-45box",
+      label: "45박스 (4도어)",
+      hint: "폭 1260mm 내외",
+      brands: COMMERCIAL_BOX_BRANDS,
+    },
+    {
+      id: "bz-65box",
+      label: "65박스 (6도어·대형)",
+      hint: "폭 1900mm 내외",
+      brands: COMMERCIAL_BOX_BRANDS,
+    },
+    {
+      id: "bz-table-sm",
+      label: "테이블 냉장고 (900~1200)",
+      hint: "작업대·반찬·찬밧드",
+      brands: COMMERCIAL_BOX_BRANDS,
+    },
+    {
+      id: "bz-table-lg",
+      label: "테이블 냉장고 (1500~1800+)",
+      hint: "대형 작업대·토핑",
+      brands: COMMERCIAL_BOX_BRANDS,
+    },
+    {
+      id: "bz-showcase",
+      label: "음료 · 제과 쇼케이스",
+      hint: "1~3도어·베이커리",
+      brands: [
+        "캐리어",
+        "한성쇼케이스",
+        "우성(그랜드우성)",
+        "라셀르",
+        "유니크대성",
+        "기타·모름",
+      ],
+    },
+    {
+      id: "bz-icemaker",
+      label: "업소용 제빙기",
+      hint: "50·80·100kg+",
+      brands: ["호시자키", "브레마", "카이저", "아이스트로", "라셀르", "기타·모름"],
+    },
+    {
+      id: "bz-kitchen",
+      label: "식기세척기 · 주방설비",
+      hint: "세척기·간택기·온장고",
+      brands: ["돌핀", "프라이메이트", "린나이", "우성(그랜드우성)", "기타·모름"],
+    },
+    {
+      id: "bz-bulk-close",
+      label: "식당 · 카페 일괄 폐업정리",
+      hint: "매장 전체 설비",
+      brands: ["매장 전체 일괄", "일부 품목 정리"],
+    },
+  ],
+  기타: [
+    {
+      id: "et-tv-sm",
+      label: "TV (32~43인치)",
+      hint: "원룸·소형",
+      brands: ["삼성", "LG", "중소 브랜드", "기타·모름"],
+    },
+    {
+      id: "et-tv-mid",
+      label: "TV (50~65인치)",
+      hint: "거실 QLED·OLED·UHD",
+      brands: ["삼성", "LG", "중소 브랜드", "기타·모름"],
+    },
+    {
+      id: "et-tv-lg",
+      label: "TV (75인치 이상)",
+      hint: "대형 스마트 TV",
+      brands: ["삼성", "LG", "중소 브랜드", "기타·모름"],
+    },
+    {
+      id: "et-kitchen-small",
+      label: "전자레인지 · 오븐 · 식세기",
+      hint: "큐커·광파오븐 등",
+      brands: ["삼성", "LG", "SK매직", "기타·모름"],
+    },
+    {
+      id: "et-misc",
+      label: "소형가전 · 기타 다품목",
+      hint: "공기청정기·제습기 등",
+      brands: ["삼성", "LG", "기타·모름"],
+    },
+  ],
+};
+
+export function getBuybackSpecGroupLabel(
+  category: ProductCategoryValue
+): string {
+  return BUYBACK_SPEC_GROUP_LABEL[category] ?? "규격 · 유형";
+}
+
+export function getBuybackSpecChoices(
+  category: ProductCategoryValue
+): readonly BuybackSpecChoice[] {
+  return BUYBACK_SPEC_CHOICES[category] ?? BUYBACK_SPEC_CHOICES["기타"];
+}
+
+export function getBrandsForSpecChoice(
+  category: ProductCategoryValue,
+  specId: string
+): readonly string[] {
+  const choices = getBuybackSpecChoices(category);
+  const found = choices.find((c) => c.id === specId);
+  return found ? found.brands : choices[0]?.brands ?? ["기타·모름"];
+}
 
 export interface BuybackModelEntry {
   id: string;
@@ -62,7 +343,6 @@ const ALL_RECENT_YEARS: readonly BuybackYearValue[] = [
 
 export const BUYBACK_MODEL_CATALOG: readonly BuybackModelEntry[] = [
   /* ═══════════════════════ 1. 에어컨/냉난방기 ═══════════════════════ */
-  // 삼성 에어컨 (연도별 알파벳 코드: T=20, A=21, B=22, C=23, D=24, F=25, H=26)
   {
     id: "ac-ss-gallery-2526",
     category: "에어컨/냉난방기",
@@ -264,7 +544,6 @@ export const BUYBACK_MODEL_CATALOG: readonly BuybackModelEntry[] = [
   },
 
   /* ═══════════════════════ 2. 냉장고 ═══════════════════════ */
-  // 삼성 냉장고
   {
     id: "fr-ss-bespoke-2526",
     category: "냉장고",
@@ -409,7 +688,6 @@ export const BUYBACK_MODEL_CATALOG: readonly BuybackModelEntry[] = [
   },
 
   /* ═══════════════════════ 3. 세탁기/건조기 ═══════════════════════ */
-  // 삼성 세탁·건조
   {
     id: "wa-ss-combo-2426",
     category: "세탁기/건조기",
@@ -508,68 +786,104 @@ export const BUYBACK_MODEL_CATALOG: readonly BuybackModelEntry[] = [
     keywords: ["위니아", "대우", "클라쎄", "드럼", "통돌이", "건조기", "미니세탁기"],
   },
 
-  /* ═══════════════════════ 4. 업소용기기 ═══════════════════════ */
-  // 우성 (그랜드우성)
+  /* ═══════════════════════ 4. 업소용기기 (전 박스 규격 · 브랜드 완비) ═══════════════════════ */
+  // 우성 (그랜드우성) — 25/30/45/65박스 + 테이블
+  {
+    id: "bz-ws-25",
+    category: "업소용기기",
+    brand: "우성(그랜드우성)",
+    series: "25박스 2도어 냉장·냉동고",
+    modelPrefix: "CWS-622 · CWSM-622 · 25박스",
+    years: ALL_RECENT_YEARS,
+    keywords: ["우성", "그랜드우성", "25박스", "2도어", "CWS-622", "CWSM-622"],
+  },
+  {
+    id: "bz-ws-30",
+    category: "업소용기기",
+    brand: "우성(그랜드우성)",
+    series: "30박스 2~3도어 냉장·냉동고",
+    modelPrefix: "CWS-852 · CWSM-852 · 30박스",
+    years: ALL_RECENT_YEARS,
+    keywords: ["우성", "그랜드우성", "30박스", "홀쭉이", "CWS-852", "CWSM-852"],
+  },
   {
     id: "bz-ws-45-rf",
     category: "업소용기기",
-    brand: "우성",
-    series: "45박스 4도어 (냉동1·냉장3 / 반반)",
-    modelPrefix: "CWSM-1243RF · CWSM-1242RF",
+    brand: "우성(그랜드우성)",
+    series: "45박스 4도어 (올냉장·반반·냉동1냉장3)",
+    modelPrefix: "CWSM-1243RF · CWSM-1242RF · CWSM-1244DR",
     years: ALL_RECENT_YEARS,
-    keywords: ["우성", "그랜드우성", "45박스", "4도어", "냉장냉동고", "CWSM-1243RF", "CWSM-1242RF"],
+    keywords: ["우성", "그랜드우성", "45박스", "4도어", "올냉장", "간냉식", "CWSM-1243RF", "CWSM-1242RF"],
     popular: true,
   },
   {
-    id: "bz-ws-45-r",
+    id: "bz-ws-65",
     category: "업소용기기",
-    brand: "우성",
-    series: "45박스 올냉장 · 간냉식",
-    modelPrefix: "CWSM-1244DR · WSFM-1260",
+    brand: "우성(그랜드우성)",
+    series: "65박스 6도어 · 대형 장도어 냉장·냉동고",
+    modelPrefix: "CWSM-1966 · WSFM-1900 · 65박스",
     years: ALL_RECENT_YEARS,
-    keywords: ["우성", "45박스", "올냉장", "간냉식", "CWSM-1244DR", "WSFM-1260"],
-  },
-  {
-    id: "bz-ws-253065",
-    category: "업소용기기",
-    brand: "우성",
-    series: "25박스 · 30박스 · 65박스 냉장·냉동고",
-    modelPrefix: "CWS · CWSM 25/30/65박스",
-    years: ALL_RECENT_YEARS,
-    keywords: ["우성", "25박스", "30박스", "65박스", "업소용냉장고"],
+    keywords: ["우성", "그랜드우성", "65박스", "6도어", "장도어", "대형", "CWSM-1966"],
   },
   {
     id: "bz-ws-table",
     category: "업소용기기",
-    brand: "우성",
-    series: "테이블 냉장고 · 반찬냉장고 (1200~1800)",
-    modelPrefix: "CWST · 1200 · 1500 · 1800",
+    brand: "우성(그랜드우성)",
+    series: "테이블 · 반찬 · 토핑 냉장고 (900~1800폭)",
+    modelPrefix: "CWST-900 · CWST-1200 · CWST-1500 · CWST-1800",
     years: ALL_RECENT_YEARS,
-    keywords: ["우성", "테이블", "테이블냉장고", "반찬냉장고", "1200", "1500", "1800"],
+    keywords: ["우성", "그랜드우성", "테이블", "테이블냉장고", "반찬냉장고", "900", "1200", "1500", "1800", "CWST"],
   },
 
-  // 라셀르
+  // 라셀르 — 25/30/45/65박스 + 테이블
+  {
+    id: "bz-ls-2530",
+    category: "업소용기기",
+    brand: "라셀르",
+    series: "25박스 · 30박스 간냉식·직냉식",
+    modelPrefix: "LS-525R · LS-625RF · LS-730",
+    years: ALL_RECENT_YEARS,
+    keywords: ["라셀르", "25박스", "30박스", "간냉식", "LS-525R", "LS-625RF"],
+  },
   {
     id: "bz-ls-45",
     category: "업소용기기",
     brand: "라셀르",
-    series: "45박스 간냉식 · 직냉식 4도어",
+    series: "45박스 4도어 (간냉식·직냉식)",
     modelPrefix: "LS-1045R · LS-1045RF · LMD-1140",
     years: ALL_RECENT_YEARS,
-    keywords: ["라셀르", "45박스", "간냉식", "LS-1045R", "LS-1045RF", "LMD-1140"],
+    keywords: ["라셀르", "45박스", "4도어", "간냉식", "LS-1045R", "LS-1045RF", "LMD-1140"],
     popular: true,
   },
   {
-    id: "bz-ls-30-table",
+    id: "bz-ls-65",
     category: "업소용기기",
     brand: "라셀르",
-    series: "25·30박스 · 테이블 냉장고",
-    modelPrefix: "LS-525R · 테이블 1200~1800",
+    series: "65박스 6도어 대형 냉장·냉동고",
+    modelPrefix: "LS-1665R · LS-1665RF · 65박스",
     years: ALL_RECENT_YEARS,
-    keywords: ["라셀르", "25박스", "30박스", "테이블냉장고", "LS-525R"],
+    keywords: ["라셀르", "65박스", "6도어", "대형", "LS-1665R"],
+  },
+  {
+    id: "bz-ls-table",
+    category: "업소용기기",
+    brand: "라셀르",
+    series: "테이블 · 반찬 · 김밥 냉장고 (900~1800폭)",
+    modelPrefix: "LT-1200 · LT-1500 · LT-1800",
+    years: ALL_RECENT_YEARS,
+    keywords: ["라셀르", "테이블", "테이블냉장고", "반찬냉장고", "1200", "1500", "1800"],
   },
 
-  // 유니크대성
+  // 유니크대성 — 25/30/45/65박스 + 테이블
+  {
+    id: "bz-un-2530",
+    category: "업소용기기",
+    brand: "유니크대성",
+    series: "25박스 · 30박스 냉장·냉동고",
+    modelPrefix: "UDS-25 · UDS-30RAR · UDS-30RFA",
+    years: ALL_RECENT_YEARS,
+    keywords: ["유니크", "유니크대성", "25박스", "30박스", "UDS-25", "UDS-30RAR", "UDS-30RFA"],
+  },
   {
     id: "bz-un-45",
     category: "업소용기기",
@@ -577,47 +891,58 @@ export const BUYBACK_MODEL_CATALOG: readonly BuybackModelEntry[] = [
     series: "45박스 4도어 냉장·냉동고",
     modelPrefix: "UDS-45RAR · UDS-45HRFAR · UDS-45VRFDR",
     years: ALL_RECENT_YEARS,
-    keywords: ["유니크", "유니크대성", "45박스", "UDS-45RAR", "UDS-45HRFAR"],
+    keywords: ["유니크", "유니크대성", "45박스", "4도어", "UDS-45RAR", "UDS-45HRFAR"],
     popular: true,
   },
   {
-    id: "bz-un-30",
+    id: "bz-un-65-table",
     category: "업소용기기",
     brand: "유니크대성",
-    series: "25·30박스 · 테이블 냉장고",
-    modelPrefix: "UDS-30RAR · UDS-30RFA",
+    series: "65박스 대형 · 테이블 냉장고 (900~1800폭)",
+    modelPrefix: "UDS-65 · UDS 테이블 1200~1800",
     years: ALL_RECENT_YEARS,
-    keywords: ["유니크", "유니크대성", "30박스", "25박스", "UDS-30RAR", "UDS-30RFA"],
+    keywords: ["유니크", "유니크대성", "65박스", "테이블", "테이블냉장고", "UDS-65"],
   },
 
-  // 쇼케이스·제빙기·기타 업소용
+  // 부성 — 25/30/45/65박스 + 테이블
+  {
+    id: "bz-bs-all",
+    category: "업소용기기",
+    brand: "부성",
+    series: "25·30·45·65박스 · 테이블 냉장·냉동고",
+    modelPrefix: "BS-25 · BS-30 · BS-45 · BS-65",
+    years: ALL_RECENT_YEARS,
+    keywords: ["부성", "부성냉동", "25박스", "30박스", "45박스", "65박스", "테이블냉장고"],
+  },
+
+  // 쇼케이스·제빙기·주방설비·일괄정리
   {
     id: "bz-showcase",
     category: "업소용기기",
-    brand: "캐리어·한성·기타",
-    series: "음료 · 유리 쇼케이스 (1도어·2도어·제과)",
-    modelPrefix: "CSR · 냉장 쇼케이스",
+    brand: "캐리어·한성쇼케이스",
+    series: "음료 · 유리 · 제과 쇼케이스 (1~3도어)",
+    modelPrefix: "CSR · 한성 · 냉장 쇼케이스",
     years: ALL_RECENT_YEARS,
-    keywords: ["쇼케이스", "음료쇼케이스", "제과쇼케이스", "캐리어", "한성"],
+    keywords: ["쇼케이스", "음료쇼케이스", "제과쇼케이스", "캐리어", "한성", "한성쇼케이스"],
     popular: true,
   },
   {
     id: "bz-icemaker",
     category: "업소용기기",
-    brand: "호시자키·브레마·기타",
+    brand: "호시자키·브레마·카이저",
     series: "업소용 제빙기 (50kg · 80kg · 100kg+)",
-    modelPrefix: "IM · CB · 아이스트로",
+    modelPrefix: "IM · CB · 아이스트로 · 카이저",
     years: ALL_RECENT_YEARS,
-    keywords: ["제빙기", "호시자키", "브레마", "아이스트로", "카페", "50kg", "80kg"],
+    keywords: ["제빙기", "호시자키", "브레마", "카이저", "아이스트로", "카페", "50kg", "80kg"],
   },
   {
     id: "bz-bulk",
     category: "업소용기기",
     brand: "기타·복합",
-    series: "식당 · 카페 매장 전체 일괄 정리",
+    series: "식당 · 카페 매장 전체 일괄 폐업정리",
     modelPrefix: "주방 설비 일괄 매입",
     years: ALL_RECENT_YEARS,
-    keywords: ["폐업", "식당", "카페", "일괄", "매장정리", "주방설비"],
+    keywords: ["폐업", "식당", "카페", "일괄", "매장정리", "주방설비", "식기세척기"],
   },
 
   /* ═══════════════════════ 5. TV·소형·기타 ═══════════════════════ */
@@ -765,7 +1090,6 @@ export function searchBuybackModels(
       .join(" ")
       .toLowerCase();
 
-    // 긴 모델코드(예: RF85C9121AP) 입력 시 앞 4~5자 프리픽스 일치도 허용
     const matchesAll = tokens.every((tok) => {
       if (haystack.includes(tok)) return true;
       if (tok.length >= 5) {

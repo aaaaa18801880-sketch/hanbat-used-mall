@@ -189,7 +189,7 @@ export function HomeDiscoveryHub({
   const serviceShortcuts = [
     {
       id: "buyback",
-      label: "방문 매입",
+      label: "내 물건 팔기",
       imageSrc: "/images/quick/svc-buyback-148w.webp",
       imageAlt: "가전 방문 매입 3D 아이콘",
       kind: "link" as const,
@@ -288,7 +288,7 @@ export function HomeDiscoveryHub({
             }
             className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-hb-orange-border bg-hb-orange-subtle px-3 py-2 text-hb-xs font-semibold text-hb-brand-text active:scale-[0.98] transition-[background-color,border-color,transform] duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-1 [touch-action:manipulation]"
           >
-            <span>가전 매입 신청</span>
+            <span>내 물건 팔기</span>
             <Icon d={ICON.arrow} className="w-3.5 h-3.5 shrink-0" />
           </Link>
         </div>

@@ -82,17 +82,17 @@ export default function PurchasePage() {
               className="font-medium text-hb-text-secondary"
               aria-current="page"
             >
-              가전 매입
+              내 물건 팔기
             </span>
           </nav>
 
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
             <div className="min-w-0 max-w-2xl">
               <h1 className="text-hb-xl sm:text-hb-2xl font-semibold tracking-[-0.025em] leading-[1.2] text-hb-ink break-keep [text-wrap:balance]">
-                중고 가전 · 업소용 방문 매입
+                내 물건 팔기
               </h1>
               <p className="mt-1 text-hb-xs sm:text-hb-sm text-hb-text-secondary leading-snug break-keep [text-wrap:pretty]">
-                품목과 지역만 남기면 예상 매입가를 알려드립니다.
+                쓰던 가전·업소용 기기, 사진과 방문 주소를 남기시면 예상 매입가를 알려드립니다.
               </p>
             </div>
 
@@ -117,10 +117,10 @@ export default function PurchasePage() {
       >
         <div className="hb-container">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10 items-start">
-            {/* 우측(모바일 최상단) 5컬럼: Sticky 방문 매입 신청 위젯 */}
+            {/* 우측(모바일 최상단) 5컬럼: Sticky 내 물건 팔기 위젯 */}
             <aside
               id="purchase-form"
-              aria-label="방문 매입 신청"
+              aria-label="내 물건 팔기"
               className="order-1 lg:order-2 lg:col-span-5 lg:sticky lg:top-20 min-w-0 scroll-mt-24"
             >
               <PurchaseStepWidget />
@@ -279,7 +279,7 @@ export default function PurchasePage() {
       <MobileCtaBar
         inquiryScrollTargetId="purchase-form"
         inquiryFallbackType="내 물건 팔기"
-        primaryActionLabel="매입 신청"
+        primaryActionLabel="내 물건 팔기"
         kakaoLabel="카톡 문의"
       />
     </div>
