@@ -908,6 +908,12 @@ export function ProductDetailModal({
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <a
                   href={telHref(STORE.tel)}
+                  onClick={() =>
+                    trackEvent("click_tel_consult", {
+                      location: "gallery_detail_modal",
+                      product_id: String(product.id),
+                    })
+                  }
                   className="hb-btn-phone h-11 text-hb-sm font-semibold"
                 >
                   <Icon d={ICON.phone} className="w-4 h-4 shrink-0" />
@@ -915,6 +921,12 @@ export function ProductDetailModal({
                 </a>
                 <a
                   href={smsHref(STORE.mobile, modalSmsBody)}
+                  onClick={() =>
+                    trackEvent("click_sms_consult", {
+                      location: "gallery_detail_modal",
+                      product_id: String(product.id),
+                    })
+                  }
                   className="hb-btn-sms h-11 text-hb-sm font-semibold"
                 >
                   <Icon d={ICON.sms} className="w-4 h-4 shrink-0" />

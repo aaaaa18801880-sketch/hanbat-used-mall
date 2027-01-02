@@ -40,6 +40,11 @@ export async function copyTextAndOpenKakao(
   duration = 4000
 ): Promise<void> {
   trackEvent(eventName, eventParams);
+  // iOS WKWebView(당근/네이버 인앱 브라우저) 팝업 차단 방지를 위해 클릭 제스처 안에서 동기 오픈
+  const opened =
+    typeof window !== "undefined"
+      ? window.open(STORE.kakaoChat, "_blank", "noopener,noreferrer")
+      : null;
   if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
     try {
       await navigator.clipboard.writeText(text);
@@ -48,7 +53,9 @@ export async function copyTextAndOpenKakao(
       toast("카카오톡 1:1 상담창을 엽니다.");
     }
   }
-  window.open(STORE.kakaoChat, "_blank", "noopener,noreferrer");
+  if (!opened && typeof window !== "undefined") {
+    window.location.assign(STORE.kakaoChat);
+  }
 }
 
 export async function copyQuoteAndOpenKakao(

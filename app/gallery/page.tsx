@@ -883,6 +883,7 @@ function GalleryPageContent() {
 
     setSelectedProduct(product);
     trackEvent("view_item", {
+      id: String(product.id),
       category: normalizeProductCategory(product.category),
       status: normalizeProductStatus(product.status),
     });
@@ -1900,6 +1901,11 @@ function GalleryPageContent() {
                     </button>
                     <a
                       href={telHref(STORE.tel)}
+                      onClick={() =>
+                        trackEvent("click_tel_consult", {
+                          location: "gallery_error_fallback",
+                        })
+                      }
                       className="hb-btn-outline h-11 px-5 text-hb-sm tabular-nums"
                     >
                       <Icon d={ICON.phone} className="w-4 h-4 text-hb-brand-text" />
@@ -2005,6 +2011,11 @@ function GalleryPageContent() {
               <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                 <a
                   href={telHref(STORE.tel)}
+                  onClick={() =>
+                    trackEvent("click_tel_consult", {
+                      location: "gallery_unlisted_card",
+                    })
+                  }
                   className="hb-btn-primary h-11 px-5 text-hb-sm whitespace-nowrap tabular-nums"
                 >
                   <Icon d={ICON.phone} className="w-4 h-4 text-hb-orange-light" />
@@ -2014,6 +2025,11 @@ function GalleryPageContent() {
                   href={STORE.kakaoChat}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() =>
+                    trackEvent("click_kakao_consult", {
+                      location: "gallery_unlisted_card",
+                    })
+                  }
                   className="hb-btn-kakao h-11 px-5 text-hb-sm whitespace-nowrap"
                 >
                   <Icon d={ICON.chat} className="w-4 h-4" />

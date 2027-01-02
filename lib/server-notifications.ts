@@ -63,6 +63,7 @@ export interface TelegramInquiryTextParams {
   description?: string | null;
   region?: string | null;
   model?: string | null;
+  attribution?: string | null;
   photoCount?: number;
 }
 
@@ -85,6 +86,7 @@ export function buildTelegramInquiryText(
     .trim();
   const cleanRegion = (params.region ?? "").trim();
   const cleanModel = (params.model ?? "").trim();
+  const cleanAttribution = (params.attribution ?? "").trim();
   const photoCount = Math.max(0, Math.floor(params.photoCount ?? 0));
 
   const showRegion =
@@ -105,6 +107,7 @@ export function buildTelegramInquiryText(
     `• 전화번호: ${formattedPhone}`,
     showRegion ? `• 지역: ${cleanRegion}` : null,
     showModel ? `• 모델명: ${cleanModel}` : null,
+    cleanAttribution ? `• 유입경로: ${cleanAttribution}` : null,
     photoCount > 0 ? `• 첨부사진: ${photoCount}장` : null,
     idStr ? `• 접수번호: #${idStr.slice(0, 8)}` : null,
   ].filter((line): line is string => line !== null);
@@ -440,6 +443,7 @@ export async function postTelegramInquiryMessage(params: {
   description?: string | null;
   region?: string | null;
   model?: string | null;
+  attribution?: string | null;
   photoUrls?: readonly string[] | null;
   timeoutMs?: number;
 }): Promise<
@@ -464,6 +468,7 @@ export async function postTelegramInquiryMessage(params: {
     description: params.description,
     region: params.region,
     model: params.model,
+    attribution: params.attribution,
     photoCount: photoUrls.length,
   });
 

@@ -14,6 +14,7 @@ import {
   isBuyInquiry,
   isBulkBizInquiry,
   getInquiryTypeLabel,
+  trackEvent,
   type InquiryTypeValue,
 } from "../../lib/site";
 import {
@@ -1112,6 +1113,11 @@ export function InquiryBoardClient({
               <div className="mt-3 divide-y divide-hb-border border-y border-hb-border">
                 <a
                   href={telHref(STORE.tel)}
+                  onClick={() =>
+                    trackEvent("click_tel_consult", {
+                      location: "inquiry_board_sidebar",
+                    })
+                  }
                   className="py-2.5 flex items-center justify-between gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink rounded"
                 >
                   <span className="inline-flex items-center gap-2 text-hb-xs font-medium text-hb-text-secondary">
@@ -1124,6 +1130,11 @@ export function InquiryBoardClient({
                 </a>
                 <a
                   href={telHref(STORE.mobile)}
+                  onClick={() =>
+                    trackEvent("click_tel_consult", {
+                      location: "inquiry_board_sidebar_mobile",
+                    })
+                  }
                   className="py-2.5 flex items-center justify-between gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink rounded"
                 >
                   <span className="inline-flex items-center gap-2 text-hb-xs font-medium text-hb-text-secondary">
@@ -1140,6 +1151,11 @@ export function InquiryBoardClient({
                 href={STORE.kakaoChat}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() =>
+                  trackEvent("click_kakao_consult", {
+                    location: "inquiry_board_sidebar",
+                  })
+                }
                 className="hb-btn-kakao w-full h-10 mt-3 text-hb-sm [touch-action:manipulation]"
               >
                 <Icon d={ICON.chat} className="w-4 h-4" />

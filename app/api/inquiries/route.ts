@@ -11,6 +11,7 @@ import {
   createAnonServerClient,
   createServiceRoleClient,
 } from "../../../lib/supabase";
+import { sanitizeAttributionSummary } from "../../../lib/attribution";
 import {
   checkNotificationIdempotency,
   checkRateLimit,
@@ -288,6 +289,7 @@ export async function POST(req: NextRequest) {
             }
           }
 
+          const attribution = sanitizeAttributionSummary(body.attribution);
           const telegramRes = await postTelegramInquiryMessage({
             botToken,
             chatId,
@@ -299,6 +301,7 @@ export async function POST(req: NextRequest) {
             description,
             region,
             model,
+            attribution,
             photoUrls: signedPhotoUrls,
             timeoutMs: 8000,
           });

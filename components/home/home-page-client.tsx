@@ -578,21 +578,6 @@ export default function Home({
                   <span>네이버 지도 리뷰</span>
                   <Icon d={ICON.external} className="w-3.5 h-3.5 text-hb-text-muted" />
                 </a>
-                <a
-                  href={STORE.daangnLocalProfile}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() =>
-                    trackEvent("click_guide_tool_action", {
-                      channel: "daangn_profile",
-                      location: "home_reviews_section",
-                    })
-                  }
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-hb-border-strong bg-white px-3.5 text-hb-xs sm:text-hb-sm font-medium text-hb-ink hover:border-hb-ink transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
-                >
-                  <span>당근 비즈 후기</span>
-                  <Icon d={ICON.external} className="w-3.5 h-3.5 text-hb-text-muted" />
-                </a>
                 {isAdmin && (
                   <button
                     type="button"

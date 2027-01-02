@@ -125,6 +125,12 @@ export function MobileCtaBar({
   }
 
   const resolvedPrimaryLabel = primaryActionLabel || "간편 견적 문의";
+  const primaryInquiryEvent =
+    inquiryFallbackType === "내 물건 팔기"
+      ? "begin_buyback_inquiry"
+      : inquiryFallbackType === "대량·업소용 상담"
+      ? "begin_bulk_inquiry"
+      : "begin_buy_inquiry";
   const primaryBtnClass = accentPrimary
     ? "flex h-11 items-center justify-center gap-1.5 rounded-lg bg-hb-orange hover:bg-hb-orange-hover px-4 text-hb-sm font-semibold text-white transition-[transform,background-color] duration-150 active:scale-[0.98] whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
     : "flex h-11 items-center justify-center gap-1.5 rounded-lg bg-hb-ink hover:bg-hb-navy-hover px-4 text-hb-sm font-semibold text-white transition-[transform,background-color] duration-150 active:scale-[0.98] whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]";
@@ -163,7 +169,7 @@ export function MobileCtaBar({
             <button
               type="button"
               onClick={() => {
-                trackEvent("begin_buy_inquiry", {
+                trackEvent(primaryInquiryEvent, {
                   location: "mobile_cta_bar",
                   target: primaryActionHref,
                 });
@@ -181,7 +187,7 @@ export function MobileCtaBar({
             <Link
               href={primaryActionHref}
               onClick={() =>
-                trackEvent("begin_buy_inquiry", {
+                trackEvent(primaryInquiryEvent, {
                   location: "mobile_cta_bar",
                   target: primaryActionHref,
                 })
@@ -196,7 +202,7 @@ export function MobileCtaBar({
           <button
             type="button"
             onClick={() => {
-              trackEvent("begin_buy_inquiry", {
+              trackEvent(primaryInquiryEvent, {
                 location: "mobile_cta_bar",
               });
               if (onInquiryClick) {

@@ -65,10 +65,14 @@ export function ShowroomVisitModal({
   });
 
   const handleKakaoVisit = async () => {
+    trackEvent("send_showroom_visit_kakao", {
+      hasProduct: Boolean(product),
+    });
+    const opened =
+      typeof window !== "undefined"
+        ? window.open(STORE.kakaoChat, "_blank", "noopener,noreferrer")
+        : null;
     try {
-      trackEvent("send_showroom_visit_kakao", {
-        hasProduct: Boolean(product),
-      });
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(smsBody);
       }
@@ -76,9 +80,11 @@ export function ShowroomVisitModal({
         "방문 예약 내용이 복사되었습니다! 카카오톡 상담창에 붙여넣기(Ctrl+V) 해주세요.",
         { duration: 4000 }
       );
-      window.open(STORE.kakaoChat, "_blank", "noopener,noreferrer");
     } catch {
-      window.open(STORE.kakaoChat, "_blank", "noopener,noreferrer");
+      toast("카카오톡 1:1 상담창을 엽니다.");
+    }
+    if (!opened && typeof window !== "undefined") {
+      window.location.assign(STORE.kakaoChat);
     }
   };
 
@@ -421,6 +427,11 @@ export function ShowroomVisitModal({
             <span>방문 전 문의</span>
             <a
               href={telHref(STORE.tel)}
+              onClick={() =>
+                trackEvent("click_tel_consult", {
+                  location: "showroom_visit_modal",
+                })
+              }
               className="font-semibold text-hb-ink hover:text-hb-brand-text tabular-nums rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
             >
               {STORE.tel}
@@ -428,6 +439,11 @@ export function ShowroomVisitModal({
             <span className="text-hb-border-strong">·</span>
             <a
               href={telHref(STORE.mobile)}
+              onClick={() =>
+                trackEvent("click_tel_consult", {
+                  location: "showroom_visit_modal_mobile",
+                })
+              }
               className="font-semibold text-hb-ink hover:text-hb-brand-text tabular-nums rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
             >
               {STORE.mobile}

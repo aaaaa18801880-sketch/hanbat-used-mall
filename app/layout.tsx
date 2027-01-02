@@ -10,6 +10,7 @@ import {
   buildLocalBusinessJsonLd,
 } from "../lib/seo-schema";
 import { NaverWcsScript } from "../components/analytics/naver-wcs-script";
+import { KarrotPixelScript } from "../components/analytics/karrot-pixel-script";
 import "./globals.css";
 
 const GA_MEASUREMENT_ID =
@@ -221,6 +222,7 @@ export default function RootLayout({
           }}
         />
         <NaverWcsScript />
+        <KarrotPixelScript />
       </body>
     </html>
   );

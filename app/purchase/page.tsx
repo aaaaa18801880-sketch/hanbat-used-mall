@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { STORE, telHref } from "../../lib/site";
+import { STORE } from "../../lib/site";
 import { serializeJsonLd } from "../../lib/json-ld";
 import {
   SiteHeader,
@@ -11,7 +11,10 @@ import {
 import { Icon, ICON } from "../../lib/icons";
 import { V2InquirySectionWithWizard } from "../../components/inquiry/v2-wizard-quick-inquiry";
 import { PurchaseGuideLightbox } from "../../components/purchase/purchase-guide-lightbox";
-import { DesktopAwarePhoneLink } from "../../components/layout/desktop-consult-dock";
+import {
+  DesktopAwarePhoneLink,
+  TrackedKakaoLink,
+} from "../../components/layout/desktop-consult-dock";
 
 const SELL_ELIGIBLE_CRITERIA = [
   "제조 10년 이내 정상 작동 가전 (냉장고 · 세탁기 · 에어컨 · TV)",
@@ -153,15 +156,13 @@ export default function PurchasePage() {
                   </p>
 
                   <div className="mt-4 space-y-2">
-                    <a
-                      href={STORE.kakaoChat}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <TrackedKakaoLink
+                      location="purchase_sidebar"
                       className="hb-btn-kakao h-11 w-full px-4 text-hb-sm whitespace-nowrap"
                     >
                       <Icon d={ICON.chat} className="h-4 w-4 shrink-0" />
                       <span>카톡으로 사진 보내기</span>
-                    </a>
+                    </TrackedKakaoLink>
                     <DesktopAwarePhoneLink
                       phone={STORE.tel}
                       location="purchase_sidebar"
@@ -176,12 +177,14 @@ export default function PurchasePage() {
                     <div className="flex items-center justify-between py-2">
                       <dt className="font-medium text-hb-text-muted">매입 직통</dt>
                       <dd>
-                        <a
-                          href={telHref(STORE.mobile)}
+                        <DesktopAwarePhoneLink
+                          phone={STORE.mobile}
+                          label="매입 직통"
+                          location="purchase_sidebar_mobile"
                           className="font-semibold text-hb-brand-text hover:underline tabular-nums rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink"
                         >
                           {STORE.mobile}
-                        </a>
+                        </DesktopAwarePhoneLink>
                       </dd>
                     </div>
                     <div className="flex items-center justify-between py-2">

@@ -1,6 +1,7 @@
 // 파일 경로: lib/site.ts
 // 사이트 공통 상수, 데이터 표준 코드 및 유틸리티 단일 출처 (Single Source of Truth)
 import { matchProductBrandLabel } from "./product-card-meta";
+import { getStoredAttribution } from "./attribution";
 
 export const STORE = {
   name: "한밭중고전자",
@@ -1219,15 +1220,19 @@ export function getCategoryFaqs(
 /* ════════════════════════════════════════════════════════════
    3. 당근마켓 · 네이버 카페 · 블로그 홍보글 자동 생성기
    ════════════════════════════════════════════════════════════ */
-export function generatePromoPostText(product: {
-  id: string;
-  title: string;
-  category?: string | null;
-  price?: number | null;
-  status?: string | null;
-  condition_grade?: string | null;
-  description?: string | null;
-}): string {
+export function generatePromoPostText(
+  product: {
+    id: string;
+    title: string;
+    category?: string | null;
+    price?: number | null;
+    status?: string | null;
+    condition_grade?: string | null;
+    description?: string | null;
+  },
+  options?: { channel?: "default" | "daangn" }
+): string {
+  const isDaangn = options?.channel === "daangn";
   const categoryLabel = normalizeProductCategory(product.category);
   const priceText = isProductSold(product.status)
     ? "판매완료 (유사 모델 재고 문의)"
@@ -1266,6 +1271,10 @@ export function generatePromoPostText(product: {
       ? "#대전중고냉장고 #대전중고김치냉장고"
       : "#대전중고세탁기 #대전중고가전";
 
+  const productLink = isDaangn
+    ? `${STORE.url}/${product.id}?utm_source=daangn&utm_medium=bizprofile&utm_campaign=product_post`
+    : `${STORE.url}/${product.id}`;
+
   return [
     `[${STORE.name} 실매물 안내] ${product.title}`,
     "",
@@ -1286,8 +1295,8 @@ export function generatePromoPostText(product: {
     `📍 매장 위치: ${STORE.address} (${STORE.addressNote}, ${STORE.parking})`,
     `🕒 영업 시간: ${STORE.hours} (${STORE.closed})`,
     `📞 직통 문의: ${STORE.tel} / ${STORE.mobile}`,
-    `🔗 상세 사진·재고 확인: ${STORE.url}/${product.id}`,
-    `☕ 공식 카페: ${STORE.cafe}`,
+    `🔗 상세 사진·재고 확인: ${productLink}`,
+    ...(isDaangn ? [] : [`☕ 공식 카페: ${STORE.cafe}`]),
     "",
     `#대전중고가전 #한밭중고전자 #중촌동중고가전 ${tagCategory}`,
   ].join("\n");
@@ -1448,7 +1457,8 @@ export type AnalyticsEventName =
   | "print_quote_document"
   | "download_quote_pdf"
   | "click_quote_document_kakao"
-  | "click_quote_document_sms";
+  | "click_quote_document_sms"
+  | "click_daangn_profile";
 
 const FORBIDDEN_PII_KEYS = new Set([
   "name",
@@ -1466,6 +1476,55 @@ const FORBIDDEN_PII_KEYS = new Set([
 
 export const NAVER_WCS_ACCOUNT_ID =
   (process.env.NEXT_PUBLIC_NAVER_WCS_ID || "").trim() || "s_eb72639dace";
+
+export const KARROT_PIXEL_ID = (
+  process.env.NEXT_PUBLIC_KARROT_PIXEL_ID || ""
+).trim();
+
+// karrot-pixel.js v0.8.1 허용 표준 이벤트 9종 (목록 외 호출 시 런타임 예외 발생)
+export const KARROT_PIXEL_ALLOWED_EVENTS = [
+  "ViewPage",
+  "CompleteRegistration",
+  "Login",
+  "ViewContent",
+  "AddToCart",
+  "Purchase",
+  "Lead",
+  "SubmitApplication",
+  "Install",
+] as const;
+
+export type KarrotPixelEventName = (typeof KARROT_PIXEL_ALLOWED_EVENTS)[number];
+
+export function mapEventToKarrotPixel(
+  eventName: AnalyticsEventName
+): KarrotPixelEventName | null {
+  switch (eventName) {
+    case "view_item":
+      return "ViewContent";
+    case "add_to_quote_basket":
+      return "AddToCart";
+    case "submit_inquiry_success":
+      return "SubmitApplication";
+    case "click_tel_consult":
+    case "click_sms_consult":
+    case "click_kakao_consult":
+    case "begin_buyback_inquiry":
+    case "begin_buy_inquiry":
+    case "begin_bulk_inquiry":
+    case "send_showroom_visit_sms":
+    case "send_showroom_visit_kakao":
+    case "click_quote_basket_kakao":
+    case "click_quote_basket_sms":
+    case "click_quote_compare_kakao":
+    case "click_quote_compare_sms":
+    case "click_quote_document_kakao":
+    case "click_quote_document_sms":
+      return "Lead";
+    default:
+      return null;
+  }
+}
 
 export function mapEventToNaverConversion(
   eventName: AnalyticsEventName
@@ -1504,24 +1563,40 @@ export function trackEvent(
     wcs?: {
       trans?: (conv: { type: string }) => void;
     };
+    karrotPixel?: {
+      track?: (
+        event: string,
+        payload?: Record<string, string | number | boolean>
+      ) => void;
+    };
   };
 
-  if (typeof win.gtag === "function") {
-    const safeParams: Record<string, string | number | boolean> = {};
-    if (params) {
-      for (const [key, val] of Object.entries(params)) {
-        if (val === undefined || val === null) continue;
-        if (FORBIDDEN_PII_KEYS.has(key.toLowerCase())) continue;
-        if (
-          typeof val === "string" &&
-          /01[016789][-\s]?\d{3,4}[-\s]?\d{4}/.test(val)
-        ) {
-          continue;
-        }
-        safeParams[key] = typeof val === "string" ? val.slice(0, 80) : val;
+  const safeParams: Record<string, string | number | boolean> = {};
+  if (params) {
+    for (const [key, val] of Object.entries(params)) {
+      if (val === undefined || val === null) continue;
+      if (FORBIDDEN_PII_KEYS.has(key.toLowerCase())) continue;
+      if (
+        typeof val === "string" &&
+        /01[016789][-\s]?\d{3,4}[-\s]?\d{4}/.test(val)
+      ) {
+        continue;
       }
+      safeParams[key] = typeof val === "string" ? val.slice(0, 80) : val;
     }
+  }
 
+  if (eventName === "submit_inquiry_success") {
+    const storedAttr = getStoredAttribution();
+    if (storedAttr?.utmSource && !safeParams.utm_source) {
+      safeParams.utm_source = storedAttr.utmSource;
+    }
+    if (storedAttr?.utmCampaign && !safeParams.utm_campaign) {
+      safeParams.utm_campaign = storedAttr.utmCampaign;
+    }
+  }
+
+  if (typeof win.gtag === "function") {
     try {
       win.gtag("event", eventName, safeParams);
     } catch {
@@ -1537,6 +1612,32 @@ export function trackEvent(
         win.wcs_add.wa = NAVER_WCS_ACCOUNT_ID;
       }
       win.wcs.trans({ type: naverType });
+    } catch {
+      // ignore
+    }
+  }
+
+  const karrotEvent = mapEventToKarrotPixel(eventName);
+  if (
+    karrotEvent &&
+    KARROT_PIXEL_ID &&
+    typeof win.karrotPixel?.track === "function"
+  ) {
+    try {
+      const kpPayload: Record<string, string | number | boolean> = {};
+      if (typeof safeParams.id === "string" && safeParams.id) {
+        kpPayload.id = safeParams.id;
+      } else if (
+        typeof safeParams.product_id === "string" &&
+        safeParams.product_id
+      ) {
+        kpPayload.id = safeParams.product_id;
+      }
+      if (Object.keys(kpPayload).length > 0) {
+        win.karrotPixel.track(karrotEvent, kpPayload);
+      } else {
+        win.karrotPixel.track(karrotEvent);
+      }
     } catch {
       // ignore
     }
@@ -1567,10 +1668,11 @@ export function smsHref(
   bodyText?: string
 ): string {
   const cleaned = num.replace(/[^0-9+]/g, "");
-  if (!bodyText || !bodyText.trim()) {
+  const trimmed = (bodyText ?? "").trim().slice(0, 1500);
+  if (!trimmed) {
     return `sms:${cleaned}`;
   }
-  return `sms:${cleaned}?body=${encodeURIComponent(bodyText.trim())}`;
+  return `sms:${cleaned}?body=${encodeURIComponent(trimmed)}`;
 }
 
 /**

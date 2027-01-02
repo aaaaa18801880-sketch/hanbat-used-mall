@@ -9,6 +9,7 @@ import {
   type GuideBoardSummaryItem,
   type InfoGuideFilterCategory,
 } from "../../lib/guides/meta";
+import { appendPreservedTrackingQuery } from "../../lib/attribution";
 import {
   buildGuidePageWindow,
   countGuidesByCategory,
@@ -406,7 +407,11 @@ export function GuideBoardClient({
     setSearchQuery("");
     setCurrentPage(1);
     if (typeof window !== "undefined") {
-      window.history.replaceState(null, "", "/guide");
+      window.history.replaceState(
+        null,
+        "",
+        appendPreservedTrackingQuery("/guide", window.location.search)
+      );
     }
   };
 

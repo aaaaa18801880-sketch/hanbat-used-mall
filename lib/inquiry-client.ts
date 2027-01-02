@@ -1,4 +1,8 @@
 import {
+  formatAttributionSummary,
+  getStoredAttribution,
+} from "./attribution";
+import {
   compressImage,
   STORAGE_BUCKETS,
   validateImageFiles,
@@ -230,10 +234,16 @@ export async function postInquirySubmission(params: {
   telegramNotified: boolean;
   createdAt?: string;
 }> {
+  const storedAttribution = formatAttributionSummary(getStoredAttribution());
+  const enrichedPayload =
+    storedAttribution && !params.payload.attribution
+      ? { ...params.payload, attribution: storedAttribution }
+      : params.payload;
+
   const res = await fetch("/api/inquiries", {
     method: "POST",
     headers: { ...(params.headers ?? {}), "Content-Type": "application/json" },
-    body: JSON.stringify(params.payload),
+    body: JSON.stringify(enrichedPayload),
   });
 
   const resJson = (await res.json().catch(() => ({}))) as {

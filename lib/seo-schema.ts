@@ -143,7 +143,6 @@ export function buildWebsiteJsonLd() {
       "hanbatmall",
       "대전한밭중고전자",
       "한밭중고가전",
-      "대전중고가전매입판매",
     ],
     url: STORE.url,
     inLanguage: "ko-KR",
@@ -371,7 +370,7 @@ export function buildOrganizationJsonLd() {
     "@id": `${STORE.url}/#organization`,
     name: STORE.name,
     legalName: STORE.legalName,
-    alternateName: ["한밭몰", "대전중고가전매입판매", "hanbatmall"],
+    alternateName: ["한밭몰", "hanbatmall"],
     url: STORE.url,
     logo: {
       "@type": "ImageObject",
@@ -397,7 +396,7 @@ export function buildLocalBusinessJsonLd() {
     "@id": `${STORE.url}/#localbusiness`,
     name: STORE.name,
     legalName: STORE.legalName,
-    alternateName: ["한밭몰", "대전중고가전매입판매", "hanbatmall"],
+    alternateName: ["한밭몰", "hanbatmall"],
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": `${STORE.url}/`,

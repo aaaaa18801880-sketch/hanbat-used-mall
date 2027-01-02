@@ -133,6 +133,12 @@ export default function PrivacyPage() {
               본문을 비공개로 보호합니다. 조회용 비밀번호는 서버에서 단방향
               암호화(scrypt 해시)하여 저장합니다.
             </p>
+            <p>
+              사이트 이용 통계와 광고 성과 측정을 위해 Google Analytics 4,
+              네이버 검색광고 전환 스크립트(WCS), 당근 픽셀 등 비식별 분석
+              도구의 쿠키가 사용될 수 있으며, 이용자는 브라우저 설정에서 쿠키
+              저장을 거부할 수 있습니다.
+            </p>
           </section>
 
           <section className="space-y-3 pt-7 border-t border-hb-border">

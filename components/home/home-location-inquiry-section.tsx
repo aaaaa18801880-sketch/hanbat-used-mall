@@ -15,6 +15,7 @@ import {
   maskName,
   getInquiryTypeLabel,
   telHref,
+  trackEvent,
   type InquiryTypeValue,
 } from "../../lib/site";
 import {
@@ -239,11 +240,16 @@ export function HomeLocationInquirySection({
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <a
                   href={STORE_NAVIGATION.naverTo}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() =>
+                    trackEvent("click_nav_naver", {
+                      location: "home_location_section",
+                    })
+                  }
                   className="hb-btn-naver h-10 px-3 text-hb-xs font-semibold whitespace-nowrap [touch-action:manipulation]"
                 >
                   <span>네이버 지도</span>
@@ -253,6 +259,11 @@ export function HomeLocationInquirySection({
                   href={STORE_NAVIGATION.kakaoTo}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() =>
+                    trackEvent("click_nav_kakao", {
+                      location: "home_location_section",
+                    })
+                  }
                   className="hb-btn-kakao h-10 px-3 text-hb-xs font-semibold whitespace-nowrap [touch-action:manipulation]"
                 >
                   <span>카카오맵</span>
@@ -260,19 +271,15 @@ export function HomeLocationInquirySection({
                 </a>
                 <a
                   href={STORE_NAVIGATION.tmapUrl}
-                  onClick={handleTmapClick}
+                  onClick={(e) => {
+                    trackEvent("click_nav_tmap", {
+                      location: "home_location_section",
+                    });
+                    handleTmapClick(e);
+                  }}
                   className="hb-btn-tmap h-10 px-3 text-hb-xs font-semibold whitespace-nowrap [touch-action:manipulation]"
                 >
                   <span>티맵 길안내</span>
-                  <Icon d={ICON.external} className="w-3 h-3 shrink-0 opacity-85" />
-                </a>
-                <a
-                  href={STORE.daangnLocalProfile}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hb-btn-daangn h-10 px-3 text-hb-xs font-semibold whitespace-nowrap [touch-action:manipulation]"
-                >
-                  <span>당근 비즈</span>
                   <Icon d={ICON.external} className="w-3 h-3 shrink-0 opacity-85" />
                 </a>
               </div>
