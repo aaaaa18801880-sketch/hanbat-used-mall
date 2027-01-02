@@ -931,10 +931,16 @@ export function InteractiveChecklistAndCta({
       <div className="grid grid-cols-3 gap-2">
         <a
           href={telHref(STORE.tel)}
+          onClick={() =>
+            trackEvent("click_tel_consult", {
+              location: "product_detail_cta",
+              product_id: product.id,
+            })
+          }
           aria-label={`${STORE.name} 전화 문의 (${STORE.tel})`}
-          className="hb-btn-outline h-11 px-2 text-hb-xs sm:text-hb-sm font-semibold whitespace-nowrap [touch-action:manipulation]"
+          className="hb-btn-phone h-11 px-2 text-hb-xs sm:text-hb-sm font-semibold whitespace-nowrap [touch-action:manipulation]"
         >
-          <Icon d={ICON.phone} className="w-4 h-4 text-hb-trust shrink-0" />
+          <Icon d={ICON.phone} className="w-4 h-4 shrink-0" />
           <span>전화 문의</span>
         </a>
 
@@ -947,21 +953,23 @@ export function InteractiveChecklistAndCta({
             })
           }
           aria-label={`${STORE.name} 카카오톡 1:1 상담창 열기`}
-          className="hb-btn-outline h-11 px-2 text-hb-xs sm:text-hb-sm font-semibold whitespace-nowrap cursor-pointer [touch-action:manipulation]"
+          className="hb-btn-kakao h-11 px-2 text-hb-xs sm:text-hb-sm font-semibold whitespace-nowrap cursor-pointer [touch-action:manipulation]"
         >
-          <Icon
-            d={ICON.chat}
-            strokeWidth={1.6}
-            className="w-4 h-4 fill-hb-kakao text-hb-warning shrink-0"
-          />
+          <Icon d={ICON.chat} className="w-4 h-4 shrink-0" />
           <span>카카오톡</span>
         </button>
 
         <a
           href={smsHref(STORE.mobile, smsBody)}
-          className="hb-btn-outline h-11 px-2 text-hb-xs sm:text-hb-sm font-semibold whitespace-nowrap [touch-action:manipulation]"
+          onClick={() =>
+            trackEvent("click_sms_consult", {
+              location: "product_detail_cta",
+              product_id: product.id,
+            })
+          }
+          className="hb-btn-sms h-11 px-2 text-hb-xs sm:text-hb-sm font-semibold whitespace-nowrap [touch-action:manipulation]"
         >
-          <Icon d={ICON.sms} className="w-4 h-4 text-hb-cyan shrink-0" />
+          <Icon d={ICON.sms} className="w-4 h-4 shrink-0" />
           <span>문자 문의</span>
         </a>
       </div>

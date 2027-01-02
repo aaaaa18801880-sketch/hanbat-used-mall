@@ -908,16 +908,16 @@ export function ProductDetailModal({
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <a
                   href={telHref(STORE.tel)}
-                  className="hb-btn-primary h-11 text-hb-sm font-semibold"
+                  className="hb-btn-phone h-11 text-hb-sm font-semibold"
                 >
-                  <Icon d={ICON.phone} className="w-4 h-4 text-hb-orange-light" />
+                  <Icon d={ICON.phone} className="w-4 h-4 shrink-0" />
                   <span>전화 문의</span>
                 </a>
                 <a
                   href={smsHref(STORE.mobile, modalSmsBody)}
-                  className="hb-btn-outline h-11 text-hb-sm font-semibold"
+                  className="hb-btn-sms h-11 text-hb-sm font-semibold"
                 >
-                  <Icon d={ICON.chat} className="w-3.5 h-3.5 text-hb-text-muted" />
+                  <Icon d={ICON.sms} className="w-4 h-4 shrink-0" />
                   <span>문자 문의</span>
                 </a>
                 <button

@@ -83,27 +83,27 @@ function MapQuickAddressBar({
               href={STORE_NAVIGATION.naverTo}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-8 items-center gap-1 rounded-lg border border-hb-border-strong bg-white px-2.5 text-hb-xs font-medium text-hb-ink hover:border-hb-ink hover:bg-hb-canvas transition-colors whitespace-nowrap"
+              className="hb-btn-naver h-8 px-2.5 text-hb-xs font-semibold whitespace-nowrap [touch-action:manipulation]"
             >
               <span>네이버지도</span>
-              <Icon d={ICON.external} className="w-3 h-3 shrink-0 text-hb-text-muted" />
+              <Icon d={ICON.external} className="w-3 h-3 shrink-0 opacity-85" />
             </a>
             <a
               href={STORE_NAVIGATION.kakaoTo}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-8 items-center gap-1 rounded-lg border border-hb-border-strong bg-white px-2.5 text-hb-xs font-medium text-hb-ink hover:border-hb-ink hover:bg-hb-canvas transition-colors whitespace-nowrap"
+              className="hb-btn-kakao h-8 px-2.5 text-hb-xs font-semibold whitespace-nowrap [touch-action:manipulation]"
             >
               <span>카카오맵</span>
-              <Icon d={ICON.external} className="w-3 h-3 shrink-0 text-hb-text-muted" />
+              <Icon d={ICON.external} className="w-3 h-3 shrink-0 opacity-75" />
             </a>
             <a
               href={STORE_NAVIGATION.tmapUrl}
               onClick={handleTmapLinkClick}
-              className="inline-flex h-8 items-center gap-1 rounded-lg border border-hb-border-strong bg-white px-2.5 text-hb-xs font-medium text-hb-ink hover:border-hb-ink hover:bg-hb-canvas transition-colors whitespace-nowrap"
+              className="hb-btn-tmap h-8 px-2.5 text-hb-xs font-semibold whitespace-nowrap [touch-action:manipulation]"
             >
               <span>티맵</span>
-              <Icon d={ICON.external} className="w-3 h-3 shrink-0 text-hb-text-muted" />
+              <Icon d={ICON.external} className="w-3 h-3 shrink-0 opacity-85" />
             </a>
           </>
         )}
@@ -783,27 +783,27 @@ export function StoreDirectionsModal({
                 href={STORE_NAVIGATION.naverTo}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hb-btn-outline h-11 px-3 text-hb-xs sm:text-hb-sm whitespace-nowrap [touch-action:manipulation]"
+                className="hb-btn-naver h-11 px-3 text-hb-xs sm:text-hb-sm whitespace-nowrap [touch-action:manipulation]"
               >
                 <span>네이버 지도</span>
-                <Icon d={ICON.external} className="w-3.5 h-3.5 shrink-0 text-hb-text-muted" />
+                <Icon d={ICON.external} className="w-3.5 h-3.5 shrink-0 opacity-85" />
               </a>
               <a
                 href={STORE_NAVIGATION.kakaoTo}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hb-btn-outline h-11 px-3 text-hb-xs sm:text-hb-sm whitespace-nowrap [touch-action:manipulation]"
+                className="hb-btn-kakao h-11 px-3 text-hb-xs sm:text-hb-sm whitespace-nowrap [touch-action:manipulation]"
               >
                 <span>카카오맵</span>
-                <Icon d={ICON.external} className="w-3.5 h-3.5 shrink-0 text-hb-text-muted" />
+                <Icon d={ICON.external} className="w-3.5 h-3.5 shrink-0 opacity-75" />
               </a>
               <a
                 href={STORE_NAVIGATION.tmapUrl}
                 onClick={handleTmapLinkClick}
-                className="hb-btn-outline h-11 px-3 text-hb-xs sm:text-hb-sm whitespace-nowrap [touch-action:manipulation]"
+                className="hb-btn-tmap h-11 px-3 text-hb-xs sm:text-hb-sm whitespace-nowrap [touch-action:manipulation]"
               >
                 <span>티맵 길안내</span>
-                <Icon d={ICON.external} className="w-3.5 h-3.5 shrink-0 text-hb-text-muted" />
+                <Icon d={ICON.external} className="w-3.5 h-3.5 shrink-0 opacity-85" />
               </a>
             </div>
           </div>

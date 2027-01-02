@@ -48,8 +48,19 @@
 
   --hb-trust: #0f766e;
   --hb-trust-rgb: 15 118 110;
+  --hb-trust-hover: #0c625b;
   --hb-trust-soft: #f0fdfa;
   --hb-trust-soft-rgb: 240 253 250;
+
+  --hb-sms: #1d5fa7;
+  --hb-sms-hover: #164c87;
+
+  --hb-naver: #03a94d;
+  --hb-naver-hover: #028f40;
+  --hb-tmap: #155eef;
+  --hb-tmap-hover: #104bc7;
+  --hb-daangn: #f05a13;
+  --hb-daangn-hover: #d84c0a;
 
   --hb-cyan: #1e4d7b;
   --hb-cyan-rgb: 30 77 123;
@@ -972,6 +983,51 @@ h3 {
 
   .hb-btn-kakao {
     @apply hb-btn bg-hb-kakao text-hb-kakao-text hover:bg-hb-kakao-hover active:bg-hb-kakao-hover focus-visible:ring-hb-navy;
+  }
+
+  .hb-btn-phone {
+    @apply hb-btn text-white focus-visible:ring-hb-navy;
+    background-color: var(--hb-trust);
+  }
+
+  .hb-btn-phone:hover:not(:disabled) {
+    background-color: var(--hb-trust-hover);
+  }
+
+  .hb-btn-sms {
+    @apply hb-btn text-white focus-visible:ring-hb-navy;
+    background-color: var(--hb-sms);
+  }
+
+  .hb-btn-sms:hover:not(:disabled) {
+    background-color: var(--hb-sms-hover);
+  }
+
+  .hb-btn-naver {
+    @apply hb-btn text-white focus-visible:ring-hb-navy;
+    background-color: var(--hb-naver);
+  }
+
+  .hb-btn-naver:hover:not(:disabled) {
+    background-color: var(--hb-naver-hover);
+  }
+
+  .hb-btn-tmap {
+    @apply hb-btn text-white focus-visible:ring-hb-navy;
+    background-color: var(--hb-tmap);
+  }
+
+  .hb-btn-tmap:hover:not(:disabled) {
+    background-color: var(--hb-tmap-hover);
+  }
+
+  .hb-btn-daangn {
+    @apply hb-btn text-white focus-visible:ring-hb-navy;
+    background-color: var(--hb-daangn);
+  }
+
+  .hb-btn-daangn:hover:not(:disabled) {
+    background-color: var(--hb-daangn-hover);
   }
 
   .hb-buyback-band {

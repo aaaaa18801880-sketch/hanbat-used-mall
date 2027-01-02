@@ -244,36 +244,36 @@ export function HomeLocationInquirySection({
                   href={STORE_NAVIGATION.naverTo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center justify-center gap-1 rounded-lg bg-hb-canvas px-3 text-hb-xs font-medium text-hb-ink whitespace-nowrap transition-[background-color,color,transform] duration-150 hover:bg-hb-ink hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                  className="hb-btn-naver h-10 px-3 text-hb-xs font-semibold whitespace-nowrap [touch-action:manipulation]"
                 >
                   <span>네이버 지도</span>
-                  <Icon d={ICON.external} className="w-3 h-3 shrink-0 opacity-55" />
+                  <Icon d={ICON.external} className="w-3 h-3 shrink-0 opacity-85" />
                 </a>
                 <a
                   href={STORE_NAVIGATION.kakaoTo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center justify-center gap-1 rounded-lg bg-hb-canvas px-3 text-hb-xs font-medium text-hb-ink whitespace-nowrap transition-[background-color,color,transform] duration-150 hover:bg-hb-ink hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                  className="hb-btn-kakao h-10 px-3 text-hb-xs font-semibold whitespace-nowrap [touch-action:manipulation]"
                 >
                   <span>카카오맵</span>
-                  <Icon d={ICON.external} className="w-3 h-3 shrink-0 opacity-55" />
+                  <Icon d={ICON.external} className="w-3 h-3 shrink-0 opacity-75" />
                 </a>
                 <a
                   href={STORE_NAVIGATION.tmapUrl}
                   onClick={handleTmapClick}
-                  className="inline-flex h-10 items-center justify-center gap-1 rounded-lg bg-hb-canvas px-3 text-hb-xs font-medium text-hb-ink whitespace-nowrap transition-[background-color,color,transform] duration-150 hover:bg-hb-ink hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                  className="hb-btn-tmap h-10 px-3 text-hb-xs font-semibold whitespace-nowrap [touch-action:manipulation]"
                 >
                   <span>티맵 길안내</span>
-                  <Icon d={ICON.external} className="w-3 h-3 shrink-0 opacity-55" />
+                  <Icon d={ICON.external} className="w-3 h-3 shrink-0 opacity-85" />
                 </a>
                 <a
                   href={STORE.daangnLocalProfile}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center justify-center gap-1 rounded-lg bg-hb-canvas px-3 text-hb-xs font-medium text-hb-ink whitespace-nowrap transition-[background-color,color,transform] duration-150 hover:bg-hb-ink hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation]"
+                  className="hb-btn-daangn h-10 px-3 text-hb-xs font-semibold whitespace-nowrap [touch-action:manipulation]"
                 >
                   <span>당근 비즈</span>
-                  <Icon d={ICON.external} className="w-3 h-3 shrink-0 opacity-55" />
+                  <Icon d={ICON.external} className="w-3 h-3 shrink-0 opacity-85" />
                 </a>
               </div>
             </div>

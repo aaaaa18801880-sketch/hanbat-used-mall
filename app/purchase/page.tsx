@@ -163,9 +163,9 @@ export default function PurchasePage() {
                     </a>
                     <a
                       href={telHref(STORE.tel)}
-                      className="hb-btn-outline h-10 w-full px-4 text-hb-sm whitespace-nowrap tabular-nums"
+                      className="hb-btn-phone h-11 w-full px-4 text-hb-sm whitespace-nowrap tabular-nums"
                     >
-                      <Icon d={ICON.phone} className="h-4 w-4 text-hb-brand-text shrink-0" />
+                      <Icon d={ICON.phone} className="h-4 w-4 shrink-0" />
                       <span>전화 상담 ({STORE.tel})</span>
                     </a>
                   </div>
