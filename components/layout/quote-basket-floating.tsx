@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { ICON, Icon } from "../../lib/icons";
+import { DesktopConsultDock } from "./desktop-consult-dock";
 import {
   STORE,
   smsHref,
@@ -396,79 +397,8 @@ export function QuoteBasketFloatingBar() {
 }
 
 /* ════════════════════════════════════════════════════════════
-   우측 하단 미니멀 플로팅 (FloatingQuickWing — 카톡 + 맨위로 2버튼)
+   우측 하단 데스크톱 상담 도우미 (FloatingQuickWing)
    ════════════════════════════════════════════════════════════ */
-const getScrollThresholdServerSnapshot = () => false;
-const getScrollThresholdSnapshot = () =>
-  typeof window !== "undefined" && window.scrollY > 220;
-
 export function FloatingQuickWing() {
-  const containerRef = useRef<HTMLElement | null>(null);
-
-  const subscribeScroll = (onStoreChange: () => void) => {
-    if (typeof window === "undefined") return () => {};
-    let wasScrolled = getScrollThresholdSnapshot();
-    const onScroll = () => {
-      const next = getScrollThresholdSnapshot();
-      if (wasScrolled && !next && containerRef.current?.contains(document.activeElement)) {
-        document.getElementById("main-content")?.focus();
-      }
-      if (next !== wasScrolled) {
-        wasScrolled = next;
-        onStoreChange();
-      }
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  };
-
-  const isScrolled = useSyncExternalStore(
-    subscribeScroll,
-    getScrollThresholdSnapshot,
-    getScrollThresholdServerSnapshot
-  );
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  return (
-    <aside
-      ref={containerRef}
-      aria-label="빠른 상담 및 상단 이동"
-      aria-hidden={!isScrolled}
-      inert={!isScrolled}
-      className={`fixed bottom-5 right-3 2xl:bottom-6 2xl:right-5 z-40 hidden lg:flex flex-col items-center gap-2 select-none transition-[opacity,transform] duration-200 ${
-        isScrolled
-          ? "opacity-100 translate-y-0"
-          : "pointer-events-none opacity-0 translate-y-3"
-      }`}
-    >
-      <a
-        href={STORE.kakaoChat}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={() =>
-          trackEvent("click_kakao_consult", {
-            location: "floating_quick_wing",
-          })
-        }
-        title="카카오톡 1:1 상담"
-        aria-label="카카오톡 1:1 상담"
-        className="grid h-11 w-11 2xl:h-12 2xl:w-12 place-items-center rounded-full bg-hb-kakao text-hb-kakao-text shadow-card border border-hb-kakao-hover hover:bg-hb-kakao-hover hover:-translate-y-0.5 active:scale-95 transition-[transform,background-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
-      >
-        <Icon d={ICON.chat} className="w-5 h-5" />
-      </a>
-
-      <button
-        type="button"
-        onClick={scrollToTop}
-        title="맨 위로 이동"
-        aria-label="맨 위로 이동"
-        className="grid h-10 w-10 2xl:h-11 2xl:w-11 place-items-center rounded-full border border-hb-border bg-white/95 text-hb-ink shadow-card hover:border-hb-border-strong hover:bg-white hover:-translate-y-0.5 active:scale-95 transition-[transform,border-color,background-color,box-shadow] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink focus-visible:ring-offset-2 [touch-action:manipulation]"
-      >
-        <Icon d={ICON.up} className="w-4 h-4" />
-      </button>
-    </aside>
-  );
+  return <DesktopConsultDock />;
 }

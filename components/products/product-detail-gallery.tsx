@@ -14,6 +14,11 @@ import {
   showUndoToast,
   useQuoteBasket,
 } from "../../lib/ui";
+import {
+  KakaoChatQrSvg,
+  copyContactText,
+  isDesktopViewport,
+} from "../layout/desktop-consult-dock";
 import { getOptionalAdminAuthHeaders } from "../../lib/admin-auth";
 import { useIsAdminSession } from "../../lib/use-admin-session";
 import {
@@ -28,6 +33,7 @@ import {
   telHref,
   toggleQuoteBasketItem,
   trackEvent,
+  triggerQuickInquiry,
   type QuoteBasketItem,
 } from "../../lib/site";
 import {
@@ -892,6 +898,10 @@ export function InteractiveChecklistAndCta({
   modelName: string | null;
   firstImageUrl: string | null;
 }) {
+  const [desktopGuide, setDesktopGuide] = useState<"phone" | "sms" | null>(
+    null
+  );
+
   const smsBody = buildProductInquirySmsBody({
     id: product.id,
     title: product.title,
@@ -902,6 +912,28 @@ export function InteractiveChecklistAndCta({
   });
 
   const galleryCategoryHref = `/gallery?category=${encodeURIComponent(categoryLabel)}`;
+
+  const handlePhoneClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    trackEvent("click_tel_consult", {
+      location: "product_detail_cta",
+      product_id: product.id,
+    });
+    if (isDesktopViewport()) {
+      e.preventDefault();
+      setDesktopGuide((prev) => (prev === "phone" ? null : "phone"));
+    }
+  };
+
+  const handleSmsClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    trackEvent("click_sms_consult", {
+      location: "product_detail_cta",
+      product_id: product.id,
+    });
+    if (isDesktopViewport()) {
+      e.preventDefault();
+      setDesktopGuide((prev) => (prev === "sms" ? null : "sms"));
+    }
+  };
 
   return (
     <div className="space-y-2">
@@ -931,12 +963,8 @@ export function InteractiveChecklistAndCta({
       <div className="grid grid-cols-3 gap-2">
         <a
           href={telHref(STORE.tel)}
-          onClick={() =>
-            trackEvent("click_tel_consult", {
-              location: "product_detail_cta",
-              product_id: product.id,
-            })
-          }
+          onClick={handlePhoneClick}
+          aria-expanded={desktopGuide === "phone"}
           aria-label={`${STORE.name} 전화 문의 (${STORE.tel})`}
           className="hb-btn-phone h-11 px-2 text-hb-xs sm:text-hb-sm font-semibold whitespace-nowrap [touch-action:manipulation]"
         >
@@ -961,18 +989,144 @@ export function InteractiveChecklistAndCta({
 
         <a
           href={smsHref(STORE.mobile, smsBody)}
-          onClick={() =>
-            trackEvent("click_sms_consult", {
-              location: "product_detail_cta",
-              product_id: product.id,
-            })
-          }
+          onClick={handleSmsClick}
+          aria-expanded={desktopGuide === "sms"}
           className="hb-btn-sms h-11 px-2 text-hb-xs sm:text-hb-sm font-semibold whitespace-nowrap [touch-action:manipulation]"
         >
           <Icon d={ICON.sms} className="w-4 h-4 shrink-0" />
           <span>문자 문의</span>
         </a>
       </div>
+
+      {desktopGuide === "phone" && (
+        <div
+          role="region"
+          aria-label="PC 전화 상담 안내"
+          className="hidden lg:block rounded-xl border border-hb-border-strong bg-hb-canvas/85 p-3.5 space-y-2.5"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-hb-xs font-medium text-hb-text-muted">
+                매장 대표전화 ({STORE.hours})
+              </p>
+              <p className="mt-0.5 text-hb-lg font-bold text-hb-ink tabular-nums">
+                {STORE.tel}
+              </p>
+              <p className="mt-0.5 text-hb-xs text-hb-text-secondary truncate">
+                문의 품목: {modelName ? `${modelName} · ` : ""}
+                {product.title}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setDesktopGuide(null)}
+              aria-label="전화 안내 닫기"
+              className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-hb-text-muted hover:bg-white hover:text-hb-ink transition-colors cursor-pointer"
+            >
+              <Icon d={ICON.close} className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                void copyContactText(
+                  STORE.tel,
+                  `대표전화 ${STORE.tel} 복사되었습니다.`
+                )
+              }
+              className="hb-btn-outline h-9 px-3 text-hb-xs font-semibold cursor-pointer"
+            >
+              <Icon d={ICON.copy} className="w-3.5 h-3.5 shrink-0" />
+              <span>전화번호 복사</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setDesktopGuide(null);
+                trackEvent("begin_buy_inquiry", {
+                  location: "product_detail_desktop_callback",
+                  product_id: product.id,
+                });
+                triggerQuickInquiry({
+                  type:
+                    categoryLabel === "업소용기기"
+                      ? "대량·업소용 상담"
+                      : "구매 문의",
+                  productId: product.id,
+                  productTitle: product.title,
+                  modelName: modelName || undefined,
+                  category: categoryLabel,
+                });
+              }}
+              className="hb-btn-primary h-9 px-3 text-hb-xs font-semibold cursor-pointer"
+            >
+              <span>전화 회신 요청</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {desktopGuide === "sms" && (
+        <div
+          role="region"
+          aria-label="PC 문자 및 모바일 QR 상담 안내"
+          className="hidden lg:flex items-center gap-3 rounded-xl border border-hb-border-strong bg-hb-canvas/85 p-3.5"
+        >
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-hb-xs font-medium text-hb-text-muted">
+                  문자 · 사진 전송 번호
+                </p>
+                <p className="mt-0.5 text-hb-base font-bold text-hb-ink tabular-nums">
+                  {STORE.mobile}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDesktopGuide(null)}
+                aria-label="문자 안내 닫기"
+                className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-hb-text-muted hover:bg-white hover:text-hb-ink transition-colors cursor-pointer"
+              >
+                <Icon d={ICON.close} className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={() =>
+                  void copyContactText(
+                    STORE.mobile,
+                    `문자 번호 ${STORE.mobile} 복사되었습니다.`
+                  )
+                }
+                className="hb-btn-outline h-8 px-2.5 text-hb-xs font-semibold cursor-pointer"
+              >
+                <Icon d={ICON.copy} className="w-3 h-3 shrink-0" />
+                <span>번호 복사</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  void copyContactText(
+                    smsBody,
+                    "상품 문의 문구가 복사되었습니다. 문자나 카톡에 붙여넣어 보내세요."
+                  )
+                }
+                className="hb-btn-sms h-8 px-2.5 text-hb-xs font-semibold cursor-pointer"
+              >
+                <Icon d={ICON.copy} className="w-3 h-3 shrink-0" />
+                <span>문의 문구 복사</span>
+              </button>
+            </div>
+            <p className="text-hb-xs text-hb-text-muted break-keep">
+              휴대폰 카메라로 우측 QR을 찍으면 카톡 상담창이 바로 열립니다.
+            </p>
+          </div>
+          <KakaoChatQrSvg className="h-[78px] w-[78px]" />
+        </div>
+      )}
 
       {sold && (
         <Link

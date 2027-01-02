@@ -14,6 +14,7 @@ import {
   closeTopLayerElement,
   isOutsideDialogBounds,
 } from "./ui-primitives";
+import { DesktopAwarePhoneLink } from "./desktop-consult-dock";
 import { useHolidaySeasonTheme } from "../../lib/holiday-season";
 import {
   ChristmasGarlandLights,
@@ -379,17 +380,15 @@ export function SiteHeader({
               </Link>
             )}
 
-            <a
-              href={telHref(STORE.tel)}
-              onClick={() =>
-                trackEvent("click_tel_consult", { location: "site_header" })
-              }
-              className={`hidden xl:inline-flex items-center gap-1.5 rounded-lg px-2.5 h-9 text-hb-sm font-medium active:scale-[0.98] transition-colors whitespace-nowrap shrink-0 tabular-nums focus-visible:outline-none focus-visible:ring-2 [touch-action:manipulation] ${
+            <DesktopAwarePhoneLink
+              phone={STORE.tel}
+              location="site_header"
+              className={`hidden lg:inline-flex items-center gap-1.5 rounded-lg px-2.5 h-9 text-hb-sm font-medium active:scale-[0.98] transition-colors whitespace-nowrap shrink-0 tabular-nums focus-visible:outline-none focus-visible:ring-2 [touch-action:manipulation] ${
                 isDarkHeader
                   ? "text-white/90 hover:text-white focus-visible:ring-white"
                   : "text-hb-text-secondary hover:text-hb-ink focus-visible:ring-hb-navy"
               }`}
-              aria-label={`전화 상담 ${STORE.tel}`}
+              ariaLabel={`전화 상담 ${STORE.tel} (PC 클릭 시 번호 복사)`}
             >
               <Icon
                 d={ICON.phone}
@@ -398,7 +397,7 @@ export function SiteHeader({
                 }`}
               />
               <span>{STORE.tel}</span>
-            </a>
+            </DesktopAwarePhoneLink>
 
             <button
               type="button"

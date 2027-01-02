@@ -11,6 +11,7 @@ import {
 import { Icon, ICON } from "../../lib/icons";
 import { V2InquirySectionWithWizard } from "../../components/inquiry/v2-wizard-quick-inquiry";
 import { PurchaseGuideLightbox } from "../../components/purchase/purchase-guide-lightbox";
+import { DesktopAwarePhoneLink } from "../../components/layout/desktop-consult-dock";
 
 const SELL_ELIGIBLE_CRITERIA = [
   "제조 10년 이내 정상 작동 가전 (냉장고 · 세탁기 · 에어컨 · TV)",
@@ -161,13 +162,14 @@ export default function PurchasePage() {
                       <Icon d={ICON.chat} className="h-4 w-4 shrink-0" />
                       <span>카톡으로 사진 보내기</span>
                     </a>
-                    <a
-                      href={telHref(STORE.tel)}
+                    <DesktopAwarePhoneLink
+                      phone={STORE.tel}
+                      location="purchase_sidebar"
                       className="hb-btn-phone h-11 w-full px-4 text-hb-sm whitespace-nowrap tabular-nums"
                     >
                       <Icon d={ICON.phone} className="h-4 w-4 shrink-0" />
                       <span>전화 상담 ({STORE.tel})</span>
-                    </a>
+                    </DesktopAwarePhoneLink>
                   </div>
 
                   <dl className="mt-4 border-t border-hb-border divide-y divide-hb-border text-hb-xs">
