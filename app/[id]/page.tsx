@@ -23,7 +23,6 @@ import {
   extractSpecCapsules,
   getCategoryWarrantyInfo,
   mightHaveRefrigeratorDiagram,
-  telHref,
   toProductCardSummary,
   type ProductCardSummarySource,
 } from "../../lib/site";
@@ -47,6 +46,10 @@ import {
   type ProductItem,
 } from "../../components/products/product-card";
 import { ProductStructuredDescription } from "../../components/products/product-structured-description";
+import {
+  ProductSummaryCard,
+  type ProductSummarySpecRow,
+} from "../../components/products/product-summary-card";
 import { getInfoGuidesForProductCategory } from "../../lib/info-guides";
 import {
   formatQuoteListProductTitle,
@@ -321,6 +324,110 @@ export default async function ProductDetailPage({
         timeZone: "Asia/Seoul",
       })
     : null;
+
+  /* 제품 요약 카드용 사실 기반 요약·특징·사양 구성 */
+  const brandRoot = detectedBrand
+    ? detectedBrand.replace(/전자$/, "").trim().toLowerCase()
+    : "";
+  const titleAlreadyHasBrand =
+    Boolean(brandRoot) &&
+    cleanDisplayTitle.toLowerCase().includes(brandRoot);
+  const summaryLeadParts = [
+    detectedBrand && !titleAlreadyHasBrand ? `${detectedBrand}의` : null,
+    `${cleanDisplayTitle}${displayModelCode ? `(${displayModelCode})` : ""}`,
+    "대전 매장 실매물입니다.",
+  ].filter(Boolean);
+  const summaryLeadText =
+    specCapsules.length > 0
+      ? `${summaryLeadParts.join(" ")} 주요 구성은 ${specCapsules.join(", ")}입니다.`
+      : summaryLeadParts.join(" ");
+
+  const summaryFeatures: string[] = [];
+  const pushUniqueFeature = (line: string | null | undefined) => {
+    const t = (line ?? "").trim();
+    if (!t) return;
+    const norm = t.replace(/\s+/g, "").toLowerCase();
+    // 에너지 등급 중복 및 부분 포함 중복 제거
+    const isEnergyLine = /에너지.*등급|^\d등급$/.test(norm);
+    if (
+      isEnergyLine &&
+      summaryFeatures.some((f) =>
+        /에너지.*등급|^\d등급$/.test(f.replace(/\s+/g, "").toLowerCase())
+      )
+    ) {
+      return;
+    }
+    if (
+      summaryFeatures.some((f) => {
+        const fn = f.replace(/\s+/g, "").toLowerCase();
+        return fn === norm || fn.includes(norm) || norm.includes(fn);
+      })
+    ) {
+      return;
+    }
+    summaryFeatures.push(t);
+  };
+  for (const feat of specBrochureMeta.features) {
+    if (summaryFeatures.length >= 5) break;
+    pushUniqueFeature(feat);
+  }
+  for (const cap of specCapsules) {
+    if (summaryFeatures.length >= 5) break;
+    pushUniqueFeature(cap);
+  }
+  if (specBrochureMeta.energy?.coolingType) {
+    pushUniqueFeature(`냉각 방식: ${specBrochureMeta.energy.coolingType}`);
+  }
+  if (specBrochureMeta.energy?.energyGrade) {
+    pushUniqueFeature(
+      `에너지 소비효율 ${specBrochureMeta.energy.energyGrade}등급`
+    );
+  }
+  const isWashableAppliance =
+    categoryLabel === "에어컨/냉난방기" ||
+    categoryLabel === "냉장고" ||
+    categoryLabel === "세탁기/건조기";
+  pushUniqueFeature(
+    isWashableAppliance
+      ? `출고 전 고압세척·작동 점검 및 ${warrantyInfo.detailLabel}`
+      : `출고 전 내·외부 세척·작동 점검 및 ${warrantyInfo.detailLabel}`
+  );
+  pushUniqueFeature("대전·세종·충청권 매장 기사 직접 배송·설치 상담");
+
+  const summarySpecRows: ProductSummarySpecRow[] = [];
+  const seenSpecLabels = new Set<string>();
+  const pushUniqueSpec = (label: string, value?: string | null) => {
+    const v = (value ?? "").trim();
+    const key = label.replace(/\s+/g, "").toLowerCase();
+    if (!v || seenSpecLabels.has(key)) return;
+    if (key === "제조사" && seenSpecLabels.has("브랜드")) return;
+    seenSpecLabels.add(key);
+    summarySpecRows.push({ label, value: v });
+  };
+
+  pushUniqueSpec("브랜드", detectedBrand);
+  pushUniqueSpec("모델명", displayModelCode);
+  pushUniqueSpec("품목", categoryDisplayLabel);
+  for (const item of [
+    ...specBrochureMeta.basicItems,
+    ...specBrochureMeta.installItems,
+  ]) {
+    if (
+      /무상\s*보증|무상\s*A\/S|실외기\s*세트\s*구성/i.test(
+        `${item.label} ${item.value}`
+      )
+    ) {
+      continue;
+    }
+    pushUniqueSpec(item.label, item.value);
+  }
+  if (createdDate) {
+    pushUniqueSpec("등록일", createdDate);
+  }
+  pushUniqueSpec("판매처", `${STORE.name} (${STORE.addressNote})`);
+  pushUniqueSpec("배송·설치", "대전·세종·충청 직영 기사 배송 및 기본 설치 상담");
+  pushUniqueSpec("보증 안내", warrantyInfo.detailLabel);
+  pushUniqueSpec("결제·증빙", "계좌이체 · 신용카드 · 현금영수증 · 전자세금계산서");
   const productJsonLd = buildProductDetailJsonLd({
     id: String(product.id),
     title: product.title,
@@ -399,26 +506,28 @@ export default async function ProductDetailPage({
           </div>
         </nav>
 
-        {/* 1. Bosch형 상단 2컬럼 (좌 썸네일 레일 + 단일 메인 사진 / 우 보더리스 화이트 컬럼 + 인라인 탭) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        {/* 1. 상단 2컬럼 (좌 썸네일 레일 + 단일 메인 사진 / 우 제목·CTA + 사진 높이에 맞춘 제품 요약 카드) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 lg:items-stretch">
           {/* 좌측: 썸네일 레일 + 단일 메인 실물 갤러리 */}
-          <div className="lg:col-span-6 xl:col-span-7 min-w-0 lg:sticky lg:top-24">
-            <ProductDetailGallery
-              id={String(product.id)}
-              title={product.title}
-              category={categoryLabel}
-              price={product.price}
-              modelName={displayModelCode}
-              conditionGrade={product.condition_grade}
-              images={images}
-              status={product.status}
-              createdAt={product.created_at}
-            />
+          <div className="lg:col-span-6 xl:col-span-7 min-w-0">
+            <div className="lg:sticky lg:top-24">
+              <ProductDetailGallery
+                id={String(product.id)}
+                title={product.title}
+                category={categoryLabel}
+                price={product.price}
+                modelName={displayModelCode}
+                conditionGrade={product.condition_grade}
+                images={images}
+                status={product.status}
+                createdAt={product.created_at}
+              />
+            </div>
           </div>
 
-          {/* 우측: 보더리스 화이트 컬럼 (핵심 요약 · 슬림 CTA · 인라인 상세 탭) */}
-          <div className="lg:col-span-6 xl:col-span-5 min-w-0 flex flex-col gap-6 lg:min-h-[min(70vh,650px)]">
-            <div className="space-y-3">
+          {/* 우측: 제목·CTA 상단 배치 + 제품 요약 카드를 좌측 사진 높이에 맞춰 빈공간 없이 하단 정렬 */}
+          <div className="lg:col-span-6 xl:col-span-5 min-w-0 flex flex-col gap-4 lg:min-h-[560px] lg:h-[min(70vh,650px)] lg:has-[[data-summary-expanded='true']]:h-auto">
+            <div className="space-y-2.5 shrink-0">
               {/* 상단 상태 · 모델명 복사 · 등록일 · 조회수 */}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
@@ -501,121 +610,112 @@ export default async function ProductDetailPage({
               )}
             </div>
 
-            {/* 슬림 상담 · 견적 CTA */}
-            <InteractiveChecklistAndCta
-              product={{
-                id: String(product.id),
-                title: product.title,
-                price: product.price,
-                status: product.status,
-                condition_grade: product.condition_grade,
-              }}
-              specSummary={specCapsules.join(" · ")}
-              categoryLabel={categoryLabel}
-              sold={sold}
-              modelName={displayModelCode}
-              firstImageUrl={images[0] || null}
-            />
+            {/* 슬림 상담 · 견적 CTA (상단 배치) */}
+            <div className="shrink-0">
+              <InteractiveChecklistAndCta
+                product={{
+                  id: String(product.id),
+                  title: product.title,
+                  price: product.price,
+                  status: product.status,
+                  condition_grade: product.condition_grade,
+                }}
+                specSummary={specCapsules.join(" · ")}
+                categoryLabel={categoryLabel}
+                sold={sold}
+                modelName={displayModelCode}
+                firstImageUrl={images[0] || null}
+              />
+            </div>
 
-            {/* 인라인 언더라인 탭 (주요 제원 | 출고 점검 | 배송 · 보증) */}
-            <ProductDetailInfoTabs
+            {/* 제품 요약 카드 (좌측 사진 높이에 맞춰 하단 더보기 정렬) */}
+            <ProductSummaryCard
+              className="flex-1"
+              leadSummary={summaryLeadText}
+              features={summaryFeatures}
+              specRows={summarySpecRows}
               officialSearchUrl={specBrochureMeta.officialSearchUrl}
               officialSearchLabel={specBrochureMeta.officialSearchLabel}
-              specContent={
-                <div className="space-y-4">
-                  <ProductStructuredDescription
-                    variant="bosch"
-                    description={product.description}
-                    title={product.title}
-                    category={categoryLabel}
-                    sectionId="detail-info"
-                  />
-                  {mightHaveRefrigeratorDiagram(
-                    product.title,
-                    product.description,
-                    categoryLabel
-                  ) && (
-                    <RefrigeratorCompartmentDiagram
-                      title={product.title}
+              extraDetailContent={
+                <ProductDetailInfoTabs
+                  officialSearchUrl={specBrochureMeta.officialSearchUrl}
+                  officialSearchLabel={specBrochureMeta.officialSearchLabel}
+                  specContent={
+                    <ProductStructuredDescription
+                      variant="bosch"
                       description={product.description}
+                      title={product.title}
                       category={categoryLabel}
+                      sectionId="detail-info"
                     />
-                  )}
-                </div>
-              }
-              refurbishContent={
-                <div className="grid grid-cols-2 gap-3.5">
-                  {REFURBISH_STEPS.map((step) => (
-                    <div key={step.id} className="space-y-2">
-                      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-hb-canvas">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={step.imageSrc}
-                          alt={step.imageAlt}
-                          loading="lazy"
-                          decoding="async"
-                          referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover object-center"
-                        />
-                        <span className="absolute left-2 top-2 inline-flex h-5 items-center rounded bg-hb-ink/75 px-1.5 font-mono text-hb-xs font-medium text-white tabular-nums backdrop-blur-sm">
-                          {step.stepNumber}
-                        </span>
-                      </div>
-                      <div className="space-y-0.5">
-                        <p className="text-hb-xs sm:text-hb-sm font-semibold text-hb-ink leading-snug">
-                          {step.shortTitle}
-                        </p>
-                        <p className="text-hb-xs leading-snug text-hb-text-muted break-keep">
-                          {step.focusTag}
-                        </p>
-                      </div>
+                  }
+                  refurbishContent={
+                    <div className="grid grid-cols-2 gap-3.5">
+                      {REFURBISH_STEPS.map((step) => (
+                        <div key={step.id} className="space-y-2">
+                          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-hb-canvas">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={step.imageSrc}
+                              alt={step.imageAlt}
+                              loading="lazy"
+                              decoding="async"
+                              referrerPolicy="no-referrer"
+                              className="h-full w-full object-cover object-center"
+                            />
+                            <span className="absolute left-2 top-2 inline-flex h-5 items-center rounded bg-hb-ink/75 px-1.5 font-mono text-hb-xs font-medium text-white tabular-nums backdrop-blur-sm">
+                              {step.stepNumber}
+                            </span>
+                          </div>
+                          <div className="space-y-0.5">
+                            <p className="text-hb-xs sm:text-hb-sm font-semibold text-hb-ink leading-snug">
+                              {step.shortTitle}
+                            </p>
+                            <p className="text-hb-xs leading-snug text-hb-text-muted break-keep">
+                              {step.focusTag}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-              }
-              policyContent={
-                <dl className="divide-y divide-hb-border/50">
-                  {policyRows.map((row) => (
-                    <div
-                      key={row.label}
-                      className="grid grid-cols-[minmax(96px,36%)_1fr] gap-4 px-3 py-3 odd:bg-white even:bg-hb-canvas/85 text-hb-xs sm:text-hb-sm"
-                    >
-                      <dt className="font-medium text-hb-text-secondary break-keep">
-                        {row.label}
-                      </dt>
-                      <dd className="min-w-0 font-semibold text-hb-ink tabular-nums break-keep">
-                        {row.value}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
+                  }
+                  policyContent={
+                    <dl className="divide-y divide-hb-border/50">
+                      {policyRows.map((row) => (
+                        <div
+                          key={row.label}
+                          className="grid grid-cols-[minmax(96px,36%)_1fr] gap-4 px-3 py-3 odd:bg-white even:bg-hb-canvas/85 text-hb-xs sm:text-hb-sm"
+                        >
+                          <dt className="font-medium text-hb-text-secondary break-keep">
+                            {row.label}
+                          </dt>
+                          <dd className="min-w-0 font-semibold text-hb-ink tabular-nums break-keep">
+                            {row.value}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  }
+                />
               }
             />
-
-            <div className="mt-auto pt-4 border-t border-hb-border space-y-1.5 text-hb-xs text-hb-text-secondary">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-hb-text-muted shrink-0">매장 전화</span>
-                  <a
-                    href={telHref(STORE.tel)}
-                    className="font-semibold text-hb-ink tabular-nums hover:text-hb-brand-text transition-colors whitespace-nowrap"
-                  >
-                    {STORE.tel}
-                  </a>
-                </div>
-                <span className="text-hb-text-muted tabular-nums shrink-0">
-                  {STORE.hours}
-                </span>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="truncate">{STORE.address}</span>
-                <span className="font-medium text-hb-trust shrink-0">
-                  {warrantyInfo.shortLabel}
-                </span>
-              </div>
-            </div>
           </div>
         </div>
+
+        {/* 냉장고 칸별 구조도 (냉장고·업소용 냉장 품목에만 노출) */}
+        {mightHaveRefrigeratorDiagram(
+          product.title,
+          product.description,
+          categoryLabel
+        ) && (
+          <div className="mt-8">
+            <RefrigeratorCompartmentDiagram
+              title={product.title}
+              description={product.description}
+              category={categoryLabel}
+            />
+          </div>
+        )}
 
         {/* 동일 세부 품목 우선 추천 실매물 4선 (스탠드→스탠드, 벽걸이→벽걸이 등) */}
         <Suspense

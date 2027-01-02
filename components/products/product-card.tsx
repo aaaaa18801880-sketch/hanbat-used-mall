@@ -322,7 +322,7 @@ export function ProductCard({
           </div>
         )}
 
-        {/* 우하단 견적 담기 버튼 (minimal 모드에서는 데스크톱 호버 시 부드럽게 표시) */}
+        {/* 견적 담기 필 버튼 (일반 고객은 우상단 상시 노출, 관리자는 삭제 버튼과 겹치지 않게 우하단 배치) */}
         {!sold && !isSelectMode && (
           <button
             type="button"
@@ -331,20 +331,22 @@ export function ProductCard({
             aria-label={
               inBasket
                 ? `${product.title} 견적 담기 취소`
-                : `${product.title} 셀프견적함에 담기`
+                : `${product.title} 견적함에 담기`
             }
-            title={inBasket ? "견적함에서 취소" : "셀프견적함에 담기"}
-            className={`absolute bottom-2.5 right-2.5 z-20 flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-sm transition-[background-color,color,border-color,opacity,transform] duration-200 active:scale-[0.95] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
+            title={inBasket ? "견적함에서 취소" : "견적함에 담기"}
+            className={`absolute ${
+              isAdmin ? "bottom-2.5 right-2.5" : "top-2.5 right-2.5"
+            } z-20 inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-hb-xs font-semibold whitespace-nowrap backdrop-blur-sm transition-[background-color,color,border-color,transform] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hb-ink [touch-action:manipulation] ${
               inBasket
-                ? "border-hb-brand bg-hb-brand text-white shadow-sm hover:bg-hb-orange-hover opacity-100"
-                : `border-hb-ink/15 bg-white/95 text-hb-ink shadow-sm hover:border-hb-ink hover:bg-hb-ink hover:text-white${
-                    isMinimal
-                      ? " lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
-                      : ""
-                  }`
+                ? "border-hb-brand bg-hb-brand text-white shadow-sm hover:bg-hb-orange-hover"
+                : "border-hb-ink/15 bg-white/95 text-hb-ink shadow-xs hover:border-hb-ink hover:bg-hb-ink hover:text-white"
             }`}
           >
-            <Icon d={inBasket ? ICON.check : ICON.plus} className="h-4 w-4" />
+            <Icon
+              d={inBasket ? ICON.check : ICON.plus}
+              className="h-3 w-3 shrink-0"
+            />
+            <span>{inBasket ? "견적 담김" : "견적 담기"}</span>
           </button>
         )}
 

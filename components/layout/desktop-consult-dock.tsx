@@ -208,6 +208,11 @@ export function DesktopConsultDock() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  // /purchase 페이지는 우측 고정 매입 신청·상담 카드가 상시 노출되므로 하단 플로팅 FAB 겹침을 방지합니다.
+  if (pathname?.startsWith("/purchase")) {
+    return null;
+  }
+
   return (
     <aside
       ref={dockRef}

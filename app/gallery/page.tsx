@@ -1699,8 +1699,8 @@ function GalleryPageContent() {
           <div ref={catalogTopRef} className="min-w-0">
             {/* 단일 미니멀 툴바 (총 수량 + 정렬 + 카드/스펙표 전환) */}
             <div className="flex items-center justify-between gap-2 sm:gap-3 pb-3.5 border-b border-hb-border">
-              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
-                <p className="text-hb-xs sm:text-hb-sm text-hb-text-secondary whitespace-nowrap mr-0.5 tabular-nums">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+                <p className="text-hb-xs sm:text-hb-sm text-hb-text-secondary whitespace-nowrap tabular-nums">
                   {isLoading ? (
                     "상품 목록을 불러오는 중..."
                   ) : (
@@ -1713,6 +1713,15 @@ function GalleryPageContent() {
                     </>
                   )}
                 </p>
+                {!isLoading && filteredProducts.length > 0 && (
+                  <p className="hidden md:block text-hb-xs text-hb-text-muted truncate">
+                    여러 대·업소 구매는 카드의{" "}
+                    <strong className="font-semibold text-hb-ink">
+                      + 견적 담기
+                    </strong>
+                    로 모아 한 번에 문의하세요
+                  </p>
+                )}
               </div>
 
               <div className="flex items-center gap-2 shrink-0">

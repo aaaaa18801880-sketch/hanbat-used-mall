@@ -184,14 +184,16 @@ export function SantaHatSvg({
 export function HanbatBrandLogo({
   dark = false,
   size = "default",
+  disableSeasonDecor = false,
 }: {
   dark?: boolean;
   size?: "default" | "compact";
+  disableSeasonDecor?: boolean;
 }) {
   const season = useHolidaySeasonTheme();
-  const isChristmas = season === "christmas";
-  const isNewYear = season === "new-year";
-  const isSeollal = season === "seollal";
+  const isChristmas = !disableSeasonDecor && season === "christmas";
+  const isNewYear = !disableSeasonDecor && season === "new-year";
+  const isSeollal = !disableSeasonDecor && season === "seollal";
   const primaryInk = dark ? "#FFFFFF" : "#17212D";
   const accentFill = isChristmas
     ? dark

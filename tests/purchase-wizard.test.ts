@@ -3,13 +3,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { INQUIRY_TYPES, PRODUCT_CATEGORIES } from "../lib/site";
 import {
+  BUYBACK_SPEC_CATALOG,
   WIZARD_CATEGORY_META,
   WIZARD_INQUIRY_TYPE_META,
   WIZARD_OTHER_CATEGORY,
   WIZARD_PRIMARY_CATEGORIES,
   WIZARD_QUICK_REGIONS,
   applyQuickRegion,
+  buildBuybackSpecLines,
+  formatBuybackSpecItemSummary,
   formatCompactPickerProductTitle,
+  getBuybackSpecOptions,
   getStep1PrimaryCta,
   getStep3Readiness,
   getWizardDisplayStep,
@@ -187,5 +191,62 @@ test("formatCompactPickerProductTitle은 매물 선택 목록용으로 괄호·�
       "캐리어 30평형 인버터 4way 천장형 카세트 냉난방기 실내기 (냉방 11.0kW · 난방 13.2kW, CTV-Q1102FXB)"
     ),
     { shortTitle: "캐리어 30평 인버터 4way 천장형 냉난방기", modelCode: "CTV-Q1102FXB" }
+  );
+});
+
+test("BUYBACK_SPEC_CATALOG는 모든 PRODUCT_CATEGORIES에 제조사·규격 옵션을 제공하고 요약 문장을 정확히 생성한다", () => {
+  for (const cat of PRODUCT_CATEGORIES) {
+    const cfg = getBuybackSpecOptions(cat);
+    assert.ok(BUYBACK_SPEC_CATALOG[cat]);
+    assert.ok(cfg.shortLabel.trim().length > 0);
+    assert.ok(cfg.brands.length >= 3);
+    assert.ok(cfg.specs.length >= 4);
+  }
+
+  assert.equal(
+    formatBuybackSpecItemSummary({
+      category: "에어컨/냉난방기",
+      brand: "캐리어",
+      spec: "스탠드",
+      year: "2021~2023년",
+      quantity: 1,
+    }),
+    "캐리어 · 스탠드 · 2021~2023년"
+  );
+
+  assert.equal(
+    formatBuybackSpecItemSummary({
+      category: "업소용기기",
+      brand: "우성",
+      spec: "45박스",
+      year: "2021~2023년",
+      quantity: 2,
+    }),
+    "우성 · 45박스 · 2021~2023년 (2대)"
+  );
+
+  assert.deepEqual(
+    buildBuybackSpecLines([
+      {
+        id: "1",
+        category: "냉장고",
+        brand: "LG",
+        spec: "4도어",
+        year: "2024년 이후",
+        quantity: 1,
+      },
+      {
+        id: "2",
+        category: "업소용기기",
+        brand: "라셀르",
+        spec: "30박스",
+        year: "2021~2023년",
+        quantity: 3,
+      },
+    ]),
+    [
+      "• 매입 품목 1: [냉장고] LG · 4도어 · 2024년 이후",
+      "• 매입 품목 2: [업소용] 라셀르 · 30박스 · 2021~2023년 (3대)",
+    ]
   );
 });

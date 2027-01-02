@@ -286,7 +286,7 @@ export function QuoteDocumentModal({
                 <div className="flex flex-col gap-3 border-b border-hb-border-strong print:border-b-2 print:border-hb-ink pb-4 sm:flex-row sm:items-end sm:justify-between">
                   <div className="min-w-0">
                     <div className="inline-flex items-center">
-                      <HanbatBrandLogo />
+                      <HanbatBrandLogo disableSeasonDecor />
                     </div>
                     <p className="mt-1.5 text-hb-xs text-hb-text-muted">
                       SINCE {STORE.since} · 대전 직영 중고 가전·업소용 주방기기 전문

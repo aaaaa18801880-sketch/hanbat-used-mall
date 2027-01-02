@@ -251,6 +251,117 @@ export const SELL_MANUFACTURE_YEAR_CHIPS = [
   "잘 모름",
 ] as const;
 
+export interface BuybackSpecCategoryConfig {
+  shortLabel: string;
+  brands: readonly string[];
+  specs: readonly string[];
+}
+
+export const BUYBACK_SPEC_CATALOG: Record<
+  ProductCategoryValue,
+  BuybackSpecCategoryConfig
+> = {
+  "에어컨/냉난방기": {
+    shortLabel: "에어컨",
+    brands: ["삼성", "LG", "캐리어", "위니아·대우", "기타·모름"],
+    specs: [
+      "벽걸이",
+      "스탠드",
+      "2in1",
+      "업소용 중대형",
+      "천장형",
+      "냉난방기",
+      "기타",
+    ],
+  },
+  냉장고: {
+    shortLabel: "냉장고",
+    brands: ["삼성", "LG", "위니아·대우", "캐리어", "기타·모름"],
+    specs: [
+      "일반 2도어",
+      "양문형",
+      "4도어",
+      "스탠드 김치",
+      "뚜껑형 김치",
+      "미니·원룸",
+      "기타",
+    ],
+  },
+  "세탁기/건조기": {
+    shortLabel: "세탁·건조",
+    brands: ["삼성", "LG", "위니아·대우", "기타·모름"],
+    specs: [
+      "드럼세탁기",
+      "통돌이",
+      "건조기",
+      "워시타워·세트",
+      "의류관리기",
+      "기타",
+    ],
+  },
+  업소용기기: {
+    shortLabel: "업소용",
+    brands: ["우성", "라셀르", "유니크", "한성·스타리온", "기타·모름"],
+    specs: [
+      "25박스",
+      "30박스",
+      "45박스",
+      "65박스",
+      "테이블 냉장고",
+      "쇼케이스",
+      "제빙기",
+      "매장 전체 정리",
+      "기타",
+    ],
+  },
+  기타: {
+    shortLabel: "TV·기타",
+    brands: ["삼성", "LG", "중소 브랜드", "기타·모름"],
+    specs: [
+      "TV 50인치 이상",
+      "TV 43인치 이하",
+      "전자레인지·식세기",
+      "소형가전",
+      "여러 품목 정리",
+      "기타",
+    ],
+  },
+};
+
+export interface BuybackSpecItem {
+  id: string;
+  category: ProductCategoryValue;
+  brand: string;
+  spec: string;
+  year: string;
+  quantity: number;
+}
+
+export function getBuybackSpecOptions(
+  category: ProductCategoryValue
+): BuybackSpecCategoryConfig {
+  return BUYBACK_SPEC_CATALOG[category] ?? BUYBACK_SPEC_CATALOG["기타"];
+}
+
+export function formatBuybackSpecItemSummary(
+  item: Omit<BuybackSpecItem, "id">
+): string {
+  const parts = [item.brand, item.spec, item.year]
+    .map((v) => v.trim())
+    .filter((v) => Boolean(v) && v !== "선택안함");
+  const base = parts.length > 0 ? parts.join(" · ") : "상세 미입력";
+  return item.quantity > 1 ? `${base} (${item.quantity}대)` : base;
+}
+
+export function buildBuybackSpecLines(
+  items: readonly BuybackSpecItem[]
+): string[] {
+  return items.map((item, idx) => {
+    const label = BUYBACK_SPEC_CATALOG[item.category]?.shortLabel || item.category;
+    return `• 매입 품목 ${idx + 1}: [${label}] ${formatBuybackSpecItemSummary(item)}`;
+  });
+}
+
 export const NAMEPLATE_LOCATION_BY_CATEGORY: Record<
   ProductCategoryValue,
   { label: string; where: string }
