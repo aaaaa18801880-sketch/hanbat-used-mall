@@ -9,26 +9,10 @@ import { PurchaseGuideLightbox } from "../../components/purchase/purchase-guide-
 import { PurchaseStepWidget } from "../../components/purchase/purchase-step-widget";
 
 const BUYBACK_PROCESS_STEPS = [
-  {
-    num: "01",
-    title: "품목 선택",
-    desc: "오른쪽에서 검색·선택",
-  },
-  {
-    num: "02",
-    title: "정보 입력",
-    desc: "사진·방문 지역 입력",
-  },
-  {
-    num: "03",
-    title: "연락처 접수",
-    desc: "동의 후 신청 완료",
-  },
-  {
-    num: "04",
-    title: "시세·방문 수거",
-    desc: "예상가 안내 후 현장 지급",
-  },
+  { num: 1, title: "품목 선택" },
+  { num: 2, title: "정보 입력" },
+  { num: 3, title: "연락처 접수" },
+  { num: 4, title: "방문 수거" },
 ] as const;
 
 const SELL_ELIGIBLE_CRITERIA = [
@@ -151,46 +135,42 @@ export default function PurchasePage() {
 
             {/* 좌측(모바일 하단) 7컬럼: 매입 순서 · 매입 기준 · 안내문 · FAQ */}
             <div className="order-2 lg:order-1 lg:col-span-7 min-w-0 space-y-10 sm:space-y-12">
-              {/* 1. 우측 신청 위젯과 이어지는 4단계 매입 순서 */}
+              {/* 1. 우측 신청 위젯과 동일한 원형 연결형 4단계 매입 순서 */}
               <section
                 aria-labelledby="buyback-process-heading"
-                className="rounded-2xl border border-hb-border bg-hb-canvas p-5 sm:p-6 space-y-4"
+                className="rounded-2xl border border-hb-border bg-hb-canvas px-5 py-5 sm:px-6 sm:py-5 space-y-4"
               >
-                <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-hb-border">
+                <div className="pb-3 border-b border-hb-border">
                   <h2
                     id="buyback-process-heading"
                     className="text-hb-base sm:text-hb-lg font-semibold text-hb-ink"
                   >
                     매입 순서
                   </h2>
-                  <span className="text-hb-xs font-medium text-hb-text-muted">
-                    대전 · 세종 · 계룡 · 공주 · 논산 · 옥천 · 청주
-                  </span>
                 </div>
 
-                <ol className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {BUYBACK_PROCESS_STEPS.map((item, idx) => (
+                <ol className="relative grid grid-cols-4 gap-2 pt-1">
+                  <li
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-[12.5%] right-[12.5%] top-[19px] h-px bg-hb-border-strong"
+                  />
+                  {BUYBACK_PROCESS_STEPS.map((item) => (
                     <li
                       key={item.num}
-                      className="relative min-w-0 rounded-xl border border-hb-border/80 bg-white px-3.5 py-3"
+                      className="relative z-10 flex flex-col items-center text-center gap-2 min-w-0"
                     >
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="font-mono text-hb-xs font-semibold text-hb-brand-text tabular-nums">
-                          {item.num}
-                        </span>
-                        {idx < BUYBACK_PROCESS_STEPS.length - 1 && (
-                          <Icon
-                            d={ICON.right}
-                            className="hidden sm:block h-3.5 w-3.5 text-hb-border-strong shrink-0"
-                          />
-                        )}
-                      </div>
-                      <p className="mt-1.5 text-hb-sm font-semibold text-hb-ink break-keep leading-snug">
+                      <span
+                        className={`grid h-8 w-8 place-items-center rounded-full border text-hb-xs sm:text-hb-sm font-semibold tabular-nums ${
+                          item.num === 1
+                            ? "border-hb-brand bg-hb-brand text-white"
+                            : "border-hb-border-strong bg-white text-hb-ink"
+                        }`}
+                      >
+                        {item.num}
+                      </span>
+                      <span className="text-hb-xs sm:text-hb-sm font-semibold text-hb-ink whitespace-nowrap">
                         {item.title}
-                      </p>
-                      <p className="mt-0.5 text-hb-xs text-hb-text-secondary break-keep leading-snug">
-                        {item.desc}
-                      </p>
+                      </span>
                     </li>
                   ))}
                 </ol>
