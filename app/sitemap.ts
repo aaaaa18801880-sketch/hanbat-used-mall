@@ -72,12 +72,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1.0,
     },
     {
-      url: `${baseUrl}/aircon`,
-      lastModified: catalogLastModified,
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
       url: `${baseUrl}/gallery`,
       lastModified: catalogLastModified,
       changeFrequency: "daily",

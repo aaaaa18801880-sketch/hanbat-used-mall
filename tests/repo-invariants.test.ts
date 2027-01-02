@@ -29,12 +29,17 @@ const ALL_CODE_FILES = [
   ...walkSourceFiles("lib"),
 ];
 
-test("next.config.ts preserves images.unoptimized: true and production HSTS/CSP security headers", () => {
+test("next.config.ts preserves images.unoptimized: true, /aircon redirect, and production HSTS/CSP security headers", () => {
   const cfg = fs.readFileSync(path.join(ROOT, "next.config.ts"), "utf8");
   assert.match(
     cfg,
     /images:\s*\{[\s\S]*?unoptimized:\s*true/,
     "next.config.ts must keep images.unoptimized: true to prevent Vercel Hobby HTTP 402 image failures"
+  );
+  assert.match(
+    cfg,
+    /source:\s*["']\/aircon["'][\s\S]*?destination:\s*["']\/gallery\?category=%EC%97%90%EC%96%B4%EC%BB%A8%2F%EB%83%89%EB%82%9C%EB%B0%A9%EA%B8%B0["']/,
+    "next.config.ts must redirect /aircon directly to the filtered aircon gallery"
   );
   for (const requiredHeader of [
     "Strict-Transport-Security",
@@ -416,7 +421,6 @@ test("Vercel Hobby protection: public view/engagement APIs do not call revalidat
 
   for (const rel of [
     "app/page.tsx",
-    "app/aircon/page.tsx",
     "app/gallery/layout.tsx",
     "app/quote/page.tsx",
     "app/inquiry/page.tsx",

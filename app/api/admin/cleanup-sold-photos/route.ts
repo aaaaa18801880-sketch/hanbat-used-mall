@@ -250,7 +250,6 @@ export async function POST(req: NextRequest) {
       }
       revalidatePath("/gallery");
       revalidatePath("/quote");
-      revalidatePath("/aircon");
       revalidatePath("/");
       revalidateTag("products", "max");
     }

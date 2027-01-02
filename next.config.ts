@@ -86,6 +86,12 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/aircon",
+        destination:
+          "/gallery?category=%EC%97%90%EC%96%B4%EC%BB%A8%2F%EB%83%89%EB%82%9C%EB%B0%A9%EA%B8%B0",
+        permanent: true,
+      },
+      {
         source: "/guide/aircon-refrigerant-r32-r410a-r454b-guide",
         destination: "/guide/aircon-refrigerant-r22-r410a-r32-guide",
         permanent: true,
