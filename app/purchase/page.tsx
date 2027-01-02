@@ -8,13 +8,6 @@ import { Icon, ICON } from "../../lib/icons";
 import { PurchaseGuideLightbox } from "../../components/purchase/purchase-guide-lightbox";
 import { PurchaseStepWidget } from "../../components/purchase/purchase-step-widget";
 
-const BUYBACK_PROCESS_STEPS = [
-  { num: 1, title: "품목 선택" },
-  { num: 2, title: "정보 입력" },
-  { num: 3, title: "연락처 접수" },
-  { num: 4, title: "방문 수거" },
-] as const;
-
 const SELL_ELIGIBLE_CRITERIA = [
   "10년 이내 잘 작동하는 가전 (냉장고 · 세탁기 · 에어컨 · TV)",
   "식당 · 카페 업소용 기기 (45박스 · 쇼케이스 · 제빙기)",
@@ -133,50 +126,9 @@ export default function PurchasePage() {
               <PurchaseStepWidget />
             </aside>
 
-            {/* 좌측(모바일 하단) 7컬럼: 매입 순서 · 매입 기준 · 안내문 · FAQ */}
+            {/* 좌측(모바일 하단) 7컬럼: 매입 기준 · 안내문 · FAQ */}
             <div className="order-2 lg:order-1 lg:col-span-7 min-w-0 space-y-10 sm:space-y-12">
-              {/* 1. 우측 신청 위젯과 동일한 원형 연결형 4단계 매입 순서 */}
-              <section
-                aria-labelledby="buyback-process-heading"
-                className="rounded-2xl border border-hb-border bg-hb-canvas px-5 py-5 sm:px-6 sm:py-5 space-y-4"
-              >
-                <div className="pb-3 border-b border-hb-border">
-                  <h2
-                    id="buyback-process-heading"
-                    className="text-hb-base sm:text-hb-lg font-semibold text-hb-ink"
-                  >
-                    매입 순서
-                  </h2>
-                </div>
-
-                <ol className="relative grid grid-cols-4 gap-2 pt-1">
-                  <li
-                    aria-hidden="true"
-                    className="pointer-events-none absolute left-[12.5%] right-[12.5%] top-[19px] h-px bg-hb-border-strong"
-                  />
-                  {BUYBACK_PROCESS_STEPS.map((item) => (
-                    <li
-                      key={item.num}
-                      className="relative z-10 flex flex-col items-center text-center gap-2 min-w-0"
-                    >
-                      <span
-                        className={`grid h-8 w-8 place-items-center rounded-full border text-hb-xs sm:text-hb-sm font-semibold tabular-nums ${
-                          item.num === 1
-                            ? "border-hb-brand bg-hb-brand text-white"
-                            : "border-hb-border-strong bg-white text-hb-ink"
-                        }`}
-                      >
-                        {item.num}
-                      </span>
-                      <span className="text-hb-xs sm:text-hb-sm font-semibold text-hb-ink whitespace-nowrap">
-                        {item.title}
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              </section>
-
-              {/* 2. 매입 기준 */}
+              {/* 1. 매입 기준 */}
               <section
                 aria-labelledby="buyback-criteria-heading"
                 className="space-y-4"
